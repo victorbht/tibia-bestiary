@@ -1,0 +1,40 @@
+name: Windows Portable
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Python dependencies
+        run: python -m pip install -r backend/requirements.txt pyinstaller==6.16.0
+      - name: Test backend
+        working-directory: backend
+        run: python -m pytest -q
+      - name: Build frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: ''
+        run: |
+          npm ci
+          npm run build
+      - name: Package application
+        run: >-
+          python -m PyInstaller --noconfirm --clean --onedir --name TibiaBestiary
+          --paths backend --collect-submodules app
+          --add-data "frontend/dist:frontend" --add-data "backend/catalog.json:."
+          backend/desktop.py
+      - name: Bundle instructions
+        run: Copy-Item WINDOWS.md dist/TibiaBestiary/LEIA-ME.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TibiaBestiary-Windows
+          path: dist/TibiaBestiary/

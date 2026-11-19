@@ -1,0 +1,160 @@
+from fastapi import APIRouter, Depends, HTTPException
+from fastapi.responses import RedirectResponse
+from sqlmodel import Session
+from sqlmodel import select
+from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from app.database import get_session
+from app.models import Character, HuntImport
+from app.schemas.common import HuntAnalyserInput, HuntKillUpdate
+from app.services.hunt_service import (
+    build_hunt_preview,
+    build_loot_item_tracker,
+    get_hunt_import_detail,
+    import_hunt_analyser,
+    list_hunt_imports,
+    rollback_hunt_import,
+    resolve_item_sprite_url,
+    sync_loot_item_npc_values,
+    update_hunt_import_kill,
+    _build_import_summary,
+)
+
+router = APIRouter(prefix="/characters/{character_id}/hunt-analyser", tags=["hunt-analyser"])
+
+
+@router.get("/daily-kills")
+def daily_kills(character_id: int, day: date, tz: str = "America/Sao_Paulo", session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(404, "Character not found")
+    try:
+        zone = ZoneInfo(tz)
+    except (ZoneInfoNotFoundError, ValueError):
+        raise HTTPException(400, "Invalid timezone")
+    start = datetime.combine(day, time.min, zone).astimezone(timezone.utc).replace(tzinfo=None)
+    end = datetime.combine(day + timedelta(days=1), time.min, zone).astimezone(timezone.utc).replace(tzinfo=None)
+    hunts = session.exec(select(HuntImport).where(
+        HuntImport.character_id == character_id,
+        HuntImport.created_at >= start,
+        HuntImport.created_at < end,
+    )).all()
+    creatures = {}
+    for hunt in hunts:
+        for row in _build_import_summary(session, hunt)["summary"]["significant_creatures"]:
+            entry = creatures.setdefault(row["creature_id"], {**row, "kills": 0})
+            entry["kills"] += row["kills"]
+    rows = sorted(creatures.values(), key=lambda row: (-row["kills"], row["name"]))
+    return {"significant_kills": sum(row["kills"] for row in rows), "creatures": rows}
+
+
+@router.post("/preview")
+def preview(character_id: int, payload: HuntAnalyserInput, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    return build_hunt_preview(session, character_id, payload.text)
+
+
+@router.post("/import")
+def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+
+    result = import_hunt_analyser(
+        session,
+        character_id,
+        payload.text,
+        [adjustment.model_dump() for adjustment in payload.adjustments],
+        [update.model_dump() for update in payload.paw_fur_updates],
+    )
+    if result.get("error") == "invalid_adjustment":
+        raise HTTPException(status_code=400, detail="Invalid Hunt Analyser adjustment")
+    if result.get("error") == "invalid_paw_fur_update":
+        raise HTTPException(status_code=400, detail="Invalid Paw and Fur update")
+    if result["duplicate"]:
+        raise HTTPException(status_code=409, detail="This Hunt Analyser has already been imported")
+    return {
+        "imported": result["imported"],
+        "unmatched": result["unmatched"],
+        "significant_kills": result["significant_kills"],
+        "paw_fur_imported": result["paw_fur_imported"],
+    }
+
+
+@router.get("/imports")
+def list_imports(character_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    return list_hunt_imports(session, character_id)
+
+
+@router.get("/loot-items")
+def loot_item_tracker(character_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    return build_loot_item_tracker(session, character_id)
+
+
+@router.post("/loot-items/npc-values/sync")
+def sync_loot_npc_values(character_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    return sync_loot_item_npc_values(session, character_id)
+
+
+@router.get("/item-sprites/{item_name}")
+def item_sprite(character_id: int, item_name: str, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    image_url = resolve_item_sprite_url(item_name)
+    if image_url is None:
+        raise HTTPException(status_code=404, detail="Item sprite not found")
+    return RedirectResponse(image_url, status_code=307)
+
+
+@router.get("/imports/{import_id}")
+def get_import(character_id: int, import_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    result = get_hunt_import_detail(session, character_id, import_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Hunt import not found")
+    return result
+
+
+@router.patch("/imports/{import_id}/items")
+def update_import_item(
+    character_id: int,
+    import_id: int,
+    payload: HuntKillUpdate,
+    session: Session = Depends(get_session),
+):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    result = update_hunt_import_kill(
+        session,
+        character_id,
+        import_id,
+        creature_id=payload.creature_id,
+        name=payload.name,
+        kills=payload.kills,
+    )
+    if result is None:
+        raise HTTPException(status_code=404, detail="Hunt import not found")
+    if result.get("error") == "missing_target":
+        raise HTTPException(status_code=400, detail="Creature id or name is required")
+    if result.get("error") == "item_not_found":
+        raise HTTPException(status_code=404, detail="Hunt item not found")
+    if result.get("error") == "duplicate":
+        raise HTTPException(status_code=409, detail="Edited Hunt Analyser duplicates another import")
+    return result
+
+
+@router.delete("/imports/{import_id}/rollback")
+def rollback_import(character_id: int, import_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    result = rollback_hunt_import(session, character_id, import_id)
+    if result is None:
+        raise HTTPException(status_code=404, detail="Hunt import not found")
+    return result

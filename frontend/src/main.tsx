@@ -1,0 +1,3686 @@
+import React, { useEffect, useMemo, useState } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  AlertCircle,
+  Archive,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
+  BarChart3,
+  Bird,
+  Bug,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Clock,
+  Copy,
+  Database,
+  Download,
+  Droplets,
+  FileText,
+  Fish,
+  Flame,
+  FolderOpen,
+  Ghost,
+  History,
+  Leaf,
+  MapPin,
+  Mountain,
+  PawPrint,
+  RefreshCw,
+  RotateCcw,
+  Search,
+  ShieldCheck,
+  Skull,
+  Sparkles,
+  Swords,
+  Trophy,
+  Upload,
+  User,
+  UserPlus,
+  Users,
+  Waves,
+  X,
+} from "lucide-react";
+import "./styles.css";
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
+
+type Character = {
+  id: number;
+  name: string;
+  world?: string | null;
+  level: number;
+  vocation?: string | null;
+};
+
+type Creature = {
+  id: number;
+  name: string;
+  bestiary_class?: string | null;
+  difficulty?: string | null;
+  kills_required: number;
+  stage_1_kills?: number;
+  stage_2_kills?: number;
+  stage_3_kills?: number;
+  charm_points: number;
+  image_url?: string | null;
+};
+
+type BestiaryItem = {
+  creature_id: number;
+  name: string;
+  bestiary_class?: string | null;
+  difficulty?: string | null;
+  image_url?: string | null;
+  kills: number;
+  kills_required: number;
+  stage_1_kills?: number;
+  stage_2_kills?: number;
+  stage_3_kills?: number;
+  current_stage?: number;
+  remaining_kills: number;
+  progress_percent: number;
+  charm_points: number;
+  base_charm_points_earned?: number;
+  echo_warden_completed?: boolean;
+  echo_warden_charm_points?: number;
+  echo_warden_charm_points_earned?: number;
+  total_charm_points_earned?: number;
+  completed: boolean;
+};
+
+type Dashboard = {
+  character_id: number;
+  summary: {
+    total_creatures: number;
+    completed: number;
+    in_progress: number;
+    not_started: number;
+    base_charm_points_earned?: number;
+    charm_points_earned: number;
+    echo_warden_completed?: number;
+    echo_warden_charm_points_earned?: number;
+  };
+  priority: Array<{
+    creature_id: number;
+    name: string;
+    bestiary_class?: string | null;
+    difficulty?: string | null;
+    image_url?: string | null;
+    kills: number;
+    kills_required: number;
+    stage_1_kills?: number;
+    stage_2_kills?: number;
+    stage_3_kills?: number;
+    current_stage?: number;
+    remaining_kills: number;
+    progress_percent: number;
+    charm_points: number;
+    kills_per_charm: number;
+  }>;
+};
+
+type Boss = {
+  id: number;
+  name: string;
+  category: "Bane" | "Archfoe" | "Nemesis" | string;
+  stage_1_kills: number;
+  stage_2_kills: number;
+  stage_3_kills: number;
+  stage_1_points: number;
+  stage_2_points: number;
+  stage_3_points: number;
+  image_url?: string | null;
+};
+
+type BosstiaryItem = {
+  boss_id: number;
+  name: string;
+  category: "Bane" | "Archfoe" | "Nemesis" | string;
+  image_url?: string | null;
+  kills: number;
+  kills_required: number;
+  stage_1_kills: number;
+  stage_2_kills: number;
+  stage_3_kills: number;
+  stage_1_points: number;
+  stage_2_points: number;
+  stage_3_points: number;
+  current_stage: number;
+  remaining_kills: number;
+  progress_percent: number;
+  boss_points_earned: number;
+  boss_points_total: number;
+  completed: boolean;
+};
+
+type BosstiaryDashboard = {
+  summary: {
+    total: number;
+    completed: number;
+    in_progress: number;
+    boss_points_earned: number;
+    boss_points_total: number;
+    kills_earned: number;
+    kills_total: number;
+  };
+  priority: BosstiaryItem[];
+};
+
+type HuntPreviewItem =
+  | {
+      matched: true;
+      name: string;
+      creature_id?: number;
+      boss_id?: number;
+      catalog?: "bosstiary";
+      previous_kills: number;
+      added_kills: number;
+      significant_kills: number;
+      new_kills: number;
+      kills_required: number;
+      remaining_kills: number;
+      progress_percent: number;
+      completed: boolean;
+      kills_per_hour?: number | null;
+    }
+  | {
+      matched: false;
+      name: string;
+      kills: number;
+      kills_per_hour?: number | null;
+    };
+
+type HuntSummary = {
+  session_data?: string | null;
+  session?: string | null;
+  raw_xp_gain?: number | null;
+  xp_gain?: number | null;
+  loot?: number | null;
+  supplies?: number | null;
+  balance?: number | null;
+  duration_seconds: number;
+  kills_per_hour?: number | null;
+  total_kills: number;
+  significant_kills: number;
+  matched_creatures: number;
+  unmatched_creatures: number;
+  looted_item_types: number;
+  looted_item_quantity: number;
+  collected_gold: number;
+};
+
+type HuntLootItem = {
+  name: string;
+  amount: number;
+  is_relevant?: boolean;
+  relevance?: LootRelevanceTag[];
+};
+
+type LootRelevanceTag = {
+  key: "imbuement" | "weekly_task";
+  label: string;
+  detail: string;
+  source_url: string;
+};
+
+type LootTrackerItem = {
+  name: string;
+  total_amount: number;
+  hunt_count: number;
+  duration_seconds: number;
+  amount_per_hour?: number | null;
+  average_per_hunt: number;
+  max_amount_in_hunt: number;
+  first_seen_at: string;
+  last_seen_at: string;
+  is_relevant: boolean;
+  relevance: LootRelevanceTag[];
+  unit_npc_value?: number | null;
+  total_npc_value?: number | null;
+  npc_buyers?: string[];
+  npc_sale_only?: boolean;
+  npc_source_url?: string | null;
+};
+
+type LootTrackerResponse = {
+  summary: {
+    total_hunts: number;
+    hunts_with_loot: number;
+    tracked_item_types: number;
+    relevant_item_types: number;
+    total_item_quantity: number;
+    total_duration_seconds: number;
+    estimated_npc_value: number;
+    priced_item_types: number;
+    npc_sale_only_item_types: number;
+    npc_sale_only_value: number;
+  };
+  items: LootTrackerItem[];
+};
+
+type PawFurHuntMatch = {
+  task_slug: string;
+  task_name: string;
+  amount: number;
+  current_kills: number;
+  suggested_kills: number;
+  applied_kills: number;
+  new_kills: number;
+  remaining_kills: number;
+  matched_creatures: Array<{ name: string; kills: number }>;
+};
+
+type HuntDifferential = {
+  detected: boolean;
+  previous_import_id: number;
+  previous_session_data?: string | null;
+  original_session_data?: string | null;
+  applied_session_data: string;
+  duration_seconds: number;
+};
+
+type HuntImport = {
+  id: number;
+  character_id: number;
+  content_hash: string;
+  created_at: string;
+  summary: HuntSummary;
+  loot_items: HuntLootItem[];
+};
+
+type HuntImportDetail = HuntImport & {
+  items: HuntPreviewItem[];
+  raw_text: string;
+};
+
+type HuntImportEditResponse = {
+  updated: {
+    name: string;
+    old_hunt_kills: number;
+    new_hunt_kills: number;
+  };
+  progress: {
+    name: string;
+    creature_id: number;
+    previous_kills: number;
+    old_hunt_kills: number;
+    new_hunt_kills: number;
+    new_kills: number;
+  } | null;
+  import: HuntImportDetail;
+};
+
+type HuntPlannerCreature = {
+  creature_id: number;
+  name: string;
+  bestiary_class?: string | null;
+  difficulty?: string | null;
+  image_url?: string | null;
+  density: string;
+  density_weight: number;
+  kills: number;
+  kills_required: number;
+  remaining_kills: number;
+  progress_percent: number;
+  charm_points: number;
+  completed: boolean;
+  useful: boolean;
+  is_target: boolean;
+};
+
+type HuntPlannerSuggestion = {
+  slug: string;
+  name: string;
+  location: string;
+  recommended_level: string;
+  access_notes: string;
+  tags: string[];
+  confidence: string;
+  source: string;
+  score: number;
+  useful_creatures_count: number;
+  useful_charm_points: number;
+  useful_remaining_kills: number;
+  creatures: HuntPlannerCreature[];
+  missing_from_catalog: string[];
+};
+
+type HuntPlannerResponse = {
+  target: {
+    creature_id: number;
+    name: string;
+    bestiary_class?: string | null;
+    difficulty?: string | null;
+    image_url?: string | null;
+  };
+  suggestions: HuntPlannerSuggestion[];
+};
+
+type PawFurTask = {
+  slug: string;
+  name: string;
+  creatures: string[];
+  level_min: number;
+  level_max?: number | null;
+  level_range: string;
+  amount: number;
+  experience: number;
+  task_points: number;
+  earned_task_points: number;
+  boss?: string | null;
+  location?: string | null;
+  repeat_limit?: number | null;
+  kills: number;
+  remaining_kills: number;
+  progress_percent: number;
+  completed_runs: number;
+  boss_killed: boolean;
+  active: boolean;
+  eligible: boolean;
+  source_url: string;
+};
+
+type PawFurOverview = {
+  source: { name: string; url: string };
+  summary: {
+    task_points: number;
+    current_rank: { name: string; task_points: number; level: number; experience: number };
+    next_rank?: { name: string; task_points: number; level: number; experience: number } | null;
+    completed_runs: number;
+    bosses_killed: number;
+    eligible_tasks: number;
+    active_tasks: number;
+    boss_points_note: string;
+  };
+  tasks: PawFurTask[];
+};
+
+type Toast = {
+  tone: "ok" | "error" | "info";
+  message: string;
+};
+
+type SortKey =
+  | "name"
+  | "status"
+  | "class"
+  | "difficulty"
+  | "kills"
+  | "required"
+  | "progress"
+  | "remaining"
+  | "charm"
+  | "efficiency";
+
+type SortDirection = "asc" | "desc";
+
+type SortState = {
+  key: SortKey;
+  direction: SortDirection;
+};
+
+type ViewMode = "catalog" | "classes";
+type TrackerMode = "bestiary" | "bosstiary";
+
+type ClassProgress = {
+  name: string;
+  total: number;
+  completed: number;
+  inProgress: number;
+  notStarted: number;
+  charmEarned: number;
+  charmTotal: number;
+  killsEarned: number;
+  killsTotal: number;
+  averageProgress: number;
+  stageEarned: number;
+  stageTotal: number;
+};
+
+async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, {
+    ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...options?.headers,
+    },
+  });
+
+  if (!response.ok) {
+    let detail = `HTTP ${response.status}`;
+    try {
+      const payload = await response.json();
+      detail = payload.detail ?? detail;
+    } catch {
+      // Keep the generic detail.
+    }
+    throw new Error(detail);
+  }
+
+  return response.json() as Promise<T>;
+}
+
+function formatNumber(value: number): string {
+  return new Intl.NumberFormat("pt-BR").format(value);
+}
+
+function formatDateTime(value: string): string {
+  return new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "short",
+    timeStyle: "short",
+  }).format(new Date(value));
+}
+
+function formatDuration(seconds: number): string {
+  if (!seconds || seconds <= 0) {
+    return "Tempo -";
+  }
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  const paddedMinutes = String(minutes).padStart(2, "0");
+  return `${hours}:${paddedMinutes}h`;
+}
+
+function formatMinutesDuration(totalMinutes: number): string {
+  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
+    return "0min";
+  }
+  const rounded = Math.ceil(totalMinutes);
+  const hours = Math.floor(rounded / 60);
+  const minutes = rounded % 60;
+  if (hours <= 0) {
+    return `${minutes}min`;
+  }
+  if (minutes === 0) {
+    return `${hours}h`;
+  }
+  return `${hours}h ${minutes}min`;
+}
+
+function exportFileName(characterName: string, exportedAt: string): string {
+  const safeCharacter = characterName
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/gi, "-")
+    .replace(/^-+|-+$/g, "")
+    .toLowerCase();
+  const safeTimestamp = exportedAt.replace(/[:.]/g, "-");
+  return `${safeCharacter || "personagem"}-bestiary-${safeTimestamp}.json`;
+}
+
+function clampNumber(value: number, min: number, max: number): number {
+  if (!Number.isFinite(value)) {
+    return min;
+  }
+  return Math.min(Math.max(value, min), max);
+}
+
+function killsPerHour(value: number, durationSeconds: number): number | null {
+  if (!durationSeconds || durationSeconds <= 0) {
+    return null;
+  }
+  return Math.round((value * 3600) / durationSeconds);
+}
+
+function normalizeCreatureName(value: string): string {
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function parseSortValue(value: string): SortState {
+  const [rawKey, rawDirection] = value.split(":");
+  return {
+    key: (rawKey || "remaining") as SortKey,
+    direction: rawDirection === "desc" ? "desc" : "asc",
+  };
+}
+
+function compareRows(a: BestiaryItem, b: BestiaryItem, sort: SortState): number {
+  const direction = sort.direction === "asc" ? 1 : -1;
+  const aValue = sortValue(a, sort.key);
+  const bValue = sortValue(b, sort.key);
+
+  if (typeof aValue === "string" && typeof bValue === "string") {
+    const result = aValue.localeCompare(bValue, "pt-BR", { sensitivity: "base" });
+    return result * direction || a.name.localeCompare(b.name, "pt-BR");
+  }
+
+  const numericResult = Number(aValue) - Number(bValue);
+  return numericResult * direction || a.name.localeCompare(b.name, "pt-BR");
+}
+
+function sortValue(row: BestiaryItem, key: SortKey): string | number {
+  if (key === "name") return row.name;
+  if (key === "class") return row.bestiary_class ?? "";
+  if (key === "difficulty") return row.difficulty ?? "";
+  if (key === "kills") return row.kills;
+  if (key === "required") return row.kills_required;
+  if (key === "progress") return row.progress_percent;
+  if (key === "remaining") return row.remaining_kills;
+  if (key === "charm") return row.charm_points;
+  if (key === "efficiency") return row.charm_points ? row.remaining_kills / row.charm_points : Number.POSITIVE_INFINITY;
+  if (row.completed) return 2;
+  if (row.kills > 0) return 1;
+  return 0;
+}
+
+function compareBossRows(a: BosstiaryItem, b: BosstiaryItem, sort: SortState): number {
+  const direction = sort.direction === "asc" ? 1 : -1;
+  const aValue = bossSortValue(a, sort.key);
+  const bValue = bossSortValue(b, sort.key);
+
+  if (typeof aValue === "string" && typeof bValue === "string") {
+    const result = aValue.localeCompare(bValue, "pt-BR", { sensitivity: "base" });
+    return result * direction || a.name.localeCompare(b.name, "pt-BR");
+  }
+
+  const numericResult = Number(aValue) - Number(bValue);
+  return numericResult * direction || a.name.localeCompare(b.name, "pt-BR");
+}
+
+function bossSortValue(row: BosstiaryItem, key: SortKey): string | number {
+  if (key === "name") return row.name;
+  if (key === "class" || key === "difficulty") return row.category;
+  if (key === "kills") return row.kills;
+  if (key === "required") return row.kills_required;
+  if (key === "progress") return row.progress_percent;
+  if (key === "remaining") return row.remaining_kills;
+  if (key === "charm") return row.boss_points_total;
+  if (key === "efficiency") return row.boss_points_total ? row.remaining_kills / row.boss_points_total : Number.POSITIVE_INFINITY;
+  if (row.completed) return 2;
+  if (row.kills > 0) return 1;
+  return 0;
+}
+
+function completionPercent(completed: number, total: number): number {
+  return total > 0 ? Math.round((completed / total) * 10000) / 100 : 0;
+}
+
+function averageProgress(rows: BestiaryItem[]): number {
+  if (rows.length === 0) return 0;
+  return Math.round((rows.reduce((sum, row) => sum + row.progress_percent, 0) / rows.length) * 100) / 100;
+}
+
+function cappedKills(row: BestiaryItem): number {
+  return Math.min(Math.max(row.kills, 0), Math.max(row.kills_required, 0));
+}
+
+function killProgressPercent(earned: number, total: number): number {
+  return total > 0 ? Math.round((earned / total) * 10000) / 100 : 0;
+}
+
+function stageProgress(row: BestiaryItem): { earned: number; total: number } {
+  const stages = stagesFor(row);
+  return {
+    earned: stages.filter((stage) => row.kills >= stage).length,
+    total: stages.length,
+  };
+}
+
+function bossStagesFor(item: Pick<BosstiaryItem, "stage_1_kills" | "stage_2_kills" | "stage_3_kills">): number[] {
+  return [item.stage_1_kills, item.stage_2_kills, item.stage_3_kills].filter((value) => value > 0);
+}
+
+function App() {
+  const [characters, setCharacters] = useState<Character[]>([]);
+  const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null);
+  const [dashboard, setDashboard] = useState<Dashboard | null>(null);
+  const [dailyKills, setDailyKills] = useState<number | null>(null);
+  const [dailyKillsError, setDailyKillsError] = useState(false);
+  const [dailyKillsOpen, setDailyKillsOpen] = useState(false);
+  const [bossDashboard, setBossDashboard] = useState<BosstiaryDashboard | null>(null);
+  const [bestiary, setBestiary] = useState<BestiaryItem[]>([]);
+  const [creatures, setCreatures] = useState<Creature[]>([]);
+  const [bosses, setBosses] = useState<Boss[]>([]);
+  const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
+  const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
+  const [query, setQuery] = useState("");
+  const [bossQuery, setBossQuery] = useState("");
+  const [status, setStatus] = useState("all");
+  const [bossStatus, setBossStatus] = useState("all");
+  const [classFilter, setClassFilter] = useState("all");
+  const [bossCategoryFilter, setBossCategoryFilter] = useState("all");
+  const [difficultyFilter, setDifficultyFilter] = useState("all");
+  const [echoOnly, setEchoOnly] = useState(false);
+  const [sortState, setSortState] = useState<SortState>({ key: "remaining", direction: "asc" });
+  const [bossSortState, setBossSortState] = useState<SortState>({ key: "remaining", direction: "asc" });
+  const [page, setPage] = useState(1);
+  const [bossPage, setBossPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [bossPageSize, setBossPageSize] = useState(25);
+  const [viewMode, setViewMode] = useState<ViewMode>("catalog");
+  const [priorityOpen, setPriorityOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [syncingBosses, setSyncingBosses] = useState(false);
+  const [toast, setToast] = useState<Toast | null>(null);
+  const [exportData, setExportData] = useState<{ text: string; fileName: string } | null>(null);
+  const [manualTarget, setManualTarget] = useState<BestiaryItem | null>(null);
+  const [bossManualTarget, setBossManualTarget] = useState<BosstiaryItem | null>(null);
+  const [plannerTarget, setPlannerTarget] = useState<BestiaryItem | null>(null);
+  const [huntOpen, setHuntOpen] = useState(false);
+  const [bazaarOpen, setBazaarOpen] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [lootTrackerOpen, setLootTrackerOpen] = useState(false);
+  const [pawFurOpen, setPawFurOpen] = useState(false);
+  const [staminaOpen, setStaminaOpen] = useState(false);
+  const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
+
+  const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
+
+  async function loadCharacters() {
+    const rows = await api<Character[]>("/characters");
+    setCharacters(rows);
+    setSelectedCharacterId((current) => current ?? rows[0]?.id ?? null);
+  }
+
+  async function loadCreatures() {
+    const rows = await api<Creature[]>("/creatures");
+    setCreatures(rows);
+  }
+
+  async function loadBosses() {
+    const rows = await api<Boss[]>("/bosses");
+    setBosses(rows);
+  }
+
+  async function loadCharacterData(characterId: number) {
+    const [dashboardPayload, bestiaryPayload, bossDashboardPayload, bosstiaryPayload] = await Promise.all([
+      api<Dashboard>(`/characters/${characterId}/bestiary/dashboard`),
+      api<{ items: BestiaryItem[] }>(`/characters/${characterId}/bestiary`),
+      api<BosstiaryDashboard>(`/characters/${characterId}/bosstiary/dashboard`),
+      api<{ items: BosstiaryItem[] }>(`/characters/${characterId}/bosstiary`),
+    ]);
+    setDashboard(dashboardPayload);
+    setBestiary(bestiaryPayload.items);
+    setBossDashboard(bossDashboardPayload);
+    setBosstiary(bosstiaryPayload.items);
+  }
+
+  async function refreshAll(characterId = selectedCharacterId) {
+    setLoading(true);
+    try {
+      await Promise.all([loadCharacters(), loadCreatures(), loadBosses()]);
+      if (characterId) {
+        await loadCharacterData(characterId);
+      }
+    } catch (error) {
+      setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao carregar dados" });
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void refreshAll();
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    setDailyKills(null);
+    setDailyKillsError(false);
+    if (selectedCharacterId) {
+      const now = new Date();
+      const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      void api<{ significant_kills: number }>(`/characters/${selectedCharacterId}/hunt-analyser/daily-kills?day=${day}&tz=${encodeURIComponent(tz)}`).then(result => {
+        if (cancelled) return;
+        setDailyKills(result.significant_kills);
+      }).catch(() => { if (!cancelled) setDailyKillsError(true); });
+    }
+    return () => { cancelled = true; };
+  }, [selectedCharacterId, dashboard]);
+
+  useEffect(() => {
+    if (selectedCharacterId) {
+      void loadCharacterData(selectedCharacterId).catch((error) => {
+        setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao carregar personagem" });
+      });
+    } else {
+      setDashboard(null);
+      setBestiary([]);
+      setBossDashboard(null);
+      setBosstiary([]);
+    }
+  }, [selectedCharacterId]);
+
+  const bestiaryById = useMemo(() => {
+    return new Map(bestiary.map((item) => [item.creature_id, item]));
+  }, [bestiary]);
+
+  const allBestiaryRows = useMemo(() => {
+    return creatures.map((creature) => {
+      const progress = bestiaryById.get(creature.id);
+      return (
+        progress ?? {
+          creature_id: creature.id,
+          name: creature.name,
+          bestiary_class: creature.bestiary_class,
+          difficulty: creature.difficulty,
+          image_url: creature.image_url,
+          kills: 0,
+          kills_required: creature.kills_required,
+          stage_1_kills: creature.stage_1_kills,
+          stage_2_kills: creature.stage_2_kills,
+          stage_3_kills: creature.stage_3_kills || creature.kills_required,
+          current_stage: 0,
+          remaining_kills: creature.kills_required,
+          progress_percent: 0,
+          charm_points: creature.charm_points,
+          base_charm_points_earned: 0,
+          echo_warden_completed: false,
+          echo_warden_charm_points: 5,
+          echo_warden_charm_points_earned: 0,
+          total_charm_points_earned: 0,
+          completed: false,
+        }
+      );
+    });
+  }, [bestiaryById, creatures]);
+
+  const classProgressRows = useMemo(() => {
+    const grouped = new Map<string, BestiaryItem[]>();
+    for (const row of allBestiaryRows) {
+      const key = row.bestiary_class || "Sem classe";
+      grouped.set(key, [...(grouped.get(key) ?? []), row]);
+    }
+
+    return Array.from(grouped.entries())
+      .map(([name, rows]) => {
+        const completed = rows.filter((row) => row.completed).length;
+        const inProgress = rows.filter((row) => row.kills > 0 && !row.completed).length;
+        const stageTotals = rows.reduce(
+          (acc, row) => {
+            const progress = stageProgress(row);
+            acc.earned += progress.earned;
+            acc.total += progress.total;
+            return acc;
+          },
+          { earned: 0, total: 0 },
+        );
+        return {
+          name,
+          total: rows.length,
+          completed,
+          inProgress,
+          notStarted: rows.filter((row) => row.kills === 0).length,
+          charmEarned: rows.reduce((sum, row) => sum + (row.base_charm_points_earned ?? 0), 0),
+          charmTotal: rows.reduce((sum, row) => sum + row.charm_points, 0),
+          killsEarned: rows.reduce((sum, row) => sum + cappedKills(row), 0),
+          killsTotal: rows.reduce((sum, row) => sum + Math.max(row.kills_required, 0), 0),
+          averageProgress: averageProgress(rows),
+          stageEarned: stageTotals.earned,
+          stageTotal: stageTotals.total,
+        };
+      })
+      .sort((a, b) => b.averageProgress - a.averageProgress || a.name.localeCompare(b.name, "pt-BR"));
+  }, [allBestiaryRows]);
+
+  const overallProgress = useMemo(() => {
+    const completed = allBestiaryRows.filter((row) => row.completed).length;
+    const inProgress = allBestiaryRows.filter((row) => row.kills > 0 && !row.completed).length;
+    const stageTotals = allBestiaryRows.reduce(
+      (acc, row) => {
+        const progress = stageProgress(row);
+        acc.earned += progress.earned;
+        acc.total += progress.total;
+        return acc;
+      },
+      { earned: 0, total: 0 },
+    );
+    return {
+      total: allBestiaryRows.length,
+      completed,
+      inProgress,
+      notStarted: allBestiaryRows.filter((row) => row.kills === 0).length,
+      charmEarned: allBestiaryRows.reduce((sum, row) => sum + (row.base_charm_points_earned ?? 0), 0),
+      charmTotal: allBestiaryRows.reduce((sum, row) => sum + row.charm_points, 0),
+      killsEarned: allBestiaryRows.reduce((sum, row) => sum + cappedKills(row), 0),
+      killsTotal: allBestiaryRows.reduce((sum, row) => sum + Math.max(row.kills_required, 0), 0),
+      averageProgress: averageProgress(allBestiaryRows),
+      stageEarned: stageTotals.earned,
+      stageTotal: stageTotals.total,
+    };
+  }, [allBestiaryRows]);
+
+  const catalogRows = useMemo(() => {
+    return allBestiaryRows
+      .filter((row) => {
+        const matchesQuery = row.name.toLowerCase().includes(query.trim().toLowerCase());
+        const matchesStatus =
+          status === "all" ||
+          (status === "completed" && row.completed) ||
+          (status === "progress" && row.kills > 0 && !row.completed) ||
+          (status === "not_started" && row.kills === 0);
+        const matchesClass = classFilter === "all" || row.bestiary_class === classFilter;
+        const matchesDifficulty = difficultyFilter === "all" || row.difficulty === difficultyFilter;
+        const matchesEcho = !echoOnly || Boolean(row.echo_warden_completed);
+        return matchesQuery && matchesStatus && matchesClass && matchesDifficulty && matchesEcho;
+      })
+      .sort((a, b) => compareRows(a, b, sortState));
+  }, [allBestiaryRows, classFilter, difficultyFilter, echoOnly, query, sortState, status]);
+
+  const allBosstiaryRows = useMemo(() => {
+    if (bosstiary.length > 0) {
+      return bosstiary;
+    }
+    return bosses.map((boss) => ({
+      boss_id: boss.id,
+      name: boss.name,
+      category: boss.category,
+      image_url: boss.image_url,
+      kills: 0,
+      kills_required: boss.stage_3_kills,
+      stage_1_kills: boss.stage_1_kills,
+      stage_2_kills: boss.stage_2_kills,
+      stage_3_kills: boss.stage_3_kills,
+      stage_1_points: boss.stage_1_points,
+      stage_2_points: boss.stage_2_points,
+      stage_3_points: boss.stage_3_points,
+      current_stage: 0,
+      remaining_kills: boss.stage_3_kills,
+      progress_percent: 0,
+      boss_points_earned: 0,
+      boss_points_total: boss.stage_1_points + boss.stage_2_points + boss.stage_3_points,
+      completed: false,
+    }));
+  }, [bosses, bosstiary]);
+
+  const bosstiaryRows = useMemo(() => {
+    return allBosstiaryRows
+      .filter((row) => {
+        const matchesQuery = row.name.toLowerCase().includes(bossQuery.trim().toLowerCase());
+        const matchesStatus =
+          bossStatus === "all" ||
+          (bossStatus === "completed" && row.completed) ||
+          (bossStatus === "progress" && row.kills > 0 && !row.completed) ||
+          (bossStatus === "not_started" && row.kills === 0);
+        const matchesCategory = bossCategoryFilter === "all" || row.category === bossCategoryFilter;
+        return matchesQuery && matchesStatus && matchesCategory;
+      })
+      .sort((a, b) => compareBossRows(a, b, bossSortState));
+  }, [allBosstiaryRows, bossCategoryFilter, bossQuery, bossSortState, bossStatus]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [classFilter, difficultyFilter, echoOnly, query, sortState, status, pageSize]);
+
+  useEffect(() => {
+    setBossPage(1);
+  }, [bossCategoryFilter, bossPageSize, bossQuery, bossSortState, bossStatus]);
+
+  const totalPages = Math.max(Math.ceil(catalogRows.length / pageSize), 1);
+  const currentPage = Math.min(page, totalPages);
+  const pageRows = catalogRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const bossTotalPages = Math.max(Math.ceil(bosstiaryRows.length / bossPageSize), 1);
+  const bossCurrentPage = Math.min(bossPage, bossTotalPages);
+  const bossPageRows = bosstiaryRows.slice((bossCurrentPage - 1) * bossPageSize, bossCurrentPage * bossPageSize);
+
+  const classes = useMemo(
+    () => Array.from(new Set(creatures.map((item) => item.bestiary_class).filter(Boolean))).sort() as string[],
+    [creatures],
+  );
+
+  const difficulties = useMemo(
+    () => Array.from(new Set(creatures.map((item) => item.difficulty).filter(Boolean))).sort() as string[],
+    [creatures],
+  );
+
+  const bossCategories = useMemo(
+    () => Array.from(new Set(allBosstiaryRows.map((item) => item.category).filter(Boolean))).sort() as string[],
+    [allBosstiaryRows],
+  );
+
+  function applyCharacterChange(updated: Character | null, deletedId?: number) {
+    if (updated) {
+      setCharacters(current => [...current.filter(row => row.id !== updated.id), updated]
+        .sort((a, b) => a.name.localeCompare(b.name, "pt-BR")));
+      if (selectedCharacterId === null) setSelectedCharacterId(updated.id);
+    } else {
+      setCharacters(current => current.filter(row => row.id !== deletedId));
+      if (selectedCharacterId === deletedId) {
+        setDashboard(null);
+        setBestiary([]);
+        setBossDashboard(null);
+        setBosstiary([]);
+        setSelectedCharacterId(characters.find(row => row.id !== deletedId)?.id ?? null);
+      }
+    }
+  }
+
+
+  async function syncCatalog() {
+    setSyncing(true);
+    try {
+      const result = await api<{ received: number; created: number; updated: number; skipped: number }>(
+        "/admin/creatures/sync",
+        { method: "POST" },
+      );
+      await refreshAll();
+      setToast({
+        tone: "ok",
+        message: `Catálogo sincronizado: ${result.received} recebidas, ${result.created} novas, ${result.updated} atualizadas`,
+      });
+    } catch (error) {
+      setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao sincronizar catálogo" });
+    } finally {
+      setSyncing(false);
+    }
+  }
+
+  async function syncBossCatalog() {
+    setSyncingBosses(true);
+    try {
+      const result = await api<{
+        received: number;
+        created: number;
+        updated: number;
+        categories: Record<string, number>;
+      }>("/admin/bosses/sync", {
+        method: "POST",
+      });
+      await Promise.all([loadBosses(), selectedCharacterId ? loadCharacterData(selectedCharacterId) : Promise.resolve()]);
+      setToast({
+        tone: "ok",
+        message: `Bosstiary sincronizado: ${result.received} bosses (${result.categories.Bane ?? 0} Bane, ${result.categories.Archfoe ?? 0} Archfoe, ${result.categories.Nemesis ?? 0} Nemesis)`,
+      });
+    } catch (error) {
+      setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao sincronizar Bosstiary" });
+    } finally {
+      setSyncingBosses(false);
+    }
+  }
+
+  async function afterProgressChange() {
+    if (selectedCharacterId) {
+      await loadCharacterData(selectedCharacterId);
+    }
+  }
+
+  function openExportDialog() {
+    if (!selectedCharacter) return;
+
+    const exportedAt = new Date().toISOString();
+    const payload = {
+      schema_version: 1,
+      exported_at: exportedAt,
+      source: "tibia-bestiary-tracker",
+      character: selectedCharacter,
+      bestiary: {
+        summary: {
+          ...dashboard?.summary,
+          valid_kills: allBestiaryRows.reduce((total, row) => total + cappedKills(row), 0),
+          required_kills: allBestiaryRows.reduce((total, row) => total + Math.max(row.kills_required, 0), 0),
+        },
+        total_items: allBestiaryRows.length,
+        items: allBestiaryRows,
+      },
+      bosstiary: {
+        summary: bossDashboard?.summary ?? null,
+        total_items: allBosstiaryRows.length,
+        items: allBosstiaryRows,
+      },
+    };
+
+    setExportData({
+      text: JSON.stringify(payload, null, 2),
+      fileName: exportFileName(selectedCharacter.name, exportedAt),
+    });
+  }
+
+  return (
+    <main className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <ShieldCheck size={28} />
+          <div>
+            <h1>Bestiary</h1>
+            <p>Tibia Tracker</p>
+          </div>
+        </div>
+
+        <section className="panel">
+          <label className="field-label" htmlFor="character">
+            Personagem
+          </label>
+          <div className="select-wrap">
+            <select
+              id="character"
+              value={selectedCharacterId ?? ""}
+              onChange={(event) => setSelectedCharacterId(Number(event.target.value) || null)}
+            >
+              <option value="">Selecione</option>
+              {characters.map((character) => (
+                <option key={character.id} value={character.id}>
+                  {character.name}
+                </option>
+              ))}
+            </select>
+            <ChevronDown size={16} />
+          </div>
+          {selectedCharacter && (
+            <p className="muted">
+              {selectedCharacter.world || "Mundo não informado"} · Level {selectedCharacter.level || "-"} ·{" "}
+              {selectedCharacter.vocation || "Vocação não informada"}
+            </p>
+          )}
+          <button type="button" onClick={() => setCharacterManagerOpen(true)}>
+            <Users size={16} /> Gerenciar personagens
+          </button>
+        </section>
+        {characterManagerOpen && (
+          <CharacterManager characters={characters} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
+        )}
+
+
+        <section className="panel action-panel">
+          <button type="button" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId}>
+            <Users size={16} /> Comparar Bazar (beta)
+          </button>
+          <button type="button" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId}>
+            <FileText size={16} />
+            Hunt Analyser
+          </button>
+          <button type="button" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId}>
+            <History size={16} />
+            Histórico
+          </button>
+          <button type="button" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId}>
+            <Archive size={16} />
+            Itens
+          </button>
+          <button type="button" onClick={() => setPawFurOpen(true)} disabled={!selectedCharacterId}>
+            <PawPrint size={16} />
+            Paw and Fur
+          </button>
+          <button type="button" onClick={() => setStaminaOpen(true)}>
+            <Clock size={16} />
+            Stamina
+          </button>
+          <button type="button" onClick={openExportDialog} disabled={!selectedCharacter}>
+            <Download size={16} />
+            Exportar JSON
+          </button>
+          <button type="button" onClick={syncCatalog} disabled={syncing}>
+            <Database size={16} />
+            {syncing ? "Sincronizando" : "Sincronizar"}
+          </button>
+          <button type="button" disabled title="Planejado para uma etapa futura">
+            <Upload size={16} />
+            Screenshot
+          </button>
+        </section>
+      </aside>
+
+      <section className="workspace">
+        <header className="topbar">
+          <div>
+            <p className="eyebrow">Controle individual</p>
+            <h2>{selectedCharacter ? selectedCharacter.name : "Selecione um personagem"}</h2>
+          </div>
+          <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
+            <RefreshCw size={18} className={loading ? "spin" : ""} />
+          </button>
+        </header>
+
+        <nav className="subnav tracker-nav" aria-label="Trackers">
+          <button type="button" className={trackerMode === "bestiary" ? "active" : ""} onClick={() => setTrackerMode("bestiary")}>
+            <ShieldCheck size={16} />
+            Bestiary
+          </button>
+          <button type="button" className={trackerMode === "bosstiary" ? "active" : ""} onClick={() => setTrackerMode("bosstiary")}>
+            <Trophy size={16} />
+            Bosstiary
+          </button>
+        </nav>
+
+        {trackerMode === "bosstiary" ? (
+          <>
+            <BosstiaryStats dashboard={bossDashboard} />
+            <section className="toolbar" aria-label="Filtros do Bosstiary">
+              <div className="search-box">
+                <Search size={17} />
+                <input value={bossQuery} onChange={(event) => setBossQuery(event.target.value)} placeholder="Buscar boss" />
+              </div>
+              <select value={bossStatus} onChange={(event) => setBossStatus(event.target.value)}>
+                <option value="all">Todos</option>
+                <option value="progress">Em andamento</option>
+                <option value="completed">Completos</option>
+                <option value="not_started">Não iniciados</option>
+              </select>
+              <select value={bossCategoryFilter} onChange={(event) => setBossCategoryFilter(event.target.value)}>
+                <option value="all">Todas as categorias</option>
+                {bossCategories.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+              <select
+                value={`${bossSortState.key}:${bossSortState.direction}`}
+                onChange={(event) => setBossSortState(parseSortValue(event.target.value))}
+              >
+                <option value="remaining:asc">Mais próximos</option>
+                <option value="progress:desc">Maior progresso</option>
+                <option value="charm:desc">Mais Boss Points</option>
+                <option value="efficiency:asc">Melhor eficiência</option>
+                <option value="name:asc">Nome A-Z</option>
+                <option value="name:desc">Nome Z-A</option>
+                <option value="kills:desc">Mais kills registradas</option>
+              </select>
+              <button type="button" onClick={syncBossCatalog} disabled={syncingBosses}>
+                <Database size={16} />
+                {syncingBosses ? "Sincronizando" : "Sincronizar bosses"}
+              </button>
+            </section>
+            <BossTable
+              rows={bossPageRows}
+              totalRows={bosstiaryRows.length}
+              currentPage={bossCurrentPage}
+              totalPages={bossTotalPages}
+              pageSize={bossPageSize}
+              sortState={bossSortState}
+              onPageChange={setBossPage}
+              onPageSizeChange={setBossPageSize}
+              onSortChange={setBossSortState}
+              onManualUpdate={setBossManualTarget}
+            />
+          </>
+        ) : (
+          <>
+            <Stats dashboard={dashboard} dailyKills={dailyKills} dailyKillsError={dailyKillsError} onDailyClick={() => setDailyKillsOpen(true)} />
+
+            <nav className="subnav" aria-label="Bestiary views">
+              <button type="button" className={viewMode === "catalog" ? "active" : ""} onClick={() => setViewMode("catalog")}>
+                <Search size={16} />
+                Catálogo
+              </button>
+              <button type="button" className={viewMode === "classes" ? "active" : ""} onClick={() => setViewMode("classes")}>
+                <BarChart3 size={16} />
+                Progresso por classe
+              </button>
+            </nav>
+
+            {viewMode === "classes" ? (
+              <ClassProgressView
+                overall={overallProgress}
+                rows={classProgressRows}
+                onSelectClass={(name) => {
+                  setClassFilter(name);
+                  setViewMode("catalog");
+                }}
+              />
+            ) : (
+              <>
+                <section className="toolbar" aria-label="Filtros do catálogo">
+                  <div className="search-box">
+                    <Search size={17} />
+                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criatura" />
+                  </div>
+                  <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                    <option value="all">Todos</option>
+                    <option value="progress">Em andamento</option>
+                    <option value="completed">Completos</option>
+                    <option value="not_started">Não iniciados</option>
+                  </select>
+                  <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
+                    <option value="all">Todas as classes</option>
+                    {classes.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                  <select value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value)}>
+                    <option value="all">Todas as dificuldades</option>
+                    {difficulties.map((item) => (
+                      <option key={item}>{item}</option>
+                    ))}
+                  </select>
+                  <label className="checkbox-filter">
+                    <input type="checkbox" checked={echoOnly} onChange={(event) => setEchoOnly(event.target.checked)} />
+                    <span>Echo Warden</span>
+                  </label>
+                  <button type="button" className="priority-trigger" onClick={() => setPriorityOpen(true)}>
+                    <Swords size={16} />
+                    Próximos
+                  </button>
+                  <select value={`${sortState.key}:${sortState.direction}`} onChange={(event) => setSortState(parseSortValue(event.target.value))}>
+                    <option value="remaining:asc">Mais próximos</option>
+                    <option value="progress:desc">Maior progresso</option>
+                    <option value="charm:desc">Mais Charm Points</option>
+                    <option value="efficiency:asc">Melhor eficiência</option>
+                    <option value="name:asc">Nome A-Z</option>
+                    <option value="name:desc">Nome Z-A</option>
+                    <option value="kills:desc">Mais kills registradas</option>
+                  </select>
+                </section>
+
+                <CreatureTable
+                  rows={pageRows}
+                  totalRows={catalogRows.length}
+                  currentPage={currentPage}
+                  totalPages={totalPages}
+                  pageSize={pageSize}
+                  sortState={sortState}
+                  onPageChange={setPage}
+                  onPageSizeChange={setPageSize}
+                  onSortChange={setSortState}
+                  onManualUpdate={setManualTarget}
+                  onPlan={setPlannerTarget}
+                />
+              </>
+            )}
+          </>
+        )}
+      </section>
+
+      {manualTarget && selectedCharacterId && (
+        <ManualDialog
+          characterId={selectedCharacterId}
+          item={manualTarget}
+          onClose={() => setManualTarget(null)}
+          onSaved={async () => {
+            setManualTarget(null);
+            await afterProgressChange();
+            setToast({ tone: "ok", message: "Kills atualizadas" });
+          }}
+        />
+      )}
+
+      {bossManualTarget && selectedCharacterId && (
+        <BossManualDialog
+          characterId={selectedCharacterId}
+          item={bossManualTarget}
+          onClose={() => setBossManualTarget(null)}
+          onSaved={async () => {
+            setBossManualTarget(null);
+            await afterProgressChange();
+            setToast({ tone: "ok", message: "Boss atualizado" });
+          }}
+        />
+      )}
+
+      {plannerTarget && selectedCharacterId && (
+        <HuntPlannerDialog
+          characterId={selectedCharacterId}
+          item={plannerTarget}
+          onClose={() => setPlannerTarget(null)}
+        />
+      )}
+
+      {huntOpen && selectedCharacterId && (
+        <HuntDialog
+          characterId={selectedCharacterId}
+          onClose={() => setHuntOpen(false)}
+          onImported={async () => {
+            setHuntOpen(false);
+            await afterProgressChange();
+            setToast({ tone: "ok", message: "Hunt importada" });
+          }}
+        />
+      )}
+      {dailyKillsOpen && selectedCharacterId && <DailyKillsDialog characterId={selectedCharacterId} onClose={() => setDailyKillsOpen(false)} />}
+      {bazaarOpen && selectedCharacterId && <BazaarDialog characterId={selectedCharacterId} onClose={() => setBazaarOpen(false)} />}
+
+      {historyOpen && selectedCharacterId && (
+        <HuntHistoryDialog
+          characterId={selectedCharacterId}
+          onClose={() => setHistoryOpen(false)}
+          onChanged={async () => {
+            await afterProgressChange();
+          }}
+        />
+      )}
+
+      {lootTrackerOpen && selectedCharacterId && (
+        <LootTrackerDialog characterId={selectedCharacterId} onClose={() => setLootTrackerOpen(false)} />
+      )}
+
+      {pawFurOpen && selectedCharacterId && (
+        <PawFurDialog characterId={selectedCharacterId} creatures={creatures} onClose={() => setPawFurOpen(false)} />
+      )}
+
+      {priorityOpen && <PriorityModal dashboard={dashboard} onClose={() => setPriorityOpen(false)} />}
+
+      {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
+
+      {exportData && (
+        <ExportDialog text={exportData.text} fileName={exportData.fileName} onClose={() => setExportData(null)} />
+      )}
+
+      {toast && (
+        <button type="button" className={`toast ${toast.tone}`} onClick={() => setToast(null)}>
+          {toast.tone === "error" ? <AlertCircle size={18} /> : <Check size={18} />}
+          {toast.message}
+        </button>
+      )}
+    </main>
+  );
+}
+
+function CharacterManager({ characters, onChange, onClose }: {
+  characters: Character[];
+  onChange: (character: Character | null, deletedId?: number) => void;
+  onClose: () => void;
+}) {
+  const [editing, setEditing] = useState<Character | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [deleting, setDeleting] = useState<Character | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const form = new FormData(event.currentTarget);
+    const name = String(form.get("name") ?? "").trim();
+    if (!name) { setError("Informe o nome do personagem."); return; }
+    setBusy(true);
+    setError("");
+    try {
+      const updated = await api<Character>(editing ? `/characters/${editing.id}` : "/characters", {
+        method: editing ? "PATCH" : "POST",
+        body: JSON.stringify({
+          name, world: String(form.get("world") ?? "").trim() || null,
+          level: Number(form.get("level")), vocation: form.get("vocation") || null,
+        }),
+      });
+      onChange(updated);
+      setEditing(null);
+      setCreating(false);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao salvar personagem");
+    } finally { setBusy(false); }
+  }
+
+  async function remove() {
+    if (!deleting || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/characters/${deleting.id}`, { method: "DELETE" });
+      onChange(null, deleting.id);
+      setDeleting(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao excluir personagem");
+    } finally { setBusy(false); }
+  }
+
+  const vocations = ["Knight", "Elite Knight", "Paladin", "Royal Paladin", "Sorcerer", "Master Sorcerer", "Druid", "Elder Druid", "Monk", "Exalted Monk"];
+  return <Dialog title="Gerenciar personagens" onClose={() => { if (!busy) onClose(); }}>
+    <div className="dialog-stack wide">
+      {error && <p role="alert" className="form-error">{error}</p>}
+      {deleting ? <>
+        <p>Excluir <strong>{deleting.name} (#{deleting.id})</strong>? O progresso e as hunts deste cadastro serão removidos permanentemente.</p>
+        <div className="dialog-actions">
+          <button type="button" disabled={busy} onClick={() => { setDeleting(null); setError(""); }}>Cancelar</button>
+          <button type="button" className="danger-button" disabled={busy} onClick={() => void remove()}>Excluir personagem</button>
+        </div>
+      </> : creating || editing ? <form className="dialog-stack" onSubmit={save}>
+        <h4>{editing ? `Editar personagem #${editing.id}` : "Novo personagem"}</h4>
+        <label>Nome<input name="name" required defaultValue={editing?.name ?? ""} /></label>
+        <label>Mundo<input name="world" defaultValue={editing?.world ?? ""} /></label>
+        <label>Nível<input name="level" type="number" min="0" step="1" defaultValue={editing?.level || ""} /></label>
+        <label>Vocação<select name="vocation" defaultValue={editing?.vocation ?? ""}>
+          <option value="">Não informada</option>
+          {editing?.vocation && !vocations.includes(editing.vocation) && <option>{editing.vocation}</option>}
+          {vocations.map(vocation => <option key={vocation}>{vocation}</option>)}
+        </select></label>
+        <div className="dialog-actions">
+          <button type="button" disabled={busy} onClick={() => { setEditing(null); setCreating(false); setError(""); }}>Cancelar</button>
+          <button type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
+        </div>
+      </form> : <>
+        <div className="dialog-actions">
+          <button type="button" onClick={() => { setCreating(true); setError(""); }}><UserPlus size={16} /> Novo personagem</button>
+        </div>
+        {characters.length === 0 ? <p>Nenhum personagem cadastrado.</p> : <div className="preview-list">
+          {characters.map(character => <div className="preview-row" key={character.id}>
+            <div><strong>{character.name}</strong><br /><span>#{character.id} · {character.world || "Sem mundo"} · Nível {character.level || "-"}</span></div>
+            <div className="dialog-actions">
+              <button type="button" className="small-button" onClick={() => { setEditing(character); setError(""); }}>Editar</button>
+              <button type="button" className="danger-button" onClick={() => { setDeleting(character); setError(""); }}>Excluir</button>
+            </div>
+          </div>)}
+        </div>}
+      </>}
+    </div>
+  </Dialog>;
+}
+
+function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashboard: Dashboard | null; dailyKills: number | null; dailyKillsError: boolean; onDailyClick: () => void }) {
+  const summary = dashboard?.summary;
+  const items = [
+    ["Charm base", summary?.base_charm_points_earned ?? summary?.charm_points_earned ?? 0],
+    ["Charm c/ Echo", summary?.charm_points_earned ?? 0],
+    ["Echo Wardens", summary?.echo_warden_completed ?? 0],
+    ["Completos", summary?.completed ?? 0],
+  ];
+
+  return (
+    <section className="stats-grid">
+      {items.map(([label, value]) => (
+        <div className="stat" key={label}>
+          <span>{label}</span>
+          <strong>{formatNumber(Number(value))}</strong>
+        </div>
+      ))}
+      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong></button>
+    </section>
+  );
+}
+
+function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
+  const [tab, setTab] = useState("goal");
+  const [data, setData] = useState<{ significant_kills: number; creatures: Array<{ creature_id: number; name: string; kills: number }> } | null>(null);
+  const [error, setError] = useState("");
+  const storageKey = `bestiary-daily-goal:${characterId}`;
+  const [goal, setGoal] = useState(() => localStorage.getItem(storageKey) ?? "");
+  const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    const now = new Date();
+    const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+    void api<NonNullable<typeof data>>(`/characters/${characterId}/hunt-analyser/daily-kills?day=${day}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`)
+      .then(result => { if (!cancelled) setData(result); })
+      .catch(err => { if (!cancelled) setError(err instanceof Error ? err.message : "Falha ao carregar"); });
+    return () => { cancelled = true; };
+  }, [characterId]);
+  const target = Number(goal);
+  const validGoal = Number.isSafeInteger(target) && target > 0;
+  const total = data?.significant_kills ?? 0;
+  const goalRatio = validGoal && data ? Math.min(total / target, 1) : null;
+  const goalTone = goalRatio === null ? "" : goalRatio >= 1 ? "goal-complete" : goalRatio >= 0.5 ? "goal-midway" : "goal-start";
+  return <Dialog title="Kills válidas de hoje" onClose={onClose} className={`daily-goal-dialog ${goalTone}`}><div className="dialog-stack wide">
+    <div className="dialog-actions" role="tablist" aria-label="Kills diárias">
+      <button type="button" role="tab" aria-selected={tab === "goal"} onClick={() => setTab("goal")}><Trophy size={16} /> Meta diária</button>
+      <button type="button" role="tab" aria-selected={tab === "creatures"} onClick={() => setTab("creatures")}><Swords size={16} /> Por criatura</button>
+    </div>
+    {error && <p className="form-error">{error}</p>}
+    {!data && !error && <p>Carregando…</p>}
+    {tab === "goal" && <div role="tabpanel" className="dialog-stack">
+      <label className="field-label" htmlFor="daily-kill-goal">Meta de kills válidas por dia</label>
+      <input id="daily-kill-goal" type="number" min="1" step="1" value={goal} onChange={event => { setGoal(event.target.value); setSaved(false); }} />
+      <button type="button" disabled={!validGoal} onClick={() => {
+        try { localStorage.setItem(storageKey, String(target)); setSaved(true); } catch { setError("Não foi possível salvar a meta neste navegador"); }
+      }}><Check size={16} /> Salvar meta</button>
+      {saved && <p className="form-success">Meta salva para este personagem neste navegador.</p>}
+      {data && <><strong>{formatNumber(total)} kills válidas hoje{validGoal ? ` / ${formatNumber(target)}` : ""}</strong>
+        {validGoal && <><progress className="daily-goal-progress" value={Math.min(total, target)} max={target} aria-label="Progresso da meta diária" />
+          <span>{Math.min(100, Math.round(total / target * 100))}% · {total >= target ? "Meta atingida" : `Faltam ${formatNumber(target - total)} kills`}</span></>}
+      </>}
+    </div>}
+    {tab === "creatures" && data && <div role="tabpanel">
+      <strong>Total: {formatNumber(total)} kills válidas · {data.creatures.length} criaturas</strong>
+      {!data.creatures.length && <p>Nenhuma kill válida nas hunts importadas hoje.</p>}
+      <div className="preview-list">{data.creatures.map(row => <div className="preview-row" key={row.creature_id}><strong>{row.name}</strong><span>{formatNumber(row.kills)} kills válidas</span></div>)}</div>
+    </div>}
+  </div></Dialog>;
+}
+
+function BosstiaryStats({ dashboard }: { dashboard: BosstiaryDashboard | null }) {
+  const summary = dashboard?.summary;
+  const completion = completionPercent(summary?.completed ?? 0, summary?.total ?? 0);
+  const killPercent = killProgressPercent(summary?.kills_earned ?? 0, summary?.kills_total ?? 0);
+  const items = [
+    ["Boss Points", `${formatNumber(summary?.boss_points_earned ?? 0)} / ${formatNumber(summary?.boss_points_total ?? 0)}`],
+    ["Completos", summary?.completed ?? 0],
+    ["Em andamento", summary?.in_progress ?? 0],
+    ["Progresso", `${completion}%`],
+  ];
+
+  return (
+    <>
+      <section className="stats-grid">
+        {items.map(([label, value]) => (
+          <div className="stat" key={label}>
+            <span>{label}</span>
+            <strong>{typeof value === "number" ? formatNumber(value) : value}</strong>
+          </div>
+        ))}
+      </section>
+      <article className="overall-card compact-overall">
+        <div>
+          <p className="eyebrow">Todo o Bosstiary</p>
+          <h3>{completion}% completo</h3>
+          <span>
+            {formatNumber(summary?.completed ?? 0)} / {formatNumber(summary?.total ?? 0)} bosses completos
+          </span>
+        </div>
+        <div className="overall-bars">
+          <LabeledBar label="Bosses" value={completion} />
+          <LabeledBar label="Kills válidas" value={killPercent} />
+          <LabeledBar
+            label="Boss Points"
+            value={completionPercent(summary?.boss_points_earned ?? 0, summary?.boss_points_total ?? 0)}
+          />
+        </div>
+      </article>
+    </>
+  );
+}
+
+function PriorityModal({ dashboard, onClose }: { dashboard: Dashboard | null; onClose: () => void }) {
+  return (
+    <Dialog title="Próximos de completar" onClose={onClose}>
+      <PriorityList dashboard={dashboard} limit={10} showHeading={false} />
+    </Dialog>
+  );
+}
+
+function ExportDialog({ text, fileName, onClose }: { text: string; fileName: string; onClose: () => void }) {
+  const [status, setStatus] = useState("");
+
+  async function copyToClipboard() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setStatus("JSON copiado para a área de transferência.");
+    } catch {
+      setStatus("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.");
+    }
+  }
+
+  function downloadJson() {
+    const blob = new Blob([text], { type: "application/json;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = fileName;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setStatus(`Arquivo preparado: ${fileName}`);
+  }
+
+  return (
+    <Dialog title="Exportar Bestiary em JSON" onClose={onClose}>
+      <div className="dialog-stack">
+        <div className="target-summary">
+          <strong>{fileName}</strong>
+          <span>Exportação completa do personagem com timestamp, Bestiary e Bosstiary.</span>
+        </div>
+        <textarea className="export-textarea" readOnly value={text} aria-label="JSON exportado" />
+        <div className="dialog-actions">
+          <button type="button" onClick={copyToClipboard}>
+            <Copy size={16} />
+            Copiar texto
+          </button>
+          <button type="button" onClick={downloadJson}>
+            <Download size={16} />
+            Baixar .json
+          </button>
+        </div>
+        {status && <p className="muted compact-empty">{status}</p>}
+      </div>
+    </Dialog>
+  );
+}
+
+function StaminaDialog({ onClose }: { onClose: () => void }) {
+  const [currentHours, setCurrentHours] = useState(39);
+  const [currentMinutes, setCurrentMinutes] = useState(45);
+  const [targetHours, setTargetHours] = useState(42);
+  const [targetMinutes, setTargetMinutes] = useState(0);
+  const [initialDelayMinutes, setInitialDelayMinutes] = useState(10);
+
+  const calculation = useMemo(() => {
+    const current = clampNumber(currentHours, 0, 42) * 60 + clampNumber(currentMinutes, 0, 59);
+    const target = clampNumber(targetHours, 0, 42) * 60 + clampNumber(targetMinutes, 0, 59);
+    const regularLimit = 39 * 60;
+    const missing = Math.max(target - current, 0);
+    const initialDelay = Math.max(initialDelayMinutes, 0);
+    const regularMissing = Math.max(Math.min(target, regularLimit) - Math.min(current, regularLimit), 0);
+    const bonusMissing = Math.max(target - Math.max(current, regularLimit), 0);
+    const recoveryMinutes = regularMissing * 3 + bonusMissing * 6;
+    const offlineMinutes = missing > 0 ? recoveryMinutes + initialDelay : 0;
+    const readyAt = new Date(Date.now() + offlineMinutes * 60 * 1000);
+
+    return {
+      current,
+      target,
+      missing,
+      regularMissing,
+      bonusMissing,
+      recoveryMinutes,
+      offlineMinutes,
+      readyAt: new Intl.DateTimeFormat("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short",
+      }).format(readyAt),
+    };
+  }, [currentHours, currentMinutes, targetHours, targetMinutes, initialDelayMinutes]);
+
+  return (
+    <Dialog title="Calcular stamina" onClose={onClose}>
+      <div className="dialog-stack">
+        <p className="muted compact-empty">
+          Estimativa local considerando recuperação normal até 39:00 e recuperação mais lenta na faixa bônus entre
+          39:00 e 42:00. A recuperação começa após 10 minutos offline.
+        </p>
+
+        <div className="stamina-form-grid">
+          <fieldset className="stamina-fieldset">
+            <legend>Stamina atual</legend>
+            <label>
+              Horas
+              <input
+                type="number"
+                min="0"
+                max="42"
+                value={currentHours}
+                onChange={(event) => setCurrentHours(Number(event.target.value))}
+              />
+            </label>
+            <label>
+              Minutos
+              <input
+                type="number"
+                min="0"
+                max="59"
+                value={currentMinutes}
+                onChange={(event) => setCurrentMinutes(Number(event.target.value))}
+              />
+            </label>
+          </fieldset>
+
+          <fieldset className="stamina-fieldset">
+            <legend>Meta</legend>
+            <label>
+              Horas
+              <input
+                type="number"
+                min="0"
+                max="42"
+                value={targetHours}
+                onChange={(event) => setTargetHours(Number(event.target.value))}
+              />
+            </label>
+            <label>
+              Minutos
+              <input
+                type="number"
+                min="0"
+                max="59"
+                value={targetMinutes}
+                onChange={(event) => setTargetMinutes(Number(event.target.value))}
+              />
+            </label>
+          </fieldset>
+
+          <fieldset className="stamina-fieldset">
+            <legend>Regra de recuperação</legend>
+            <div className="stamina-rule">
+              <span>0:00 até 39:00</span>
+              <strong>3min offline = 1min stamina</strong>
+            </div>
+            <div className="stamina-rule">
+              <span>39:00 até 42:00</span>
+              <strong>6min offline = 1min stamina</strong>
+            </div>
+            <label>
+              Atraso inicial offline
+              <input
+                type="number"
+                min="0"
+                value={initialDelayMinutes}
+                onChange={(event) => setInitialDelayMinutes(Number(event.target.value))}
+              />
+            </label>
+          </fieldset>
+        </div>
+
+        <div className="stamina-results" aria-label="Resultado do cálculo de stamina">
+          <div>
+            <span>Stamina faltante</span>
+            <strong>{formatMinutesDuration(calculation.missing)}</strong>
+          </div>
+          <div>
+            <span>Tempo offline</span>
+            <strong>{formatMinutesDuration(calculation.offlineMinutes)}</strong>
+          </div>
+          <div>
+            <span>Previsão</span>
+            <strong>{calculation.offlineMinutes > 0 ? calculation.readyAt : "Meta atingida"}</strong>
+          </div>
+        </div>
+
+        {calculation.missing > 0 && (
+          <div className="stamina-breakdown">
+            <span>Até 39:00: {formatMinutesDuration(calculation.regularMissing)} de stamina</span>
+            <span>Faixa bônus: {formatMinutesDuration(calculation.bonusMissing)} de stamina</span>
+            <span>Recuperação efetiva: {formatMinutesDuration(calculation.recoveryMinutes)}</span>
+          </div>
+        )}
+
+        {calculation.current > calculation.target && (
+          <p className="form-error">A stamina atual está acima da meta informada. Ajuste a meta se necessário.</p>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function PriorityList({
+  dashboard,
+  limit = 10,
+  showHeading = true,
+}: {
+  dashboard: Dashboard | null;
+  limit?: number;
+  showHeading?: boolean;
+}) {
+  const rows = dashboard?.priority ?? [];
+  return (
+    <section className="priority modal-priority">
+      {showHeading && (
+        <div className="section-heading">
+          <Swords size={18} />
+          <h3>Próximos de completar</h3>
+        </div>
+      )}
+      {rows.length === 0 ? (
+        <p className="empty">Sem criaturas em andamento para priorizar.</p>
+      ) : (
+        <div className="priority-list">
+          {rows.slice(0, limit).map((item) => (
+            <article className="priority-item" key={item.creature_id}>
+              <div className="priority-top">
+                <CreatureAvatar item={item} size="sm" />
+                <div>
+                  <strong>{item.name}</strong>
+                  <span>
+                    {formatNumber(item.kills)} / {formatNumber(item.kills_required)}
+                  </span>
+                </div>
+              </div>
+              <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />
+              <small>
+                faltam {formatNumber(item.remaining_kills)} · +{item.charm_points} Charm · {item.kills_per_charm} kills/CP
+              </small>
+            </article>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function ClassProgressView({
+  overall,
+  rows,
+  onSelectClass,
+}: {
+  overall: Omit<ClassProgress, "name">;
+  rows: ClassProgress[];
+  onSelectClass: (name: string) => void;
+}) {
+  const overallCompletion = completionPercent(overall.completed, overall.total);
+  const stagePercent = completionPercent(overall.stageEarned, overall.stageTotal);
+  const charmPercent = completionPercent(overall.charmEarned, overall.charmTotal);
+  const killsPercent = killProgressPercent(overall.killsEarned, overall.killsTotal);
+
+  return (
+    <section className="class-progress-view">
+      <article className="overall-card">
+        <div>
+          <p className="eyebrow">Todo o Bestiary</p>
+          <h3>{overallCompletion}% completo</h3>
+          <span>
+            {formatNumber(overall.completed)} / {formatNumber(overall.total)} criaturas completas
+          </span>
+        </div>
+        <div className="overall-metrics">
+          <Metric label="Progresso médio" value={`${overall.averageProgress}%`} />
+          <Metric label="Kills válidas" value={`${formatNumber(overall.killsEarned)} / ${formatNumber(overall.killsTotal)}`} />
+          <Metric label="Estágios" value={`${formatNumber(overall.stageEarned)} / ${formatNumber(overall.stageTotal)}`} />
+          <Metric label="Charm Points" value={`${formatNumber(overall.charmEarned)} / ${formatNumber(overall.charmTotal)}`} />
+        </div>
+        <div className="overall-bars">
+          <LabeledBar label="Criaturas" value={overallCompletion} />
+          <LabeledBar label="Kills válidas" value={killsPercent} />
+          <LabeledBar label="Estágios" value={stagePercent} />
+          <LabeledBar label="Charm" value={charmPercent} />
+        </div>
+      </article>
+
+      <section className="class-grid">
+        {rows.map((row) => (
+          <button type="button" className="class-card" key={row.name} onClick={() => onSelectClass(row.name)}>
+            <div className="class-card-top">
+              <div className={`class-symbol ${classTone(row.name)}`}>
+                <ClassIcon value={row.name} size={22} />
+              </div>
+              <div>
+                <strong>{row.name}</strong>
+                <span>
+                  {formatNumber(row.completed)} / {formatNumber(row.total)} completas
+                </span>
+              </div>
+            </div>
+            <LabeledBar label="Progresso médio" value={row.averageProgress} />
+            <LabeledBar label="Kills válidas" value={killProgressPercent(row.killsEarned, row.killsTotal)} />
+            <div className="class-card-stats">
+              <span>{row.inProgress} em andamento</span>
+              <span>{row.notStarted} não iniciadas</span>
+              <span>
+                {formatNumber(row.killsEarned)} / {formatNumber(row.killsTotal)} kills
+              </span>
+              <span>{formatNumber(row.charmEarned)} CP</span>
+              <span>
+                {formatNumber(row.stageEarned)} / {formatNumber(row.stageTotal)} estágios
+              </span>
+            </div>
+          </button>
+        ))}
+      </section>
+    </section>
+  );
+}
+
+function Metric({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="metric">
+      <span>{label}</span>
+      <strong>{value}</strong>
+    </div>
+  );
+}
+
+function LabeledBar({ label, value }: { label: string; value: number }) {
+  return (
+    <div className="labeled-bar">
+      <div>
+        <span>{label}</span>
+        <strong>{Math.min(Math.max(value, 0), 100).toFixed(value % 1 === 0 ? 0 : 1)}%</strong>
+      </div>
+      <ProgressBar value={value} />
+    </div>
+  );
+}
+
+function CreatureTable({
+  rows,
+  totalRows,
+  currentPage,
+  totalPages,
+  pageSize,
+  sortState,
+  onPageChange,
+  onPageSizeChange,
+  onSortChange,
+  onManualUpdate,
+  onPlan,
+}: {
+  rows: BestiaryItem[];
+  totalRows: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  sortState: SortState;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  onSortChange: (sort: SortState) => void;
+  onManualUpdate: (item: BestiaryItem) => void;
+  onPlan: (item: BestiaryItem) => void;
+}) {
+  function toggleSort(key: SortKey) {
+    onSortChange({
+      key,
+      direction: sortState.key === key && sortState.direction === "asc" ? "desc" : "asc",
+    });
+  }
+
+  return (
+    <section className="table-wrap">
+      <div className="table-meta">
+        <span>{formatNumber(totalRows)} criaturas encontradas</span>
+        <div className="pager-controls">
+          <label>
+            Exibir
+            <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </label>
+          <button type="button" className="small-button" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}>
+            Anterior
+          </button>
+          <span>
+            {currentPage} / {totalPages}
+          </span>
+          <button
+            type="button"
+            className="small-button"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+          >
+            Próxima
+          </button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <SortableTh label="Criatura" sortKey="name" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Status" sortKey="status" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Progresso" sortKey="progress" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Restante" sortKey="remaining" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Charm" sortKey="charm" sortState={sortState} onSort={toggleSort} />
+            <th>Echo</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((item) => (
+            <tr key={item.creature_id}>
+              <td>
+                <div className="creature-name">
+                  <CreatureAvatar item={item} />
+                  <div>
+                    <button type="button" className="creature-link" onClick={() => onPlan(item)}>
+                      {item.name}
+                    </button>
+                    <span>
+                      <ClassBadge value={item.bestiary_class} /> <DifficultyBadge value={item.difficulty} />
+                    </span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span className={`status-pill ${item.completed ? "complete" : item.kills > 0 ? "progress" : ""}`}>
+                  {item.completed ? "Completo" : item.kills > 0 ? "Em andamento" : "Não iniciado"}
+                </span>
+              </td>
+              <td>
+                <div className="progress-cell">
+                  <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />
+                  <span>
+                    {formatNumber(item.kills)} / {formatNumber(item.kills_required)}
+                  </span>
+                  <StageSummary item={item} />
+                </div>
+              </td>
+              <td>{formatNumber(item.remaining_kills)}</td>
+              <td>
+                <div className="charm-cell">
+                  <strong>{item.charm_points}</strong>
+                  {item.echo_warden_completed && <span>+{item.echo_warden_charm_points ?? 5}</span>}
+                </div>
+              </td>
+              <td>
+                <span className={`echo-pill ${item.echo_warden_completed ? "done" : ""}`}>
+                  {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? 5} CP` : "Pendente"}
+                </span>
+              </td>
+              <td>
+                <div className="row-actions">
+                  <button type="button" className="small-button" onClick={() => onPlan(item)}>
+                    Planejar
+                  </button>
+                  <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
+                    Atualizar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
+function BossTable({
+  rows,
+  totalRows,
+  currentPage,
+  totalPages,
+  pageSize,
+  sortState,
+  onPageChange,
+  onPageSizeChange,
+  onSortChange,
+  onManualUpdate,
+}: {
+  rows: BosstiaryItem[];
+  totalRows: number;
+  currentPage: number;
+  totalPages: number;
+  pageSize: number;
+  sortState: SortState;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (pageSize: number) => void;
+  onSortChange: (sort: SortState) => void;
+  onManualUpdate: (item: BosstiaryItem) => void;
+}) {
+  function toggleSort(key: SortKey) {
+    onSortChange({
+      key,
+      direction: sortState.key === key && sortState.direction === "asc" ? "desc" : "asc",
+    });
+  }
+
+  return (
+    <section className="table-wrap">
+      <div className="table-meta">
+        <span>{formatNumber(totalRows)} bosses encontrados</span>
+        <div className="pager-controls">
+          <label>
+            Exibir
+            <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+              <option value={10}>10</option>
+              <option value={25}>25</option>
+              <option value={50}>50</option>
+              <option value={100}>100</option>
+            </select>
+          </label>
+          <button type="button" className="small-button" disabled={currentPage <= 1} onClick={() => onPageChange(currentPage - 1)}>
+            Anterior
+          </button>
+          <span>
+            {currentPage} / {totalPages}
+          </span>
+          <button
+            type="button"
+            className="small-button"
+            disabled={currentPage >= totalPages}
+            onClick={() => onPageChange(currentPage + 1)}
+          >
+            Próxima
+          </button>
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <SortableTh label="Boss" sortKey="name" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Status" sortKey="status" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Progresso" sortKey="progress" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Restante" sortKey="remaining" sortState={sortState} onSort={toggleSort} />
+            <SortableTh label="Boss Points" sortKey="charm" sortState={sortState} onSort={toggleSort} />
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((item) => (
+            <tr key={item.boss_id}>
+              <td>
+                <div className="creature-name">
+                  <BossAvatar item={item} />
+                  <div>
+                    <strong>{item.name}</strong>
+                    <span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <span className={`status-pill ${item.completed ? "complete" : item.kills > 0 ? "progress" : ""}`}>
+                  {item.completed ? "Completo" : item.kills > 0 ? "Em andamento" : "Não iniciado"}
+                </span>
+              </td>
+              <td>
+                <div className="progress-cell">
+                  <ProgressBar value={item.progress_percent} stages={bossStagesFor(item)} />
+                  <span>
+                    {formatNumber(item.kills)} / {formatNumber(item.kills_required)}
+                  </span>
+                  <span className="stage-summary">
+                    Estágio {item.current_stage}/3 · {item.stage_1_kills}/{item.stage_2_kills}/{item.stage_3_kills}
+                  </span>
+                </div>
+              </td>
+              <td>{formatNumber(item.remaining_kills)}</td>
+              <td>
+                <div className="charm-cell">
+                  <strong>{formatNumber(item.boss_points_earned)}</strong>
+                  <span>/{formatNumber(item.boss_points_total)}</span>
+                </div>
+              </td>
+              <td>
+                <div className="row-actions">
+                  <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
+                    Atualizar
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {totalRows === 0 && (
+        <p className="empty table-empty">Nenhum boss encontrado. Use sincronizar bosses para importar o catálogo inicial.</p>
+      )}
+    </section>
+  );
+}
+
+function SortableTh({
+  label,
+  sortKey,
+  sortState,
+  onSort,
+}: {
+  label: string;
+  sortKey: SortKey;
+  sortState: SortState;
+  onSort: (key: SortKey) => void;
+}) {
+  const active = sortState.key === sortKey;
+  return (
+    <th>
+      <button type="button" className={`sort-header ${active ? "active" : ""}`} onClick={() => onSort(sortKey)}>
+        {label}
+        {active ? sortState.direction === "asc" ? <ArrowUp size={14} /> : <ArrowDown size={14} /> : <ArrowUpDown size={14} />}
+      </button>
+    </th>
+  );
+}
+
+function CreatureAvatar({
+  item,
+  name,
+  size = "md",
+}: {
+  item?: Pick<Creature, "name" | "image_url" | "bestiary_class">;
+  name?: string;
+  size?: "sm" | "md";
+}) {
+  const className = item?.bestiary_class ?? "";
+  return (
+    <div className={`creature-avatar ${size} ${classTone(className)}`}>
+      {item?.image_url ? <img src={item.image_url} alt="" loading="lazy" /> : <ClassIcon value={className} size={size === "sm" ? 18 : 24} />}
+    </div>
+  );
+}
+
+function BossAvatar({ item, size = "md" }: { item: Pick<BosstiaryItem, "name" | "image_url" | "category">; size?: "sm" | "md" }) {
+  return (
+    <div className={`creature-avatar ${size} ${bossCategoryTone(item.category)}`}>
+      {item.image_url ? <img src={item.image_url} alt="" loading="lazy" /> : <Trophy size={size === "sm" ? 18 : 24} />}
+    </div>
+  );
+}
+
+function ClassIcon({ value, size }: { value?: string | null; size: number }) {
+  const key = (value ?? "").toLowerCase();
+  if (key === "dragon") return <Flame size={size} />;
+  if (key === "demon") return <Skull size={size} />;
+  if (key === "undead") return <Ghost size={size} />;
+  if (key === "aquatic") return <Fish size={size} />;
+  if (key === "amphibic") return <Droplets size={size} />;
+  if (key === "bird") return <Bird size={size} />;
+  if (key === "construct") return <ShieldCheck size={size} />;
+  if (key === "elemental") return <Sparkles size={size} />;
+  if (key === "extra dimensional") return <Sparkles size={size} />;
+  if (key === "fey") return <Sparkles size={size} />;
+  if (key === "giant") return <Mountain size={size} />;
+  if (key === "human") return <User size={size} />;
+  if (key === "humanoid") return <Users size={size} />;
+  if (key === "lycanthrope") return <PawPrint size={size} />;
+  if (key === "magical") return <Sparkles size={size} />;
+  if (key === "mammal") return <PawPrint size={size} />;
+  if (key === "plant") return <Leaf size={size} />;
+  if (key === "reptile") return <Waves size={size} />;
+  if (key === "slime") return <Droplets size={size} />;
+  if (key === "vermin") return <Bug size={size} />;
+  return <CircleHelp size={size} />;
+}
+
+function ClassBadge({ value }: { value?: string | null }) {
+  return <span className={`class-badge ${classTone(value ?? "")}`}>{value || "Sem classe"}</span>;
+}
+
+function DifficultyBadge({ value }: { value?: string | null }) {
+  return <span className={`difficulty-badge ${difficultyTone(value ?? "")}`}>{value || "Sem dificuldade"}</span>;
+}
+
+function classTone(value: string): string {
+  const key = value.toLowerCase();
+  if (["dragon", "demon", "undead"].includes(key)) return "tone-danger";
+  if (["aquatic", "amphibic", "slime"].includes(key)) return "tone-water";
+  if (["bird", "mammal", "reptile"].includes(key)) return "tone-nature";
+  if (["construct", "extra dimensional", "magical", "elemental"].includes(key)) return "tone-arcane";
+  if (["human", "humanoid", "giant"].includes(key)) return "tone-humanoid";
+  return "tone-neutral";
+}
+
+function bossCategoryTone(value: string): string {
+  const key = value.toLowerCase();
+  if (key === "nemesis") return "tone-danger";
+  if (key === "archfoe") return "tone-arcane";
+  if (key === "bane") return "tone-humanoid";
+  return "tone-neutral";
+}
+
+function difficultyTone(value: string): string {
+  const key = value.toLowerCase();
+  if (["harmless", "trivial"].includes(key)) return "diff-low";
+  if (["easy"].includes(key)) return "diff-easy";
+  if (["medium"].includes(key)) return "diff-medium";
+  if (["hard", "challenging"].includes(key)) return "diff-hard";
+  return "diff-neutral";
+}
+
+function stagesFor(item: Pick<BestiaryItem, "stage_1_kills" | "stage_2_kills" | "stage_3_kills" | "kills_required">): number[] {
+  return [item.stage_1_kills ?? 0, item.stage_2_kills ?? 0, item.stage_3_kills || item.kills_required].filter(
+    (value) => value > 0,
+  );
+}
+
+function StageSummary({ item }: { item: BestiaryItem }) {
+  const stages = stagesFor(item);
+  if (stages.length === 0) return null;
+
+  const currentStage = stages.filter((stage) => item.kills >= stage).length;
+  const nextStage = stages.find((stage) => item.kills < stage);
+
+  return (
+    <span className="stage-summary">
+      Estágio {currentStage}/{stages.length}
+      {nextStage ? ` · próximo em ${formatNumber(Math.max(nextStage - item.kills, 0))}` : " · completo"}
+    </span>
+  );
+}
+
+function ProgressBar({ value, stages = [] }: { value: number; stages?: number[] }) {
+  const finalStage = stages[stages.length - 1] || 0;
+  return (
+    <div className="progress-bar" aria-label={`${value}%`}>
+      <span style={{ width: `${Math.min(Math.max(value, 0), 100)}%` }} />
+      {finalStage > 0 &&
+        stages.slice(0, -1).map((stage) => (
+          <i
+            key={stage}
+            className="stage-marker"
+            style={{ left: `${Math.min(Math.max((stage / finalStage) * 100, 0), 100)}%` }}
+          />
+        ))}
+    </div>
+  );
+}
+
+function HuntPlannerDialog({
+  characterId,
+  item,
+  onClose,
+}: {
+  characterId: number;
+  item: BestiaryItem;
+  onClose: () => void;
+}) {
+  const [planner, setPlanner] = useState<HuntPlannerResponse | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(true);
+
+  useEffect(() => {
+    setBusy(true);
+    setError("");
+    void api<HuntPlannerResponse>(`/characters/${characterId}/hunt-planner/${item.creature_id}`)
+      .then(setPlanner)
+      .catch((err) => setError(err instanceof Error ? err.message : "Falha ao carregar sugestões"))
+      .finally(() => setBusy(false));
+  }, [characterId, item.creature_id]);
+
+  return (
+    <Dialog title={`Planejador beta: ${item.name}`} onClose={onClose}>
+      <div className="dialog-stack wide">
+        <p className="beta-note">
+          Sugestões experimentais baseadas em base curada. O histórico das suas hunts não é usado neste cálculo.
+        </p>
+        {busy && <p className="muted dark">Carregando sugestões...</p>}
+        {error && <p className="form-error">{error}</p>}
+        {!busy && planner && planner.suggestions.length === 0 && (
+          <p className="empty dark">Ainda não há huntspot cadastrado para esta criatura na base beta.</p>
+        )}
+        {planner && planner.suggestions.length > 0 && (
+          <div className="planner-list">
+            {planner.suggestions.map((spot) => (
+              <article className="planner-card" key={spot.slug}>
+                <div className="planner-card-head">
+                  <div>
+                    <p className="eyebrow">Sugestão beta</p>
+                    <h3>{spot.name}</h3>
+                  </div>
+                  <span className={`confidence-pill ${spot.confidence}`}>confiança {spot.confidence}</span>
+                </div>
+
+                <div className="planner-meta">
+                  <span>
+                    <MapPin size={14} />
+                    {spot.location}
+                  </span>
+                  <span>Level {spot.recommended_level}</span>
+                  <span>{spot.useful_creatures_count} criaturas úteis</span>
+                  <span>{formatNumber(spot.useful_charm_points)} CP potenciais</span>
+                </div>
+
+                <p className="planner-notes">{spot.access_notes}</p>
+
+                <div className="planner-creatures">
+                  {spot.creatures.map((creature) => (
+                    <div className={`planner-creature ${creature.useful ? "useful" : ""}`} key={creature.creature_id}>
+                      <CreatureAvatar item={creature} size="sm" />
+                      <div>
+                        <strong>
+                          {creature.name}
+                          {creature.is_target ? " · alvo" : ""}
+                        </strong>
+                        <span>
+                          {creature.completed
+                            ? "completo"
+                            : `faltam ${formatNumber(creature.remaining_kills)} de ${formatNumber(creature.kills_required)}`}
+                        </span>
+                      </div>
+                      <span className={`density-pill density-${creature.density}`}>{creature.density}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="planner-tags">
+                  {spot.tags.map((tag) => (
+                    <span key={tag}>{tag}</span>
+                  ))}
+                  <span>{spot.source}</span>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function ManualDialog({
+  characterId,
+  item,
+  onClose,
+  onSaved,
+}: {
+  characterId: number;
+  item: BestiaryItem;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [kills, setKills] = useState(String(item.kills));
+  const [echoWardenCompleted, setEchoWardenCompleted] = useState(Boolean(item.echo_warden_completed));
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/characters/${characterId}/bestiary/${item.creature_id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ kills: Number(kills), echo_warden_completed: echoWardenCompleted }),
+      });
+      await onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao salvar");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog title="Atualização manual" onClose={onClose}>
+      <div className="dialog-stack">
+        <div className="target-summary">
+          <strong>{item.name}</strong>
+          <span>
+            atual: {formatNumber(item.kills)} · meta: {formatNumber(item.kills_required)}
+          </span>
+        </div>
+        <label className="field-label" htmlFor="manual-kills">
+          Kills atuais
+        </label>
+        <input
+          id="manual-kills"
+          type="number"
+          min="0"
+          value={kills}
+          onChange={(event) => setKills(event.target.value)}
+        />
+        <label className="checkbox-row">
+          <input
+            type="checkbox"
+            checked={echoWardenCompleted}
+            onChange={(event) => setEchoWardenCompleted(event.target.checked)}
+          />
+          Echo Warden concluído (+{item.echo_warden_charm_points ?? 5} Charm Points)
+        </label>
+        {error && <p className="form-error">{error}</p>}
+        <button type="button" onClick={save} disabled={saving}>
+          {saving ? "Salvando" : "Salvar valor absoluto"}
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function BossManualDialog({
+  characterId,
+  item,
+  onClose,
+  onSaved,
+}: {
+  characterId: number;
+  item: BosstiaryItem;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const [kills, setKills] = useState(String(item.kills));
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  async function save() {
+    setSaving(true);
+    setError("");
+    try {
+      await api(`/characters/${characterId}/bosstiary/${item.boss_id}`, {
+        method: "PATCH",
+        body: JSON.stringify({ kills: Number(kills) }),
+      });
+      await onSaved();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao salvar");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Dialog title="Atualizar boss" onClose={onClose}>
+      <div className="dialog-stack">
+        <div className="target-summary">
+          <strong>{item.name}</strong>
+          <span>
+            {item.category} · atual: {formatNumber(item.kills)} · meta: {formatNumber(item.kills_required)}
+          </span>
+          <span>
+            estágios: {item.stage_1_kills}/{item.stage_2_kills}/{item.stage_3_kills} · pontos: {item.stage_1_points}/
+            {item.stage_2_points}/{item.stage_3_points}
+          </span>
+        </div>
+        <label className="field-label" htmlFor="boss-manual-kills">
+          Kills atuais
+        </label>
+        <input
+          id="boss-manual-kills"
+          type="number"
+          min="0"
+          value={kills}
+          onChange={(event) => setKills(event.target.value)}
+        />
+        {error && <p className="form-error">{error}</p>}
+        <button type="button" onClick={save} disabled={saving}>
+          {saving ? "Salvando" : "Salvar valor absoluto"}
+        </button>
+      </div>
+    </Dialog>
+  );
+}
+
+function PawFurDialog({
+  characterId,
+  creatures,
+  onClose,
+}: {
+  characterId: number;
+  creatures: Creature[];
+  onClose: () => void;
+}) {
+  const [overview, setOverview] = useState<PawFurOverview | null>(null);
+  const [editValues, setEditValues] = useState<Record<string, { kills: string; completed_runs: string; boss_killed: boolean; active: boolean }>>({});
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const creatureByName = useMemo(() => {
+    return new Map(creatures.map((creature) => [normalizeCreatureName(creature.name), creature]));
+  }, [creatures]);
+
+  function valuesFromOverview(payload: PawFurOverview) {
+    return Object.fromEntries(
+      payload.tasks.map((task) => [
+        task.slug,
+        {
+          kills: String(task.kills),
+          completed_runs: String(task.completed_runs),
+          boss_killed: task.boss_killed,
+          active: task.active,
+        },
+      ]),
+    );
+  }
+
+  async function loadOverview() {
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<PawFurOverview>(`/characters/${characterId}/paw-and-fur`);
+      setOverview(payload);
+      setEditValues(valuesFromOverview(payload));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao carregar Paw and Fur");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function saveTask(task: PawFurTask) {
+    const values = editValues[task.slug];
+    if (!values) return;
+    const kills = Number(values.kills);
+    const completedRuns = Number(values.completed_runs);
+    if (!Number.isInteger(kills) || kills < 0 || !Number.isInteger(completedRuns) || completedRuns < 0) {
+      setError("Informe apenas números inteiros positivos");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<PawFurOverview>(`/characters/${characterId}/paw-and-fur/tasks/${task.slug}`, {
+        method: "PATCH",
+        body: JSON.stringify({
+          kills,
+          completed_runs: completedRuns,
+          boss_killed: values.boss_killed,
+          active: values.active,
+        }),
+      });
+      setOverview(payload);
+      setEditValues(valuesFromOverview(payload));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao salvar task");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadOverview();
+  }, [characterId]);
+
+  return (
+    <Dialog title="Paw and Fur" onClose={onClose}>
+      <div className="dialog-stack wide">
+        {error && <p className="form-error">{error}</p>}
+        {busy && <p className="muted dark">Carregando...</p>}
+        {overview && (
+          <>
+            <div className="hunt-summary-grid detail-grid">
+              <span>{formatNumber(overview.summary.task_points)} Task Points</span>
+              <span>Rank {overview.summary.current_rank.name}</span>
+              <span>{overview.summary.eligible_tasks} tasks elegíveis</span>
+              <span>{overview.summary.active_tasks} ativas</span>
+              <span>{overview.summary.bosses_killed} bosses mortos</span>
+            </div>
+            <p className="beta-note">
+              Fonte: {overview.source.name}. {overview.summary.boss_points_note}
+            </p>
+            <div className="paw-task-list">
+              {[...overview.tasks].sort((a, b) => Number(b.active) - Number(a.active)).map((task) => {
+                const values = editValues[task.slug] ?? {
+                  kills: String(task.kills),
+                  completed_runs: String(task.completed_runs),
+                  boss_killed: task.boss_killed,
+                  active: task.active,
+                };
+                const changed =
+                  values.kills !== String(task.kills) ||
+                  values.completed_runs !== String(task.completed_runs) ||
+                  values.boss_killed !== task.boss_killed ||
+                  values.active !== task.active;
+
+                return (
+                  <article className={`paw-task-card ${task.eligible ? "eligible" : ""} ${task.active ? "active" : ""}`} key={task.slug}>
+                    <div>
+                      <strong>{task.name}</strong>
+                      <span>
+                        Level {task.level_range} · {formatNumber(task.amount)} kills · {task.task_points} points
+                      </span>
+                      <div className="paw-creature-sprites">
+                        {task.creatures.map((creatureName) => {
+                          const creature = creatureByName.get(normalizeCreatureName(creatureName));
+                          return (
+                            <span className="paw-creature-chip" key={creatureName}>
+                              <CreatureAvatar item={creature} name={creatureName} size="sm" />
+                              {creatureName}
+                            </span>
+                          );
+                        })}
+                      </div>
+                      {task.boss && (
+                        <span>
+                          Boss: {task.boss}
+                          {task.location ? ` · ${task.location}` : ""}
+                        </span>
+                      )}
+                    </div>
+                    <div className="progress-cell">
+                      <div className="progress-bar">
+                        <span style={{ width: `${Math.min(task.progress_percent, 100)}%` }} />
+                      </div>
+                      <span className="stage-summary">
+                        {formatNumber(task.kills)} / {formatNumber(task.amount)} · faltam {formatNumber(task.remaining_kills)}
+                      </span>
+                    </div>
+                    <div className="paw-task-controls">
+                      <label className="checkbox-row compact-checkbox">
+                        <input
+                          type="checkbox"
+                          checked={values.active}
+                          onChange={(event) =>
+                            setEditValues((current) => ({
+                              ...current,
+                              [task.slug]: { ...values, active: event.target.checked },
+                            }))
+                          }
+                        />
+                        Ativa
+                      </label>
+                      <label className="hunt-kill-input">
+                        <span>Kills</span>
+                        <input
+                          type="number"
+                          min="0"
+                          step="1"
+                          value={values.kills}
+                          onChange={(event) =>
+                            setEditValues((current) => ({
+                              ...current,
+                              [task.slug]: { ...values, kills: event.target.value },
+                            }))
+                          }
+                        />
+                      </label>
+                      <label className="hunt-kill-input">
+                        <span>Completas</span>
+                        <input
+                          type="number"
+                          min="0"
+                          max={task.repeat_limit ?? undefined}
+                          step="1"
+                          value={values.completed_runs}
+                          onChange={(event) =>
+                            setEditValues((current) => ({
+                              ...current,
+                              [task.slug]: { ...values, completed_runs: event.target.value },
+                            }))
+                          }
+                        />
+                      </label>
+                      {task.boss && (
+                        <label className="checkbox-row compact-checkbox">
+                          <input
+                            type="checkbox"
+                            checked={values.boss_killed}
+                            onChange={(event) =>
+                              setEditValues((current) => ({
+                                ...current,
+                                [task.slug]: { ...values, boss_killed: event.target.checked },
+                              }))
+                            }
+                          />
+                          Boss
+                        </label>
+                      )}
+                      <button type="button" className="small-button" disabled={busy || !changed} onClick={() => void saveTask(task)}>
+                        Salvar
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+type BazaarComparison = {
+  name: string; url: string; notice: string; unmapped: number; mine: number; theirs: number;
+  rows: Array<{ name: string; class: string; mine: number; theirs: number; required: number; difference: number;
+    image_url?: string; my_echo: boolean; their_echo: boolean | null; their_mastery: boolean | null }>;
+};
+
+function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
+  const [url, setUrl] = useState("");
+  const [html, setHtml] = useState("");
+  const [data, setData] = useState<BazaarComparison | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState("all");
+  async function compare() {
+    setBusy(true); setError(""); setData(null);
+    try {
+      setData(await api<BazaarComparison>(`/characters/${characterId}/bazaar/compare`, {
+        method: "POST", body: JSON.stringify({ url, html }),
+      }));
+    } catch (err) { setError(err instanceof Error ? err.message : "Falha ao comparar"); }
+    finally { setBusy(false); }
+  }
+  const rows = data?.rows.filter(row => filter === "all" || (filter === "behind" && row.difference < 0)
+    || (filter === "ahead" && row.difference > 0) || (filter === "equal" && row.difference === 0)) ?? [];
+  return <Dialog title="Comparar Bazar (beta)" onClose={onClose}>
+    <div className="dialog-stack wide">
+      <label className="field-label">Link do leilão</label>
+      <input type="url" value={url} onChange={event => { setUrl(event.target.value); setData(null); setHtml(""); }} placeholder="https://www.tibia.com/charactertrade/?..." />
+      <label className="file-picker"><FolderOpen size={16} /> Importar HTML do leilão
+        <input type="file" accept=".html,.htm,text/html" onChange={async event => {
+          const file = event.target.files?.[0];
+          if (file) { setHtml(await file.text()); setData(null); }
+        }} />
+      </label>
+      {html && <p>HTML carregado</p>}
+      <button type="button" disabled={busy || !url.trim()} onClick={() => void compare()}>{busy ? "Comparando…" : "Comparar"}</button>
+      {error && <p className="form-error">{error}</p>}
+      {data && <>
+        <h3>{data.name}</h3>
+        <div className="bazaar-overview">
+          <div className="bazaar-stat ahead"><ArrowUp size={18} /><strong>{data.rows.filter(r => r.difference > 0).length}</strong><span>À frente</span></div>
+          <div className="bazaar-stat behind"><ArrowDown size={18} /><strong>{data.rows.filter(r => r.difference < 0).length}</strong><span>Atrás</span></div>
+          <div className="bazaar-stat equal"><Check size={18} /><strong>{data.rows.filter(r => r.difference === 0).length}</strong><span>Empatadas</span></div>
+        </div>
+        <div className="bazaar-distribution" aria-label="Distribuição das diferenças">
+          {(["ahead", "behind", "equal"] as const).map(kind => <div key={kind} className={kind} style={{ width: `${data.rows.length ? 100 * data.rows.filter(r => kind === "ahead" ? r.difference > 0 : kind === "behind" ? r.difference < 0 : r.difference === 0).length / data.rows.length : 0}%` }} />)}
+        </div>
+        <table className="bazaar-totals"><thead><tr><th>Indicador</th><th>Meu personagem</th><th>{data.name}</th></tr></thead><tbody>
+          <tr><td>Completos</td><td>{data.rows.filter(r => r.mine >= r.required).length}</td><td>{data.rows.filter(r => r.theirs >= r.required).length}</td></tr>
+          <tr><td>Echo Wardens</td><td>{data.rows.filter(r => r.my_echo).length}</td><td>{data.rows.some(r => r.their_echo !== null) ? data.rows.filter(r => r.their_echo).length : "Não informado"}</td></tr>
+          <tr><td>Mastery</td><td>Não registrado</td><td>{data.rows.some(r => r.their_mastery !== null) ? data.rows.filter(r => r.their_mastery).length : "Não informado"}</td></tr>
+        </tbody></table>
+        <div className="hunt-summary-grid"><span>Suas kills válidas: {formatNumber(data.mine)}</span><span>Bazar: {formatNumber(data.theirs)}</span></div>
+        <p>{data.notice}</p>
+        {data.unmapped > 0 && <p>{data.unmapped} criaturas sem correspondência no catálogo.</p>}
+        <select value={filter} onChange={event => setFilter(event.target.value)}>
+          <option value="all">Todas</option><option value="behind">Estou atrás</option><option value="ahead">Estou à frente</option><option value="equal">Mesmo progresso</option>
+        </select>
+        <div style={{ overflowX: "auto", maxHeight: 420 }}><table>
+          <thead><tr><th>Criatura</th><th>Meu personagem</th><th>Bazar</th><th>Diferença</th><th>Echo: meu / Bazar</th><th>Mastery Bazar</th></tr></thead>
+          <tbody>{rows.map(row => <tr key={row.name} className={`bazaar-row ${row.difference > 0 ? "ahead" : row.difference < 0 ? "behind" : "equal"}`}>
+            <td><strong>{row.name}</strong><br /><small>{row.class}</small></td>
+            <td>{formatNumber(row.mine)} / {formatNumber(row.required)}<progress max={row.required || 1} value={row.mine} /></td>
+            <td>{formatNumber(row.theirs)} / {formatNumber(row.required)}<progress max={row.required || 1} value={row.theirs} /></td>
+            <td><strong>{row.difference > 0 ? "+" : ""}{formatNumber(row.difference)}</strong><br /><small>{row.difference > 0 ? "À frente" : row.difference < 0 ? "Atrás" : "Empatado"}</small></td>
+            <td>{row.my_echo ? "Sim" : "Não"} / {row.their_echo === null ? "—" : row.their_echo ? "Sim" : "Não"}</td>
+            <td>{row.their_mastery === null ? "—" : row.their_mastery ? "Sim" : "Não"}</td>
+          </tr>)}</tbody>
+        </table></div>
+      </>}
+    </div>
+  </Dialog>;
+}
+
+function HuntDialog({
+  characterId,
+  onClose,
+  onImported,
+}: {
+  characterId: number;
+  onClose: () => void;
+  onImported: () => Promise<void>;
+}) {
+  const [text, setText] = useState("");
+  const [preview, setPreview] = useState<{
+    duplicated: boolean;
+    summary: HuntSummary;
+    items: HuntPreviewItem[];
+    loot_items: HuntLootItem[];
+    paw_fur_matches: PawFurHuntMatch[];
+    differential?: HuntDifferential | null;
+  } | null>(null);
+  const [previewEditValues, setPreviewEditValues] = useState<Record<string, string>>({});
+  const [pawFurConfirm, setPawFurConfirm] = useState<Record<string, boolean>>({});
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const significantKills = preview
+    ? significantKillsFromPreview(preview.items, previewEditValues)
+    : 0;
+
+  async function buildPreview() {
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<{
+        duplicated: boolean;
+        summary: HuntSummary;
+        items: HuntPreviewItem[];
+        loot_items: HuntLootItem[];
+        paw_fur_matches: PawFurHuntMatch[];
+        differential?: HuntDifferential | null;
+      }>(
+        `/characters/${characterId}/hunt-analyser/preview`,
+        { method: "POST", body: JSON.stringify({ text }) },
+      );
+      setPreview(payload);
+      setPreviewEditValues(editValuesFromHuntItems(payload.items));
+      setPawFurConfirm(
+        Object.fromEntries(payload.paw_fur_matches.map((match) => [match.task_slug, match.applied_kills > 0])),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao gerar preview");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function importHunt() {
+    if (!preview) return;
+    const adjustments = buildPreviewAdjustments(preview.items, previewEditValues);
+    if (adjustments === null) {
+      setError("Informe apenas números inteiros positivos na prévia");
+      return;
+    }
+    const paw_fur_updates =
+      preview.paw_fur_matches
+        .filter((match) => pawFurConfirm[match.task_slug] && match.applied_kills > 0)
+        .map((match) => ({ task_slug: match.task_slug, kills: match.applied_kills }));
+
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/characters/${characterId}/hunt-analyser/import`, {
+        method: "POST",
+        body: JSON.stringify({ text, adjustments, paw_fur_updates }),
+      });
+      await onImported();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao importar");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadFile(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setError("");
+    try {
+      const content = await file.text();
+      setText(content);
+      setPreview(null);
+      setPreviewEditValues({});
+      setPawFurConfirm({});
+    } catch {
+      setError("Não foi possível ler o arquivo selecionado");
+    }
+  }
+
+  return (
+    <Dialog title="Importar Hunt Analyser" onClose={onClose}>
+      <div className="dialog-stack wide">
+        <label className="file-picker">
+          <FolderOpen size={16} />
+          Selecionar JSON exportado
+          <input type="file" accept=".json,application/json,text/plain" onChange={loadFile} />
+        </label>
+        <textarea
+          value={text}
+          onChange={(event) => {
+            setText(event.target.value);
+            setPreview(null);
+            setPreviewEditValues({});
+            setPawFurConfirm({});
+          }}
+          placeholder={"Killed Monsters:\n  387x werehyaena\n  241x werehyaena shaman"}
+        />
+        <div className="dialog-actions">
+          <button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>
+            Preview
+          </button>
+          <button type="button" onClick={importHunt} disabled={busy || !preview || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
+            Confirmar importação
+          </button>
+        </div>
+        {error && <p className="form-error">{error}</p>}
+        {preview?.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues) && (
+          <p className="form-error">Este Hunt Analyser já foi importado para este personagem.</p>
+        )}
+        {preview && (
+          <>
+            {preview.differential && (
+              <p className="form-success">
+                Hunt acumulada detectada. Será importada apenas a diferença desde a hunt anterior:{" "}
+                {preview.differential.applied_session_data}.
+              </p>
+            )}
+            <div className="hunt-summary-grid detail-grid">
+              <span>{formatNumber(preview.summary.total_kills)} kills</span>
+              <span>{formatNumber(significantKills)} kills significativas</span>
+              <span>{formatDuration(preview.summary.duration_seconds)}</span>
+              <span>{preview.summary.kills_per_hour == null ? "-" : `${formatNumber(preview.summary.kills_per_hour)} kills/h`}</span>
+              <span>{preview.summary.matched_creatures} criaturas</span>
+              <span>{formatNumber(preview.summary.looted_item_quantity)} itens</span>
+              <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>
+            </div>
+            <div className="preview-list">
+              {preview.items.map((item) => {
+                const key = huntItemKey(item);
+                const originalKills = huntItemKills(item);
+                const value = previewEditValues[key] ?? String(originalKills);
+                const parsedValue = Number(value);
+              const validValue = Number.isInteger(parsedValue) && parsedValue >= 0;
+              const projectedNewKills = item.matched && validValue ? item.previous_kills + parsedValue : null;
+              const displayedSignificantKills = item.matched && !item.boss_id && validValue
+                ? Math.min(parsedValue, Math.max(item.kills_required - item.previous_kills, 0))
+                : null;
+              const displayedKillsPerHour = validValue
+                ? killsPerHour(parsedValue, preview.summary.duration_seconds)
+                : item.kills_per_hour;
+
+                return (
+                  <div className={`preview-row hunt-edit-row ${item.matched ? "" : "unmatched"} ${(displayedSignificantKills ?? 0) > 0 ? "significant-kills" : ""}`} key={key}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span>
+                        {item.matched
+                          ? `${formatNumber(item.previous_kills)} + ${validValue ? formatNumber(parsedValue) : "-"} = ${
+                            projectedNewKills == null ? "-" : formatNumber(projectedNewKills)
+                          } / ${formatNumber(item.kills_required)} · ${item.boss_id ? "Bosstiary" : "Bestiary"} · ${
+                              displayedSignificantKills == null
+                                ? "-"
+                                : `${formatNumber(displayedSignificantKills)} significativas`
+                            } · ${
+                              displayedKillsPerHour == null ? "-" : `${formatNumber(displayedKillsPerHour)} kills/h`
+                            }`
+                          : `${validValue ? formatNumber(parsedValue) : "-"} kills · ${
+                              displayedKillsPerHour == null ? "-" : `${formatNumber(displayedKillsPerHour)} kills/h`
+                            } · sem correspondência no catálogo`}
+                      </span>
+                    </div>
+                    <label className="hunt-kill-input">
+                      <span>Kills a aplicar</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={value}
+                        onChange={(event) => setPreviewEditValues((current) => ({ ...current, [key]: event.target.value }))}
+                      />
+                    </label>
+                  </div>
+                );
+              })}
+            </div>
+            <LootItemsPanel characterId={characterId} items={preview.loot_items} />
+            <PawFurHuntConfirmation
+              matches={preview.paw_fur_matches}
+              selected={pawFurConfirm}
+              onChange={(taskSlug, checked) => setPawFurConfirm((current) => ({ ...current, [taskSlug]: checked }))}
+            />
+          </>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function HuntHistoryDialog({
+  characterId,
+  onClose,
+  onChanged,
+}: {
+  characterId: number;
+  onClose: () => void;
+  onChanged: () => Promise<void>;
+}) {
+  const [imports, setImports] = useState<HuntImport[]>([]);
+  const [detail, setDetail] = useState<HuntImportDetail | null>(null);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [editValues, setEditValues] = useState<Record<string, string>>({});
+  const [selectedImportId, setSelectedImportId] = useState<number | null>(null);
+  const [detailTab, setDetailTab] = useState<"creatures" | "items">("creatures");
+  const [busy, setBusy] = useState(false);
+
+  async function loadImports() {
+    setBusy(true);
+    setError("");
+    try {
+      const payload = await api<HuntImport[]>(`/characters/${characterId}/hunt-analyser/imports`);
+      setImports(payload);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao carregar histórico");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function loadDetail(importId: number) {
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = await api<HuntImportDetail>(`/characters/${characterId}/hunt-analyser/imports/${importId}`);
+      setDetail(payload);
+      setDetailTab("creatures");
+      setSelectedImportId(importId);
+      setEditValues(editValuesFromHunt(payload));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao carregar detalhe");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function rollbackImport(importId: number) {
+    setBusy(true);
+    setError("");
+    try {
+      await api(`/characters/${characterId}/hunt-analyser/imports/${importId}/rollback`, {
+        method: "DELETE",
+      });
+      setDetail(null);
+      setSelectedImportId(null);
+      await loadImports();
+      await onChanged();
+      setNotice("Hunt removida do progresso");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao remover hunt");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function updateImportItem(item: HuntPreviewItem) {
+    if (!detail) return;
+    const key = huntItemKey(item);
+    const rawValue = editValues[key] ?? String(huntItemKills(item));
+    const parsedKills = Number(rawValue);
+    if (!Number.isInteger(parsedKills) || parsedKills < 0) {
+      setError("Informe um número de kills válido para este mob");
+      return;
+    }
+
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const payload = await api<HuntImportEditResponse>(
+        `/characters/${characterId}/hunt-analyser/imports/${detail.id}/items`,
+        {
+          method: "PATCH",
+          body: JSON.stringify({
+            creature_id: item.matched ? item.creature_id : undefined,
+            name: item.name,
+            kills: parsedKills,
+          }),
+        },
+      );
+      setDetail(payload.import);
+      setEditValues(editValuesFromHunt(payload.import));
+      await loadImports();
+      await onChanged();
+      setNotice(`${payload.updated.name}: ${formatNumber(payload.updated.old_hunt_kills)} para ${formatNumber(payload.updated.new_hunt_kills)} kills`);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao editar mob da hunt");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  useEffect(() => {
+    void loadImports();
+  }, [characterId]);
+
+  return (
+    <Dialog title="Histórico de Hunts" onClose={onClose}>
+      <div className="dialog-stack wide">
+        {error && <p className="form-error">{error}</p>}
+        {notice && <p className="form-success">{notice}</p>}
+        {busy && <p className="muted dark">Carregando...</p>}
+        {!busy && imports.length === 0 && <p className="empty dark">Nenhuma Hunt importada para este personagem.</p>}
+        {detail && (
+          <Dialog title="Detalhes da Hunt" onClose={() => { setDetail(null); setSelectedImportId(null); }}>
+          <section className="hunt-detail dialog-stack wide">
+            <div className="section-heading">
+              <FileText size={18} />
+              <h3>Detalhe da Hunt</h3>
+            </div>
+            <div className="hunt-summary-grid detail-grid">
+              <span>Sessão {detail.summary.session || "-"}</span>
+              <span>{formatDuration(detail.summary.duration_seconds)}</span>
+              <span>{detail.summary.kills_per_hour == null ? "-" : `${formatNumber(detail.summary.kills_per_hour)} kills/h`}</span>
+              <span>XP {detail.summary.xp_gain == null ? "-" : formatNumber(detail.summary.xp_gain)}</span>
+              <span>Loot {detail.summary.loot == null ? "-" : formatNumber(detail.summary.loot)}</span>
+              <span>Supplies {detail.summary.supplies == null ? "-" : formatNumber(detail.summary.supplies)}</span>
+              <span>{formatNumber(detail.summary.looted_item_quantity)} itens</span>
+              <span>{formatNumber(detail.summary.significant_kills)} kills significativas</span>
+              <span>Moedas coletadas: {formatNumber(detail.summary.collected_gold)} gps</span>
+            </div>
+            <div className="dialog-actions" role="tablist" aria-label="Dados da hunt">
+              <button type="button" role="tab" aria-selected={detailTab === "creatures"} onClick={() => setDetailTab("creatures")}><Swords size={16} /> Criaturas</button>
+              <button type="button" role="tab" aria-selected={detailTab === "items"} onClick={() => setDetailTab("items")}><Archive size={16} /> Itens</button>
+            </div>
+            {detailTab === "creatures" && <div className="preview-list">
+              {detail.items.map((item) => {
+                const key = huntItemKey(item);
+                const originalKills = huntItemKills(item);
+                const value = editValues[key] ?? String(originalKills);
+                const parsedValue = Number(value);
+                const changed = Number.isInteger(parsedValue) && parsedValue >= 0 && parsedValue !== originalKills;
+
+                return (
+                  <div className={`preview-row hunt-edit-row ${item.matched ? "" : "unmatched"}`} key={key}>
+                    <div>
+                      <strong>{item.name}</strong>
+                      <span>
+                        {item.matched
+                          ? `${formatNumber(item.previous_kills)} para ${formatNumber(item.new_kills)} no total atual · ${
+                              item.kills_per_hour == null ? "-" : `${formatNumber(item.kills_per_hour)} kills/h`
+                            }`
+                          : "sem correspondência no catálogo"}
+                      </span>
+                    </div>
+                    <label className="hunt-kill-input">
+                      <span>Kills na hunt</span>
+                      <input
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={value}
+                        onChange={(event) => setEditValues((current) => ({ ...current, [key]: event.target.value }))}
+                      />
+                    </label>
+                    <button type="button" className="small-button" disabled={busy || !changed} onClick={() => void updateImportItem(item)}>
+                      Salvar
+                    </button>
+                  </div>
+                );
+              })}
+            </div>}
+            {detailTab === "items" && <LootItemsPanel characterId={characterId} items={detail.loot_items} />}
+          </section>
+          </Dialog>
+        )}
+        {imports.length > 0 && (
+          <div className="hunt-history-list">
+            {imports.map((item) => (
+              <article className={`hunt-history-item ${selectedImportId === item.id ? "selected" : ""}`} key={item.id}>
+                <div>
+                  <strong>{formatDateTime(item.created_at)}</strong>
+                  <span>{item.summary.session_data || item.summary.session || "Sessão sem horário informado"}</span>
+                </div>
+                <div className="hunt-summary-grid">
+                  <span>{formatNumber(item.summary.total_kills)} kills</span>
+                  <span>{formatNumber(item.summary.significant_kills)} kills significativas</span>
+                  <span>{formatDuration(item.summary.duration_seconds)}</span>
+                  <span>{item.summary.kills_per_hour == null ? "-" : `${formatNumber(item.summary.kills_per_hour)} kills/h`}</span>
+                  <span>{item.summary.matched_creatures} criaturas</span>
+                  <span className={item.summary.unmatched_creatures ? "warn-text" : ""}>
+                    {item.summary.unmatched_creatures} sem match
+                  </span>
+                  <span>{formatNumber(item.summary.looted_item_quantity)} itens</span>
+                  <span>Moedas coletadas: {formatNumber(item.summary.collected_gold)} gps</span>
+                  <span>Balance {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
+                </div>
+                <div className="dialog-actions">
+                  <button type="button" className="small-button" onClick={() => void loadDetail(item.id)}>
+                    {selectedImportId === item.id ? "Atualizar detalhes" : "Ver detalhes"}
+                  </button>
+                  <button type="button" className="danger-button" onClick={() => void rollbackImport(item.id)}>
+                    <RotateCcw size={15} />
+                    Rollback
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function LootTrackerDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
+  const [data, setData] = useState<LootTrackerResponse | null>(null);
+  const [query, setQuery] = useState("");
+  const [sort, setSort] = useState("quantity");
+  const [relevanceFilter, setRelevanceFilter] = useState("all");
+  const [groupByNpc, setGroupByNpc] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [syncingValues, setSyncingValues] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    setLoading(true);
+    setError("");
+    void api<LootTrackerResponse>(`/characters/${characterId}/hunt-analyser/loot-items`)
+      .then(setData)
+      .catch((err) => setError(err instanceof Error ? err.message : "Falha ao carregar itens"))
+      .finally(() => setLoading(false));
+  }, [characterId]);
+
+  const rows = useMemo(() => {
+    const normalizedQuery = query.trim().toLocaleLowerCase("pt-BR");
+    const filtered = (data?.items ?? []).filter((item) => {
+      const matchesQuery = item.name.toLocaleLowerCase("pt-BR").includes(normalizedQuery);
+      const matchesRelevance = relevanceFilter === "all"
+        || (relevanceFilter === "relevant" && item.is_relevant)
+        || (relevanceFilter === "npc_sale_only" && item.npc_sale_only)
+        || item.relevance.some((tag) => tag.key === relevanceFilter);
+      return matchesQuery && matchesRelevance;
+    });
+    return [...filtered].sort((a, b) => {
+      if (sort === "name") return a.name.localeCompare(b.name, "pt-BR");
+      if (sort === "hunts") return b.hunt_count - a.hunt_count || b.total_amount - a.total_amount;
+      if (sort === "rate") return (b.amount_per_hour ?? -1) - (a.amount_per_hour ?? -1) || b.total_amount - a.total_amount;
+      if (sort === "recent") return new Date(b.last_seen_at).getTime() - new Date(a.last_seen_at).getTime();
+      if (sort === "npc_value") return (b.total_npc_value ?? -1) - (a.total_npc_value ?? -1);
+      return b.total_amount - a.total_amount || a.name.localeCompare(b.name, "pt-BR");
+    });
+  }, [data, query, relevanceFilter, sort]);
+
+  const npcGroups = useMemo(() => {
+    if (!groupByNpc) return [{ name: "", value: 0, items: rows }];
+    const grouped = new Map<string, LootTrackerItem[]>();
+    rows.forEach((item) => {
+      const key = preferredNpcGroup(item.npc_buyers);
+      grouped.set(key, [...(grouped.get(key) ?? []), item]);
+    });
+    return [...grouped.entries()]
+      .map(([name, items]) => ({
+        name,
+        items,
+        value: items.reduce((total, item) => total + (item.total_npc_value ?? 0), 0),
+      }))
+      .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "pt-BR"));
+  }, [groupByNpc, rows]);
+
+  async function syncNpcValues() {
+    setSyncingValues(true);
+    setError("");
+    try {
+      await api(`/characters/${characterId}/hunt-analyser/loot-items/npc-values/sync`, { method: "POST" });
+      setData(await api<LootTrackerResponse>(`/characters/${characterId}/hunt-analyser/loot-items`));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao atualizar valores de NPC");
+    } finally {
+      setSyncingValues(false);
+    }
+  }
+
+  return (
+    <Dialog title="Tracker de Itens" onClose={onClose}>
+      <div className="dialog-stack wide loot-tracker">
+        {loading && <p className="muted dark">Carregando itens...</p>}
+        {error && <p className="form-error">{error}</p>}
+        {data && (
+          <>
+            <div className="hunt-summary-grid detail-grid">
+              <span>{formatNumber(data.summary.tracked_item_types)} tipos de item</span>
+              <span>{formatNumber(data.summary.relevant_item_types)} relevantes</span>
+              <span>{formatNumber(data.summary.total_item_quantity)} unidades</span>
+              <span>{formatNumber(data.summary.hunts_with_loot)} hunts com loot</span>
+              <span>{formatDuration(data.summary.total_duration_seconds)}</span>
+              <span>{formatNumber(data.summary.estimated_npc_value)} gps estimados</span>
+              <span>{formatNumber(data.summary.priced_item_types)} itens com preço</span>
+              <span>{formatNumber(data.summary.npc_sale_only_item_types)} tipos para venda NPC</span>
+              <span>{formatNumber(data.summary.npc_sale_only_value)} gps em venda direta</span>
+            </div>
+            <div className="loot-value-actions">
+              <button type="button" onClick={() => void syncNpcValues()} disabled={syncingValues}>
+                <RefreshCw size={16} className={syncingValues ? "spin" : ""} />
+                {syncingValues ? "Consultando preços..." : "Atualizar valores de NPC"}
+              </button>
+              <label className="inline-check">
+                <input type="checkbox" checked={groupByNpc} onChange={(event) => setGroupByNpc(event.target.checked)} />
+                Agrupar pelo melhor comprador
+              </label>
+            </div>
+            <div className="loot-tracker-toolbar">
+              <div className="search-box">
+                <Search size={17} />
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar item" />
+              </div>
+              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+                <option value="quantity">Maior quantidade</option>
+                <option value="rate">Maior quantidade/h</option>
+                <option value="hunts">Mais hunts</option>
+                <option value="recent">Mais recente</option>
+                <option value="npc_value">Maior valor no NPC</option>
+                <option value="name">Nome A-Z</option>
+              </select>
+              <select value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
+                <option value="all">Todos os itens</option>
+                <option value="relevant">Somente relevantes</option>
+                <option value="weekly_task">Weekly Tasks</option>
+                <option value="imbuement">Imbuements</option>
+                <option value="npc_sale_only">Venda direta para NPC</option>
+              </select>
+            </div>
+            {rows.length === 0 ? (
+              <p className="empty dark">Nenhum item encontrado no histórico de hunts.</p>
+            ) : (
+              <div className="loot-tracker-table-wrap">
+                <table className="loot-tracker-table">
+                  <thead>
+                    <tr>
+                      <th>Item</th>
+                      <th>Total</th>
+                      <th>Hunts</th>
+                      <th>Por hora</th>
+                      <th>Média/hunt</th>
+                      <th>Melhor hunt</th>
+                      <th>Preço unitário</th>
+                      <th>Valor estimado</th>
+                      <th>Melhor comprador</th>
+                      <th>Último registro</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {npcGroups.map((group) => (
+                      <React.Fragment key={group.name || "all"}>
+                        {groupByNpc && (
+                          <tr className="loot-npc-group-row">
+                            <td colSpan={10}>
+                              <strong>{group.name}</strong>
+                              <span>{formatNumber(group.value)} gps</span>
+                            </td>
+                          </tr>
+                        )}
+                        {group.items.map((item) => (
+                          <tr key={item.name}>
+                        <td>
+                          <div className="loot-tracker-name">
+                            <LootItemAvatar characterId={characterId} name={item.name} />
+                            <div>
+                              <strong>{item.name}</strong>
+                              {item.npc_sale_only && (
+                                <div className="loot-relevance-list">
+                                  <span className="loot-relevance-tag npc-sale" title="Sem outro uso catalogado; venda sugerida ao NPC indicado">
+                                    Venda NPC
+                                  </span>
+                                </div>
+                              )}
+                              {item.relevance.length > 0 && (
+                                <div className="loot-relevance-list">
+                                  {item.relevance.map((tag) => (
+                                    <a
+                                      className={`loot-relevance-tag ${tag.key}`}
+                                      href={tag.source_url}
+                                      key={`${item.name}-${tag.key}`}
+                                      rel="noreferrer"
+                                      target="_blank"
+                                      title={tag.detail}
+                                    >
+                                      {tag.label}{tag.key === "imbuement" ? `: ${tag.detail}` : ""}
+                                    </a>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </td>
+                        <td>{formatNumber(item.total_amount)}</td>
+                        <td>{formatNumber(item.hunt_count)}</td>
+                        <td>{item.amount_per_hour == null ? "-" : formatNumber(item.amount_per_hour)}</td>
+                        <td>{new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(item.average_per_hunt)}</td>
+                        <td>{formatNumber(item.max_amount_in_hunt)}</td>
+                        <td>{item.unit_npc_value ? `${formatNumber(item.unit_npc_value)} gps` : "-"}</td>
+                        <td className="loot-value-cell">{item.total_npc_value ? `${formatNumber(item.total_npc_value)} gps` : "-"}</td>
+                        <td>
+                          {item.npc_buyers?.length ? (
+                            item.npc_source_url ? (
+                              <a href={item.npc_source_url} rel="noreferrer" target="_blank">{item.npc_buyers.join(", ")}</a>
+                            ) : item.npc_buyers.join(", ")
+                          ) : "-"}
+                        </td>
+                        <td>{formatDateTime(item.last_seen_at)}</td>
+                          </tr>
+                        ))}
+                      </React.Fragment>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </Dialog>
+  );
+}
+
+function LootItemAvatar({ characterId, name }: { characterId: number; name: string }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <span className="loot-item-avatar" aria-hidden="true">
+      {failed ? (
+        <Archive size={18} />
+      ) : (
+        <img
+          src={`${API_BASE}/characters/${characterId}/hunt-analyser/item-sprites/${encodeURIComponent(name)}`}
+          alt=""
+          loading="lazy"
+          onError={() => setFailed(true)}
+        />
+      )}
+    </span>
+  );
+}
+
+function LootItemsPanel({ characterId, items }: { characterId: number; items: HuntLootItem[] }) {
+  if (items.length === 0) {
+    return <p className="empty dark compact-empty">Nenhum item lootado identificado nesta hunt.</p>;
+  }
+
+  const groups = [
+    {
+      key: "weekly_task",
+      title: "Weekly Tasks",
+      items: items.filter((item) => item.relevance?.some((tag) => tag.key === "weekly_task")),
+    },
+    {
+      key: "imbuement",
+      title: "Imbuements",
+      items: items.filter(
+        (item) => !item.relevance?.some((tag) => tag.key === "weekly_task")
+          && item.relevance?.some((tag) => tag.key === "imbuement"),
+      ),
+    },
+    {
+      key: "other",
+      title: "Outros itens",
+      items: items.filter((item) => !item.is_relevant),
+    },
+  ].filter((group) => group.items.length > 0);
+
+  return (
+    <section className="loot-items-panel">
+      <div className="section-heading">
+        <Archive size={18} />
+        <h3>Itens lootados</h3>
+      </div>
+      <div className="loot-preview-groups">
+        {groups.map((group) => (
+          <div className="loot-preview-group" key={group.key}>
+            <h4>{group.title} <span>{group.items.length}</span></h4>
+            <div className="loot-items-list">
+              {group.items.map((item) => (
+                <div className="loot-item-row" key={`${item.name}-${item.amount}`}>
+                  <div className="loot-tracker-name">
+                    <LootItemAvatar characterId={characterId} name={item.name} />
+                    <div>
+                      <strong>{item.name}</strong>
+                      {item.relevance && item.relevance.length > 0 && (
+                        <div className="loot-relevance-list">
+                          {item.relevance.map((tag) => (
+                            <span className={`loot-relevance-tag ${tag.key}`} key={`${item.name}-${tag.key}`} title={tag.detail}>
+                              {tag.label}{tag.key === "imbuement" ? `: ${tag.detail}` : ""}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                  <span>{formatNumber(item.amount)}x</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PawFurHuntConfirmation({
+  matches,
+  selected,
+  onChange,
+}: {
+  matches: PawFurHuntMatch[];
+  selected: Record<string, boolean>;
+  onChange: (taskSlug: string, checked: boolean) => void;
+}) {
+  if (matches.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="paw-confirm-panel">
+      <div className="section-heading">
+        <PawPrint size={18} />
+        <h3>Confirmar Paw and Fur</h3>
+      </div>
+      <div className="paw-confirm-list">
+        {matches.map((match) => (
+          <label className="paw-confirm-row" key={match.task_slug}>
+            <input
+              type="checkbox"
+              checked={Boolean(selected[match.task_slug])}
+              disabled={match.applied_kills <= 0}
+              onChange={(event) => onChange(match.task_slug, event.target.checked)}
+            />
+            <div>
+              <strong>{match.task_name}</strong>
+              <span>
+                {formatNumber(match.current_kills)} + {formatNumber(match.applied_kills)} ={" "}
+                {formatNumber(match.new_kills)} / {formatNumber(match.amount)}
+              </span>
+              <span>
+                Detectado:{" "}
+                {match.matched_creatures.map((creature) => `${formatNumber(creature.kills)}x ${creature.name}`).join(", ")}
+              </span>
+            </div>
+          </label>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function huntItemKey(item: HuntPreviewItem): string {
+  return item.matched ? (item.boss_id ? `boss:${item.boss_id}` : `creature:${item.creature_id}`) : `name:${item.name}`;
+}
+
+function huntItemKills(item: HuntPreviewItem): number {
+  return item.matched ? item.added_kills : item.kills;
+}
+
+function editValuesFromHuntItems(items: HuntPreviewItem[]): Record<string, string> {
+  return Object.fromEntries(items.map((item) => [huntItemKey(item), String(huntItemKills(item))]));
+}
+
+function significantKillsFromPreview(items: HuntPreviewItem[], values: Record<string, string>): number {
+  return items.reduce((total, item) => {
+    if (!item.matched || item.boss_id) return total;
+    const kills = Number(values[huntItemKey(item)] ?? item.added_kills);
+    if (!Number.isInteger(kills) || kills < 0) return total;
+    return total + Math.min(kills, Math.max(item.kills_required - item.previous_kills, 0));
+  }, 0);
+}
+
+function editValuesFromHunt(detail: HuntImportDetail): Record<string, string> {
+  return editValuesFromHuntItems(detail.items);
+}
+
+function buildPreviewAdjustments(
+  items: HuntPreviewItem[],
+  values: Record<string, string>,
+): Array<{ creature_id?: number; name: string; kills: number }> | null {
+  const adjustments: Array<{ creature_id?: number; name: string; kills: number }> = [];
+  for (const item of items) {
+    const originalKills = huntItemKills(item);
+    const value = values[huntItemKey(item)] ?? String(originalKills);
+    const kills = Number(value);
+    if (!Number.isInteger(kills) || kills < 0) {
+      return null;
+    }
+    if (kills === originalKills) {
+      continue;
+    }
+    adjustments.push({
+      creature_id: item.matched ? item.creature_id : undefined,
+      name: item.name,
+      kills,
+    });
+  }
+  return adjustments;
+}
+
+function hasPreviewAdjustments(items: HuntPreviewItem[], values: Record<string, string>): boolean {
+  return items.some((item) => {
+    const value = values[huntItemKey(item)] ?? String(huntItemKills(item));
+    return Number(value) !== huntItemKills(item);
+  });
+}
+
+function preferredNpcGroup(buyers?: string[]): string {
+  if (!buyers?.length) return "Sem comprador NPC confirmado";
+  const preferred = [
+    "Moedas",
+    "Rashid",
+    "Yasir",
+    "Nah'Bob",
+    "Alesar",
+    "Haroun",
+    "Yaman",
+    "Grizzly Adams",
+    "Esrik",
+    "Flint",
+  ];
+  return preferred.find((npc) => buyers.includes(npc)) ?? buyers[0];
+}
+
+function Dialog({ title, children, onClose, className = "" }: { title: string; children: React.ReactNode; onClose: () => void; className?: string }) {
+  const dialogRef = React.useRef<HTMLElement>(null);
+  useEffect(() => {
+    function closeOnEscape(event: KeyboardEvent) {
+      const dialogs = document.querySelectorAll('[role="dialog"]');
+      if (event.key === "Escape" && dialogs[dialogs.length - 1] === dialogRef.current) {
+        event.stopImmediatePropagation();
+        onClose();
+      }
+    }
+
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [onClose]);
+
+  return (
+    <div className="dialog-backdrop">
+      <section ref={dialogRef} className={`dialog ${className}`} role="dialog" aria-modal="true" aria-label={title}>
+        <header>
+          <h3>{title}</h3>
+          <button type="button" className="icon-button" onClick={onClose} title="Fechar">
+            <X size={18} />
+          </button>
+        </header>
+        {children}
+      </section>
+    </div>
+  );
+}
+
+createRoot(document.getElementById("root")!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+);

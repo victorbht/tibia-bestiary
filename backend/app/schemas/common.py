@@ -1,0 +1,48 @@
+from pydantic import BaseModel, Field
+
+
+class CharacterCreate(BaseModel):
+    name: str = Field(min_length=1)
+    world: str | None = None
+    level: int = Field(default=0, ge=0)
+    vocation: str | None = None
+
+
+class CharacterUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1)
+    world: str | None = None
+    level: int | None = Field(default=None, ge=0)
+    vocation: str | None = None
+
+
+class ManualProgressUpdate(BaseModel):
+    kills: int = Field(ge=0)
+    echo_warden_completed: bool | None = None
+
+
+class BossProgressUpdate(BaseModel):
+    kills: int = Field(ge=0)
+
+
+class HuntAnalyserInput(BaseModel):
+    text: str = Field(min_length=1)
+    adjustments: list["HuntKillUpdate"] = Field(default_factory=list)
+    paw_fur_updates: list["HuntPawFurUpdate"] = Field(default_factory=list)
+
+
+class HuntKillUpdate(BaseModel):
+    creature_id: int | None = None
+    name: str | None = None
+    kills: int = Field(ge=0)
+
+
+class HuntPawFurUpdate(BaseModel):
+    task_slug: str = Field(min_length=1)
+    kills: int = Field(ge=0)
+
+
+class PawFurProgressUpdate(BaseModel):
+    kills: int | None = Field(default=None, ge=0)
+    completed_runs: int | None = Field(default=None, ge=0)
+    boss_killed: bool | None = None
+    active: bool | None = None

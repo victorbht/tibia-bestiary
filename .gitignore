@@ -1,0 +1,15 @@
+*.db
+*.db-shm
+*.db-wal
+*.log
+__pycache__/
+.pytest_cache/
+.venv*/
+node_modules/
+dist/
+build/
+*.spec
+*.tsbuildinfo
+.env
+.env.local
+.DS_Store

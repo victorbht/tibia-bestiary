@@ -1,0 +1,1005 @@
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel.pool import StaticPool
+
+from app.database import get_session
+from app.main import app
+from app.models import BestiaryProgress, Boss, Character, Creature, HuntImport
+from app.services import bosstiary_service
+
+
+@pytest.fixture()
+def client() -> Generator[TestClient, None, None]:
+    engine = create_engine(
+        "sqlite://",
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+    )
+    SQLModel.metadata.create_all(engine)
+
+    def override_get_session() -> Generator[Session, None, None]:
+        with Session(engine) as session:
+            yield session
+
+    app.dependency_overrides[get_session] = override_get_session
+    with TestClient(app) as test_client:
+        with Session(engine) as session:
+            session.add(Character(id=1, name="Tester", world="Antica"))
+            session.add(
+                Creature(
+                    id=1,
+                    name="Dragon Lord",
+                    bestiary_class="Dragon",
+                    difficulty="Medium",
+                    kills_required=1000,
+                    charm_points=25,
+                )
+            )
+            session.add(
+                Creature(
+                    id=2,
+                    name="Werehyaena",
+                    bestiary_class="Lycanthrope",
+                    difficulty="Hard",
+                    kills_required=2500,
+                    charm_points=50,
+                )
+            )
+            session.add(
+                Creature(
+                    id=3,
+                    name="Dragon",
+                    bestiary_class="Dragon",
+                    difficulty="Medium",
+                    kills_required=1000,
+                    charm_points=25,
+                )
+            )
+            session.add(
+                Boss(
+                    id=1,
+                    name="Scarlett Etzel",
+                    category="Archfoe",
+                    stage_1_kills=5,
+                    stage_2_kills=20,
+                    stage_3_kills=60,
+                    stage_1_points=10,
+                    stage_2_points=30,
+                    stage_3_points=60,
+                    image_url="https://static.tibia.com/images/library/scarlettetzel.gif",
+                )
+            )
+            session.add(
+                Boss(
+                    id=2,
+                    name="Zugurosh",
+                    category="Bane",
+                    stage_1_kills=25,
+                    stage_2_kills=100,
+                    stage_3_kills=300,
+                    stage_1_points=5,
+                    stage_2_points=15,
+                    stage_3_points=30,
+                )
+            )
+            session.commit()
+        yield test_client
+    app.dependency_overrides.clear()
+
+
+def test_health(client: TestClient) -> None:
+    response = client.get("/health")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_character_can_store_level_and_vocation(client: TestClient) -> None:
+    created = client.post(
+        "/characters",
+        json={"name": "Planner", "world": "Yubra", "level": 91, "vocation": "Elite Knight"},
+    )
+    assert created.status_code == 200
+    payload = created.json()
+    assert payload["level"] == 91
+    assert payload["vocation"] == "Elite Knight"
+
+    updated = client.patch(
+        f"/characters/{payload['id']}",
+        json={"level": 120, "vocation": "Royal Paladin"},
+    )
+    assert updated.status_code == 200
+    assert updated.json()["level"] == 120
+    assert updated.json()["vocation"] == "Royal Paladin"
+
+
+def test_manual_update_is_absolute_and_allows_above_threshold(client: TestClient) -> None:
+    response = client.patch("/characters/1/bestiary/1", json={"kills": 1200})
+    assert response.status_code == 200
+    assert response.json()["new_kills"] == 1200
+
+    response = client.patch("/characters/1/bestiary/1", json={"kills": 900})
+    assert response.status_code == 200
+    assert response.json()["previous_kills"] == 1200
+    assert response.json()["new_kills"] == 900
+
+
+def test_manual_update_rejects_negative_kills(client: TestClient) -> None:
+    response = client.patch("/characters/1/bestiary/1", json={"kills": -1})
+    assert response.status_code == 422
+
+
+def test_bosstiary_manual_progress_and_dashboard(client: TestClient) -> None:
+    response = client.patch("/characters/1/bosstiary/1", json={"kills": 21})
+    assert response.status_code == 200
+    assert response.json()["new_kills"] == 21
+
+    bosstiary = client.get("/characters/1/bosstiary")
+    assert bosstiary.status_code == 200
+    scarlett = [row for row in bosstiary.json()["items"] if row["name"] == "Scarlett Etzel"][0]
+    assert scarlett["category"] == "Archfoe"
+    assert scarlett["current_stage"] == 2
+    assert scarlett["boss_points_earned"] == 40
+    assert scarlett["remaining_kills"] == 39
+    assert scarlett["completed"] is False
+
+    dashboard = client.get("/characters/1/bosstiary/dashboard")
+    assert dashboard.status_code == 200
+    assert dashboard.json()["summary"]["boss_points_earned"] == 40
+    assert dashboard.json()["summary"]["in_progress"] == 1
+
+
+def test_bosstiary_sync_imports_all_categories_and_corrects_existing_bosses(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        bosstiary_service,
+        "fetch_bosstiary_catalog",
+        lambda: [
+            {"name": "Scarlett Etzel", "category": "Nemesis", "image_url": "https://example.com/scarlett.gif"},
+            {"name": "New Bane", "category": "Bane", "image_url": None},
+            {"name": "New Archfoe", "category": "Archfoe", "image_url": None},
+        ],
+    )
+
+    response = client.post("/admin/bosses/sync")
+    assert response.status_code == 200
+    assert response.json()["categories"] == {"Bane": 1, "Archfoe": 1, "Nemesis": 1}
+    assert response.json()["created"] == 2
+    assert response.json()["updated"] == 1
+
+    bosses = {boss["name"]: boss for boss in client.get("/bosses").json()}
+    assert bosses["Scarlett Etzel"]["category"] == "Nemesis"
+    assert bosses["Scarlett Etzel"]["stage_3_kills"] == 5
+    assert bosses["New Bane"]["stage_3_kills"] == 300
+    assert bosses["New Archfoe"]["stage_3_kills"] == 60
+
+
+def test_character_management_blocks_duplicates_and_preserves_other_characters(client: TestClient) -> None:
+    created = client.post("/characters", json={"name": "  New   Knight  ", "world": "Antica"})
+    assert created.status_code == 200
+    character_id = created.json()["id"]
+    path = f"/characters/{character_id}"
+    assert client.post("/characters", json={"name": "new knight"}).status_code == 409
+    assert client.patch(path, json={"name": " tester "}).status_code == 409
+    updated = client.patch(path, json={"name": "New Paladin", "world": None})
+    assert updated.status_code == 200
+    assert updated.json()["world"] is None
+    for owner in (1, character_id):
+        assert client.post(f"/characters/{owner}/hunt-analyser/import", json={
+            "text": "Killed Monsters:\n  5x dragon lord\n  1x scarlett etzel",
+        }).status_code == 200
+    assert client.delete(path).status_code == 200
+    assert client.get(path).status_code == 404
+    assert len(client.get("/characters/1/hunt-analyser/imports").json()) == 1
+    from app.models import BestiaryUpdate, BosstiaryProgress, PawFurProgress
+    with next(app.dependency_overrides[get_session]()) as session:
+        for model in (BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
+            assert session.exec(select(model).where(model.character_id == character_id)).first() is None
+
+
+def test_hunt_analyser_preview_reports_unmatched_creatures(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 995})
+    response = client.post(
+        "/characters/1/hunt-analyser/preview",
+        json={"text": "Killed Monsters:\n  10x dragon lord\n  5x unknown thing"},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["items"][0]["matched"] is True
+    assert payload["items"][0]["significant_kills"] == 5
+    assert payload["summary"]["significant_kills"] == 5
+    assert payload["items"][1]["name"] == "unknown thing"
+    assert payload["items"][1]["kills"] == 5
+    assert payload["items"][1]["matched"] is False
+
+
+def test_bazaar_comparison_caps_kills_and_does_not_assume_missing_entries(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 1200})
+    html = '''<div class="AuctionCharacterName">Bazaar Tester</div>
+    <div id="BestiaryProgress"><table class="TableContent">
+    <tr><td>4</td><td>1,500 x</td><td>Dragon Lord</td><td>Mastery</td><td>Echo Warden</td></tr>
+    <tr><td>2</td><td>50</td><td>Dragon</td></tr>
+    <tr><td>1</td><td>1</td><td>Unknown Monster</td></tr>
+    </table></div>'''
+    payload = {"url": "https://www.tibia.com/charactertrade/?auctionid=2273583", "html": html}
+    response = client.post("/characters/1/bazaar/compare", json=payload)
+    assert response.status_code == 200
+    data = response.json()
+    assert data["mine"] == 1000
+    assert data["theirs"] == 1050
+    assert data["unmapped"] == 1
+    assert {row["name"] for row in data["rows"]} == {"Dragon Lord", "Dragon"}
+    assert client.get("/characters/1/bestiary").status_code == 200
+    payload["url"] = "https://example.com/?auctionid=2273583"
+    assert client.post("/characters/1/bazaar/compare", json=payload).status_code == 400
+
+
+def test_hunt_analyser_import_is_incremental_and_duplicate_protected(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 900})
+    text = "Killed Monsters:\n  50x dragon lord"
+
+    response = client.post("/characters/1/hunt-analyser/import", json={"text": text})
+    assert response.status_code == 200
+    assert response.json()["imported"][0]["new_kills"] == 950
+
+    response = client.post("/characters/1/hunt-analyser/import", json={"text": text})
+    assert response.status_code == 409
+
+
+def test_hunt_boss_preview_import_edit_and_rollback(client: TestClient) -> None:
+    text = "Killed Monsters:\n  1x scarlett etzel\n  10x dragon lord"
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": text}).json()
+    boss = preview["items"][0]
+    assert boss["matched"] is True
+    assert boss["boss_id"] == 1
+    assert boss["catalog"] == "bosstiary"
+    assert preview["summary"]["significant_kills"] == 10
+    result = client.post("/characters/1/hunt-analyser/import", json={
+        "text": text, "adjustments": [{"name": "Scarlett Etzel", "kills": 2}],
+    })
+    assert result.status_code == 200
+    assert result.json()["imported"][0]["new_kills"] == 2
+    from app.models import BosstiaryProgress
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.exec(select(BosstiaryProgress)).first().kills == 2
+    hunt_id = client.get("/characters/1/hunt-analyser/imports").json()[0]["id"]
+    edited = client.patch(f"/characters/1/hunt-analyser/imports/{hunt_id}/items", json={
+        "name": "Scarlett Etzel", "kills": 3,
+    })
+    assert edited.status_code == 200
+    assert edited.json()["progress"]["new_kills"] == 3
+    assert client.delete(f"/characters/1/hunt-analyser/imports/{hunt_id}/rollback").status_code == 200
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.exec(select(BosstiaryProgress)).first().kills == 0
+
+
+def test_hunt_analyser_imports_only_difference_when_previous_session_was_not_reset(client: TestClient) -> None:
+    first = """Session data: From 2026-09-01, 10:00:00 to 2026-09-01, 10:30:00
+Session: 00:30h
+Killed Monsters:
+  10x dragon lord
+Looted Items:
+  5x a gold coin
+"""
+    accumulated = """Session data: From 2026-09-01, 10:00:00 to 2026-09-01, 11:00:00
+Session: 01:00h
+Killed Monsters:
+  18x dragon lord
+  2x dragon
+Looted Items:
+  7x a gold coin
+  1x meat
+"""
+
+    first_import = client.post("/characters/1/hunt-analyser/import", json={"text": first})
+    assert first_import.status_code == 200
+
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": accumulated})
+    assert preview.status_code == 200
+    preview_payload = preview.json()
+    assert preview_payload["differential"]["detected"] is True
+    assert preview_payload["differential"]["previous_import_id"] == 1
+    assert preview_payload["summary"]["duration_seconds"] == 1800
+    assert preview_payload["summary"]["total_kills"] == 10
+    assert [(item["name"], item["amount"]) for item in preview_payload["loot_items"]] == [
+        ("a gold coin", 2),
+        ("meat", 1),
+    ]
+    assert [(item["name"], item["added_kills"]) for item in preview_payload["items"]] == [
+        ("Dragon Lord", 8),
+        ("Dragon", 2),
+    ]
+
+    second_import = client.post("/characters/1/hunt-analyser/import", json={"text": accumulated})
+    assert second_import.status_code == 200
+    assert [(item["name"], item["added_kills"]) for item in second_import.json()["imported"]] == [
+        ("Dragon Lord", 8),
+        ("Dragon", 2),
+    ]
+
+    bestiary = client.get("/characters/1/bestiary").json()
+    rows = {row["name"]: row for row in bestiary["items"]}
+    assert rows["Dragon Lord"]["kills"] == 18
+    assert rows["Dragon"]["kills"] == 2
+
+    detail = client.get("/characters/1/hunt-analyser/imports").json()[0]
+    assert detail["summary"]["total_kills"] == 10
+
+
+def test_loot_item_tracker_aggregates_hunts_and_rates(client: TestClient) -> None:
+    first = """Session data: From 2026-09-01, 10:00:00 to 2026-09-01, 10:30:00
+Session: 00:30h
+Killed Monsters:
+  10x dragon lord
+Looted Items:
+  100x a gold coin
+  2x meat
+"""
+    second = """Session data: From 2026-09-02, 10:00:00 to 2026-09-02, 11:00:00
+Session: 01:00h
+Killed Monsters:
+  12x dragon
+Looted Items:
+  200x a gold coin
+  1x a small diamond
+"""
+    assert client.post("/characters/1/hunt-analyser/import", json={"text": first}).status_code == 200
+    assert client.post("/characters/1/hunt-analyser/import", json={"text": second}).status_code == 200
+
+    response = client.get("/characters/1/hunt-analyser/loot-items")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["summary"] == {
+        "total_hunts": 2,
+        "hunts_with_loot": 2,
+        "tracked_item_types": 3,
+        "relevant_item_types": 0,
+        "total_item_quantity": 303,
+        "total_duration_seconds": 5400,
+        "estimated_npc_value": 0,
+        "priced_item_types": 0,
+        "npc_sale_only_item_types": 0,
+        "npc_sale_only_value": 0,
+    }
+    gold = next(item for item in payload["items"] if item["name"] == "a gold coin")
+    assert gold["total_amount"] == 300
+    assert gold["hunt_count"] == 2
+    assert gold["amount_per_hour"] == 200
+    assert gold["average_per_hunt"] == 150
+    assert gold["max_amount_in_hunt"] == 200
+    assert gold["is_relevant"] is False
+    assert gold["relevance"] == []
+
+
+def test_loot_item_tracker_marks_relevant_items(client: TestClient) -> None:
+    text = """Session: 01:00h
+Looted Items:
+  25x a rope belt
+  3x a centipede leg
+"""
+    assert client.post("/characters/1/hunt-analyser/import", json={"text": text}).status_code == 200
+
+    payload = client.get("/characters/1/hunt-analyser/loot-items").json()
+    rope_belt = next(item for item in payload["items"] if item["name"] == "a rope belt")
+    centipede_leg = next(item for item in payload["items"] if item["name"] == "a centipede leg")
+    assert rope_belt["relevance"][0]["detail"] == "Void"
+    assert centipede_leg["relevance"][0]["key"] == "weekly_task"
+    assert payload["summary"]["relevant_item_types"] == 2
+
+
+def test_loot_item_tracker_calculates_best_npc_sale_value(client: TestClient) -> None:
+    from app.models import ItemNpcValue
+
+    with next(app.dependency_overrides[get_session]()) as session:
+        session.add(
+            ItemNpcValue(
+                item_name="plate armor",
+                display_name="Plate Armor",
+                npc_value=400,
+                buyers_json='["Sam", "Yanni"]',
+                source_url="https://example.test/plate-armor",
+                npc_sale_only=False,
+            )
+        )
+        session.commit()
+
+    text = """Session: 01:00h
+Looted Items:
+  3x a plate armor
+"""
+    assert client.post("/characters/1/hunt-analyser/import", json={"text": text}).status_code == 200
+
+    payload = client.get("/characters/1/hunt-analyser/loot-items").json()
+    item = next(item for item in payload["items"] if item["name"] == "a plate armor")
+    assert item["unit_npc_value"] == 400
+    assert item["total_npc_value"] == 1200
+    assert item["npc_buyers"] == ["Sam", "Yanni"]
+    assert payload["summary"]["estimated_npc_value"] == 1200
+    assert payload["summary"]["priced_item_types"] == 1
+    assert payload["summary"]["npc_sale_only_item_types"] == 0
+
+
+def test_item_market_marks_only_unused_creature_products_for_npc_sale() -> None:
+    from app.services.item_market import _is_npc_sale_only
+
+    assert _is_npc_sale_only("troll green", "Creature Products", "", ["Yasir"]) is True
+    assert _is_npc_sale_only("rope belt", "Creature Products", "Needed for an imbuement.", ["Yasir"]) is False
+    assert _is_npc_sale_only("plate armor", "Armors", "", ["Sam"]) is False
+
+
+def test_item_market_keeps_only_best_buyers_and_removes_qualifiers() -> None:
+    from app.services.item_market import _best_buyers
+
+    assert _best_buyers("Grizzly Adams;Huntsman rank, Yasir, H.L.: 10", 50) == ["Grizzly Adams", "Yasir"]
+
+
+def test_hunt_preview_marks_relevant_loot_items(client: TestClient) -> None:
+    text = """Session: 01:00h
+Looted Items:
+  25x a rope belt
+  3x a centipede leg
+  100x a gold coin
+"""
+    response = client.post("/characters/1/hunt-analyser/preview", json={"text": text})
+    assert response.status_code == 200
+
+    items = {item["name"]: item for item in response.json()["loot_items"]}
+    assert items["a rope belt"]["relevance"][0]["detail"] == "Void"
+    assert items["a centipede leg"]["relevance"][0]["key"] == "weekly_task"
+    assert items["a gold coin"]["is_relevant"] is False
+
+
+def test_hunt_collected_gold_counts_coins_in_preview_and_history(client: TestClient) -> None:
+    text = "Looted Items:\n  46x a gold coin\n  3x a platinum coin\n  2x a crystal coin\n  4x meat"
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": text})
+    assert preview.json()["summary"]["collected_gold"] == 20346
+    assert client.post("/characters/1/hunt-analyser/import", json={"text": text}).status_code == 200
+    history = client.get("/characters/1/hunt-analyser/imports").json()
+    assert history[0]["summary"]["collected_gold"] == 20346
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{history[0]['id']}").json()
+    assert detail["summary"]["collected_gold"] == 20346
+
+
+def test_history_significant_kills_remain_historical(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 995})
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  12x dragon lord"})
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  20x dragon lord"})
+    hunts = client.get("/characters/1/hunt-analyser/imports").json()
+    assert hunts[0]["summary"]["significant_kills"] == 0
+    assert hunts[1]["summary"]["significant_kills"] == 5
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{hunts[1]['id']}").json()
+    assert detail["summary"]["significant_kills"] == 5
+
+def test_hunt_analyser_import_accepts_preview_adjustments(client: TestClient) -> None:
+    text = "Killed Monsters:\n  10x dragon lord"
+
+    response = client.post(
+        "/characters/1/hunt-analyser/import",
+        json={"text": text, "adjustments": [{"creature_id": 1, "name": "Dragon Lord", "kills": 12}]},
+    )
+    assert response.status_code == 200
+    assert response.json()["imported"][0]["added_kills"] == 12
+    assert response.json()["imported"][0]["new_kills"] == 12
+
+    history = client.get("/characters/1/hunt-analyser/imports").json()
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{history[0]['id']}").json()
+    assert detail["items"][0]["added_kills"] == 12
+
+
+def test_hunt_analyser_accepts_html_space_format_and_keeps_history(client: TestClient) -> None:
+    text = """Session data: From 2026-08-23, 02:14:02 to 2026-08-23, 02:58:04
+Session: 00:44h
+Raw XP Gain: 63,326
+XP Gain: 94,482
+Loot: 42,502
+Supplies: 29,653
+Balance: 12,849
+Killed Monsters:
+&#x20; 6x dragon lord
+&#x20; 2x unknown thing
+Looted Items:
+&#x20; 1x a gold coin
+"""
+
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": text})
+    assert preview.status_code == 200
+    preview_payload = preview.json()
+    assert preview_payload["summary"]["session"] == "00:44h"
+    assert preview_payload["summary"]["raw_xp_gain"] == 63326
+    assert preview_payload["summary"]["duration_seconds"] == 2642
+    assert preview_payload["summary"]["total_kills"] == 8
+    assert preview_payload["summary"]["kills_per_hour"] == 11
+    assert preview_payload["summary"]["looted_item_types"] == 1
+    assert preview_payload["summary"]["looted_item_quantity"] == 1
+    assert [(item["name"], item["amount"]) for item in preview_payload["loot_items"]] == [("a gold coin", 1)]
+    assert preview_payload["items"][0]["matched"] is True
+    assert preview_payload["items"][0]["added_kills"] == 6
+    assert preview_payload["items"][0]["kills_per_hour"] == 8
+    assert preview_payload["items"][1]["name"] == "unknown thing"
+    assert preview_payload["items"][1]["kills"] == 2
+    assert preview_payload["items"][1]["matched"] is False
+    assert preview_payload["items"][1]["kills_per_hour"] == 3
+
+    imported = client.post("/characters/1/hunt-analyser/import", json={"text": text})
+    assert imported.status_code == 200
+
+    history = client.get("/characters/1/hunt-analyser/imports")
+    assert history.status_code == 200
+    history_payload = history.json()
+    assert len(history_payload) == 1
+    assert history_payload[0]["summary"]["matched_creatures"] == 1
+    assert history_payload[0]["summary"]["unmatched_creatures"] == 1
+    assert history_payload[0]["summary"]["duration_seconds"] == 2642
+    assert history_payload[0]["summary"]["kills_per_hour"] == 11
+    assert history_payload[0]["summary"]["looted_item_types"] == 1
+    assert history_payload[0]["summary"]["looted_item_quantity"] == 1
+    assert [(item["name"], item["amount"]) for item in history_payload[0]["loot_items"]] == [("a gold coin", 1)]
+
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{history_payload[0]['id']}")
+    assert detail.status_code == 200
+    detail_payload = detail.json()
+    assert "raw_text" in detail_payload
+    assert [(item["name"], item["amount"]) for item in detail_payload["loot_items"]] == [("a gold coin", 1)]
+    with next(app.dependency_overrides[get_session]()) as session:
+        hunt_import = session.exec(select(HuntImport)).first()
+        assert hunt_import is not None
+        assert hunt_import.loot_items_json == '[{"name":"a gold coin","amount":1}]'
+        assert hunt_import.duration_seconds == 2642
+
+
+def test_hunt_analyser_accepts_json_export(client: TestClient) -> None:
+    payload = {
+        "Balance": "12,849",
+        "Killed Monsters": [
+            {"Name": "dragon lord", "Kills": "6"},
+            "2x werehyaena",
+            {"monster": "unknown thing", "count": "3"},
+        ],
+        "Looted Items": [
+            {"Name": "a gold coin", "Amount": "46"},
+            "1x a frosty ear of a troll",
+            {"item": "meat", "quantity": 4},
+        ],
+        "Loot": "42,502",
+        "Raw XP Gain": "63,326",
+        "Session end": "2026-08-23, 02:58:04",
+        "Session length": "00:44h",
+        "Session start": "2026-08-23, 02:14:02",
+        "Supplies": "29,653",
+        "XP Gain": "94,482",
+    }
+
+    response = client.post("/characters/1/hunt-analyser/preview", json={"text": __import__("json").dumps(payload)})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["summary"]["session"] == "00:44h"
+    assert body["summary"]["session_data"] == "From 2026-08-23, 02:14:02 to 2026-08-23, 02:58:04"
+    assert body["summary"]["duration_seconds"] == 2642
+    assert body["summary"]["total_kills"] == 11
+    assert body["summary"]["kills_per_hour"] == 15
+    assert body["summary"]["matched_creatures"] == 2
+    assert body["summary"]["unmatched_creatures"] == 1
+    assert body["summary"]["looted_item_types"] == 3
+    assert body["summary"]["looted_item_quantity"] == 51
+    assert [(item["name"], item["amount"]) for item in body["loot_items"]] == [
+        ("a gold coin", 46),
+        ("a frosty ear of a troll", 1),
+        ("meat", 4),
+    ]
+    assert body["items"][0]["added_kills"] == 6
+    assert body["items"][1]["added_kills"] == 2
+
+
+def test_hunt_analyser_accepts_empty_json_export(client: TestClient) -> None:
+    payload = {
+        "Balance": "0",
+        "Killed Monsters": [],
+        "Loot": "0",
+        "Looted Items": [],
+        "Raw XP Gain": "0",
+        "Session end": "2026-08-23, 18:33:16",
+        "Session length": "00:00h",
+        "Session start": "2026-08-23, 18:33:09",
+        "Supplies": "0",
+        "XP Gain": "0",
+    }
+
+    response = client.post("/characters/1/hunt-analyser/preview", json={"text": __import__("json").dumps(payload)})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["items"] == []
+    assert body["summary"]["total_kills"] == 0
+    assert body["summary"]["session"] == "00:00h"
+
+
+def test_hunt_analyser_import_can_be_rolled_back(client: TestClient) -> None:
+    text = "Killed Monsters:\n  50x dragon lord"
+    client.post("/characters/1/hunt-analyser/import", json={"text": text})
+
+    history = client.get("/characters/1/hunt-analyser/imports").json()
+    import_id = history[0]["id"]
+
+    rollback = client.delete(f"/characters/1/hunt-analyser/imports/{import_id}/rollback")
+    assert rollback.status_code == 200
+    assert rollback.json()["rolled_back"][0]["new_kills"] == 0
+
+    history_after = client.get("/characters/1/hunt-analyser/imports")
+    assert history_after.status_code == 200
+    assert history_after.json() == []
+
+
+def test_hunt_analyser_import_item_can_be_edited(client: TestClient) -> None:
+    text = "Killed Monsters:\n  50x dragon lord"
+    client.post("/characters/1/hunt-analyser/import", json={"text": text})
+    import_id = client.get("/characters/1/hunt-analyser/imports").json()[0]["id"]
+
+    response = client.patch(
+        f"/characters/1/hunt-analyser/imports/{import_id}/items",
+        json={"creature_id": 1, "kills": 35},
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["updated"]["old_hunt_kills"] == 50
+    assert payload["updated"]["new_hunt_kills"] == 35
+    assert payload["progress"]["new_kills"] == 35
+
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{import_id}").json()
+    assert detail["items"][0]["added_kills"] == 35
+
+    bestiary = client.get("/characters/1/bestiary").json()
+    dragon_lord = [row for row in bestiary["items"] if row["name"] == "Dragon Lord"][0]
+    assert dragon_lord["kills"] == 35
+
+
+def test_hunt_analyser_json_import_item_can_be_edited_by_name(client: TestClient) -> None:
+    payload = {"Killed Monsters": [{"Name": "dragon lord", "Kills": "6"}], "Balance": "0"}
+    client.post("/characters/1/hunt-analyser/import", json={"text": __import__("json").dumps(payload)})
+    import_id = client.get("/characters/1/hunt-analyser/imports").json()[0]["id"]
+
+    response = client.patch(
+        f"/characters/1/hunt-analyser/imports/{import_id}/items",
+        json={"name": "dragon lord", "kills": 9},
+    )
+    assert response.status_code == 200
+    assert response.json()["progress"]["new_kills"] == 9
+
+    detail = client.get(f"/characters/1/hunt-analyser/imports/{import_id}").json()
+    assert detail["items"][0]["added_kills"] == 9
+
+
+def test_bestiary_completion_charm_points_and_dashboard(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 1000})
+    client.patch("/characters/1/bestiary/2", json={"kills": 2000})
+
+    bestiary = client.get("/characters/1/bestiary").json()
+    assert bestiary["total_charm_points"] == 25
+    completed = [item for item in bestiary["items"] if item["name"] == "Dragon Lord"][0]
+    assert completed["completed"] is True
+    assert completed["progress_percent"] == 100
+
+    dashboard = client.get("/characters/1/bestiary/dashboard")
+    assert dashboard.status_code == 200
+    payload = dashboard.json()
+    assert payload["summary"] == {
+        "total_creatures": 3,
+        "completed": 1,
+        "in_progress": 1,
+        "not_started": 1,
+        "base_charm_points_earned": 25,
+        "charm_points_earned": 25,
+        "echo_warden_completed": 0,
+        "echo_warden_charm_points_earned": 0,
+    }
+    assert payload["priority"][0]["name"] == "Werehyaena"
+
+
+def test_echo_warden_bonus_counts_as_extra_charm_points(client: TestClient) -> None:
+    response = client.patch(
+        "/characters/1/bestiary/1",
+        json={"kills": 1000, "echo_warden_completed": True},
+    )
+    assert response.status_code == 200
+
+    bestiary = client.get("/characters/1/bestiary").json()
+    item = [row for row in bestiary["items"] if row["name"] == "Dragon Lord"][0]
+    assert item["echo_warden_completed"] is True
+    assert item["base_charm_points_earned"] == 25
+    assert item["echo_warden_charm_points_earned"] == 5
+    assert item["total_charm_points_earned"] == 30
+    assert bestiary["total_charm_points"] == 30
+
+    dashboard = client.get("/characters/1/bestiary/dashboard").json()
+    assert dashboard["summary"]["charm_points_earned"] == 30
+    assert dashboard["summary"]["echo_warden_completed"] == 1
+    assert dashboard["summary"]["echo_warden_charm_points_earned"] == 5
+
+
+def test_paw_and_fur_tracks_task_progress_and_rank(client: TestClient) -> None:
+    client.patch("/characters/1", json={"level": 49})
+
+    overview = client.get("/characters/1/paw-and-fur")
+    assert overview.status_code == 200
+    payload = overview.json()
+    assert payload["source"]["name"] == "TibiaWiki"
+    assert payload["summary"]["task_points"] == 0
+    assert payload["summary"]["current_rank"]["name"] == "Member"
+    crocodile = [task for task in payload["tasks"] if task["slug"] == "crocodile"][0]
+    assert crocodile["eligible"] is True
+    assert crocodile["amount"] == 300
+    assert crocodile["boss"] == "The Snapper"
+
+    updated = client.patch(
+        "/characters/1/paw-and-fur/tasks/crocodile",
+        json={"kills": 300, "completed_runs": 3, "boss_killed": True, "active": True},
+    )
+    assert updated.status_code == 200
+    updated_payload = updated.json()
+    updated_crocodile = [task for task in updated_payload["tasks"] if task["slug"] == "crocodile"][0]
+    assert updated_crocodile["kills"] == 300
+    assert updated_crocodile["completed_runs"] == 3
+    assert updated_crocodile["earned_task_points"] == 3
+    assert updated_crocodile["boss_killed"] is True
+    assert updated_crocodile["active"] is True
+    assert updated_payload["summary"]["task_points"] == 3
+
+
+def test_hunt_analyser_can_update_active_paw_and_fur_tasks(client: TestClient) -> None:
+    client.patch("/characters/1/paw-and-fur/tasks/crocodile", json={"kills": 20, "active": True})
+    text = "Killed Monsters:\n  5x crocodile\n  3x dragon lord"
+
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": text})
+    assert preview.status_code == 200
+    preview_payload = preview.json()
+    assert preview_payload["paw_fur_matches"] == [
+        {
+            "task_slug": "crocodile",
+            "task_name": "Crocodile",
+            "amount": 300,
+            "current_kills": 20,
+            "suggested_kills": 5,
+            "applied_kills": 5,
+            "new_kills": 25,
+            "remaining_kills": 275,
+            "matched_creatures": [{"name": "Crocodile", "kills": 5}],
+        }
+    ]
+
+    imported = client.post(
+        "/characters/1/hunt-analyser/import",
+        json={"text": text, "paw_fur_updates": [{"task_slug": "crocodile", "kills": 5}]},
+    )
+    assert imported.status_code == 200
+    assert imported.json()["paw_fur_imported"][0]["new_kills"] == 25
+
+    overview = client.get("/characters/1/paw-and-fur").json()
+    crocodile = [task for task in overview["tasks"] if task["slug"] == "crocodile"][0]
+    assert crocodile["kills"] == 25
+
+
+def test_nightmare_task_counts_scion_kills(client: TestClient) -> None:
+    client.patch("/characters/1/paw-and-fur/tasks/nightmare", json={"kills": 390, "active": True})
+    text = "Killed Monsters:\n  4x nightmare\n  9x nightmare scion"
+    preview = client.post("/characters/1/hunt-analyser/preview", json={"text": text}).json()
+    match = preview["paw_fur_matches"][0]
+    assert match["suggested_kills"] == 13
+    assert match["applied_kills"] == 10
+    assert match["new_kills"] == 400
+    assert {row["name"] for row in match["matched_creatures"]} == {"Nightmare", "Nightmare Scion"}
+
+
+
+def test_hunt_planner_suggests_curated_spots_with_density(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/3", json={"kills": 1000})
+
+    response = client.get("/characters/1/hunt-planner/1")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["target"]["name"] == "Dragon Lord"
+    assert len(payload["suggestions"]) >= 2
+    assert {spot["name"] for spot in payload["suggestions"]} >= {"Yalahar Dragons", "Fenrock Dragon Lords"}
+    spot = payload["suggestions"][0]
+    assert spot["name"] == "Fenrock Dragon Lords"
+    assert {creature["name"] for creature in spot["creatures"]} == {"Dragon", "Dragon Lord"}
+    dragon_lord = [creature for creature in spot["creatures"] if creature["name"] == "Dragon Lord"][0]
+    assert dragon_lord["density"] == "principal"
+    assert dragon_lord["useful"] is True
+    dragon = [creature for creature in spot["creatures"] if creature["name"] == "Dragon"][0]
+    assert dragon["useful"] is False
+
+
+def test_new_hunt_planner_spots_are_verified_and_targeted() -> None:
+    from app.services.hunt_planner import HUNT_SPOTS
+
+    expected = {
+        "edron-cyclopolis": {"Cyclops", "Cyclops Drone", "Cyclops Smith"},
+        "mount-sternum-cyclops": {"Cyclops", "Cyclops Drone", "Cyclops Smith"},
+        "yalahar-magician-academy": {"Dark Apprentice", "Dark Magician", "Mad Scientist"},
+        "yalahar-factory-golems": {"Damaged Worker Golem", "Worker Golem"},
+        "drefia-vampire-crypts": {"Vampire", "Vampire Bride", "Vampire Viscount"},
+        "tiquanda-laboratory": {"Carniphila", "Haunted Treeling", "Swampling"},
+        "forbidden-lands-tiquanda": {"Massive Earth Elemental", "Stone Golem", "Giant Spider"},
+        "krailos-spider-lair": {"Brimstone Bug", "Wailing Widow", "Giant Spider"},
+        "carlin-cults-of-tibia": {"Cult Believer", "Renegade Knight", "Vile Grandmaster"},
+        "exotic-cave": {"Exotic Bat", "Exotic Cave Spider"},
+        "middle-spike": {"Clay Guardian", "Crystalcrusher", "Earth Elemental"},
+        "nibelor-crystal-spiders": {"Crystal Spider", "Ice Golem"},
+        "lions-rock": {"Noble Lion", "Roaring Lion"},
+        "meriana-gargoyle-sanctuary": {"Gargoyle", "Stone Golem", "Thornback Tortoise"},
+        "yalahar-sunken-quarter": {"Quara Constrictor", "Quara Hydromancer", "Quara Predator"},
+        "oramond-west": {"Blood Beast", "Devourer", "Rot Elemental", "Glooth Blob"},
+        "another-dimension-yielothax": {"Yielothax"},
+        "darama-dragon-lair": {"Dragon", "Dragon Lord", "Dragon Hatchling"},
+        "feyrist-meadows-day": {"Faun", "Nymph", "Pixie", "Pooka", "Swan Maiden", "Wisp"},
+        "feyrist-meadows-night": {"Dark Faun", "Nymph", "Pixie", "Swan Maiden", "Twisted Pooka", "Wisp"},
+        "feyrist-underground": {"Boogy", "Dark Faun", "Twisted Pooka"},
+        "feyrist-mountains": {"Enfeebled Silencer", "Weakened Frazzlemaw"},
+        "feyrist-nightmare": {"Enfeebled Silencer", "Weakened Frazzlemaw"},
+        "hive-surface": {"Crawler", "Spitter", "Swarmer", "Waspoid", "Insectoid Worker"},
+        "hive-main-structure": {"Kollos", "Spidris", "Spidris Elite", "Hive Overseer"},
+        "deepling-temple-complex": {"Deepling Worker", "Deepling Warrior", "Deepling Spellsinger", "Deepling Guard"},
+        "drowned-library": {"Deepling Elite", "Deepling Master Librarian", "Deepling Tyrant"},
+        "tyrsung-jotunar": {"Frost Giant", "Frost Giantess"},
+        "helheim-upper-floors": {"Ghoul", "Mummy", "Demon Skeleton", "Crypt Shambler", "Bonebeast"},
+        "helheim-lower-floors": {"Bonebeast", "Bonelord", "Elder Bonelord", "Braindeath"},
+        "krailos-nightmares": {"Nightmare", "Nightmare Scion", "Undead Gladiator"},
+        "krailos-steppe": {"Ogre Brute", "Ogre Savage", "Ogre Shaman", "Clomp"},
+        "plains-of-havoc-surface": {"Giant Spider", "Cyclops", "Wyvern", "Orc Berserker"},
+        "plains-of-havoc-dragon-lair": {"Dragon"},
+        "isle-of-the-kings-catacombs": {"Monk (Creature)", "Demon Skeleton", "Stalker", "Ghost", "Ghoul", "Mummy"},
+        "gnome-deep-hub-ravenous-lava-lurkers": {"Ravenous Lava Lurker"},
+        "drefia-wyrm-caves": {"Wyrm", "Elder Wyrm"},
+        "iksupan": {"Iks Aucar", "Iks Chuka", "Iks Churrascan", "Iks Pututu", "Iks Yapunac"},
+        "yalahar-grim-reapers": {"Grim Reaper"},
+        "glooth-tower": {"Glooth Golem", "Rustheap Golem", "Metal Gargoyle"},
+        "warzone-1": {"Armadile", "Hideous Fungus", "Humongous Fungus", "Stone Devourer"},
+        "warzone-2": {"Infected Weeper", "Lava Golem", "Lost Berserker", "Magma Crawler", "Weeper"},
+        "warzone-3": {"Cliff Strider", "Ironblight", "Orewalker"},
+        "warzone-4": {"Chasm Spawn", "Drillworm", "Elder Wyrm", "Lava Lurker", "Mole"},
+        "warzone-5": {"Cave Devourer", "High Voltage Elemental", "Tunnel Tyrant"},
+        "warzone-6": {"Deepworm", "Diremaw", "Mole"},
+        "asura-palace": {"Dawnfire Asura", "Midnight Asura", "Frost Flower Asura"},
+        "poacher-lair": {"Gloom Wolf", "Ghost Wolf", "Boar", "Bear", "War Wolf", "Wolf", "Hunter", "Poacher", "Wyvern"},
+        "aragonia-pirates": {"Pirate Quartermaster", "Pirate Cook", "Pirate Gunner", "Pirate Navigator", "Sea Captain"},
+        "muglex-camp": {"Muglex Clan Footman", "Muglex Clan Assassin", "Deer"},
+        "cormaya-surface": {"Fox", "Badger", "Bat", "Deer", "Leaf Golem", "Rabbit", "Seagull", "Wasp"},
+        "darashia-dromedaries": {"Dromedary"},
+        "hidden-lizard-temple": {"Lizard Magician", "Lizard Commander", "Lizard Executioner", "Lizard Henchman", "Lizard Swordmaster"},
+        "crimson-court": {"Infernoid Soul", "Infernoid Blob", "Infernoid Hound", "Infernoid Spiritual"},
+        "zao-steppe-surface": {"Terror Bird", "Gnarlhound", "Hyaena", "Insect Swarm", "Sandcrawler"},
+    }
+    spots = {spot.slug: spot for spot in HUNT_SPOTS}
+    for slug, required_creatures in expected.items():
+        spot = spots[slug]
+        assert spot.confidence == "alta"
+        assert spot.source.startswith("TibiaWiki:")
+        assert required_creatures <= {creature.name for creature in spot.creatures}
+
+
+def test_creature_sync_upserts_without_destroying_progress(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import creature_sync
+    from app.services.creature_sync import NormalizedCreature
+
+    def fake_fetch() -> list[NormalizedCreature]:
+        return [
+            NormalizedCreature("Dragon Lord", "Dragon", "Hard", 1000, 30, "1"),
+            NormalizedCreature("Hydra", "Reptile", "Hard", 2500, 50, "3"),
+        ]
+
+    monkeypatch.setattr(creature_sync, "fetch_bestiary_creatures", fake_fetch)
+    client.patch("/characters/1/bestiary/1", json={"kills": 800})
+
+    response = client.post("/admin/creatures/sync")
+    assert response.status_code == 200
+    assert response.json()["created"] == 1
+    assert response.json()["updated"] == 1
+
+    with next(app.dependency_overrides[get_session]()) as session:
+        progress = session.exec(select(BestiaryProgress).where(BestiaryProgress.creature_id == 1)).first()
+        creature = session.exec(select(Creature).where(Creature.name == "Dragon Lord")).first()
+        assert progress.kills == 800
+        assert creature.charm_points == 30
+
+
+def test_creature_sync_uses_final_level_requirement_instead_of_sum() -> None:
+    from app.services.creature_sync import normalize_creature
+
+    creature = normalize_creature(
+        {
+            "creatureId": 334,
+            "creatureName": "Crab",
+            "className": "Aquatic",
+            "difficulty": "Easy",
+            "charmPoints": 15,
+            "totalKillsRequired": 775,
+            "levelRequirements": [
+                {"level": 1, "name": "First", "killsRequired": 25},
+                {"level": 2, "name": "Second", "killsRequired": 250},
+                {"level": 3, "name": "Final", "killsRequired": 500},
+            ],
+        }
+    )
+
+    assert creature.kills_required == 500
+
+
+def test_creature_sync_overrides_audited_stage_data() -> None:
+    from app.services.creature_sync import normalize_creature
+
+    audited_creatures = {
+        "Sea Captain": ((25, 250, 500), 15),
+        "Lizard Commander": ((25, 250, 500), 15),
+        "Starving Wolf": ((25, 250, 500), 15),
+        "Crypt Defiler": ((25, 250, 500), 15),
+        "Ghoulish Hyaena": ((50, 500, 1000), 25),
+        "Kollos": ((50, 500, 1000), 25),
+        "Orger": ((50, 500, 1000), 25),
+        "Percht": ((50, 500, 1000), 25),
+        "Renegade Quara Constrictor": ((50, 500, 1000), 25),
+        "Renegade Quara Hydromancer": ((50, 500, 1000), 25),
+        "Renegade Quara Mantassin": ((50, 500, 1000), 25),
+        "Renegade Quara Pincher": ((50, 500, 1000), 25),
+        "Renegade Quara Predator": ((50, 500, 1000), 25),
+        "Roast Pork": ((50, 500, 1000), 25),
+        "Sacred Spider": ((50, 500, 1000), 25),
+        "Sandstone Scorpion": ((50, 500, 1000), 25),
+        "Schiach": ((50, 500, 1000), 25),
+        "Shaburak Lord": ((50, 500, 1000), 25),
+        "Shaburak Prince": ((50, 500, 1000), 25),
+        "Spidris": ((50, 500, 1000), 25),
+        "Spidris Elite": ((50, 500, 1000), 25),
+        "Tomb Servant": ((50, 500, 1000), 25),
+        "Deepling Tyrant": ((100, 1000, 2500), 50),
+        "Horse (Taupe)": ((10, 100, 250), 5),
+        "Wild Horse": ((10, 100, 250), 5),
+        "White Deer": ((10, 100, 250), 5),
+    }
+
+    for name, (expected_stages, expected_charm_points) in audited_creatures.items():
+        creature = normalize_creature(
+            {
+                "creatureId": 1,
+                "creatureName": name,
+                "className": "Unknown",
+                "difficulty": "Unknown",
+                "charmPoints": 100,
+                "totalKillsRequired": 10,
+                "levelRequirements": [
+                    {"level": 1, "name": "First", "killsRequired": 2},
+                    {"level": 2, "name": "Second", "killsRequired": 3},
+                    {"level": 3, "name": "Final", "killsRequired": 5},
+                ],
+            }
+        )
+
+        assert (
+            creature.stage_1_kills,
+            creature.stage_2_kills,
+            creature.stage_3_kills,
+        ) == expected_stages
+        assert creature.kills_required == expected_stages[-1]
+        assert creature.charm_points == expected_charm_points
+
+
+def test_creature_sync_adds_supplemental_inkborn_creatures(monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import creature_sync
+
+    monkeypatch.setattr(creature_sync, "_fetch_paginated", lambda url, list_key: [])
+
+    creatures = creature_sync.fetch_bestiary_creatures()
+    inkborn = [creature for creature in creatures if creature.bestiary_class == "Inkborn"]
+
+    assert len(inkborn) == 22
+    assert {creature.name for creature in inkborn} >= {"Biting Book", "Flying Book", "Ink Splash"}
+
+    flying_book = next(creature for creature in inkborn if creature.name == "Flying Book")
+    assert flying_book.difficulty == "Medium"
+    assert flying_book.kills_required == 1000
+    assert flying_book.charm_points == 25
+
+    biting_book = next(creature for creature in inkborn if creature.name == "Biting Book")
+    assert biting_book.difficulty == "Hard"
+    assert biting_book.kills_required == 2500
+    assert biting_book.charm_points == 50

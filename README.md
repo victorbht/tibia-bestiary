@@ -1,3 +1,149 @@
 # Tibia Bestiary Tracker
 
-Portable Windows build preparation.
+## Versao portatil para Windows
+
+O launcher e o workflow de empacotamento estao preparados. Consulte
+[WINDOWS.md](WINDOWS.md) para gerar o ZIP e para as instrucoes de uso, atualizacao e backup.
+O executavel Windows deve ser gerado no workflow Windows Portable e validado em Windows.
+
+MVP para controlar Bestiary do Tibia com atualização manual e importação por Hunt Analyser.
+
+## Recursos implementados
+
+- Cadastro de personagem
+- Catálogo de criaturas com sincronização pela TibiaData API
+- Progresso individual por personagem
+- Atualização manual por valor absoluto
+- Preview do Hunt Analyser
+- Importação incremental do Hunt Analyser
+- Histórico de Hunts importadas com detalhe, criaturas sem correspondência e rollback
+- Proteção contra importação duplicada por SHA-256
+- Histórico de alterações
+- Cálculo de progresso, kills restantes e Charm Points conquistados
+- Dashboard com resumo e priorização inicial por `kills_restantes / Charm Points`
+- Busca, filtros, categorização visual e paginação configurável no catálogo
+- Submenu de progresso geral e progresso por classe do Bestiary
+- Sprites das criaturas carregados via TibiaData Assets quando disponíveis
+- Controle de Echo Warden por criatura, com bônus de 5 Charm Points no total do personagem
+
+## Versão do Python
+
+Use Python 3.12 ou 3.13 preferencialmente. Python 3.11 também funciona para a stack atual.
+
+Python 3.14 ainda não é uma boa escolha para este projeto: durante a validação, `pydantic-core==2.33.2` falhou ao compilar porque a versão de PyO3 usada por essa release suporta até Python 3.13.
+
+## Rodar localmente
+
+### Backend
+
+Execute os comandos a partir da pasta `tibia-bestiary/backend`. Rodar `uvicorn app.main:app --reload` a partir da pasta acima causa `ModuleNotFoundError: No module named 'app'`.
+
+```bash
+cd tibia-bestiary/backend
+python3.13 -m venv .venv  # ou python3.12/python3.11
+source .venv/bin/activate  # Windows: .venv\\Scripts\\activate
+pip install -r requirements.txt
+python seed.py
+uvicorn app.main:app --reload
+```
+
+Abra:
+
+- API: http://127.0.0.1:8000
+- Swagger: http://127.0.0.1:8000/docs
+
+### Frontend
+
+Em outro terminal:
+
+```bash
+cd tibia-bestiary/frontend
+npm install
+npm run dev
+```
+
+Abra:
+
+- App: http://127.0.0.1:5173
+
+O frontend usa `http://127.0.0.1:8000` como API por padrao. Para trocar, defina `VITE_API_BASE_URL`.
+
+## Endpoints principais
+
+### Criar personagem
+
+`POST /characters`
+
+```json
+{
+  "name": "Meu Knight",
+  "world": "Gentebra"
+}
+```
+
+### Ver Bestiary
+
+`GET /characters/{character_id}/bestiary`
+
+### Dashboard
+
+`GET /characters/{character_id}/bestiary/dashboard`
+
+### Atualização manual
+
+`PATCH /characters/{character_id}/bestiary/{creature_id}`
+
+```json
+{
+  "kills": 1842,
+  "echo_warden_completed": true
+}
+```
+
+`echo_warden_completed` é opcional. Quando marcado, soma 5 Charm Points adicionais para aquela criatura/personagem.
+
+### Preview de Hunt Analyser
+
+`POST /characters/{character_id}/hunt-analyser/preview`
+
+```json
+{
+  "text": "Killed Monsters:\n  387x werehyaena\n  241x werehyaena shaman"
+}
+```
+
+O parser também aceita:
+
+- formato completo copiado do Hunt Analyser, incluindo cabeçalho de sessão, XP, loot, supplies, balance e linhas indentadas com entidades HTML como `&#x20;`;
+- JSON exportado pelo cliente do Tibia, com campos como `Session start`, `Session end`, `Session length`, `Killed Monsters`, `Loot`, `Supplies` e `Balance`.
+
+### Confirmar importação
+
+`POST /characters/{character_id}/hunt-analyser/import`
+
+Use o mesmo payload do preview.
+
+### Historico de Hunts
+
+`GET /characters/{character_id}/hunt-analyser/imports`
+
+`GET /characters/{character_id}/hunt-analyser/imports/{import_id}`
+
+`DELETE /characters/{character_id}/hunt-analyser/imports/{import_id}/rollback`
+
+O rollback subtrai as kills da hunt importada e remove o registro do histórico. Use para corrigir importações anômalas; se houve edições manuais depois da importação, confira o resultado no dashboard.
+
+### Sincronizar catálogo real
+
+`POST /admin/creatures/sync`
+
+A sincronização usa `https://tibiadata.bytewizards.de/api/v1/bestiary/creatures`, pagina o resultado e faz upsert por nome normalizado. Ela não remove progresso, histórico nem importações existentes.
+
+Quando possível, a sincronização cruza os dados com `https://tibiadata.bytewizards.de/api/v1/creatures` e grava `image_url` apontando para `https://tibiadata.bytewizards.de/api/v1/assets/{assetId}`.
+
+## Próximas etapas
+
+1. Implementar agrupamento das alterações por HuntImport para permitir desfazer uma hunt inteira.
+2. Criar frontend web responsivo.
+3. Adicionar importação por screenshot/OCR.
+4. Evoluir a priorização considerando locais, densidade, kills/h, nível, vocação e eventos.

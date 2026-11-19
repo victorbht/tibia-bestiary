@@ -1,0 +1,73 @@
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlmodel import Session, select
+
+from app.database import get_session
+from app.models import Boss, Character
+from app.schemas.common import BossProgressUpdate
+from app.services.bosstiary_service import (
+    BossSyncError,
+    build_bosstiary_dashboard,
+    build_bosstiary_rows,
+    set_boss_progress_absolute,
+    sync_bosstiary_catalog,
+)
+
+router = APIRouter(tags=["bosstiary"])
+
+
+@router.get("/bosses", response_model=list[Boss])
+def list_bosses(session: Session = Depends(get_session)):
+    return session.exec(select(Boss).order_by(Boss.name)).all()
+
+
+@router.post("/admin/bosses/sync")
+def sync_boss_catalog(session: Session = Depends(get_session)):
+    try:
+        return sync_bosstiary_catalog(session)
+    except BossSyncError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=str(exc),
+        ) from exc
+
+
+@router.get("/characters/{character_id}/bosstiary")
+def get_bosstiary(character_id: int, session: Session = Depends(get_session)):
+    character = session.get(Character, character_id)
+    if not character:
+        raise HTTPException(status_code=404, detail="Character not found")
+    return {
+        "character": character,
+        "items": build_bosstiary_rows(session, character_id),
+    }
+
+
+@router.get("/characters/{character_id}/bosstiary/dashboard")
+def get_bosstiary_dashboard(character_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    return build_bosstiary_dashboard(session, character_id)
+
+
+@router.patch("/characters/{character_id}/bosstiary/{boss_id}")
+def set_manual_boss_progress(
+    character_id: int,
+    boss_id: int,
+    payload: BossProgressUpdate,
+    session: Session = Depends(get_session),
+):
+    if not session.get(Character, character_id):
+        raise HTTPException(status_code=404, detail="Character not found")
+    boss = session.get(Boss, boss_id)
+    if not boss:
+        raise HTTPException(status_code=404, detail="Boss not found")
+
+    previous, new_value = set_boss_progress_absolute(
+        session=session,
+        character_id=character_id,
+        boss=boss,
+        kills=payload.kills,
+    )
+    session.commit()
+
+    return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value}
