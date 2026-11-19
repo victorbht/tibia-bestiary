@@ -56,13 +56,14 @@ def main():
             try:
                 with urlopen(address + "/health", timeout=1) as response:
                     if response.status == 200:
-                        webbrowser.open(address)
+                        if not os.environ.get("BESTIARY_NO_BROWSER"):
+                            webbrowser.open(address)
                         return
             except OSError:
                 time.sleep(0.2)
 
     threading.Thread(target=open_when_ready, daemon=True).start()
-    print(f"Tibia Bestiary: {address}\nDados: {data}\nMantenha esta janela aberta. Para encerrar, pressione Ctrl+C.")
+    print(f"Tibia Bestiary: {address}\nDados: {data}\nMantenha esta janela aberta. Para encerrar, pressione Ctrl+C.", flush=True)
     try:
         uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port)).run(sockets=[listener])
     finally:

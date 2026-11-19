@@ -34,6 +34,8 @@ jobs:
           backend/desktop.py
       - name: Bundle instructions
         run: Copy-Item WINDOWS.md dist/TibiaBestiary/LEIA-ME.md
+      - name: Test packaged executable
+        run: python scripts/smoke_windows.py
       - uses: actions/upload-artifact@v4
         with:
           name: TibiaBestiary-Windows
