@@ -54,6 +54,19 @@ def headers(who="alice"):
     return {"Authorization": "Bearer " + who}
 
 
+def test_main_character_is_private_persistent_and_unique_per_owner(online):
+    second = online.post("/characters", headers=headers(), json={"name": "Second Alice"}).json()
+    assert online.post("/characters/2/main", headers=headers("bob")).status_code == 200
+    assert online.post("/characters/2/main", headers=headers()).status_code == 404
+    assert online.post("/characters/1/main", headers=headers()).json()["is_main"] is True
+    assert online.post(f"/characters/{second['id']}/main", headers=headers()).json()["is_main"] is True
+    chars = online.get("/characters", headers=headers()).json()
+    assert [row["id"] for row in chars if row["is_main"]] == [second["id"]]
+    assert online.get("/characters/2", headers=headers("bob")).json()["is_main"] is True
+    assert online.delete(f"/characters/{second['id']}", headers=headers()).status_code == 200
+    assert online.get("/characters/1", headers=headers()).json()["is_main"] is True
+
+
 def test_online_authorization_covers_existing_routes(online):
     assert online.get("/characters").status_code == 401
     assert online.get("/characters", headers=headers("outsider")).status_code == 403

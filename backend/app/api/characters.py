@@ -24,6 +24,7 @@ def create_character(payload: CharacterCreate, request: Request, session: Sessio
     begin_character_write(session)
     character = Character(
         owner_id=request.state.owner_id,
+        is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None,
         name=_validate_name(session, payload.name),
         world=payload.world.strip() if payload.world else None,
         level=payload.level,
@@ -48,6 +49,20 @@ def get_character(character_id: int, session: Session = Depends(get_session)):
     character = session.get(Character, character_id)
     if not character:
         raise HTTPException(status_code=404, detail="Character not found")
+    return character
+
+
+@router.post("/{character_id}/main", response_model=Character)
+def set_main_character(character_id: int, request: Request, session: Session = Depends(get_session)):
+    begin_character_write(session)
+    character = session.get(Character, character_id)
+    if character is None or character.owner_id != request.state.owner_id:
+        raise HTTPException(404, "Personagem não encontrado.")
+    for row in session.exec(select(Character).where(Character.owner_id == request.state.owner_id)):
+        row.is_main = row.id == character_id
+        session.add(row)
+    session.commit()
+    session.refresh(character)
     return character
 
 
@@ -81,6 +96,13 @@ def delete_character(character_id: int, session: Session = Depends(get_session))
         raise HTTPException(404, "Personagem não encontrado.")
     for model in (SnapshotImport, BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
         session.execute(delete(model).where(model.character_id == character_id))
+    if character.is_main:
+        replacement = session.exec(select(Character).where(
+            Character.owner_id == character.owner_id, Character.id != character_id
+        ).order_by(Character.name, Character.id)).first()
+        if replacement:
+            replacement.is_main = True
+            session.add(replacement)
     session.delete(character)
     session.commit()
     return {"deleted_id": character_id}

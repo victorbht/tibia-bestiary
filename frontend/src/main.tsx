@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
   AlertCircle,
@@ -34,6 +34,7 @@ import {
   ShieldCheck,
   Skull,
   Sparkles,
+  Star,
   Swords,
   Trophy,
   Upload,
@@ -44,12 +45,13 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
-import { accessToken, OnlineGate } from "./online";
+import { accessToken, OnlineGate, useOnline } from "./online";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 type Character = {
   id: number;
+  is_main?: boolean;
   name: string;
   world?: string | null;
   level: number;
@@ -627,8 +629,10 @@ function bossStagesFor(item: Pick<BosstiaryItem, "stage_1_kills" | "stage_2_kill
 }
 
 function App() {
+  const online = useOnline();
   const [characters, setCharacters] = useState<Character[]>([]);
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null);
+  const selectedCharacterRef = useRef<number | null>(null);
   const [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [dailyKills, setDailyKills] = useState<number | null>(null);
   const [dailyKillsError, setDailyKillsError] = useState(false);
@@ -675,10 +679,22 @@ function App() {
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
+  function selectCharacter(id: number | null) {
+    if (selectedCharacterRef.current === id) return;
+    selectedCharacterRef.current = id;
+    setSelectedCharacterId(id);
+    setDashboard(null); setBestiary([]); setBossDashboard(null); setBosstiary([]);
+    setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
+    setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
+    setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
+  }
+
   async function loadCharacters() {
     const rows = await api<Character[]>("/characters");
     setCharacters(rows);
-    setSelectedCharacterId((current) => current ?? rows[0]?.id ?? null);
+    if (!rows.some(row => row.id === selectedCharacterRef.current)) {
+      selectCharacter(rows.find(row => row.is_main)?.id ?? rows[0]?.id ?? null);
+    }
   }
 
   async function loadCreatures() {
@@ -698,6 +714,7 @@ function App() {
       api<BosstiaryDashboard>(`/characters/${characterId}/bosstiary/dashboard`),
       api<{ items: BosstiaryItem[] }>(`/characters/${characterId}/bosstiary`),
     ]);
+    if (selectedCharacterRef.current !== characterId) return;
     setDashboard(dashboardPayload);
     setBestiary(bestiaryPayload.items);
     setBossDashboard(bossDashboardPayload);
@@ -720,6 +737,12 @@ function App() {
 
   useEffect(() => {
     void refreshAll();
+  }, []);
+
+  useEffect(() => {
+    const imported = () => { void refreshAll(selectedCharacterRef.current); };
+    window.addEventListener("tracker:characters-changed", imported);
+    return () => window.removeEventListener("tracker:characters-changed", imported);
   }, []);
 
   useEffect(() => {
@@ -940,9 +963,9 @@ function App() {
 
   function applyCharacterChange(updated: Character | null, deletedId?: number) {
     if (updated) {
-      setCharacters(current => [...current.filter(row => row.id !== updated.id), updated]
+      setCharacters(current => [...current.filter(row => row.id !== updated.id).map(row => updated.is_main ? { ...row, is_main: false } : row), updated]
         .sort((a, b) => a.name.localeCompare(b.name, "pt-BR")));
-      if (selectedCharacterId === null) setSelectedCharacterId(updated.id);
+      if (selectedCharacterRef.current === null) selectCharacter(updated.id);
     } else {
       setCharacters(current => current.filter(row => row.id !== deletedId));
       if (selectedCharacterId === deletedId) {
@@ -950,9 +973,10 @@ function App() {
         setBestiary([]);
         setBossDashboard(null);
         setBosstiary([]);
-        setSelectedCharacterId(characters.find(row => row.id !== deletedId)?.id ?? null);
+        selectCharacter(null);
       }
     }
+    void loadCharacters().catch(error => setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao atualizar personagens" }));
   }
 
 
@@ -1046,37 +1070,8 @@ function App() {
           </div>
         </div>
 
-        <section className="panel">
-          <label className="field-label" htmlFor="character">
-            Personagem
-          </label>
-          <div className="select-wrap">
-            <select
-              id="character"
-              value={selectedCharacterId ?? ""}
-              onChange={(event) => setSelectedCharacterId(Number(event.target.value) || null)}
-            >
-              <option value="">Selecione</option>
-              {characters.map((character) => (
-                <option key={character.id} value={character.id}>
-                  {character.name}
-                </option>
-              ))}
-            </select>
-            <ChevronDown size={16} />
-          </div>
-          {selectedCharacter && (
-            <p className="muted">
-              {selectedCharacter.world || "Mundo não informado"} · Level {selectedCharacter.level || "-"} ·{" "}
-              {selectedCharacter.vocation || "Vocação não informada"}
-            </p>
-          )}
-          <button type="button" onClick={() => setCharacterManagerOpen(true)}>
-            <Users size={16} /> Gerenciar personagens
-          </button>
-        </section>
         {characterManagerOpen && (
-          <CharacterManager characters={characters} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
+          <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
         )}
 
 
@@ -1127,9 +1122,10 @@ function App() {
             <p className="eyebrow">{homeOpen ? "Visão geral" : "Seu progresso"}</p>
             <h2>{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
+          <div className="topbar-actions"><button type="button" className="character-switch-trigger" onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
           <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
-          </button>
+          </button></div>
         </header>
 
         <nav className="subnav tracker-nav" aria-label="Trackers">
@@ -1149,6 +1145,7 @@ function App() {
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
             dailyKills={dailyKills} dailyError={dailyKillsError}
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
+            onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
             onStamina={() => setStaminaOpen(true)} onPlan={setPlannerTarget}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
@@ -1331,6 +1328,7 @@ function App() {
       {huntOpen && selectedCharacterId && (
         <HuntDialog
           characterId={selectedCharacterId}
+          characterName={selectedCharacter?.name ?? ""}
           onClose={() => setHuntOpen(false)}
           onImported={async () => {
             setHuntOpen(false);
@@ -1378,8 +1376,10 @@ function App() {
   );
 }
 
-function CharacterManager({ characters, onChange, onClose }: {
+function CharacterManager({ characters, activeId, onSelect, onChange, onClose }: {
   characters: Character[];
+  activeId: number | null;
+  onSelect: (id: number) => void;
   onChange: (character: Character | null, deletedId?: number) => void;
   onClose: () => void;
 }) {
@@ -1388,6 +1388,14 @@ function CharacterManager({ characters, onChange, onClose }: {
   const [deleting, setDeleting] = useState<Character | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+
+  async function makeMain(character: Character) {
+    if (busy) return;
+    setBusy(true); setError("");
+    try { onChange(await api<Character>(`/characters/${character.id}/main`, { method: "POST" })); }
+    catch (err) { setError(err instanceof Error ? err.message : "Falha ao definir principal"); }
+    finally { setBusy(false); }
+  }
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -1427,7 +1435,7 @@ function CharacterManager({ characters, onChange, onClose }: {
   }
 
   const vocations = ["Knight", "Elite Knight", "Paladin", "Royal Paladin", "Sorcerer", "Master Sorcerer", "Druid", "Elder Druid", "Monk", "Exalted Monk"];
-  return <Dialog title="Gerenciar personagens" onClose={() => { if (!busy) onClose(); }}>
+  return <Dialog title="Seus personagens" onClose={() => { if (!busy) onClose(); }}>
     <div className="dialog-stack wide">
       {error && <p role="alert" className="form-error">{error}</p>}
       {deleting ? <>
@@ -1451,15 +1459,18 @@ function CharacterManager({ characters, onChange, onClose }: {
           <button type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>
         </div>
       </form> : <>
+        <p className="character-selection-note">O principal é selecionado ao abrir ou recarregar o tracker. Durante a sessão, só você muda o personagem ativo.</p>
         <div className="dialog-actions">
           <button type="button" onClick={() => { setCreating(true); setError(""); }}><UserPlus size={16} /> Novo personagem</button>
         </div>
         {characters.length === 0 ? <p>Nenhum personagem cadastrado.</p> : <div className="preview-list">
-          {characters.map(character => <div className="preview-row" key={character.id}>
-            <div><strong>{character.name}</strong><br /><span>#{character.id} · {character.world || "Sem mundo"} · Nível {character.level || "-"}</span></div>
+          {[...characters].sort((a, b) => Number(!!b.is_main) - Number(!!a.is_main)).map(character => <div className={`preview-row character-manager-row ${character.id === activeId ? "is-active" : ""}`} key={character.id}>
+            <div><strong>{character.name}</strong><div className="character-badges">{character.is_main && <span><Star size={12} fill="currentColor" /> Principal</span>}{character.id === activeId && <span>Em uso</span>}</div><span>{character.world || "Sem mundo"} · Nível {character.level || "-"}</span></div>
             <div className="dialog-actions">
-              <button type="button" className="small-button" onClick={() => { setEditing(character); setError(""); }}>Editar</button>
-              <button type="button" className="danger-button" onClick={() => { setDeleting(character); setError(""); }}>Excluir</button>
+              <button type="button" className="small-button" disabled={busy || character.id === activeId} onClick={() => onSelect(character.id)}>Usar personagem</button>
+              {!character.is_main && <button type="button" className="small-button character-main-button" disabled={busy} onClick={() => void makeMain(character)}><Star size={13} /> Tornar principal</button>}
+              <button type="button" className="small-button" disabled={busy} onClick={() => { setEditing(character); setError(""); }}>Editar</button>
+              <button type="button" className="danger-button" disabled={busy} onClick={() => { setDeleting(character); setError(""); }}>Excluir</button>
             </div>
           </div>)}
         </div>}
@@ -1505,13 +1516,14 @@ function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => voi
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss }: {
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   dailyKills: number | null; dailyError: boolean; onManage: () => void; onHunt: () => void;
   onHistory: () => void; onDaily: () => void; onStamina: () => void; onPlan: (row: BestiaryItem) => void;
   onCatalog: () => void; onBosses: () => void; onClasses: () => void;
   onBoostCreature: (name: string) => void; onBoostBoss: (name: string) => void;
+  onImport?: () => void;
 }) {
   const percent = killProgressPercent(overall.killsEarned, overall.killsTotal);
   const next = rows.filter(row => row.kills > 0 && !row.completed)
@@ -1522,8 +1534,9 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
     <span className="home-symbol"><ShieldCheck size={32} /></span>
     <p className="eyebrow">Sua próxima conquista começa aqui</p><h3>Todos os seus personagens em um só lugar.</h3>
     <p>Acompanhe o Bestiary, registre suas hunts e encontre seu próximo objetivo.</p>
-    <button onClick={onManage}><UserPlus size={17} /> Adicionar personagem</button>
-    <span className="home-empty-note">Já usava o tracker offline? Importe seu JSON em Minha conta, na versão online.</span>
+    <div className="home-welcome-actions"><button onClick={onManage}><UserPlus size={17} /> Criar personagem</button>
+    {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
+    {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
   </section><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
   if (loading) return <section className="home-card home-loading" role="status"><RefreshCw className="spin" size={24} /><h3>Preparando seu resumo…</h3><p>Carregando o progresso do personagem.</p></section>;
   return <div className="home-dashboard">
@@ -2942,10 +2955,12 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
 
 function HuntDialog({
   characterId,
+  characterName,
   onClose,
   onImported,
 }: {
   characterId: number;
+  characterName: string;
   onClose: () => void;
   onImported: () => Promise<void>;
 }) {
@@ -3036,7 +3051,7 @@ function HuntDialog({
   }
 
   return (
-    <Dialog title="Importar Hunt Analyser" onClose={onClose}>
+    <Dialog title={`Importar hunt · ${characterName}`} onClose={onClose}>
       <div className="dialog-stack wide">
         <label className="file-picker">
           <FolderOpen size={16} />

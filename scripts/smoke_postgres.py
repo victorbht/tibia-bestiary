@@ -22,6 +22,8 @@ with TestClient(app) as client:
     result = client.post("/characters", headers=headers, json={"name": "Postgres Smoke Test"})
     assert result.status_code == 200, result.text
     character_id = result.json()["id"]
+    assert result.json()["is_main"] is True
+    assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
     assert client.post(path + "/hunt-analyser/import", headers=headers,

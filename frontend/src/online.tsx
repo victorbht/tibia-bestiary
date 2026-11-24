@@ -1,9 +1,11 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Upload, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
+const OnlineContext = createContext(false);
+export function useOnline() { return useContext(OnlineContext); }
 export async function accessToken() {
   return client ? (await client.auth.getSession()).data.session?.access_token : undefined;
 }
@@ -27,7 +29,6 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [member, setMember] = useState<{ email: string; is_admin: boolean } | null>(null);
-  const [revision, setRevision] = useState(0);
   const [recovering, setRecovering] = useState(false);
   const [email, setEmail] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -81,13 +82,20 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   }
 
   if (ready && !enabled) return <>{children}</>;
-  if (session && member && !passwordMode) return <div className="online-shell">
-    <GuildAccount member={member} onImported={() => setRevision(value => value + 1)} />
-    <React.Fragment key={`${session.user.id}:${revision}`}>{children}</React.Fragment>
-  </div>;
+  if (session && member && !passwordMode) return <OnlineContext.Provider value={true}><div className="online-shell">
+    <GuildAccount member={member} onImported={() => window.dispatchEvent(new Event("tracker:characters-changed"))} />
+    <React.Fragment key={session.user.id}>{children}</React.Fragment>
+  </div></OnlineContext.Provider>;
   const waiting = !ready || (!!session && !member && !passwordMode);
   return <main className="auth-shell">
+    <aside className="auth-journal">
     <div className="auth-brand"><ShieldCheck size={32} strokeWidth={1.7} /><div><strong>Tibia Tracker</strong><span>Sua evolução em cada hunt</span></div></div>
+    <div className="auth-editorial"><span className="auth-kicker">BESTIARY · BOSSTIARY · HUNTS</span><h2>Seu diário<br />de caça.</h2><p>Do primeiro Cave Rat ao próximo boss.<br />Um lugar para acompanhar cada conquista.</p></div>
+    <LoginSpecimen />
+    <p className="auth-journal-foot">Planeje. Explore. Complete.</p>
+    </aside>
+    <div className="auth-access">
+    <div className="auth-access-intro"><span>TIBIA TRACKER</span><span>ACESSO PESSOAL</span></div>
     <section className="auth-form-panel" aria-label="Acesso à conta">
       <div className="auth-heading"><span className="auth-symbol">{passwordMode ? <LockKeyhole size={22} /> : recovering ? <Mail size={22} /> : <Users size={22} />}</span>
         <h1>{waiting ? "Conectando à sua conta" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na sua conta"}</h1>
@@ -124,7 +132,24 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
       {session && <button className="online-link auth-back" onClick={() => void client?.auth.signOut()}><LogOut size={15} /> Sair da conta</button>}
     </section>
     <p className="auth-footer"><LockKeyhole size={13} /> Acesso por convite durante a fase de testes.</p>
+    </div>
   </main>;
+}
+
+function LoginSpecimen() {
+  const entries = [
+    { name: "Dragon", family: "Dragon", sprite: "dragon" },
+    { name: "Giant Spider", family: "Vermin", sprite: "giantspider" },
+    { name: "Demon", family: "Demon", sprite: "demon" },
+  ];
+  const [index, setIndex] = useState(0);
+  const item = entries[index];
+  return <section className="auth-specimen" aria-label="Criaturas de Tibia">
+    <div className="auth-specimen-heading"><span>REGISTRO DE CAMPO</span><span>Nº {String(index + 1).padStart(2, "0")}</span></div>
+    <div className="auth-specimen-art" key={item.sprite}><span className="auth-specimen-crosshair" /><img src={`https://static.tibia.com/images/library/${item.sprite}.gif`} alt="" onError={event => { event.currentTarget.hidden = true; }} /><ShieldCheck className="auth-specimen-fallback" size={64} /></div>
+    <div className="auth-specimen-caption"><div><small>{item.family}</small><strong>{item.name}</strong></div><button type="button" aria-label="Próxima criatura" title="Próxima criatura" onClick={() => setIndex(value => (value + 1) % entries.length)}><ChevronRight size={20} /></button></div>
+    <div className="auth-specimen-tabs" aria-label="Escolher criatura">{entries.map((entry, i) => <button key={entry.sprite} type="button" aria-label={entry.name} aria-pressed={index === i} onClick={() => setIndex(i)} />)}</div>
+  </section>;
 }
 
 function AccountDialog({ children, onClose, busy }: { children: React.ReactNode; onClose: () => void; busy: boolean }) {
@@ -229,6 +254,11 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [tab, setTab] = useState<"guild" | "import" | "members">("guild");
   const [filename, setFilename] = useState("");
   const [memberLoaded, setMemberLoaded] = useState(false);
+  useEffect(() => {
+    const openImport = () => { setTab("import"); setOpen(true); setError(""); setNotice(""); };
+    window.addEventListener("tracker:open-import", openImport);
+    return () => window.removeEventListener("tracker:open-import", openImport);
+  }, []);
   useEffect(() => {
     if (!open || tab !== "members" || !member.is_admin) return;
     let stopped = false;

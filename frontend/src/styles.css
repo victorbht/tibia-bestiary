@@ -252,6 +252,8 @@ button.home-target { display: grid; justify-content: stretch; gap: 14px; backgro
 .home-empty p, .home-loading p { font-size: 14px; color: #76857b; margin: 0; max-width: 410px; line-height: 1.7; }
 .home-symbol { display: grid; place-items: center; width: 72px; height: 72px; background: #edf4ec; color: #4d7858; border-radius: 20px; }
 .home-empty-note { max-width: 380px; font-size: 12px; color: #7b8981; line-height: 1.7; }
+.home-welcome-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+button.welcome-import { background: #edf3ee; color: #365e46; border: 1px solid #bdd0c1; }
 .mobile-tools-toggle { display: none; }
 .boost-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
 button.boost-card { display: flex; align-items: center; justify-content: flex-start; gap: 14px; padding: 18px; background: #faf9f4; border: 1px solid #e9e4d5; border-radius: 8px; color: #46543c; text-align: left; min-width: 0; }
@@ -346,11 +348,66 @@ button.boost-card:disabled { opacity: 1; background: #f5f7f4; color: #7d897d; cu
 .online-invite-form button { flex-shrink: 0; }
 .guild-member-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e7ece8; }
 .guild-member-email { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
-.auth-shell { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; background: #f1f5f2; }
-.auth-brand { display: flex; align-items: center; gap: 12px; color: #24563e; margin-bottom: 28px; }
+.auth-shell { min-height: 100dvh; display: grid; grid-template-columns: 1.1fr 1fr; background: #f6f4ed; }
+.auth-journal { background: #172720; color: #eee7d5; padding: 42px clamp(28px, 5vw, 84px); display: flex; flex-direction: column; align-items: flex-start; position: relative; overflow: hidden; }
+.auth-journal::after { content: ""; position: absolute; pointer-events: none; inset: 0; opacity: .1; background-image: repeating-linear-gradient(0deg, transparent, transparent 39px, #adba9a 40px), repeating-linear-gradient(90deg, transparent, transparent 39px, #adba9a 40px); mask-image: linear-gradient(transparent, #000); }
+.auth-brand { display: flex; align-items: center; gap: 12px; color: #e4d9b6; margin-bottom: 28px; position: relative; z-index: 1; }
 .auth-brand strong { display: block; font-size: 24px; line-height: 1.2; }
-.auth-brand span { color: #829087; font-size: 12px; }
-.auth-form-panel { width: min(420px, 100%); border: 1px solid #dbe4de; background: #fff; border-radius: 8px; padding: 30px; box-shadow: 0 10px 30px #223b2910; }
+.auth-brand span { color: #a6ad99; font-size: 12px; }
+.auth-editorial { position: relative; z-index: 1; margin-top: clamp(20px, 4vh, 60px); }
+.auth-kicker { color: #c9b77c; font-size: 10px; letter-spacing: .18em; }
+.auth-editorial h2 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(46px, 5.8vw, 82px); line-height: 1.05; letter-spacing: -.04em; margin: 22px 0; color: #f0eadb; }
+.auth-editorial p { color: #a9b1a2; font-size: 14px; line-height: 1.9; }
+.auth-journal-foot { position: relative; z-index: 1; color: #9ba68f; font-size: 11px; letter-spacing: .08em; margin-top: 26px; }
+.auth-access { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 44px clamp(24px, 5vw, 80px); }
+.auth-access-intro { display: flex; justify-content: space-between; gap: 20px; width: min(380px, 100%); margin-bottom: 48px; font-size: 9px; letter-spacing: .13em; color: #8a897a; }
+.auth-form-panel { width: min(380px, 100%); border: 0; background: transparent; border-radius: 0; padding: 0; box-shadow: none; }
+.auth-form-panel .auth-symbol { background: #e8e7da; color: #657452; border-radius: 50%; }
+.auth-form-panel .auth-heading h1 { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: 30px; color: #28382d; }
+.auth-form-panel input { background: #fffdf8; border-color: #d9d8cb; border-radius: 4px; min-height: 48px; }
+.auth-form-panel .auth-submit { border-radius: 4px; background: #233d2e; min-height: 48px; }
+.auth-specimen { width: min(350px, 100%); background: #ece5cf; color: #3e4735; padding: 18px 22px; border: 1px solid #c5bd9f; border-radius: 2px; margin-top: 24px; position: relative; z-index: 1; box-shadow: 8px 9px 0 #0d191c40; transform: rotate(-2deg); }
+.auth-specimen-heading { display: flex; justify-content: space-between; padding-bottom: 12px; border-bottom: 1px solid #b3ad9466; font-family: monospace; font-size: 9px; letter-spacing: .15em; }
+.auth-specimen-art { height: 140px; display: grid; place-items: center; position: relative; }
+.auth-specimen-art img { width: 112px; height: 112px; object-fit: contain; image-rendering: pixelated; z-index: 1; animation: specimen-arrive .35s ease-out; }
+.auth-specimen-crosshair { position: absolute; width: 116px; height: 116px; border: 1px solid #8d94744d; border-radius: 50%; }
+.auth-specimen-crosshair::after, .auth-specimen-crosshair::before { content: ""; position: absolute; background: #8d947433; }
+.auth-specimen-crosshair::after { width: 160px; height: 1px; left: -22px; top: 58px; }
+.auth-specimen-crosshair::before { width: 1px; height: 136px; top: -10px; left: 58px; }
+.auth-specimen-fallback { display: none; }
+.auth-specimen-art:has(img[hidden]) .auth-specimen-fallback { display: block; z-index: 1; }
+.auth-specimen-caption { display: flex; justify-content: space-between; align-items: center; padding-top: 12px; border-top: 1px solid #b3ad9466; }
+.auth-specimen-caption small { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .13em; color: #7a7f63; }
+.auth-specimen-caption strong { display: block; font-family: Georgia, serif; font-weight: 400; font-size: 25px; margin-top: 4px; }
+.auth-specimen-caption button { color: #616f4b; background: transparent; border: 1px solid #c3c3a6; padding: 9px; border-radius: 50%; }
+.auth-specimen-tabs { display: flex; justify-content: center; gap: 8px; padding-top: 16px; }
+.auth-specimen-tabs button { width: 28px; min-height: 18px; height: 18px; padding: 6px 0; background: transparent; border-radius: 0; position: relative; }
+.auth-specimen-tabs button::after { content: ""; width: 22px; height: 3px; background: #b9bb9f; }
+.auth-specimen-tabs button[aria-pressed="true"]::after { background: #566242; }
+@keyframes specimen-arrive { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.topbar-actions { display: flex; align-items: center; gap: 10px; }
+button.character-switch-trigger { background: #fff; color: #536d5c; border: 1px solid #d5dfd8; font-size: 12px; gap: 8px; }
+.character-selection-note { color: #748074; font-size: 13px; line-height: 1.7; margin: 0 0 16px; }
+.character-manager-row { padding: 18px 14px; border-radius: 6px; }
+.character-manager-row.is-active { background: #edf4ed; border-left: 3px solid #48835b; }
+.character-manager-row .dialog-actions { flex-wrap: wrap; justify-content: flex-end; }
+.character-badges { display: flex; flex-wrap: wrap; gap: 6px; margin: 7px 0; }
+.character-badges span { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 4px; color: #66713e; background: #e9eddc; font-size: 10px; font-weight: 600; }
+@media (max-width: 850px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-journal { padding: 24px; }
+  .auth-brand { margin: 0; }
+  .auth-editorial { margin-top: 22px; }
+  .auth-editorial h2 { font-size: 36px; margin: 12px 0; }
+  .auth-editorial h2 br { display: none; }
+  .auth-editorial p, .auth-specimen, .auth-journal-foot, .auth-access-intro { display: none; }
+  .auth-access { padding: 34px 24px; }
+}
+@media (max-width: 650px) {
+  .topbar { flex-wrap: wrap; gap: 14px; }
+  .topbar-actions { width: 100%; justify-content: space-between; }
+  .character-manager-row { grid-template-columns: 1fr; }
+}
 .auth-heading { margin-bottom: 26px; }
 .auth-symbol { display: grid; place-items: center; width: 44px; height: 44px; background: #edf4ee; color: #3b7051; border-radius: 8px; margin-bottom: 18px; }
 .auth-heading h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
@@ -368,7 +425,7 @@ button.boost-card:disabled { opacity: 1; background: #f5f7f4; color: #7d897d; cu
 .auth-waiting { display: flex; align-items: center; gap: 10px; color: #728479; font-size: 13px; }
 .online-spinner { animation: online-spin 1s linear infinite; }
 @keyframes online-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { .online-spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .online-spinner, .auth-specimen-art img { animation: none; } }
 @media (max-width: 620px) {
   .guild-account-bar { padding-inline: 12px; gap: 8px; }
   .online-account-email { display: none; }

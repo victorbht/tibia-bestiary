@@ -21,6 +21,8 @@ def init_db() -> None:
         with engine.begin() as connection:
             connection.execute(text("CREATE SCHEMA IF NOT EXISTS tracker"))
             connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
+            if inspect(connection).has_table("character", schema="tracker"):
+                connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS is_main BOOLEAN NOT NULL DEFAULT FALSE'))
     SQLModel.metadata.create_all(engine)
     if IS_POSTGRES:
         with engine.begin() as connection:
@@ -64,6 +66,7 @@ def ensure_schema_updates() -> None:
     character_columns = {column["name"] for column in inspector.get_columns("character")}
     character_required_columns = {
         "owner_id": "VARCHAR",
+        "is_main": "BOOLEAN NOT NULL DEFAULT 0",
         "guild_public": "BOOLEAN NOT NULL DEFAULT 0",
         "level": "INTEGER NOT NULL DEFAULT 0",
         "vocation": "VARCHAR",
