@@ -6,6 +6,7 @@ from .hunt_import import HuntImport
 from .paw_fur import PawFurProgress
 from .boss import Boss, BosstiaryProgress
 from .item_npc_value import ItemNpcValue
+from .online import GuildMember, SnapshotImport
 
 __all__ = [
     "Creature",
@@ -17,4 +18,6 @@ __all__ = [
     "Boss",
     "BosstiaryProgress",
     "ItemNpcValue",
+    "GuildMember",
+    "SnapshotImport",
 ]

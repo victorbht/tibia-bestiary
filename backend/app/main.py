@@ -19,15 +19,35 @@ from app.database import get_session, init_db
 import app.models  # noqa: F401 ensures SQLModel tables are registered
 from app.services.creature_sync import CreatureSyncError, sync_creatures
 from app.api.bazaar import router as bazaar_router
+from app.services.online_auth import authorize, online_enabled
+from app.api.online import router as online_router
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if online_enabled() and not all(os.getenv(key) for key in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "BESTIARY_ADMIN_EMAILS")):
+        raise RuntimeError("Configure Supabase e os administradores antes de ativar o modo online")
+    if online_enabled() and os.getenv("RENDER") and not os.getenv("BESTIARY_DATABASE_URL", "").startswith(("postgres://", "postgresql://", "postgresql+psycopg://")):
+        raise RuntimeError("No Render, o modo online exige PostgreSQL persistente. Configure BESTIARY_DATABASE_URL.")
     init_db()
+    if online_enabled():
+        from pathlib import Path
+        import json
+        from sqlmodel import select
+        from app.models import Boss, Creature
+        from app.database import engine
+        catalog = json.loads((Path(__file__).resolve().parents[1] / "catalog.json").read_text(encoding="utf-8"))
+        with Session(engine) as session:
+            for key, model in (("creatures", Creature), ("bosses", Boss)):
+                names = {row.name for row in session.exec(select(model))}
+                for row in catalog[key]:
+                    if row["name"] not in names:
+                        session.add(model(**row))
+            session.commit()
     yield
 
 
-app = FastAPI(title="Tibia Bestiary Tracker", version="0.1.0", lifespan=lifespan)
+app = FastAPI(title="Tibia Bestiary Tracker", version="0.1.0", lifespan=lifespan, dependencies=[Depends(authorize)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -65,6 +85,7 @@ app.include_router(hunt_planner_router)
 app.include_router(paw_fur_router)
 app.include_router(bosstiary_router)
 app.include_router(bazaar_router)
+app.include_router(online_router)
 
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")

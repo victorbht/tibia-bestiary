@@ -1,0 +1,35 @@
+"""Integration test for a disposable PostgreSQL instance in GitHub Actions."""
+import os
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))
+os.environ.update({"BESTIARY_ONLINE": "1", "SUPABASE_URL": "https://auth.example.test",
+    "SUPABASE_ANON_KEY": "test", "SUPABASE_SERVICE_ROLE_KEY": "test",
+    "BESTIARY_ADMIN_EMAILS": "admin@example.test"})
+from fastapi.testclient import TestClient
+from sqlalchemy import text
+from sqlmodel import Session
+from app.main import app
+from app.database import engine
+from app.services import online_auth
+
+assert engine.dialect.name == "postgresql", "Use a disposable PostgreSQL database"
+online_auth.provider_request = lambda *args, **kwargs: {
+    "id": "pg-test-user", "email": "admin@example.test", "email_confirmed_at": "2026-01-01"}
+headers = {"Authorization": "Bearer test"}
+with TestClient(app) as client:
+    result = client.post("/characters", headers=headers, json={"name": "Postgres Smoke Test"})
+    assert result.status_code == 200, result.text
+    character_id = result.json()["id"]
+    path = f"/characters/{character_id}"
+    assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    assert client.post(path + "/hunt-analyser/import", headers=headers,
+        json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel"}).status_code == 200
+    assert client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]["summary"]["significant_kills"] == 12
+    assert client.patch(f"/online/characters/{character_id}/visibility", headers=headers, json={"public": True}).status_code == 200
+    assert client.get(f"/online/profiles/{character_id}", headers=headers).status_code == 200
+    assert client.delete(path, headers=headers).status_code == 200
+with Session(engine) as session:
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
+print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")

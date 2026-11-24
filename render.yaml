@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: tibia-bestiary-guild
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: BESTIARY_ONLINE
+        value: "1"
+      - key: BESTIARY_ADMIN_EMAILS
+        value: victorbht@gmail.com
+      - key: SUPABASE_URL
+        value: https://dtdjjutrcukbjephycvn.supabase.co
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: BESTIARY_DATABASE_URL
+        sync: false

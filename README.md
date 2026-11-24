@@ -1,5 +1,11 @@
 # Tibia Bestiary Tracker
 
+## Servico online da guild
+
+Contas por convite, migracao do progresso offline e perfis publicos opcionais
+estao descritos em [ONLINE.md](ONLINE.md). O modo offline continua sendo o padrao
+do backend local; a imagem Docker exige a configuracao de autenticacao online.
+
 ## Versao portatil para Windows
 
 O launcher e o workflow de empacotamento estao preparados. Consulte

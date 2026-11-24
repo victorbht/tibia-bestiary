@@ -199,6 +199,16 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
+.online-access { max-width: 480px; margin: 40px auto; padding: 24px; }
+.online-access form { margin-block: 24px; }
+.online-access label, .guild-account label { display: grid; gap: 6px; }
+.guild-account { padding: 12px 24px; border-bottom: 1px solid #cbd9d1; background: #fff; }
+.guild-account > button { margin-left: 12px; }
+.guild-account > .dialog-stack { max-width: 840px; padding-block: 16px; }
+.guild-progress-table { max-height: 440px; overflow: auto; }
+.guild-progress-table table { width: 100%; }
+.guild-progress-table th, .guild-progress-table td { padding: 8px; text-align: left; }
+
 .daily-kills-card { text-align: left; color: #1d2923; cursor: pointer; }
 .daily-kills-card:hover { background: #e8f5ec; }
 .daily-kills-card:focus-visible { outline: 2px solid #287c53; outline-offset: 2px; }

@@ -1,0 +1,123 @@
+from datetime import datetime, timezone
+from collections.abc import Generator
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlmodel import Session, SQLModel, create_engine, select
+from sqlmodel.pool import StaticPool
+
+from app.main import app
+from app.database import get_session
+from app.models import Character, Creature, Boss, GuildMember, HuntImport, BestiaryUpdate, SnapshotImport
+from app.services import online_auth
+
+
+@pytest.fixture
+def online(monkeypatch) -> Generator[TestClient, None, None]:
+    for key, value in {"BESTIARY_ONLINE": "1", "SUPABASE_URL": "https://auth.example.test",
+        "SUPABASE_ANON_KEY": "public-test", "SUPABASE_SERVICE_ROLE_KEY": "private-test",
+        "BESTIARY_ADMIN_EMAILS": "admin@example.test"}.items():
+        monkeypatch.setenv(key, value)
+    identities = {
+        "alice": {"id": "alice-id", "email": "alice@example.test", "email_confirmed_at": "2026-01-01"},
+        "bob": {"id": "bob-id", "email": "bob@example.test", "email_confirmed_at": "2026-01-01"},
+        "outsider": {"id": "outsider", "email": "other@example.test", "email_confirmed_at": "2026-01-01"},
+    }
+    def provider(method, path, *, token=None, **kwargs):
+        from fastapi import HTTPException
+        if token not in identities:
+            raise HTTPException(401, "Invalid token")
+        return identities[token]
+    monkeypatch.setattr(online_auth, "provider_request", provider)
+    engine = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    SQLModel.metadata.create_all(engine)
+    def sessions():
+        with Session(engine) as session:
+            yield session
+    app.dependency_overrides[get_session] = sessions
+    with TestClient(app) as client:
+        with Session(engine) as session:
+            session.add_all([
+                GuildMember(email="alice@example.test"), GuildMember(email="bob@example.test"),
+                Character(id=1, name="Alice Char", owner_id="alice-id"),
+                Character(id=2, name="Bob Char", owner_id="bob-id"),
+                Character(id=3, name="Offline Char"),
+                Creature(id=1, name="Dragon", kills_required=1000, charm_points=25),
+                Boss(id=1, name="Scarlett Etzel"),
+            ])
+            session.commit()
+        yield client
+    app.dependency_overrides.clear()
+
+
+def headers(who="alice"):
+    return {"Authorization": "Bearer " + who}
+
+
+def test_online_authorization_covers_existing_routes(online):
+    assert online.get("/characters").status_code == 401
+    assert online.get("/characters", headers=headers("outsider")).status_code == 403
+    assert [row["id"] for row in online.get("/characters", headers=headers()).json()] == [1]
+    for path in ("/characters/2", "/characters/2/bestiary", "/characters/2/bosstiary", "/characters/2/hunt-analyser/imports"):
+        assert online.get(path, headers=headers()).status_code == 404
+    assert online.delete("/characters/2", headers=headers()).status_code == 404
+    assert online.post("/admin/creatures/sync", headers=headers()).status_code == 403
+    result = online.post("/characters", headers=headers(), json={"name": "New Alice"})
+    assert result.status_code == 200
+    assert result.json()["owner_id"] == "alice-id"
+
+
+def test_visibility_is_enforced_for_profiles_and_comparisons(online):
+    assert online.get("/online/profiles/2", headers=headers()).status_code == 404
+    assert online.patch("/online/characters/2/visibility", headers=headers(), json={"public": True}).status_code == 404
+    assert online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": True}).status_code == 200
+    assert online.get("/online/profiles/2", headers=headers()).status_code == 200
+    assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).status_code == 200
+    assert online.get("/online/profiles/1/compare?mine=2", headers=headers()).status_code == 404
+    online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": False})
+    assert online.get("/online/profiles/2", headers=headers()).status_code == 404
+    assert [row["id"] for row in online.get("/online/characters", headers=headers()).json()] == [1]
+
+
+def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
+    snapshot = {"schema_version": 1, "source": "tibia-bestiary-tracker",
+        "exported_at": datetime.now(timezone.utc).isoformat(),
+        "character": {"id": 2, "name": "Imported Char", "owner_id": "bob-id"},
+        "bestiary": {"items": [{"name": "Dragon", "creature_id": 999, "kills": 1200, "echo_warden_completed": True}]},
+        "bosstiary": {"items": [{"name": "Scarlett Etzel", "boss_id": 999, "kills": 5}]}}
+    preview = online.post("/online/imports/preview", headers=headers(), json=snapshot)
+    assert preview.status_code == 200
+    assert preview.json()["valid_kills"] == 1000
+    result = online.post("/online/imports/confirm", headers=headers(), json=snapshot)
+    assert result.status_code == 200
+    character_id = result.json()["character"]["id"]
+    assert result.json()["character"]["owner_id"] == "alice-id"
+    assert result.json()["character"]["guild_public"] is False
+    assert online.get(f"/characters/{character_id}/hunt-analyser/imports", headers=headers()).json() == []
+    assert online.post("/online/imports/confirm", headers=headers(), json=snapshot).status_code == 409
+    assert online.get(f"/characters/{character_id}/bestiary", headers=headers("bob")).status_code == 404
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.exec(select(SnapshotImport)).first() is not None
+        assert session.exec(select(HuntImport)).first() is None
+        assert session.exec(select(BestiaryUpdate)).first() is None
+
+
+def test_unknown_snapshot_entries_block_confirm_without_partial_character(online):
+    snapshot = {"schema_version": 1, "source": "tibia-bestiary-tracker",
+        "exported_at": datetime.now(timezone.utc).isoformat(), "character": {"name": "Unmapped"},
+        "bestiary": {"items": [{"name": "Unknown", "kills": 4}]}}
+    assert online.post("/online/imports/preview", headers=headers(), json=snapshot).json()["unknown"]
+    assert online.post("/online/imports/confirm", headers=headers(), json=snapshot).status_code == 422
+    assert len(online.get("/characters", headers=headers()).json()) == 1
+
+
+def test_suspended_members_cannot_access_public_profiles_or_own_data(online):
+    online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": True})
+    with next(app.dependency_overrides[get_session]()) as session:
+        member = session.exec(select(GuildMember).where(GuildMember.email == "alice@example.test")).first()
+        member.active = False
+        session.add(member)
+        session.commit()
+    assert online.get("/characters", headers=headers()).status_code == 403
+    assert online.get("/online/profiles/2", headers=headers()).status_code == 403
+    assert online.post("/online/invites", headers=headers("bob"), json={"email": "new@example.test"}).status_code == 403

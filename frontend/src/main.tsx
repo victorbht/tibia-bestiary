@@ -43,6 +43,7 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
+import { accessToken, OnlineGate } from "./online";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -440,10 +441,12 @@ type ClassProgress = {
 };
 
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
+  const token = await accessToken();
   const response = await fetch(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options?.headers,
     },
   });
@@ -452,7 +455,7 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
     let detail = `HTTP ${response.status}`;
     try {
       const payload = await response.json();
-      detail = payload.detail ?? detail;
+      detail = typeof payload.detail === "string" ? payload.detail : detail;
     } catch {
       // Keep the generic detail.
     }
@@ -3681,6 +3684,6 @@ function Dialog({ title, children, onClose, className = "" }: { title: string; c
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <App />
+    <OnlineGate><App /></OnlineGate>
   </React.StrictMode>,
 );

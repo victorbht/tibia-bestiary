@@ -1,0 +1,248 @@
+import hashlib
+import json
+import os
+from datetime import datetime, timezone
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field, StrictBool, StrictInt, model_validator
+from sqlmodel import Session, select
+
+from app.database import begin_character_write, get_session
+from app.models import Character, Creature, Boss, BestiaryProgress, BosstiaryProgress, GuildMember, SnapshotImport
+from app.services.online_auth import online_enabled, provider_request
+from app.api.characters import _validate_name
+from app.services.bestiary_service import build_bestiary_rows
+from app.services.bosstiary_service import build_bosstiary_rows
+
+router = APIRouter(prefix="/online", tags=["online"])
+
+
+class VisibilityInput(BaseModel):
+    public: bool
+
+
+@router.patch("/characters/{character_id}/visibility")
+def visibility(character_id: int, payload: VisibilityInput, session: Session = Depends(get_session)):
+    require_online()
+    character = session.get(Character, character_id)
+    character.guild_public = payload.public
+    session.add(character)
+    session.commit()
+    return {"id": character.id, "public": character.guild_public}
+
+
+@router.get("/characters")
+def directory(request: Request, session: Session = Depends(get_session)):
+    require_online()
+    characters = session.exec(select(Character).where(Character.owner_id != None).order_by(Character.name)).all()
+    return [{"id": row.id, "name": row.name, "world": row.world, "level": row.level,
+             "vocation": row.vocation, "public": row.guild_public,
+             "owned": row.owner_id == request.state.owner_id}
+            for row in characters if row.guild_public or row.owner_id == request.state.owner_id]
+
+
+def visible_character(public_id, request, session):
+    character = session.get(Character, public_id)
+    if character is None or not character.owner_id or (
+        character.owner_id != request.state.owner_id and not character.guild_public
+    ):
+        raise HTTPException(404, "Personagem não encontrado.")
+    return character
+
+
+@router.get("/profiles/{public_id}")
+def profile(public_id: int, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    character = visible_character(public_id, request, session)
+    return {"character": {"id": character.id, "name": character.name, "world": character.world,
+            "level": character.level, "vocation": character.vocation},
+            "bestiary": build_bestiary_rows(session, public_id),
+            "bosstiary": build_bosstiary_rows(session, public_id)}
+
+
+@router.get("/profiles/{public_id}/compare")
+def compare_profile(public_id: int, mine: int, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    theirs = visible_character(public_id, request, session)
+    my_character = session.get(Character, mine)
+    if my_character is None or my_character.owner_id != request.state.owner_id:
+        raise HTTPException(404, "Seu personagem não foi encontrado.")
+    payload = {"mine": my_character.name, "theirs": theirs.name}
+    summaries = {}
+    for key, build, identity in (("bestiary", build_bestiary_rows, "creature_id"), ("bosstiary", build_bosstiary_rows, "boss_id")):
+        my_rows = {row[identity]: row for row in build(session, mine)}
+        their_rows = build(session, public_id)
+        point_field = "total_charm_points_earned" if key == "bestiary" else "boss_points_earned"
+        summaries[key] = {
+            "my_points": sum(row[point_field] for row in my_rows.values()),
+            "their_points": sum(row[point_field] for row in their_rows),
+            "my_completed": sum(row["completed"] for row in my_rows.values()),
+            "their_completed": sum(row["completed"] for row in their_rows),
+        }
+        rows = []
+        for row in their_rows:
+            own = my_rows[row[identity]]
+            my_kills = min(own["kills"], own["kills_required"])
+            their_kills = min(row["kills"], row["kills_required"])
+            rows.append({"name": row["name"], "image_url": row.get("image_url"),
+                "mine": my_kills, "theirs": their_kills, "required": row["kills_required"],
+                "difference": my_kills - their_kills,
+                "my_echo": own.get("echo_warden_completed"), "their_echo": row.get("echo_warden_completed")})
+        payload[key] = rows
+    payload["summaries"] = summaries
+    return payload
+
+
+def require_online():
+    if not online_enabled():
+        raise HTTPException(404, "Disponível apenas no serviço online.")
+
+
+def require_admin(request):
+    require_online()
+    if not request.state.is_admin:
+        raise HTTPException(403, "Acesso de administrador necessário.")
+
+
+@router.get("/config")
+def config():
+    return {"enabled": online_enabled(), "url": os.getenv("SUPABASE_URL", "") if online_enabled() else "",
+            "anon_key": os.getenv("SUPABASE_ANON_KEY", "") if online_enabled() else ""}
+
+
+@router.get("/me")
+def me(request: Request):
+    require_online()
+    return {"email": request.state.email, "is_admin": request.state.is_admin}
+
+
+class Invitation(BaseModel):
+    email: str = Field(min_length=3, max_length=254)
+
+
+@router.post("/invites")
+def invite(payload: Invitation, request: Request, session: Session = Depends(get_session)):
+    require_admin(request)
+    email = payload.email.strip().casefold()
+    if "@" not in email or " " in email:
+        raise HTTPException(422, "E-mail inválido.")
+    result = provider_request("POST", "invite", payload={"email": email}, admin=True)
+    member = session.exec(select(GuildMember).where(GuildMember.email == email)).first()
+    if member is None:
+        member = GuildMember(email=email)
+    member.active = True
+    session.add(member)
+    session.commit()
+    return {"email": email, "sent": bool(result)}
+
+
+@router.get("/members")
+def members(request: Request, session: Session = Depends(get_session)):
+    require_admin(request)
+    return session.exec(select(GuildMember).order_by(GuildMember.email)).all()
+
+
+class MembershipUpdate(BaseModel):
+    active: bool
+
+
+@router.patch("/members/{member_id}")
+def membership(member_id: int, payload: MembershipUpdate, request: Request, session: Session = Depends(get_session)):
+    require_admin(request)
+    member = session.get(GuildMember, member_id)
+    if member is None:
+        raise HTTPException(404, "Membro não encontrado.")
+    member.active = payload.active
+    session.add(member)
+    session.commit()
+    return {"id": member.id, "active": member.active}
+
+
+class SnapshotCharacter(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    world: str | None = Field(default=None, max_length=100)
+    level: int = Field(default=0, ge=0, le=100000)
+    vocation: str | None = Field(default=None, max_length=100)
+
+
+class SnapshotEntry(BaseModel):
+    name: str = Field(min_length=1, max_length=150)
+    kills: StrictInt = Field(ge=0, le=2_000_000_000)
+    echo_warden_completed: StrictBool = False
+
+
+class SnapshotSection(BaseModel):
+    items: list[SnapshotEntry] = Field(max_length=5000)
+
+
+class Snapshot(BaseModel):
+    schema_version: Literal[1]
+    source: Literal["tibia-bestiary-tracker"]
+    exported_at: datetime
+    character: SnapshotCharacter
+    bestiary: SnapshotSection
+    bosstiary: SnapshotSection = Field(default_factory=lambda: SnapshotSection(items=[]))
+
+    @model_validator(mode="after")
+    def check_snapshot(self):
+        if self.exported_at.tzinfo is None or self.exported_at > datetime.now(timezone.utc):
+            raise ValueError("A exportação precisa de uma data válida com fuso horário.")
+        for section in (self.bestiary, self.bosstiary):
+            names = [" ".join(row.name.split()).casefold() for row in section.items]
+            if len(names) != len(set(names)):
+                raise ValueError("Criaturas duplicadas na exportação.")
+        return self
+
+
+def prepare_snapshot(payload, request, session):
+    require_online()
+    name = _validate_name(session, payload.character.name)
+    creatures = {" ".join(row.name.split()).casefold(): row for row in session.exec(select(Creature))}
+    bosses = {" ".join(row.name.split()).casefold(): row for row in session.exec(select(Boss))}
+    matched = []
+    unknown = []
+    total = 0
+    for kind, section, catalog in (("bestiary", payload.bestiary, creatures), ("bosstiary", payload.bosstiary, bosses)):
+        for row in section.items:
+            target = catalog.get(" ".join(row.name.split()).casefold())
+            if target is None:
+                unknown.append({"catalog": kind, "name": row.name})
+                continue
+            matched.append((kind, row, target))
+            if kind == "bestiary":
+                total += min(row.kills, target.kills_required)
+    fingerprint = hashlib.sha256(json.dumps(payload.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
+    return name, matched, unknown, total, fingerprint
+
+
+@router.post("/imports/preview")
+def preview(payload: Snapshot, request: Request, session: Session = Depends(get_session)):
+    name, matched, unknown, total, fingerprint = prepare_snapshot(payload, request, session)
+    return {"name": name, "entries": len(matched), "unknown": unknown, "valid_kills": total,
+            "exported_at": payload.exported_at, "fingerprint": fingerprint}
+
+
+@router.post("/imports/confirm")
+def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    begin_character_write(session)
+    name, matched, unknown, total, fingerprint = prepare_snapshot(payload, request, session)
+    if unknown:
+        raise HTTPException(422, "Há criaturas fora do catálogo. Atualize o catálogo antes de importar.")
+    if session.exec(select(SnapshotImport).where(SnapshotImport.fingerprint == fingerprint)).first():
+        raise HTTPException(409, "Esta exportação já foi importada.")
+    character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id)
+    session.add(character)
+    session.flush()
+    for kind, row, target in matched:
+        if kind == "bestiary":
+            session.add(BestiaryProgress(character_id=character.id, creature_id=target.id,
+                kills=row.kills, echo_warden_completed=row.echo_warden_completed))
+        else:
+            session.add(BosstiaryProgress(character_id=character.id, boss_id=target.id, kills=row.kills))
+    session.add(SnapshotImport(owner_id=request.state.owner_id, character_id=character.id,
+        fingerprint=fingerprint, exported_at=payload.exported_at))
+    session.commit()
+    session.refresh(character)
+    return {"character": character, "valid_kills": total, "baseline": True}

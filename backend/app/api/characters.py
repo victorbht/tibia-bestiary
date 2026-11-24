@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import delete, text
+from fastapi import APIRouter, Depends, HTTPException, Request
+from sqlalchemy import delete
 from sqlmodel import Session, select
 
-from app.database import get_session
-from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress
+from app.database import begin_character_write, get_session
+from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress, SnapshotImport
 from app.schemas.common import CharacterCreate, CharacterUpdate
 
 router = APIRouter(prefix="/characters", tags=["characters"])
@@ -20,9 +20,10 @@ def _validate_name(session: Session, name: str, character_id: int | None = None)
 
 
 @router.post("", response_model=Character)
-def create_character(payload: CharacterCreate, session: Session = Depends(get_session)):
-    session.execute(text("BEGIN IMMEDIATE"))
+def create_character(payload: CharacterCreate, request: Request, session: Session = Depends(get_session)):
+    begin_character_write(session)
     character = Character(
+        owner_id=request.state.owner_id,
         name=_validate_name(session, payload.name),
         world=payload.world.strip() if payload.world else None,
         level=payload.level,
@@ -35,8 +36,11 @@ def create_character(payload: CharacterCreate, session: Session = Depends(get_se
 
 
 @router.get("", response_model=list[Character])
-def list_characters(session: Session = Depends(get_session)):
-    return session.exec(select(Character).order_by(Character.name)).all()
+def list_characters(request: Request, session: Session = Depends(get_session)):
+    query = select(Character).order_by(Character.name)
+    if request.state.owner_id:
+        query = query.where(Character.owner_id == request.state.owner_id)
+    return session.exec(query).all()
 
 
 @router.get("/{character_id}", response_model=Character)
@@ -49,7 +53,7 @@ def get_character(character_id: int, session: Session = Depends(get_session)):
 
 @router.patch("/{character_id}", response_model=Character)
 def update_character(character_id: int, payload: CharacterUpdate, session: Session = Depends(get_session)):
-    session.execute(text("BEGIN IMMEDIATE"))
+    begin_character_write(session)
     character = session.get(Character, character_id)
     if not character:
         raise HTTPException(status_code=404, detail="Character not found")
@@ -71,11 +75,11 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
 
 @router.delete("/{character_id}")
 def delete_character(character_id: int, session: Session = Depends(get_session)):
-    session.execute(text("BEGIN IMMEDIATE"))
+    begin_character_write(session)
     character = session.get(Character, character_id)
     if not character:
         raise HTTPException(404, "Personagem não encontrado.")
-    for model in (BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
+    for model in (SnapshotImport, BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
         session.execute(delete(model).where(model.character_id == character_id))
     session.delete(character)
     session.commit()

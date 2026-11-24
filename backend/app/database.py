@@ -1,15 +1,41 @@
 import os
 
 from sqlalchemy import inspect, text
+from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel, Session, create_engine
 
 DATABASE_URL = os.getenv("BESTIARY_DATABASE_URL", "sqlite:///./bestiary.db")
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
+if DATABASE_URL.startswith(("postgres://", "postgresql://")):
+    DATABASE_URL = "postgresql+psycopg://" + DATABASE_URL.split("://", 1)[1]
+IS_POSTGRES = make_url(DATABASE_URL).get_backend_name() == "postgresql"
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"connect_timeout": 10, "sslmode": os.getenv("BESTIARY_DB_SSLMODE", "require")} if IS_POSTGRES else {"check_same_thread": False},
+    **({"pool_size": 3, "max_overflow": 2, "pool_pre_ping": True,
+        "execution_options": {"schema_translate_map": {None: "tracker"}}} if IS_POSTGRES else {}),
+)
 
 
 def init_db() -> None:
+    if IS_POSTGRES:
+        with engine.begin() as connection:
+            connection.execute(text("CREATE SCHEMA IF NOT EXISTS tracker"))
+            connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
     SQLModel.metadata.create_all(engine)
+    if IS_POSTGRES:
+        with engine.begin() as connection:
+            for table in SQLModel.metadata.sorted_tables:
+                name = connection.dialect.identifier_preparer.quote(table.name)
+                connection.execute(text(f"ALTER TABLE tracker.{name} ENABLE ROW LEVEL SECURITY"))
+        return
     ensure_schema_updates()
+
+
+def begin_character_write(session: Session) -> None:
+    if session.bind.dialect.name == "sqlite":
+        session.execute(text("BEGIN IMMEDIATE"))
+    else:
+        session.execute(text("SELECT pg_advisory_xact_lock(846391)"))
 
 
 def ensure_schema_updates() -> None:
@@ -37,6 +63,8 @@ def ensure_schema_updates() -> None:
 
     character_columns = {column["name"] for column in inspector.get_columns("character")}
     character_required_columns = {
+        "owner_id": "VARCHAR",
+        "guild_public": "BOOLEAN NOT NULL DEFAULT 0",
         "level": "INTEGER NOT NULL DEFAULT 0",
         "vocation": "VARCHAR",
     }
