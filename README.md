@@ -1,6 +1,8 @@
-# Tibia Bestiary Tracker
+# Tibia Tracker
 
-## Servico online da guild
+## Serviço online
+
+Acesso: [tibiatracker.onrender.com](https://tibiatracker.onrender.com).
 
 Contas por convite, migracao do progresso offline e perfis publicos opcionais
 estao descritos em [ONLINE.md](ONLINE.md). O modo offline continua sendo o padrao
@@ -24,13 +26,13 @@ MVP para controlar Bestiary do Tibia com atualização manual e importação por
 - Importação incremental do Hunt Analyser
 - Histórico de Hunts importadas com detalhe, criaturas sem correspondência e rollback
 - Proteção contra importação duplicada por SHA-256
-- Histórico de alterações
+- Histórico de alterações com prévia e confirmação de reversão, protegido contra conflitos posteriores
 - Cálculo de progresso, kills restantes e Charm Points conquistados
 - Dashboard com resumo e priorização inicial por `kills_restantes / Charm Points`
 - Busca, filtros, categorização visual e paginação configurável no catálogo
 - Submenu de progresso geral e progresso por classe do Bestiary
 - Sprites das criaturas carregados via TibiaData Assets quando disponíveis
-- Controle de Echo Warden por criatura, com bônus de 5 Charm Points no total do personagem
+- Controle de Echo Warden por criatura, com bônus pela dificuldade: Harmless 1, Trivial 2, Easy 5, Medium 10, Hard 15 e Challenging 30 Charm Points
 
 ## Versão do Python
 
@@ -106,7 +108,7 @@ O frontend usa `http://127.0.0.1:8000` como API por padrao. Para trocar, defina 
 }
 ```
 
-`echo_warden_completed` é opcional. Quando marcado, soma 5 Charm Points adicionais para aquela criatura/personagem.
+`echo_warden_completed` é opcional. A primeira vitória de cada espécie concede o bônus correspondente à dificuldade, independentemente de o Bestiary já estar completo. A raridade não altera esse bônus. Fonte: [Echo Warden](https://www.tibiawiki.com.br/index.php?stable=1&title=Echo_Warden).
 
 ### Preview de Hunt Analyser
 
@@ -138,6 +140,16 @@ Use o mesmo payload do preview.
 `DELETE /characters/{character_id}/hunt-analyser/imports/{import_id}/rollback`
 
 O rollback subtrai as kills da hunt importada e remove o registro do histórico. Use para corrigir importações anômalas; se houve edições manuais depois da importação, confira o resultado no dashboard.
+
+### Alterações e recuperação
+
+- `GET /characters/{character_id}/changes?limit=20&offset=0`: lista paginada das alterações.
+- `GET /characters/{character_id}/changes/{event_id}`: valores anteriores e posteriores.
+- `POST /characters/{character_id}/changes/{event_id}/undo`: restaura o estado anterior e mantém o registro original e a reversão.
+
+O registro começa nesta atualização e cobre ajustes de Bestiary, Echo Warden, Bosstiary, Paw and Fur, importações, edições e remoções de hunts. Para alterações novas, prefira a opção **Alterações e recuperação**: a reversão é atômica e bloqueia conflitos com alterações posteriores nos mesmos registros. Hunts posteriores também bloqueiam reversões anteriores da linha do tempo, preservando o cálculo das importações acumuladas.
+
+As importações do progresso offline são registradas como ponto de partida, sem reversão. Dados anteriores à atualização não ganham reversão retroativa. Consultas e reversões online são restritas ao proprietário do personagem.
 
 ### Sincronizar catálogo real
 

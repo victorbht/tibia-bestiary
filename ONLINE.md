@@ -1,4 +1,16 @@
-# Guild online
+# Tibia Tracker online
+
+Endereço principal: https://tibiatracker.onrender.com.
+
+O endereço anterior permanece disponível durante a transição. O serviço novo usa
+o mesmo banco PostgreSQL e o mesmo projeto Supabase; não é necessário importar
+novamente os personagens. Ao trocar o endereço, configure no Supabase:
+
+- Site URL: `https://tibiatracker.onrender.com`
+- Redirect URLs: `https://tibiatracker.onrender.com/**`
+
+Mantenha também o endereço anterior entre os redirecionamentos enquanto houver
+convites e links de recuperação antigos em circulação.
 
 Esta entrega implementa contas gerenciadas pelo Supabase, convites, isolamento por
 proprietario, importacao do retrato offline, perfis publicos opcionais e comparacao
@@ -72,8 +84,9 @@ limites e custos verificados separadamente.
 
 ## Migracao
 
-No offline, exporte o personagem em JSON. No online, entre e abra Minha conta /
-Guild, selecione a exportacao, confira a previa e confirme. O formato aceito e
+No offline, exporte o personagem em JSON. No online, use **Importar progresso offline**
+na tela inicial ou **Minha conta → Importar progresso**. Confira o personagem,
+os totais na prévia e confirme. O formato aceito e
 schema_version 1 do tracker, com data de exportacao. IDs locais, campos de
 proprietario e totais declarados sao ignorados. Os nomes sao resolvidos no
 catalogo online; entradas desconhecidas bloqueiam a confirmacao, evitando perder
