@@ -92,6 +92,16 @@ def test_visibility_is_enforced_for_profiles_and_comparisons(online):
     assert [row["id"] for row in online.get("/online/characters", headers=headers()).json()] == [1]
 
 
+def test_progress_history_and_undo_are_scoped_to_the_owner(online):
+    online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 30})
+    event = online.get("/characters/1/changes", headers=headers()).json()["items"][0]["id"]
+    assert online.get("/characters/1/changes", headers=headers("bob")).status_code == 404
+    assert online.post(f"/characters/1/changes/{event}/undo", headers=headers("bob")).status_code == 404
+    assert online.get(f"/characters/2/changes/{event}", headers=headers("bob")).status_code == 404
+    assert online.post(f"/characters/2/changes/{event}/undo", headers=headers("bob")).status_code == 404
+    assert online.get("/characters/1/bestiary", headers=headers()).json()["items"][0]["kills"] == 30
+
+
 def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
     snapshot = {"schema_version": 1, "source": "tibia-bestiary-tracker",
         "exported_at": datetime.now(timezone.utc).isoformat(),
@@ -103,7 +113,7 @@ def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
     assert preview.json()["valid_kills"] == 1000
     assert preview.json()["character"]["name"] == "Imported Char"
     assert preview.json()["summary"]["completed"] == 1
-    assert preview.json()["summary"]["charm_points"] == 30
+    assert preview.json()["summary"]["charm_points"] == 35
     assert preview.json()["summary"]["echo_wardens"] == 1
     assert len(online.get("/characters", headers=headers()).json()) == 1
     result = online.post("/online/imports/confirm", headers=headers(), json=snapshot)

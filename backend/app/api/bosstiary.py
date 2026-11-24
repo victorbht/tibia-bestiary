@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
-from app.database import get_session
+from app.database import get_session, begin_character_write
+from app.services.progress_history import capture_state, record_change
 from app.models import Boss, Character
 from app.schemas.common import BossProgressUpdate
 from app.services.bosstiary_service import (
@@ -62,12 +63,15 @@ def set_manual_boss_progress(
     if not boss:
         raise HTTPException(status_code=404, detail="Boss not found")
 
+    begin_character_write(session)
+    before = capture_state(session, character_id)
     previous, new_value = set_boss_progress_absolute(
         session=session,
         character_id=character_id,
         boss=boss,
         kills=payload.kills,
     )
+    record_change(session, character_id, before, "manual_bosstiary", f"Ajuste de {boss.name}")
     session.commit()
 
     return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value}

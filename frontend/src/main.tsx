@@ -612,6 +612,10 @@ function cappedKills(row: BestiaryItem): number {
   return Math.min(Math.max(row.kills, 0), Math.max(row.kills_required, 0));
 }
 
+function echoWardenPoints(item: { difficulty?: string | null }): number {
+  return ({ harmless: 1, trivial: 2, easy: 5, medium: 10, hard: 15, challenging: 30 } as Record<string, number>)[item.difficulty?.trim().toLowerCase() ?? ""] ?? 0;
+}
+
 function killProgressPercent(earned: number, total: number): number {
   return total > 0 ? Math.round((earned / total) * 10000) / 100 : 0;
 }
@@ -672,6 +676,7 @@ function App() {
   const [huntOpen, setHuntOpen] = useState(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [changesOpen, setChangesOpen] = useState(false);
   const [lootTrackerOpen, setLootTrackerOpen] = useState(false);
   const [pawFurOpen, setPawFurOpen] = useState(false);
   const [staminaOpen, setStaminaOpen] = useState(false);
@@ -691,6 +696,7 @@ function App() {
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
+    setChangesOpen(false);
   }
 
   async function loadCharacters() {
@@ -803,7 +809,7 @@ function App() {
           charm_points: creature.charm_points,
           base_charm_points_earned: 0,
           echo_warden_completed: false,
-          echo_warden_charm_points: 5,
+          echo_warden_charm_points: echoWardenPoints(creature),
           echo_warden_charm_points_earned: 0,
           total_charm_points_earned: 0,
           completed: false,
@@ -1091,8 +1097,9 @@ function App() {
           </button>
           <button type="button" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId}>
             <History size={16} />
-            Histórico
+            Histórico de hunts
           </button>
+          <button type="button" onClick={() => setChangesOpen(true)} disabled={!selectedCharacterId}><RotateCcw size={16} /> Alterações e recuperação</button>
           <button type="button" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId}>
             <Archive size={16} />
             Itens
@@ -1152,6 +1159,7 @@ function App() {
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
             onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
+            onChanges={() => setChangesOpen(true)}
             onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
             onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
@@ -1349,6 +1357,7 @@ function App() {
         />
       )}
       {dailyKillsOpen && selectedCharacterId && <DailyKillsDialog characterId={selectedCharacterId} onClose={() => setDailyKillsOpen(false)} />}
+      {changesOpen && selectedCharacterId && <ProgressHistoryDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""} onClose={() => setChangesOpen(false)} onChanged={afterProgressChange} />}
       {bazaarOpen && selectedCharacterId && <BazaarDialog characterId={selectedCharacterId} onClose={() => setBazaarOpen(false)} />}
 
       {historyOpen && selectedCharacterId && (
@@ -1571,7 +1580,7 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass }: {
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass, onChanges }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1581,6 +1590,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onBoostCreature: (name: string) => void; onBoostBoss: (name: string) => void;
   onImport?: () => void;
   onStatus: (status: string) => void; onClass: (name: string) => void;
+  onChanges: () => void;
 }) {
   const percent = killProgressPercent(overall.killsEarned, overall.killsTotal);
   const next = rows.filter(row => row.kills > 0 && !row.completed)
@@ -1637,6 +1647,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       <button onClick={onHistory}><History size={21} /><span><strong>Histórico de hunts</strong><small>Reveja criaturas e itens coletados</small></span></button>
       <button onClick={onStamina}><Clock size={21} /><span><strong>Planejar a próxima sessão</strong><small>Calcule a recuperação da stamina</small></span></button>
       <button onClick={onManage}><Users size={21} /><span><strong>Seus personagens</strong><small>Adicione ou atualize seus dados</small></span></button>
+      <button onClick={onChanges}><RotateCcw size={21} /><span><strong>Alterações e recuperação</strong><small>Consulte e desfaça ajustes recentes</small></span></button>
     </section>
   </div>;
 }
@@ -2202,12 +2213,12 @@ function CreatureTable({
               <td>
                 <div className="charm-cell">
                   <strong>{item.charm_points}</strong>
-                  {item.echo_warden_completed && <span>+{item.echo_warden_charm_points ?? 5}</span>}
+                  {item.echo_warden_completed && <span>+{item.echo_warden_charm_points ?? echoWardenPoints(item)}</span>}
                 </div>
               </td>
               <td>
                 <span className={`echo-pill ${item.echo_warden_completed ? "done" : ""}`}>
-                  {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? 5} CP` : "Pendente"}
+                  {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? echoWardenPoints(item)} CP` : "Pendente"}
                 </span>
               </td>
               <td>
@@ -2652,7 +2663,7 @@ function ManualDialog({
             checked={echoWardenCompleted}
             onChange={(event) => setEchoWardenCompleted(event.target.checked)}
           />
-          Echo Warden concluído (+{item.echo_warden_charm_points ?? 5} Charm Points)
+          Echo Warden concluído (+{item.echo_warden_charm_points ?? echoWardenPoints(item)} Charm Points)
         </label>
         {error && <p className="form-error">{error}</p>}
         <button type="button" onClick={save} disabled={saving}>
@@ -3223,6 +3234,99 @@ function HuntDialog({
       </div>
     </Dialog>
   );
+}
+
+type ProgressChangeEntry = {
+  id: number; kind: string; title: string; created_at: string; undone_at: string | null; undo_of: number | null;
+  can_undo: boolean; blocked_reason: string | null; affected_count: number; bestiary_delta: number; boss_delta: number;
+  changes?: Array<{ name: string; kind: string; before: Record<string, number | boolean> | null; after: Record<string, number | boolean> | null }>;
+};
+
+function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged }: {
+  characterId: number; characterName: string; onClose: () => void; onChanged: () => Promise<void>;
+}) {
+  const [data, setData] = useState<{ items: ProgressChangeEntry[]; total: number } | null>(null);
+  const [detail, setDetail] = useState<ProgressChangeEntry | null>(null);
+  const [offset, setOffset] = useState(0);
+  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const limit = 20;
+  async function load() {
+    setLoading(true);
+    try { setData(await api(`/characters/${characterId}/changes?limit=${limit}&offset=${offset}`)); }
+    catch (err) { setError(err instanceof Error ? err.message : "Falha ao carregar alterações"); }
+    finally { setLoading(false); }
+  }
+  useEffect(() => { void load(); }, [characterId, offset]);
+  async function inspect(entry: ProgressChangeEntry) {
+    setBusy(true); setError(""); setConfirming(false); setNotice("");
+    try { setDetail(await api(`/characters/${characterId}/changes/${entry.id}`)); }
+    catch (err) { setError(err instanceof Error ? err.message : "Falha ao carregar detalhes"); }
+    finally { setBusy(false); }
+  }
+  async function undo() {
+    if (!detail || busy) return;
+    setBusy(true); setError("");
+    try {
+      await api(`/characters/${characterId}/changes/${detail.id}/undo`, { method: "POST" });
+      setDetail(null); setConfirming(false); setNotice("Alteração desfeita. O registro original e a reversão foram preservados.");
+      await load();
+      try { await onChanged(); } catch { setNotice("Alteração desfeita. Atualize o painel para recarregar os totais."); }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Falha ao desfazer");
+      setConfirming(false);
+      await load();
+      try { setDetail(await api(`/characters/${characterId}/changes/${detail.id}`)); } catch { /* preserve the reviewed entry */ }
+    } finally { setBusy(false); }
+  }
+  const kinds: Record<string, string> = { manual_bestiary: "Bestiary", manual_bosstiary: "Bosstiary", paw_fur: "Paw and Fur", hunt_import: "Importação", hunt_edit: "Edição de hunt", hunt_rollback: "Remoção de hunt", baseline: "Progresso inicial", undo: "Reversão" };
+  const fields: Record<string, string> = { kills: "Kills", echo_warden_completed: "Echo Warden", completed_runs: "Tasks concluídas", boss_killed: "Boss da task", active: "Task ativa", present: "Registro da hunt" };
+  const display = (value: number | boolean, key: string) => typeof value === "boolean" ? key === "present" ? value ? "Existe" : "Não existe" : value ? "Sim" : "Não" : formatNumber(value);
+  return <Dialog title={`Alterações e recuperação · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
+    <div className="dialog-stack">
+      {error && <p role="alert" className="form-error">{error}</p>}
+      {notice && <p role="status" className="form-success">{notice}</p>}
+      {detail ? <>
+        <button className="history-back" disabled={busy} onClick={() => { setDetail(null); setConfirming(false); setError(""); }}>← Voltar às alterações</button>
+        <div className="change-detail-heading"><span className="change-tag">{kinds[detail.kind] ?? detail.kind} · #{detail.id}</span><h4>{detail.title}</h4><p>{new Date(detail.created_at).toLocaleString("pt-BR")}</p></div>
+        <p className="change-help">{confirming ? "Confira os valores que serão restaurados antes de confirmar." : "Valores registrados no momento desta alteração."}</p>
+        <div className="change-comparison" role="table" aria-label={confirming ? "Prévia da reversão" : "Antes e depois"}>
+          <div className="change-comparison-header" role="row"><span role="columnheader">Registro</span><span role="columnheader">{confirming ? "Reverter de" : "Antes"}</span><span role="columnheader">{confirming ? "Restaurar para" : "Depois"}</span></div>
+          {detail.changes?.flatMap((change, index) => {
+            const keys = Array.from(new Set([...Object.keys(change.before ?? {}), ...Object.keys(change.after ?? {})]));
+            return keys.flatMap(key => {
+              const sample = change.after?.[key] ?? change.before?.[key] ?? 0;
+              const before = change.before?.[key] ?? (typeof sample === "boolean" ? false : 0);
+              const after = change.after?.[key] ?? (typeof sample === "boolean" ? false : 0);
+              if (before === after) return [];
+              return [<div role="row" key={`${index}:${key}`}><span role="cell"><strong>{change.name}</strong><small>{fields[key] ?? key}</small></span><span role="cell">{display(confirming ? after : before, key)}</span><span role="cell">{display(confirming ? before : after, key)}</span></div>];
+            });
+          })}
+        </div>
+        {!detail.can_undo && <p className="change-help change-blocked" role="status">{detail.blocked_reason}</p>}
+        {confirming && <p className="change-help change-confirm-note">A reversão também ajustará os totais e, quando houver uma hunt envolvida, seu registro, itens e estatísticas. O servidor verificará novamente se há alterações posteriores.</p>}
+        <div className="dialog-actions">
+          {confirming ? <><button className="small-button" disabled={busy} onClick={() => setConfirming(false)}>Cancelar</button><button disabled={busy} onClick={() => void undo()}><RotateCcw size={16} />{busy ? "Desfazendo…" : "Confirmar reversão"}</button></> :
+            <button disabled={busy || !detail.can_undo} onClick={() => setConfirming(true)}><RotateCcw size={16} /> Desfazer esta alteração</button>}
+        </div>
+      </> : <>
+        <div className="change-intro"><div><p className="eyebrow">Seu progresso, com controle</p><h4>Histórico de alterações</h4><p>Revise ajustes e importações antes de desfazê-los.</p></div><button className="icon-button" title="Atualizar alterações" disabled={loading || busy} onClick={() => { setError(""); void load(); }}><RefreshCw size={17} className={loading ? "spin" : ""} /></button></div>
+        <p className="change-help">O registro começa nesta atualização. Hunts antigas continuam disponíveis no Histórico de hunts. A importação do progresso offline é um ponto de partida e não pode ser desfeita aqui.</p>
+        {loading && <p role="status" className="change-help">Carregando alterações…</p>}
+        {!loading && data?.items.length === 0 && <div className="change-empty"><History size={30} /><h4>Nenhuma alteração registrada ainda</h4><p>As próximas importações e ajustes deste personagem aparecerão aqui.</p></div>}
+        <div className="change-list">{data?.items.map(entry => <article className="change-row" key={entry.id}>
+          <span className={`change-icon ${entry.undone_at ? "is-undone" : ""}`}>{entry.kind === "undo" ? <RotateCcw size={19} /> : entry.kind.startsWith("hunt") ? <FileText size={19} /> : <ShieldCheck size={19} />}</span>
+          <div><span className="change-tag">{kinds[entry.kind] ?? entry.kind} · #{entry.id}{entry.undone_at ? " · Desfeita" : ""}</span><strong>{entry.title}</strong><small>{new Date(entry.created_at).toLocaleString("pt-BR")} · {entry.affected_count} registros de progresso</small>
+            <span className="change-deltas">{entry.bestiary_delta !== 0 && <span>{entry.bestiary_delta > 0 ? "+" : ""}{formatNumber(entry.bestiary_delta)} kills Bestiary</span>}{entry.boss_delta !== 0 && <span>{entry.boss_delta > 0 ? "+" : ""}{formatNumber(entry.boss_delta)} kills Bosstiary</span>}</span></div>
+          <button className="small-button" disabled={busy} onClick={() => void inspect(entry)}>Ver alteração</button>
+        </article>)}</div>
+        {data && data.total > limit && <div className="change-pagination"><span>{offset + 1}–{Math.min(offset + limit, data.total)} de {data.total}</span><button className="small-button" disabled={loading || busy || offset === 0} onClick={() => setOffset(value => Math.max(0, value - limit))}>Anterior</button><button className="small-button" disabled={loading || busy || offset + limit >= data.total} onClick={() => setOffset(value => value + limit)}>Próxima</button></div>}
+      </>}
+    </div>
+  </Dialog>;
 }
 
 function HuntHistoryDialog({

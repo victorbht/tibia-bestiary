@@ -121,6 +121,10 @@ def update_paw_fur_progress(
     boss_killed: bool | None = None,
     active: bool | None = None,
 ) -> dict | None:
+    from app.database import begin_character_write
+    from app.services.progress_history import capture_state, record_change
+    begin_character_write(session)
+    before = capture_state(session, character_id)
     if session.get(Character, character_id) is None:
         return None
     task = next((item for item in PAW_FUR_TASKS if item.slug == task_slug), None)
@@ -147,6 +151,7 @@ def update_paw_fur_progress(
     progress.updated_at = datetime.now(timezone.utc)
 
     session.add(progress)
+    record_change(session, character_id, before, "paw_fur", f"Ajuste da task {task.name}")
     session.commit()
     session.refresh(progress)
     return get_paw_fur_overview(session, character_id)

@@ -14,6 +14,8 @@ from sqlmodel import Session, select
 from app.models import BestiaryProgress, BestiaryUpdate, Boss, BosstiaryProgress, Creature, HuntImport
 from app.services.bosstiary_service import set_boss_progress_absolute
 from app.services.bestiary_service import add_progress_increment, progress_metrics
+from app.database import begin_character_write
+from app.services.progress_history import capture_state, record_change
 from app.services.hunt_analyser import (
     ParsedKill,
     ParsedLootItem,
@@ -208,6 +210,8 @@ def import_hunt_analyser(
     adjustments: list[dict] | None = None,
     paw_fur_updates: list[dict] | None = None,
 ) -> dict:
+    begin_character_write(session)
+    before = capture_state(session, character_id)
     adjusted_text = apply_hunt_kill_adjustments(session, text, adjustments or [])
     if adjusted_text is None:
         return {"duplicate": False, "error": "invalid_adjustment"}
@@ -260,18 +264,19 @@ def import_hunt_analyser(
             }
         )
 
-    session.add(
-        HuntImport(
+    hunt_record = HuntImport(
             character_id=character_id,
             raw_text=text,
             content_hash=hash_value,
             loot_items_json=_dump_loot_items(parse_looted_items(text)),
             duration_seconds=parse_hunt_duration_seconds(text),
         )
-    )
+    session.add(hunt_record)
     paw_fur_imported = apply_paw_fur_hunt_updates(session, character_id, paw_fur_updates or [])
     if paw_fur_imported is None:
         return {"duplicate": False, "error": "invalid_paw_fur_update"}
+    session.flush()
+    record_change(session, character_id, before, "hunt_import", "Importação de hunt", hunt_id=hunt_record.id)
     session.commit()
     return {
         "duplicate": False,
@@ -461,9 +466,11 @@ def get_hunt_import_detail(session: Session, character_id: int, import_id: int) 
 
 
 def rollback_hunt_import(session: Session, character_id: int, import_id: int) -> dict | None:
+    begin_character_write(session)
     hunt_import = session.get(HuntImport, import_id)
     if hunt_import is None or hunt_import.character_id != character_id:
         return None
+    before = capture_state(session, character_id, import_id)
 
     creatures = _creature_map(session)
     bosses = _boss_map(session)
@@ -519,6 +526,7 @@ def rollback_hunt_import(session: Session, character_id: int, import_id: int) ->
         )
 
     session.delete(hunt_import)
+    record_change(session, character_id, before, "hunt_rollback", f"Remoção da hunt #{import_id}", hunt_id=import_id)
     session.commit()
     return {"rolled_back": rolled_back, "unmatched": unmatched}
 
@@ -532,6 +540,7 @@ def update_hunt_import_kill(
     creature_id: int | None = None,
     name: str | None = None,
 ) -> dict | None:
+    begin_character_write(session)
     hunt_import = session.get(HuntImport, import_id)
     if hunt_import is None or hunt_import.character_id != character_id:
         return None
@@ -566,6 +575,7 @@ def update_hunt_import_kill(
     if duplicate is not None:
         return {"error": "duplicate"}
 
+    before = capture_state(session, character_id, import_id)
     adjusted = None
     target_boss = _boss_map(session).get(normalize_name(target_name)) if target_creature is None else None
     if target_boss is not None:
@@ -621,6 +631,7 @@ def update_hunt_import_kill(
     hunt_import.loot_items_json = _dump_loot_items(parse_looted_items(new_text))
     hunt_import.duration_seconds = parse_hunt_duration_seconds(new_text)
     session.add(hunt_import)
+    record_change(session, character_id, before, "hunt_edit", f"Edição de {current_row.name} na hunt #{import_id}", hunt_id=import_id)
     session.commit()
     session.refresh(hunt_import)
 

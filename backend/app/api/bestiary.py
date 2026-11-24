@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session
 
-from app.database import get_session
+from app.database import get_session, begin_character_write
+from app.services.progress_history import capture_state, record_change
 from app.models import Character, Creature
 from app.schemas.common import ManualProgressUpdate
 from app.services.bestiary_service import (
@@ -49,6 +50,8 @@ def set_manual_progress(
     if not creature:
         raise HTTPException(status_code=404, detail="Creature not found")
 
+    begin_character_write(session)
+    before = capture_state(session, character_id)
     previous, new_value = set_progress_absolute(
         session=session,
         character_id=character_id,
@@ -57,6 +60,7 @@ def set_manual_progress(
         source="manual",
         echo_warden_completed=payload.echo_warden_completed,
     )
+    record_change(session, character_id, before, "manual_bestiary", f"Ajuste de {creature.name}")
     session.commit()
 
     return {"creature": creature.name, "previous_kills": previous, "new_kills": new_value}

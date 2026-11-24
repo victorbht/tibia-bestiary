@@ -12,8 +12,9 @@ from app.database import begin_character_write, get_session
 from app.models import Character, Creature, Boss, BestiaryProgress, BosstiaryProgress, GuildMember, SnapshotImport
 from app.services.online_auth import online_enabled, provider_request
 from app.api.characters import _validate_name
-from app.services.bestiary_service import build_bestiary_rows, ECHO_WARDEN_CHARM_POINTS
+from app.services.bestiary_service import build_bestiary_rows, echo_warden_points
 from app.services.bosstiary_service import build_bosstiary_rows, boss_points_earned
+from app.services.progress_history import record_change
 
 router = APIRouter(prefix="/online", tags=["online"])
 
@@ -229,7 +230,7 @@ def preview(payload: Snapshot, request: Request, session: Session = Depends(get_
             "summary": {
                 "creatures": len(creatures), "creatures_started": sum(row.kills > 0 for row, _ in creatures),
                 "completed": completed, "echo_wardens": echoes,
-                "charm_points": sum(target.charm_points for row, target in creatures if row.kills >= target.kills_required) + echoes * ECHO_WARDEN_CHARM_POINTS,
+                "charm_points": sum(target.charm_points for row, target in creatures if row.kills >= target.kills_required) + sum(echo_warden_points(target) for row, target in creatures if row.echo_warden_completed),
                 "bosses": len(bosses), "boss_points": sum(boss_points_earned(row.kills, target) for row, target in bosses),
             }}
 
@@ -255,6 +256,7 @@ def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_
             session.add(BosstiaryProgress(character_id=character.id, boss_id=target.id, kills=row.kills))
     session.add(SnapshotImport(owner_id=request.state.owner_id, character_id=character.id,
         fingerprint=fingerprint, exported_at=payload.exported_at))
+    record_change(session, character.id, {}, "baseline", "Importação do progresso offline", reversible=False)
     session.commit()
     session.refresh(character)
     return {"character": character, "valid_kills": total, "baseline": True}

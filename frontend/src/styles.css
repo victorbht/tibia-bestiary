@@ -266,6 +266,40 @@ button.home-target { display: grid; justify-content: stretch; gap: 14px; backgro
 .home-target strong { font-size: 13px; overflow-wrap: anywhere; }
 .home-target span, .home-target small { font-size: 11px; color: #53664f; }
 .home-shortcuts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.change-intro { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.change-intro h4 { font-size: 21px; margin: 6px 0; }
+.change-intro p:not(.eyebrow), .change-help { color: #53664f; font-size: 13px; line-height: 1.7; margin: 4px 0; }
+.change-empty { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 36px 20px; color: #53664f; }
+.change-empty h4, .change-empty p { margin: 0; }
+.change-empty p { font-size: 13px; }
+.change-list { display: grid; gap: 10px; }
+.change-row { display: flex; align-items: center; gap: 12px; padding: 16px; background: #f7faf5; border: 1px solid #dce5d8; border-radius: 8px; color: #253c2b; }
+.change-icon { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; color: #44704e; background: #e7f0e1; border-radius: 8px; }
+.change-icon.is-undone { color: #616a60; background: #e9ede7; }
+.change-row > div { flex: 1; min-width: 0; display: grid; gap: 6px; }
+.change-row strong { font-size: 14px; overflow-wrap: anywhere; }
+.change-tag, .change-row small { color: #53664f; font-size: 11px; line-height: 1.6; }
+.change-deltas { display: flex; gap: 12px; flex-wrap: wrap; color: #356744; font-size: 11px; }
+.change-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 10px; color: #53664f; font-size: 12px; }
+button.history-back { justify-content: flex-start; width: fit-content; background: #edf3e8; color: #355d40; font-size: 12px; }
+.change-detail-heading { padding: 18px; background: #f1f6ed; border-radius: 8px; color: #253c2b; }
+.change-detail-heading h4 { font-size: 20px; margin: 8px 0; }
+.change-detail-heading p { font-size: 12px; color: #53664f; margin: 0; }
+.change-comparison { border: 1px solid #dce5d8; border-radius: 8px; overflow: hidden; max-height: 350px; overflow-y: auto; }
+.change-comparison > div { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(70px, .7fr) minmax(70px, .7fr); gap: 12px; padding: 12px 16px; color: #2e4531; font-size: 13px; }
+.change-comparison > div + div { border-top: 1px solid #e5ebdf; }
+.change-comparison .change-comparison-header { background: #eaf1e3; font-size: 11px; font-weight: 700; position: sticky; top: 0; }
+.change-comparison span { min-width: 0; overflow-wrap: anywhere; }
+.change-comparison small { display: block; color: #53664f; font-size: 11px; margin-top: 5px; }
+.change-blocked { background: #f4f1e2; border-left: 3px solid #94722e; padding: 12px; color: #634d20; }
+.change-confirm-note { background: #edf5e5; padding: 12px; border-radius: 6px; }
+@media (max-width: 650px) {
+  .change-row { flex-wrap: wrap; }
+  .change-row > div { flex-basis: calc(100% - 52px); }
+  .change-row > button { margin-left: 50px; }
+  .change-comparison > div { padding: 10px; gap: 8px; }
+  .change-pagination { flex-wrap: wrap; }
+}
 .home-shortcuts button { display: flex; align-items: center; justify-content: flex-start; padding: 18px; gap: 12px; background: #edf3ee; color: #426651; text-align: left; border: 1px solid #dce7de; }
 .home-shortcuts span { display: grid; gap: 5px; }
 .home-shortcuts strong { font-size: 12px; }

@@ -707,14 +707,14 @@ def test_echo_warden_bonus_counts_as_extra_charm_points(client: TestClient) -> N
     item = [row for row in bestiary["items"] if row["name"] == "Dragon Lord"][0]
     assert item["echo_warden_completed"] is True
     assert item["base_charm_points_earned"] == 25
-    assert item["echo_warden_charm_points_earned"] == 5
-    assert item["total_charm_points_earned"] == 30
-    assert bestiary["total_charm_points"] == 30
+    assert item["echo_warden_charm_points_earned"] == 10
+    assert item["total_charm_points_earned"] == 35
+    assert bestiary["total_charm_points"] == 35
 
     dashboard = client.get("/characters/1/bestiary/dashboard").json()
-    assert dashboard["summary"]["charm_points_earned"] == 30
+    assert dashboard["summary"]["charm_points_earned"] == 35
     assert dashboard["summary"]["echo_warden_completed"] == 1
-    assert dashboard["summary"]["echo_warden_charm_points_earned"] == 5
+    assert dashboard["summary"]["echo_warden_charm_points_earned"] == 10
 
 
 def test_paw_and_fur_tracks_task_progress_and_rank(client: TestClient) -> None:
@@ -820,6 +820,90 @@ def test_hunt_suggestions_without_selected_character_ignore_personal_progress(cl
     dragons = [row for spot in payload["suggestions"] for row in spot["creatures"] if row["name"] == "Dragon"]
     assert dragons and all(row["kills"] == 0 and row["useful"] for row in dragons)
     assert client.get("/creatures/999999/hunt-planner").status_code == 404
+
+
+def test_progress_history_undo_restores_echo_and_blocks_replay(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 25, "echo_warden_completed": True})
+    events = client.get("/characters/1/changes").json()
+    assert events["total"] == 1 and events["items"][0]["can_undo"]
+    event = events["items"][0]
+    details = client.get(f"/characters/1/changes/{event['id']}").json()
+    assert details["changes"][0]["after"] == {"kills": 25, "echo_warden_completed": True}
+    assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code == 200
+    assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code == 409
+    row = next(row for row in client.get("/characters/1/bestiary").json()["items"] if row["creature_id"] == 1)
+    assert row["kills"] == 0 and row["echo_warden_completed"] is False
+    events = client.get("/characters/1/changes").json()["items"]
+    assert events[0]["undo_of"] == event["id"] and events[1]["undone_at"]
+
+
+def test_progress_history_preserves_independent_changes_and_blocks_dependencies(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 10})
+    first = client.get("/characters/1/changes").json()["items"][0]["id"]
+    client.patch("/characters/1/bestiary/1", json={"kills": 20})
+    second = client.get("/characters/1/changes").json()["items"][0]["id"]
+    client.patch("/characters/1/bestiary/2", json={"kills": 7})
+    assert client.post(f"/characters/1/changes/{first}/undo").status_code == 409
+    assert client.post(f"/characters/1/changes/{second}/undo").status_code == 200
+    assert client.post(f"/characters/1/changes/{first}/undo").status_code == 200
+    rows = {row["creature_id"]: row for row in client.get("/characters/1/bestiary").json()["items"]}
+    assert rows[1]["kills"] == 0 and rows[2]["kills"] == 7
+
+
+def test_undo_hunt_restores_bestiary_boss_tasks_and_removes_loot(client: TestClient) -> None:
+    client.patch("/characters/1/paw-and-fur/tasks/crocodile", json={"kills": 20, "active": True})
+    text = "Session data: From 2026-08-23, 18:00:00 to 2026-08-23, 18:10:00\nSession: 00:10h\nKilled Monsters:\n  5x crocodile\n  3x dragon lord\n  1x scarlett etzel\nLooted Items:\n  15x a gold coin"
+    result = client.post("/characters/1/hunt-analyser/import", json={"text": text, "paw_fur_updates": [{"task_slug": "crocodile", "kills": 5}]})
+    assert result.status_code == 200
+    event = client.get("/characters/1/changes").json()["items"][0]
+    assert event["kind"] == "hunt_import"
+    assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code == 200
+    assert client.get("/characters/1/hunt-analyser/imports").json() == []
+    assert all(row["kills"] == 0 for row in client.get("/characters/1/bestiary").json()["items"])
+    assert all(row["kills"] == 0 for row in client.get("/characters/1/bosstiary").json()["items"])
+    task = next(row for row in client.get("/characters/1/paw-and-fur").json()["tasks"] if row["slug"] == "crocodile")
+    assert task["kills"] == 20 and task["active"]
+
+
+def test_hunt_edit_and_removal_can_be_undone_without_losing_original_data(client: TestClient) -> None:
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  12x dragon lord\nLooted Items:\n  5x gold coin"})
+    hunt = client.get("/characters/1/hunt-analyser/imports").json()[0]
+    hunt_id = hunt["id"]
+    client.patch(f"/characters/1/hunt-analyser/imports/{hunt_id}/items", json={"creature_id": 1, "kills": 18})
+    edit = client.get("/characters/1/changes").json()["items"][0]
+    assert client.post(f"/characters/1/changes/{edit['id']}/undo").status_code == 200
+    restored = client.get(f"/characters/1/hunt-analyser/imports/{hunt_id}").json()
+    assert restored["summary"]["total_kills"] == 12
+    client.delete(f"/characters/1/hunt-analyser/imports/{hunt_id}/rollback")
+    removed = client.get("/characters/1/changes").json()["items"][0]
+    assert client.post(f"/characters/1/changes/{removed['id']}/undo").status_code == 200
+    restored = client.get(f"/characters/1/hunt-analyser/imports/{hunt_id}").json()
+    assert restored["summary"]["total_kills"] == 12
+    assert restored["summary"]["collected_gold"] == hunt["summary"]["collected_gold"]
+
+
+def test_later_hunts_block_undo_of_the_previous_timeline(client: TestClient) -> None:
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  2x dragon lord"})
+    first = client.get("/characters/1/changes").json()["items"][0]["id"]
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  3x werehyaena"})
+    assert client.post(f"/characters/1/changes/{first}/undo").status_code == 409
+
+
+def test_failed_hunt_import_rolls_back_progress_and_does_not_create_history(client: TestClient) -> None:
+    result = client.post("/characters/1/hunt-analyser/import", json={
+        "text": "Killed Monsters:\n  4x dragon lord",
+        "paw_fur_updates": [{"task_slug": "not-a-task", "kills": 3}],
+    })
+    assert result.status_code == 400
+    assert client.get("/characters/1/changes").json()["total"] == 0
+    assert client.get("/characters/1/hunt-analyser/imports").json() == []
+    assert all(row["kills"] == 0 for row in client.get("/characters/1/bestiary").json()["items"])
+
+
+@pytest.mark.parametrize("difficulty,points", [("Harmless", 1), ("Trivial", 2), ("Easy", 5), ("Medium", 10), ("Hard", 15), ("Challenging", 30)])
+def test_echo_warden_reward_depends_on_difficulty_even_for_rare_creatures(difficulty, points):
+    from app.services.bestiary_service import echo_warden_points
+    assert echo_warden_points(Creature(name="Example", difficulty=difficulty, kills_required=5)) == points
 
 
 def test_new_hunt_planner_spots_are_verified_and_targeted() -> None:

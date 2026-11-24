@@ -26,6 +26,9 @@ with TestClient(app) as client:
     assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
+    change = client.get(path + "/changes", headers=headers).json()["items"][0]
+    assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
     assert client.post(path + "/hunt-analyser/import", headers=headers,
         json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel"}).status_code == 200
     assert client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]["summary"]["significant_kills"] == 12

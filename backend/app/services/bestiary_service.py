@@ -4,7 +4,20 @@ from sqlmodel import Session, select
 
 from app.models import BestiaryProgress, BestiaryUpdate, Creature
 
-ECHO_WARDEN_CHARM_POINTS = 5
+ECHO_WARDEN_POINTS_BY_DIFFICULTY = {
+    "harmless": 1, "trivial": 2, "easy": 5, "medium": 10, "hard": 15, "challenging": 30,
+}
+
+
+def echo_warden_points(creature: Creature) -> int:
+    difficulty = (creature.difficulty or "").strip().casefold()
+    if difficulty in ECHO_WARDEN_POINTS_BY_DIFFICULTY:
+        return ECHO_WARDEN_POINTS_BY_DIFFICULTY[difficulty]
+    # Older offline catalogs may omit difficulty. Very rare creatures use 5 kills
+    # regardless of difficulty, so resolve those by their base Charm reward.
+    if creature.kills_required == 5:
+        return {5: 1, 10: 2, 30: 5, 50: 10, 100: 15, 200: 30}.get(creature.charm_points, 0)
+    return {25: 1, 250: 2, 500: 5, 1000: 10, 2500: 15, 5000: 30}.get(creature.kills_required, 0)
 
 
 def progress_metrics(kills: int, kills_required: int, stages: list[int] | None = None) -> dict:
@@ -120,7 +133,7 @@ def build_bestiary_rows(session: Session, character_id: int) -> list[dict]:
         stages = creature_stages(creature)
         metrics = progress_metrics(kills, creature.kills_required or 0, stages)
         base_charm_earned = creature.charm_points if metrics["completed"] else 0
-        echo_warden_charm = ECHO_WARDEN_CHARM_POINTS if echo_warden_completed else 0
+        echo_warden_charm = echo_warden_points(creature) if echo_warden_completed else 0
         rows.append(
             {
                 "creature_id": creature.id,
@@ -140,7 +153,7 @@ def build_bestiary_rows(session: Session, character_id: int) -> list[dict]:
                 "charm_points": creature.charm_points,
                 "base_charm_points_earned": base_charm_earned,
                 "echo_warden_completed": echo_warden_completed,
-                "echo_warden_charm_points": ECHO_WARDEN_CHARM_POINTS,
+                "echo_warden_charm_points": echo_warden_points(creature),
                 "echo_warden_charm_points_earned": echo_warden_charm,
                 "total_charm_points_earned": base_charm_earned + echo_warden_charm,
                 "completed": metrics["completed"],
