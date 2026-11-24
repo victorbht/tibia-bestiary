@@ -2137,8 +2137,8 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
 )
 
 
-def suggest_hunt_spots(session: Session, character_id: int, creature_id: int) -> dict | None:
-    if session.get(Character, character_id) is None:
+def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: int) -> dict | None:
+    if character_id is not None and session.get(Character, character_id) is None:
         return None
     target = session.get(Creature, creature_id)
     if target is None:
@@ -2148,7 +2148,7 @@ def suggest_hunt_spots(session: Session, character_id: int, creature_id: int) ->
     creature_by_name = {normalize_name(creature.name): creature for creature in creatures}
     progress_rows = session.exec(
         select(BestiaryProgress).where(BestiaryProgress.character_id == character_id)
-    ).all()
+    ).all() if character_id is not None else []
     progress_by_creature = {row.creature_id: row for row in progress_rows}
     target_key = normalize_name(target.name)
 

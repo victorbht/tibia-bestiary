@@ -1,10 +1,19 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, col, select
 
 from app.database import get_session
 from app.models import Creature
+from app.services.hunt_planner import suggest_hunt_spots
 
 router = APIRouter(prefix="/creatures", tags=["creatures"])
+
+
+@router.get("/{creature_id}/hunt-planner")
+def creature_hunt_suggestions(creature_id: int, session: Session = Depends(get_session)):
+    result = suggest_hunt_spots(session, None, creature_id)
+    if result is None:
+        raise HTTPException(404, "Criatura não encontrada.")
+    return result
 
 
 @router.get("", response_model=list[Creature])

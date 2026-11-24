@@ -680,11 +680,6 @@ function App() {
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
   function openCreatureDetails(item: BestiaryItem) {
-    if (!selectedCharacterRef.current) {
-      setCharacterManagerOpen(true);
-      setToast({ tone: "info", message: "Escolha um personagem para consultar os detalhes e locais de hunt." });
-      return;
-    }
     setPlannerTarget(item);
   }
 
@@ -1333,7 +1328,7 @@ function App() {
         />
       )}
 
-      {plannerTarget && selectedCharacterId && (
+      {plannerTarget && (
         <HuntPlannerDialog
           characterId={selectedCharacterId}
           item={plannerTarget}
@@ -2507,7 +2502,7 @@ function HuntPlannerDialog({
   item,
   onClose,
 }: {
-  characterId: number;
+  characterId: number | null;
   item: BestiaryItem;
   onClose: () => void;
 }) {
@@ -2518,10 +2513,14 @@ function HuntPlannerDialog({
   useEffect(() => {
     setBusy(true);
     setError("");
-    void api<HuntPlannerResponse>(`/characters/${characterId}/hunt-planner/${item.creature_id}`)
-      .then(setPlanner)
-      .catch((err) => setError(err instanceof Error ? err.message : "Falha ao carregar sugestões"))
-      .finally(() => setBusy(false));
+    let stopped = false;
+    setPlanner(null);
+    const path = characterId ? `/characters/${characterId}/hunt-planner/${item.creature_id}` : `/creatures/${item.creature_id}/hunt-planner`;
+    void api<HuntPlannerResponse>(path)
+      .then(value => { if (!stopped) setPlanner(value); })
+      .catch((err) => { if (!stopped) setError(err instanceof Error ? err.message : "Falha ao carregar sugestões"); })
+      .finally(() => { if (!stopped) setBusy(false); });
+    return () => { stopped = true; };
   }, [characterId, item.creature_id]);
 
   return (
@@ -2530,6 +2529,7 @@ function HuntPlannerDialog({
         <p className="beta-note">
           Sugestões experimentais baseadas em base curada. O histórico das suas hunts não é usado neste cálculo.
         </p>
+        {!characterId && <p className="online-note">Exibindo sugestões gerais, sem considerar o progresso de um personagem.</p>}
         <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
         {busy && <p className="muted dark">Carregando sugestões...</p>}
         {error && <p className="form-error">{error}</p>}

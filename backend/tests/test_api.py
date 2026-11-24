@@ -810,6 +810,18 @@ def test_hunt_planner_suggests_curated_spots_with_density(client: TestClient) ->
     assert dragon["useful"] is False
 
 
+def test_hunt_suggestions_without_selected_character_ignore_personal_progress(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/3", json={"kills": 1000})
+    response = client.get("/creatures/1/hunt-planner")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["target"]["name"] == "Dragon Lord"
+    assert len(payload["suggestions"]) >= 2
+    dragons = [row for spot in payload["suggestions"] for row in spot["creatures"] if row["name"] == "Dragon"]
+    assert dragons and all(row["kills"] == 0 and row["useful"] for row in dragons)
+    assert client.get("/creatures/999999/hunt-planner").status_code == 404
+
+
 def test_new_hunt_planner_spots_are_verified_and_targeted() -> None:
     from app.services.hunt_planner import HUNT_SPOTS
 
