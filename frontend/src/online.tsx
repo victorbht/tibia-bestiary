@@ -87,11 +87,11 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   </div>;
   const waiting = !ready || (!!session && !member && !passwordMode);
   return <main className="auth-shell">
-    <div className="auth-brand"><ShieldCheck size={32} strokeWidth={1.7} /><div><strong>Tibia Bestiary</strong><span>Guild Tracker</span></div></div>
-    <section className="auth-form-panel" aria-label="Acesso à guild">
+    <div className="auth-brand"><ShieldCheck size={32} strokeWidth={1.7} /><div><strong>Tibia Tracker</strong><span>Sua evolução em cada hunt</span></div></div>
+    <section className="auth-form-panel" aria-label="Acesso à conta">
       <div className="auth-heading"><span className="auth-symbol">{passwordMode ? <LockKeyhole size={22} /> : recovering ? <Mail size={22} /> : <Users size={22} />}</span>
-        <h1>{waiting ? "Conectando à guild" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na guild"}</h1>
-        <p>{passwordMode ? "Escolha uma senha com pelo menos 12 caracteres." : recovering ? "Informe o e-mail da sua conta." : "Acesso exclusivo para membros convidados."}</p>
+        <h1>{waiting ? "Conectando à sua conta" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na sua conta"}</h1>
+        <p>{passwordMode ? "Escolha uma senha com pelo menos 12 caracteres." : recovering ? "Informe o e-mail da sua conta." : "Acompanhe seus personagens, conquistas e hunts."}</p>
       </div>
       {error && <p role="alert" className="online-alert error">{error}</p>}
       {notice && <p role="status" className="online-alert success">{notice}</p>}
@@ -123,7 +123,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
       {recovering && <button className="online-link auth-back" disabled={busy} onClick={() => { setRecovering(false); setError(""); setNotice(""); }}><ArrowLeft size={15} /> Voltar para o login</button>}
       {session && <button className="online-link auth-back" onClick={() => void client?.auth.signOut()}><LogOut size={15} /> Sair da conta</button>}
     </section>
-    <p className="auth-footer"><LockKeyhole size={13} /> Seus personagens ficam vinculados à sua conta.</p>
+    <p className="auth-footer"><LockKeyhole size={13} /> Acesso por convite durante a fase de testes.</p>
   </main>;
 }
 
@@ -168,16 +168,16 @@ function GuildDirectory() {
   const rows = profile?.[tab].filter(row => filter === "all" || row.kills > 0) ?? [];
   const comparisons = comparison?.[tab].filter(row => filter === "all" || row.mine > 0 || row.theirs > 0) ?? [];
   return <section className="guild-directory online-section">
-    <div className="online-section-heading"><div><h3>Personagens da guild</h3><p>{characters.length} personagens disponíveis</p></div>
+    <div className="online-section-heading"><div><h3>Comunidade</h3><p>{characters.length} personagens disponíveis</p></div>
       <button className="online-icon" title="Atualizar personagens" aria-label="Atualizar personagens" disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setLoaded(true); setProfile(null); setComparison(null); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
     </div>
-    <input className="online-search" type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label="Buscar personagem da guild" placeholder="Buscar personagem ou mundo" />
+    <input className="online-search" type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label="Buscar personagem da comunidade" placeholder="Buscar personagem ou mundo" />
     {error && <p role="alert" className="form-error">{error}</p>}
     {!loaded && busy && <div className="online-empty"><LoaderCircle size={22} className="online-spinner" /><p>Carregando personagens…</p></div>}
     {loaded && characters.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum personagem por aqui</h4><p>Crie seu personagem no tracker ou importe um progresso offline.</p></div>}
     <div className="guild-character-list">{characters.filter(row => `${row.name} ${row.world ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))).map(row => <div className="guild-character-row" key={row.id}>
       <span className="guild-character-icon">{row.public ? <Globe size={21} /> : <LockKeyhole size={21} />}</span>
-      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.public ? "Público na guild" : "Privado"}</span></div>
+      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.public ? "Público na comunidade" : "Privado"}</span></div>
       <div className="guild-character-actions">
         {row.owned && <label className="online-checkbox"><input type="checkbox" disabled={busy} checked={row.public} onChange={event => {
           const isPublic = event.target.checked;
@@ -244,18 +244,18 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   }
   return <>
     <div className="guild-account-bar">
-      <div className="online-bar-brand"><ShieldCheck size={19} /><span>Guild <b>Tracker</b></span></div>
+      <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
       <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
-        <button className="online-secondary" onClick={() => setOpen(true)}><Users size={16} /> Minha guild</button>
+        <button className="online-secondary" onClick={() => setOpen(true)}><Users size={16} /> Minha conta</button>
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
     </div>
     {open && <AccountDialog busy={busy} onClose={() => setOpen(false)}>
-      <header className="account-dialog-header"><div><span className="online-eyebrow">MINHA CONTA</span><h2>Guild e personagens</h2><p>{member.email}</p></div><button className="online-icon" disabled={busy} aria-label="Fechar gestão da guild" title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>Minha conta</h2><p>{member.email}</p></div><button className="online-icon" disabled={busy} aria-label="Fechar minha conta" title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
       <nav className="account-tabs" aria-label="Gestão da conta">
-        <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Personagens</button>
+        <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Comunidade</button>
         <button aria-pressed={tab === "import"} disabled={busy} onClick={() => { setTab("import"); setError(""); setNotice(""); }}><Upload size={17} /> Importar progresso</button>
-        {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Membros</button>}
+        {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Usuários</button>}
       </nav>
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
@@ -282,14 +282,14 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </>}
       </section>}
       {tab === "members" && member.is_admin && <section className="online-section">
-        <div className="online-section-heading"><div><h3>Membros da guild</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} membros ativos` : "Carregando membros…"}</p></div>
+        <div className="online-section-heading"><div><h3>Usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : "Carregando usuários…"}</p></div>
           <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
         </div>
         <form className="online-invite-form" onSubmit={event => {
           event.preventDefault(); const email = String(new FormData(event.currentTarget).get("email"));
           void perform(async () => { await onlineApi("/online/invites", { method: "POST", body: JSON.stringify({ email }) }); setNotice("Convite enviado por e-mail."); });
-        }}><label htmlFor="guild-invite-email">Convidar membro</label><div><input id="guild-invite-email" name="email" type="email" required placeholder="membro@exemplo.com" /><button disabled={busy}><Mail size={16} /> Enviar convite</button></div></form>
-        {memberLoaded && members.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum convite enviado</h4><p>Os membros convidados aparecerão aqui.</p></div>}
+        }}><label htmlFor="guild-invite-email">Convidar usuário</label><div><input id="guild-invite-email" name="email" type="email" required placeholder="usuario@exemplo.com" /><button disabled={busy}><Mail size={16} /> Enviar convite</button></div></form>
+        {memberLoaded && members.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum convite enviado</h4><p>Os usuários convidados aparecerão aqui.</p></div>}
         <div className="guild-character-list">{members.map(row => <div className="guild-member-row" key={row.id}><span className="guild-member-email">{row.email}</span><span className={`online-badge ${row.active ? "active" : "suspended"}`}>{row.active ? "Ativo" : "Suspenso"}</span>
           <button className="online-secondary" disabled={busy} onClick={() => void perform(async () => {
             await onlineApi(`/online/members/${row.id}`, { method: "PATCH", body: JSON.stringify({ active: !row.active }) });

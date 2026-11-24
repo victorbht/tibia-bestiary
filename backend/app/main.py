@@ -21,6 +21,7 @@ from app.services.creature_sync import CreatureSyncError, sync_creatures
 from app.api.bazaar import router as bazaar_router
 from app.services.online_auth import authorize, online_enabled
 from app.api.online import router as online_router
+from app.services.daily_boosts import get_daily_boosts
 
 
 @asynccontextmanager
@@ -47,7 +48,7 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Tibia Bestiary Tracker", version="0.1.0", lifespan=lifespan, dependencies=[Depends(authorize)])
+app = FastAPI(title="Tibia Tracker", version="0.1.0", lifespan=lifespan, dependencies=[Depends(authorize)])
 
 app.add_middleware(
     CORSMiddleware,
@@ -64,6 +65,11 @@ app.add_middleware(
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
+
+@app.get("/daily-boosts")
+async def daily_boosts():
+    return await get_daily_boosts()
 
 
 @app.post("/admin/creatures/sync")

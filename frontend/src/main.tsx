@@ -24,6 +24,7 @@ import {
   Ghost,
   History,
   Leaf,
+  LayoutDashboard,
   MapPin,
   Mountain,
   PawPrint,
@@ -638,6 +639,8 @@ function App() {
   const [bosses, setBosses] = useState<Boss[]>([]);
   const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
+  const [homeOpen, setHomeOpen] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [bossQuery, setBossQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -1038,8 +1041,8 @@ function App() {
         <div className="brand">
           <ShieldCheck size={28} />
           <div>
-            <h1>Bestiary</h1>
-            <p>Tibia Tracker</p>
+            <h1>Tibia Tracker</h1>
+            <p>Sua jornada em números</p>
           </div>
         </div>
 
@@ -1077,7 +1080,9 @@ function App() {
         )}
 
 
-        <section className="panel action-panel">
+        <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
+        <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
+          <button type="button" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined}><LayoutDashboard size={16} /> Visão geral</button>
           <button type="button" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId}>
             <Users size={16} /> Comparar Bazar (beta)
           </button>
@@ -1119,8 +1124,8 @@ function App() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">Controle individual</p>
-            <h2>{selectedCharacter ? selectedCharacter.name : "Selecione um personagem"}</h2>
+            <p className="eyebrow">{homeOpen ? "Visão geral" : "Seu progresso"}</p>
+            <h2>{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
           <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
@@ -1128,17 +1133,31 @@ function App() {
         </header>
 
         <nav className="subnav tracker-nav" aria-label="Trackers">
-          <button type="button" className={trackerMode === "bestiary" ? "active" : ""} onClick={() => setTrackerMode("bestiary")}>
+          <button type="button" className={homeOpen ? "active" : ""} onClick={() => setHomeOpen(true)}><LayoutDashboard size={16} /> Visão geral</button>
+          <button type="button" className={!homeOpen && trackerMode === "bestiary" ? "active" : ""} onClick={() => { setHomeOpen(false); setTrackerMode("bestiary"); }}>
             <ShieldCheck size={16} />
             Bestiary
           </button>
-          <button type="button" className={trackerMode === "bosstiary" ? "active" : ""} onClick={() => setTrackerMode("bosstiary")}>
+          <button type="button" className={!homeOpen && trackerMode === "bosstiary" ? "active" : ""} onClick={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}>
             <Trophy size={16} />
             Bosstiary
           </button>
         </nav>
 
-        {trackerMode === "bosstiary" ? (
+        {homeOpen ? (
+          <HomeDashboard character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
+            dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
+            dailyKills={dailyKills} dailyError={dailyKillsError}
+            onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
+            onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
+            onStamina={() => setStaminaOpen(true)} onPlan={setPlannerTarget}
+            onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
+            onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
+            onClasses={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("classes"); }}
+            onBoostCreature={name => { setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
+            onBoostBoss={name => { setBossQuery(name); setBossStatus("all"); setBossCategoryFilter("all"); setBossPage(1); setTrackerMode("bosstiary"); setHomeOpen(false); }}
+          />
+        ) : trackerMode === "bosstiary" ? (
           <>
             <BosstiaryStats dashboard={bossDashboard} />
             <section className="toolbar" aria-label="Filtros do Bosstiary">
@@ -1447,6 +1466,108 @@ function CharacterManager({ characters, onChange, onClose }: {
       </>}
     </div>
   </Dialog>;
+}
+
+type DailyBoost = { status: "available" | "unavailable"; name: string | null; image_url: string | null; updated_at: string | null };
+function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => void; onBoss: (name: string) => void }) {
+  const [data, setData] = useState<{ creature: DailyBoost; boss: DailyBoost } | null>(null);
+  const [error, setError] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [revision, setRevision] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    async function load() {
+      setBusy(true);
+      try {
+        const result = await api<NonNullable<typeof data>>("/daily-boosts");
+        if (!stopped) { setData(result); setError(false); }
+      } catch { if (!stopped) { setData(null); setError(true); } }
+      finally { if (!stopped) setBusy(false); }
+    }
+    void load();
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 300000);
+    const focus = () => { void load(); };
+    window.addEventListener("focus", focus);
+    return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("focus", focus); };
+  }, [revision]);
+  return <section className="home-card daily-boosts">
+    <div className="home-card-heading"><div><p className="eyebrow">Fique de olho</p><h3>Boostados do dia</h3></div><button type="button" className="icon-button" title="Atualizar boostados" aria-label="Atualizar boostados" disabled={busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={busy ? "spin" : ""} /></button></div>
+    <div className="boost-grid">{(["creature", "boss"] as const).map(kind => {
+      const item = data?.[kind];
+      const available = item?.status === "available" && !!item.name;
+      return <button key={kind} className="boost-card" disabled={!available} onClick={() => { if (item?.name) (kind === "creature" ? onCreature : onBoss)(item.name); }}>
+        <span className="boost-avatar">{available && item.image_url ? <img src={item.image_url} alt="" onError={event => { event.currentTarget.hidden = true; }} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />}</span>
+        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? "Ver no catálogo" : "O restante do tracker continua disponível."}</small></span>
+        {available && <Search size={16} />}
+      </button>;
+    })}</div>
+    <p className="home-support boost-source">Fonte: <a href="https://tibiadata.com" target="_blank" rel="noreferrer">TibiaData</a> · consulta automática a cada 5 minutos.{error && " Não foi possível consultar a fonte."}</p>
+  </section>;
+}
+
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss }: {
+  character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
+  dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
+  dailyKills: number | null; dailyError: boolean; onManage: () => void; onHunt: () => void;
+  onHistory: () => void; onDaily: () => void; onStamina: () => void; onPlan: (row: BestiaryItem) => void;
+  onCatalog: () => void; onBosses: () => void; onClasses: () => void;
+  onBoostCreature: (name: string) => void; onBoostBoss: (name: string) => void;
+}) {
+  const percent = killProgressPercent(overall.killsEarned, overall.killsTotal);
+  const next = rows.filter(row => row.kills > 0 && !row.completed)
+    .sort((a, b) => a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)).slice(0, 3);
+  const goal = character ? Number(localStorage.getItem(`bestiary-daily-goal:${character.id}`) || 0) : 0;
+  const goalPercent = goal > 0 ? Math.min(100, ((dailyKills ?? 0) / goal) * 100) : 0;
+  if (!character) return <div className="home-dashboard"><section className="home-empty home-card">
+    <span className="home-symbol"><ShieldCheck size={32} /></span>
+    <p className="eyebrow">Sua próxima conquista começa aqui</p><h3>Todos os seus personagens em um só lugar.</h3>
+    <p>Acompanhe o Bestiary, registre suas hunts e encontre seu próximo objetivo.</p>
+    <button onClick={onManage}><UserPlus size={17} /> Adicionar personagem</button>
+    <span className="home-empty-note">Já usava o tracker offline? Importe seu JSON em Minha conta, na versão online.</span>
+  </section><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
+  if (loading) return <section className="home-card home-loading" role="status"><RefreshCw className="spin" size={24} /><h3>Preparando seu resumo…</h3><p>Carregando o progresso do personagem.</p></section>;
+  return <div className="home-dashboard">
+    <section className="home-hero">
+      <div><span className="home-hero-label"><Sparkles size={15} /> CADA HUNT CONTA</span><h3>Qual é a próxima conquista?</h3>
+        <p>{character.world || "Mundo não informado"} · Nível {character.level || "—"} · {character.vocation || "Vocação não informada"}</p>
+        <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
+      </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong>{formatNumber(overall.completed)}</strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
+    </section>
+    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
+    <section className="home-metrics" aria-label="Resumo do personagem">
+      <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong>{formatNumber(dashboard?.summary.charm_points_earned ?? 0)}</strong><small>Inclui os pontos de Echo Warden</small></button>
+      <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong>{formatNumber(dashboard?.summary.echo_warden_completed ?? 0)}</strong><small>Primeiras vitórias registradas</small></button>
+      <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong>{formatNumber(bossDashboard?.summary.boss_points_earned ?? 0)}</strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
+    </section>
+    <div className="home-progress-grid">
+      <section className="home-card">
+        <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
+        <div className="home-progress-value"><strong>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</strong><span>do catálogo concluído por kills</span></div>
+        <progress className="home-progress" max={100} value={percent} aria-label="Progresso por kills válidas" />
+        <p className="home-support">{formatNumber(overall.killsEarned)} / {formatNumber(overall.killsTotal)} kills · excedentes não entram no cálculo</p>
+        <div className="home-progress-legend"><span><i /> {formatNumber(overall.completed)} completas</span><span><i /> {formatNumber(overall.inProgress)} em andamento</span></div>
+        <button className="home-text-button" onClick={onClasses}>Explorar progresso por classe <ArrowUpDown size={14} /></button>
+      </section>
+      <button className="home-card home-daily" onClick={onDaily}>
+        <div className="home-card-heading"><div><p className="eyebrow">Seu ritmo de hoje</p><h3>Kills válidas</h3></div><Swords size={21} /></div>
+        <strong className={dailyError || dailyKills === null ? "home-daily-status" : "home-daily-number"}>{dailyError ? "Não foi possível carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong>
+        {goal > 0 ? <><progress className="home-progress" max={100} value={goalPercent} aria-label="Progresso da meta diária" /><p className="home-support">{goalPercent >= 100 ? "Meta atingida!" : `Faltam ${formatNumber(Math.max(0, goal - (dailyKills ?? 0)))} para sua meta`} · meta de {formatNumber(goal)}</p></> : <p className="home-support">Defina uma meta diária e acompanhe seu ritmo.</p>}
+        <span className="home-text-button">Ver detalhes e ajustar meta <ArrowUpDown size={14} /></span>
+      </button>
+    </div>
+    <section className="home-card">
+      <div className="home-card-heading"><div><p className="eyebrow">Falta pouco</p><h3>Próximas conquistas</h3></div><button className="home-text-button" onClick={onCatalog}>Ver catálogo <Search size={15} /></button></div>
+      {next.length ? <div className="home-targets">{next.map(row => <button className="home-target" key={row.creature_id} onClick={() => onPlan(row)}>
+        <div className="home-target-top"><CreatureAvatar item={row} size="sm" /><div><strong>{row.name}</strong><span>{formatNumber(row.remaining_kills)} kills restantes · +{row.charm_points} CP</span></div></div>
+        <ProgressBar value={row.progress_percent} stages={stagesFor(row)} /><small>Explorar locais de hunt</small>
+      </button>)}</div> : <div className="home-no-targets"><Swords size={24} /><p>Suas próximas conquistas aparecerão aqui quando houver criaturas em andamento.</p><button className="home-text-button" onClick={onHunt}>Registrar primeira hunt</button></div>}
+    </section>
+    <section className="home-shortcuts" aria-label="Atalhos">
+      <button onClick={onHistory}><History size={21} /><span><strong>Histórico de hunts</strong><small>Reveja criaturas e itens coletados</small></span></button>
+      <button onClick={onStamina}><Clock size={21} /><span><strong>Planejar a próxima sessão</strong><small>Calcule a recuperação da stamina</small></span></button>
+      <button onClick={onManage}><Users size={21} /><span><strong>Seus personagens</strong><small>Adicione ou atualize seus dados</small></span></button>
+    </section>
+  </div>;
 }
 
 function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashboard: Dashboard | null; dailyKills: number | null; dailyKillsError: boolean; onDailyClick: () => void }) {
