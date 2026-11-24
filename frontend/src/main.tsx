@@ -1190,7 +1190,7 @@ function App() {
           </>
         ) : (
           <>
-            <Stats dashboard={dashboard} dailyKills={dailyKills} dailyKillsError={dailyKillsError} onDailyClick={() => setDailyKillsOpen(true)} />
+            <Stats dashboard={dashboard} dailyKills={selectedCharacterId ? dailyKills : 0} dailyKillsError={dailyKillsError} onDailyClick={() => setDailyKillsOpen(true)} />
 
             <nav className="subnav" aria-label="Bestiary views">
               <button type="button" className={viewMode === "catalog" ? "active" : ""} onClick={() => setViewMode("catalog")}>
@@ -1466,7 +1466,7 @@ function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashb
           <strong>{formatNumber(Number(value))}</strong>
         </div>
       ))}
-      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong></button>
+      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong className={dailyKillsError || dailyKills === null ? "stat-status" : undefined}>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong></button>
     </section>
   );
 }

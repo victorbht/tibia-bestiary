@@ -1,4 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Upload, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
@@ -26,6 +28,10 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState(false);
   const [member, setMember] = useState<{ email: string; is_admin: boolean } | null>(null);
   const [revision, setRevision] = useState(0);
+  const [recovering, setRecovering] = useState(false);
+  const [email, setEmail] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const identity = useRef<string | undefined>(undefined);
   useEffect(() => {
     let stopped = false;
     let unsubscribe = () => {};
@@ -35,7 +41,11 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
       if (config.enabled) {
         client = createClient(config.url, config.anon_key);
         const subscription = client.auth.onAuthStateChange((event, value) => {
-          if (!stopped) { setSession(value); setMember(null); if (event === "PASSWORD_RECOVERY") setPasswordMode(true); }
+          if (!stopped) {
+            if (identity.current !== value?.user.id) { setMember(null); identity.current = value?.user.id; }
+            setSession(value);
+            if (event === "PASSWORD_RECOVERY") setPasswordMode(true);
+          }
         });
         unsubscribe = () => subscription.data.subscription.unsubscribe();
         const result = await client.auth.getSession();
@@ -49,7 +59,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     if (!session) return;
     let stopped = false;
     void onlineApi("/online/me").then(value => { if (!stopped) setMember(value); })
-      .catch(err => { if (!stopped) setError(err.message); });
+      .catch(err => { if (!stopped) { setMember(null); setError(err.message); } });
     return () => { stopped = true; };
   }, [session]);
 
@@ -71,30 +81,58 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   }
 
   if (ready && !enabled) return <>{children}</>;
-  if (session && member && !passwordMode) return <>
+  if (session && member && !passwordMode) return <div className="online-shell">
     <GuildAccount member={member} onImported={() => setRevision(value => value + 1)} />
     <React.Fragment key={`${session.user.id}:${revision}`}>{children}</React.Fragment>
-  </>;
-  return <main className="online-access"><h1>Tibia Bestiary · Guild</h1>
-    {error && <p role="alert" className="form-error">{error}</p>}
-    {notice && <p role="status">{notice}</p>}
-    {!ready ? <p>Conectando ao serviço…</p> : <>
-      <form className="dialog-stack" onSubmit={submit}>
-        {!passwordMode && <label>E-mail<input name="email" type="email" required autoComplete="username" /></label>}
-        <label>{passwordMode ? "Definir senha" : "Senha"}<input name="password" type="password" required minLength={passwordMode ? 12 : 1} autoComplete={passwordMode ? "new-password" : "current-password"} /></label>
-        <button disabled={busy || (!!session && !member)}>{passwordMode ? "Salvar senha" : "Entrar"}</button>
-      </form>
-      {!passwordMode && <form className="dialog-stack" onSubmit={async event => {
+  </div>;
+  const waiting = !ready || (!!session && !member && !passwordMode);
+  return <main className="auth-shell">
+    <div className="auth-brand"><ShieldCheck size={32} strokeWidth={1.7} /><div><strong>Tibia Bestiary</strong><span>Guild Tracker</span></div></div>
+    <section className="auth-form-panel" aria-label="Acesso à guild">
+      <div className="auth-heading"><span className="auth-symbol">{passwordMode ? <LockKeyhole size={22} /> : recovering ? <Mail size={22} /> : <Users size={22} />}</span>
+        <h1>{waiting ? "Conectando à guild" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na guild"}</h1>
+        <p>{passwordMode ? "Escolha uma senha com pelo menos 12 caracteres." : recovering ? "Informe o e-mail da sua conta." : "Acesso exclusivo para membros convidados."}</p>
+      </div>
+      {error && <p role="alert" className="online-alert error">{error}</p>}
+      {notice && <p role="status" className="online-alert success">{notice}</p>}
+      {waiting ? <div className="auth-waiting">{!error && <><LoaderCircle className="online-spinner" size={22} /><span>Validando acesso…</span></>}
+        {error && <button type="button" className="online-secondary" onClick={() => session ? void client?.auth.signOut() : window.location.reload()}>Tentar novamente</button>}
+      </div> : recovering ? <form className="auth-form" onSubmit={async event => {
         event.preventDefault(); if (!client || busy) return;
         const email = String(new FormData(event.currentTarget).get("email"));
-        setBusy(true); setError("");
-        const result = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
-        if (result.error) setError(result.error.message); else setNotice("Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.");
-        setBusy(false);
-      }}><label>Recuperar acesso<input name="email" type="email" required /></label><button disabled={busy}>Enviar recuperação</button></form>}
-      {session && <button onClick={() => void client?.auth.signOut()}>Sair</button>}
-    </>}
+        setBusy(true); setError(""); setNotice("");
+        try {
+          const result = await client.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin });
+          if (result.error) throw result.error;
+          setNotice("Se o e-mail estiver cadastrado, você receberá as instruções de recuperação.");
+        } catch (err) { setError(err instanceof Error ? err.message : "Falha ao enviar recuperação"); }
+        finally { setBusy(false); }
+      }}>
+        <label htmlFor="recovery-email">E-mail</label><input id="recovery-email" name="email" type="email" required autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} placeholder="voce@exemplo.com" />
+        <button className="auth-submit" disabled={busy}>{busy ? <LoaderCircle size={17} className="online-spinner" /> : <Mail size={17} />} Enviar recuperação</button>
+      </form> : <form className="auth-form" onSubmit={submit}>
+        {!passwordMode && <><label htmlFor="login-email">E-mail</label><input id="login-email" name="email" type="email" required autoComplete="username" value={email} onChange={event => setEmail(event.target.value)} placeholder="voce@exemplo.com" /></>}
+        <div className="auth-password-label"><label htmlFor="login-password">{passwordMode ? "Nova senha" : "Senha"}</label>
+          {!passwordMode && <button type="button" className="online-link" onClick={() => { setRecovering(true); setError(""); setNotice(""); }}>Esqueci minha senha</button>}
+        </div>
+        <div className="auth-password"><input id="login-password" name="password" type={showPassword ? "text" : "password"} required minLength={passwordMode ? 12 : 1} autoComplete={passwordMode ? "new-password" : "current-password"} />
+          <button type="button" className="online-icon" aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"} title={showPassword ? "Ocultar senha" : "Mostrar senha"} onClick={() => setShowPassword(!showPassword)}>{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+        </div>
+        <button className="auth-submit" disabled={busy}>{busy ? <LoaderCircle size={17} className="online-spinner" /> : passwordMode ? <Check size={17} /> : <ChevronRight size={17} />}{busy ? "Aguarde…" : passwordMode ? "Salvar senha" : "Entrar"}</button>
+      </form>}
+      {recovering && <button className="online-link auth-back" disabled={busy} onClick={() => { setRecovering(false); setError(""); setNotice(""); }}><ArrowLeft size={15} /> Voltar para o login</button>}
+      {session && <button className="online-link auth-back" onClick={() => void client?.auth.signOut()}><LogOut size={15} /> Sair da conta</button>}
+    </section>
+    <p className="auth-footer"><LockKeyhole size={13} /> Seus personagens ficam vinculados à sua conta.</p>
   </main>;
+}
+
+function AccountDialog({ children, onClose, busy }: { children: React.ReactNode; onClose: () => void; busy: boolean }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  useEffect(() => { ref.current?.showModal(); return () => ref.current?.close(); }, []);
+  return createPortal(<dialog ref={ref} className="account-dialog" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    {children}
+  </dialog>, document.body);
 }
 
 type GuildCharacter = { id: number; name: string; world: string | null; level: number; vocation: string | null; public: boolean; owned: boolean };
@@ -111,6 +149,15 @@ function GuildDirectory() {
   const [filter, setFilter] = useState("progress");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  useEffect(() => {
+    let stopped = false;
+    setBusy(true);
+    void onlineApi("/online/characters").then(value => { if (!stopped) { setCharacters(value); setLoaded(true); } })
+      .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setBusy(false); });
+    return () => { stopped = true; };
+  }, []);
   async function action(work: () => Promise<void>) {
     if (busy) return;
     setBusy(true); setError("");
@@ -120,28 +167,33 @@ function GuildDirectory() {
   const owned = characters.filter(row => row.owned);
   const rows = profile?.[tab].filter(row => filter === "all" || row.kills > 0) ?? [];
   const comparisons = comparison?.[tab].filter(row => filter === "all" || row.mine > 0 || row.theirs > 0) ?? [];
-  return <section className="dialog-stack guild-directory">
-    <h3>Personagens da guild</h3>
-    <button disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setProfile(null); setComparison(null); })}>Atualizar personagens</button>
+  return <section className="guild-directory online-section">
+    <div className="online-section-heading"><div><h3>Personagens da guild</h3><p>{characters.length} personagens disponíveis</p></div>
+      <button className="online-icon" title="Atualizar personagens" aria-label="Atualizar personagens" disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setLoaded(true); setProfile(null); setComparison(null); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
+    </div>
+    <input className="online-search" type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label="Buscar personagem da guild" placeholder="Buscar personagem ou mundo" />
     {error && <p role="alert" className="form-error">{error}</p>}
-    <div className="preview-list">{characters.map(row => <div className="preview-row" key={row.id}>
-      <span><strong>{row.name}</strong><br />{row.world} · Nível {row.level} · {row.public ? "Público na guild" : "Privado"}</span>
-      <div className="dialog-actions">
-        {row.owned && <label><input type="checkbox" disabled={busy} checked={row.public} onChange={event => {
+    {!loaded && busy && <div className="online-empty"><LoaderCircle size={22} className="online-spinner" /><p>Carregando personagens…</p></div>}
+    {loaded && characters.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum personagem por aqui</h4><p>Crie seu personagem no tracker ou importe um progresso offline.</p></div>}
+    <div className="guild-character-list">{characters.filter(row => `${row.name} ${row.world ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))).map(row => <div className="guild-character-row" key={row.id}>
+      <span className="guild-character-icon">{row.public ? <Globe size={21} /> : <LockKeyhole size={21} />}</span>
+      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.public ? "Público na guild" : "Privado"}</span></div>
+      <div className="guild-character-actions">
+        {row.owned && <label className="online-checkbox"><input type="checkbox" disabled={busy} checked={row.public} onChange={event => {
           const isPublic = event.target.checked;
           void action(async () => {
             await onlineApi(`/online/characters/${row.id}/visibility`, { method: "PATCH", body: JSON.stringify({ public: isPublic }) });
             setCharacters(await onlineApi("/online/characters"));
           });
-        }} /> Visível para a guild</label>}
-        <button disabled={busy} onClick={() => void action(async () => {
+        }} /> Público</label>}
+        <button className="online-secondary" disabled={busy} onClick={() => void action(async () => {
           setComparison(null); setProfile(await onlineApi(`/online/profiles/${row.id}`));
-        })}>Ver progresso</button>
+        })}>Ver progresso <ChevronRight size={15} /></button>
       </div>
     </div>)}</div>
     {profile && <>
-      <h4>{profile.character.name}</h4>
-      <div className="dialog-actions" role="tablist" aria-label="Catálogo do personagem">
+      <div className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
+      <div className="online-segments" role="tablist" aria-label="Catálogo do personagem">
         <button role="tab" aria-selected={tab === "bestiary"} onClick={() => setTab("bestiary")}>Bestiary</button>
         <button role="tab" aria-selected={tab === "bosstiary"} onClick={() => setTab("bosstiary")}>Bosstiary</button>
       </div>
@@ -174,48 +226,77 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const [members, setMembers] = useState<{ id: number; email: string; active: boolean }[]>([]);
+  const [tab, setTab] = useState<"guild" | "import" | "members">("guild");
+  const [filename, setFilename] = useState("");
+  const [memberLoaded, setMemberLoaded] = useState(false);
+  useEffect(() => {
+    if (!open || tab !== "members" || !member.is_admin) return;
+    let stopped = false;
+    setBusy(true);
+    void onlineApi("/online/members").then(value => { if (!stopped) { setMembers(value); setMemberLoaded(true); } })
+      .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setBusy(false); });
+    return () => { stopped = true; };
+  }, [open, tab, member.is_admin]);
   async function perform(action: () => Promise<void>) {
     if (busy) return; setBusy(true); setError(""); setNotice("");
     try { await action(); } catch (err) { setError(err instanceof Error ? err.message : "Falha na operação"); }
     finally { setBusy(false); }
   }
-  return <section className="guild-account">
-    <span>{member.email}</span><button onClick={() => setOpen(!open)}>Minha conta / Guild</button>
-    <button onClick={() => void client?.auth.signOut()}>Sair</button>
-    {open && <div className="dialog-stack">
-      {error && <p role="alert" className="form-error">{error}</p>}{notice && <p role="status">{notice}</p>}
-      <h3>Importar progresso offline</h3>
-      <GuildDirectory />
+  return <>
+    <div className="guild-account-bar">
+      <div className="online-bar-brand"><ShieldCheck size={19} /><span>Guild <b>Tracker</b></span></div>
+      <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
+        <button className="online-secondary" onClick={() => setOpen(true)}><Users size={16} /> Minha guild</button>
+        <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
+      </div>
+    </div>
+    {open && <AccountDialog busy={busy} onClose={() => setOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">MINHA CONTA</span><h2>Guild e personagens</h2><p>{member.email}</p></div><button className="online-icon" disabled={busy} aria-label="Fechar gestão da guild" title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
+      <nav className="account-tabs" aria-label="Gestão da conta">
+        <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Personagens</button>
+        <button aria-pressed={tab === "import"} disabled={busy} onClick={() => { setTab("import"); setError(""); setNotice(""); }}><Upload size={17} /> Importar progresso</button>
+        {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Membros</button>}
+      </nav>
+      <div className="account-dialog-content">
+      {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
+      {tab === "guild" && <GuildDirectory />}
+      {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
+      <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
         const file = event.target.files?.[0]; setPreview(null); setSnapshot(null);
+        setFilename(file?.name ?? "");
         if (file) void perform(async () => {
           if (file.size > 8_000_000) throw new Error("Arquivo muito grande (máximo 8 MB).");
           const value = JSON.parse(await file.text()); setSnapshot(value);
           setPreview(await onlineApi("/online/imports/preview", { method: "POST", body: JSON.stringify(value) }));
         });
-      }} />
+      }} /></label>
       {preview && <>
-        <p>{preview.name} · {preview.entries} registros · {preview.valid_kills.toLocaleString("pt-BR")} kills válidas</p>
-        <p>Este progresso será o ponto de partida, sem pontuação retroativa. Suas hunts offline não serão importadas.</p>
+        <div className="online-import-summary"><strong>{preview.name}</strong><span>{preview.entries} registros</span><span>{preview.valid_kills.toLocaleString("pt-BR")} kills válidas</span></div>
+        <p className="online-note">O progresso será seu ponto de partida. As hunts offline não são importadas e não geram pontuação retroativa.</p>
         {preview.unknown.length > 0 && <p className="form-error">Fora do catálogo: {preview.unknown.map(row => row.name).join(", ")}</p>}
         <button disabled={busy || preview.unknown.length > 0} onClick={() => void perform(async () => {
           await onlineApi("/online/imports/confirm", { method: "POST", body: JSON.stringify(snapshot) });
-          setPreview(null); setSnapshot(null); setNotice("Personagem importado."); onImported();
-        })}>Confirmar importação</button>
+          setPreview(null); setSnapshot(null); setFilename(""); setNotice("Personagem importado."); onImported();
+        })}><Check size={16} /> Confirmar importação</button>
       </>}
-      {member.is_admin && <>
-        <h3>Membros da guild</h3>
-        <form className="dialog-actions" onSubmit={event => {
+      </section>}
+      {tab === "members" && member.is_admin && <section className="online-section">
+        <div className="online-section-heading"><div><h3>Membros da guild</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} membros ativos` : "Carregando membros…"}</p></div>
+          <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
+        </div>
+        <form className="online-invite-form" onSubmit={event => {
           event.preventDefault(); const email = String(new FormData(event.currentTarget).get("email"));
           void perform(async () => { await onlineApi("/online/invites", { method: "POST", body: JSON.stringify({ email }) }); setNotice("Convite enviado por e-mail."); });
-        }}><input name="email" type="email" required aria-label="E-mail do convidado" /><button disabled={busy}>Convidar</button></form>
-        <button disabled={busy} onClick={() => void perform(async () => setMembers(await onlineApi("/online/members")))}>Carregar membros</button>
-        {members.map(row => <div className="dialog-actions" key={row.id}><span>{row.email} · {row.active ? "Ativo" : "Suspenso"}</span>
-          <button disabled={busy} onClick={() => void perform(async () => {
+        }}><label htmlFor="guild-invite-email">Convidar membro</label><div><input id="guild-invite-email" name="email" type="email" required placeholder="membro@exemplo.com" /><button disabled={busy}><Mail size={16} /> Enviar convite</button></div></form>
+        {memberLoaded && members.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum convite enviado</h4><p>Os membros convidados aparecerão aqui.</p></div>}
+        <div className="guild-character-list">{members.map(row => <div className="guild-member-row" key={row.id}><span className="guild-member-email">{row.email}</span><span className={`online-badge ${row.active ? "active" : "suspended"}`}>{row.active ? "Ativo" : "Suspenso"}</span>
+          <button className="online-secondary" disabled={busy} onClick={() => void perform(async () => {
             await onlineApi(`/online/members/${row.id}`, { method: "PATCH", body: JSON.stringify({ active: !row.active }) });
             setMembers(await onlineApi("/online/members"));
-          })}>{row.active ? "Suspender" : "Reativar"}</button></div>)}
-      </>}
-    </div>}
-  </section>;
+          })}>{row.active ? "Suspender" : "Reativar"}</button></div>)}</div>
+      </section>}
+      </div>
+    </AccountDialog>}
+  </>;
 }

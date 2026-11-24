@@ -199,17 +199,122 @@ textarea {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
 }
 
-.online-access { max-width: 480px; margin: 40px auto; padding: 24px; }
-.online-access form { margin-block: 24px; }
-.online-access label, .guild-account label { display: grid; gap: 6px; }
-.guild-account { padding: 12px 24px; border-bottom: 1px solid #cbd9d1; background: #fff; }
-.guild-account > button { margin-left: 12px; }
-.guild-account > .dialog-stack { max-width: 840px; padding-block: 16px; }
+.online-shell .app-shell { min-height: calc(100vh - 56px); }
+.guild-account-bar { height: 56px; padding: 0 24px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid #dce3df; background: #fff; }
+.online-bar-brand, .online-bar-actions { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.online-bar-brand { color: #1f5c4d; flex-shrink: 0; }
+.online-bar-brand span { color: #68766f; font-size: 14px; }
+.online-bar-brand b { color: #223028; }
+.online-account-email { font-size: 13px; color: #69766f; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 240px; }
+.online-secondary { background: #f0f4f1; color: #264b3b; border: 1px solid #d8e2db; font-size: 13px; white-space: nowrap; }
+.online-secondary:hover { background: #e2ece5; }
+.online-icon { width: 36px; height: 36px; min-height: 36px; padding: 0; flex-shrink: 0; background: transparent; color: #596b60; border: 1px solid #dce3df; }
+.online-icon:hover { background: #edf3ef; }
+.online-link { min-height: 28px; padding: 0; color: #1f5c4d; background: transparent; font-size: 13px; font-weight: 600; }
+.online-link:hover { text-decoration: underline; }
+.online-badge { display: inline-block; padding: 3px 7px; background: #edf2ef; color: #5e7166; border-radius: 4px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.online-badge.admin { color: #4b5784; background: #eef0fa; }
+.online-badge.active { color: #21663d; background: #e3f3e9; }
+.online-badge.suspended { color: #934433; background: #fff0e9; }
+.account-dialog { width: min(920px, calc(100vw - 40px)); max-height: min(780px, calc(100dvh - 48px)); padding: 0; border: 1px solid #dce3df; border-radius: 8px; background: #fff; color: #17201b; box-shadow: 0 24px 80px #10251b33; }
+.account-dialog::backdrop { background: #10201980; }
+.account-dialog-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: 24px 28px 20px; }
+.account-dialog-header h2 { margin: 4px 0; font-size: 22px; line-height: 1.3; }
+.account-dialog-header p { margin: 0; color: #6e7d76; font-size: 13px; overflow-wrap: anywhere; }
+.online-eyebrow { font-size: 10px; font-weight: 700; color: #78867e; }
+.account-tabs { display: flex; gap: 8px; border-block: 1px solid #e3e9e5; padding: 10px 28px; background: #f8faf8; }
+.account-tabs button { background: transparent; color: #63756a; font-size: 13px; min-height: 36px; }
+.account-tabs button[aria-pressed="true"] { background: #1f5c4d; color: #fff; }
+.account-dialog-content { padding: 24px 28px 28px; }
+.online-section { display: grid; gap: 20px; min-width: 0; }
+.online-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.online-section-heading h3 { margin: 0; font-size: 17px; }
+.online-section-heading p { margin: 5px 0 0; color: #748078; font-size: 13px; }
+.online-search { max-width: 360px; }
+.online-empty { padding: 36px 16px; text-align: center; color: #75867b; }
+.online-empty > svg { color: #91a399; }
+.online-empty h4 { color: #3f5448; margin: 12px 0 6px; font-size: 15px; }
+.online-empty p { margin: 6px 0; font-size: 13px; line-height: 1.6; }
+.guild-character-list { min-width: 0; }
+.guild-character-row { display: flex; align-items: center; gap: 12px; padding: 16px 0; border-bottom: 1px solid #e7ece8; }
+.guild-character-icon { width: 42px; height: 42px; display: grid; place-items: center; background: #edf3ef; color: #4b7560; border-radius: 6px; flex-shrink: 0; }
+.guild-character-info { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.guild-character-info strong { font-size: 14px; overflow-wrap: anywhere; }
+.guild-character-info > span { font-size: 12px; color: #708078; }
+.guild-character-actions { display: flex; align-items: center; gap: 12px; }
+.online-checkbox { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: #627568; }
+.online-checkbox input { width: 15px; height: 15px; min-height: 15px; accent-color: #287c53; }
+.online-profile-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.online-profile-heading h4 { margin: 0; font-size: 18px; }
+.online-segments { display: flex; gap: 6px; }
+.online-segments button { background: #edf2ef; color: #526e5d; font-size: 13px; }
+.online-segments button[aria-selected="true"] { background: #1f5c4d; color: #fff; }
+.online-alert { padding: 12px 14px; border-radius: 6px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; margin: 0 0 16px; }
+.online-alert.error { background: #fff0ed; color: #9d4534; }
+.online-alert.success { background: #eaf6ee; color: #2c6843; }
+.online-file-picker { display: grid; place-items: center; gap: 10px; position: relative; min-height: 190px; padding: 24px; border: 1px dashed #a7bbb0; background: #f8fbf9; border-radius: 8px; color: #416653; cursor: pointer; text-align: center; }
+.online-file-picker:hover { border-color: #287c53; background: #f0f7f2; }
+.online-file-picker strong { font-size: 15px; overflow-wrap: anywhere; }
+.online-file-picker span { color: #78877e; font-size: 12px; }
+.online-file-picker input { width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; position: absolute; }
+.online-file-picker:focus-within { outline: 2px solid #287c53; outline-offset: 3px; }
+.online-file-picker.is-busy { opacity: 0.6; cursor: wait; }
+.online-import-summary { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; padding-block: 16px; border-block: 1px solid #e3eae5; }
+.online-import-summary strong { flex-basis: 100%; font-size: 17px; }
+.online-import-summary span, .online-note { color: #697b70; font-size: 13px; line-height: 1.6; }
+.online-invite-form { display: grid; gap: 8px; padding-bottom: 20px; border-bottom: 1px solid #e7ece8; }
+.online-invite-form label { color: #50685a; font-size: 13px; font-weight: 600; }
+.online-invite-form > div { display: flex; gap: 10px; }
+.online-invite-form button { flex-shrink: 0; }
+.guild-member-row { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid #e7ece8; }
+.guild-member-email { flex: 1; min-width: 0; overflow-wrap: anywhere; font-size: 13px; }
+.auth-shell { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 40px 20px; background: #f1f5f2; }
+.auth-brand { display: flex; align-items: center; gap: 12px; color: #24563e; margin-bottom: 28px; }
+.auth-brand strong { display: block; font-size: 24px; line-height: 1.2; }
+.auth-brand span { color: #829087; font-size: 12px; }
+.auth-form-panel { width: min(420px, 100%); border: 1px solid #dbe4de; background: #fff; border-radius: 8px; padding: 30px; box-shadow: 0 10px 30px #223b2910; }
+.auth-heading { margin-bottom: 26px; }
+.auth-symbol { display: grid; place-items: center; width: 44px; height: 44px; background: #edf4ee; color: #3b7051; border-radius: 8px; margin-bottom: 18px; }
+.auth-heading h1 { font-size: 22px; line-height: 1.3; margin: 0 0 8px; }
+.auth-heading p { margin: 0; font-size: 13px; line-height: 1.6; color: #7d8b82; }
+.auth-form { display: grid; gap: 9px; }
+.auth-form label { font-size: 13px; font-weight: 600; color: #476252; }
+.auth-form input { min-height: 44px; }
+.auth-password-label { margin-top: 12px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.auth-password { position: relative; }
+.auth-password input { padding-right: 46px; }
+.auth-password button { position: absolute; right: 5px; top: 4px; border: 0; }
+.auth-submit { margin-top: 15px; min-height: 44px; }
+.auth-back { margin-top: 18px; }
+.auth-footer { display: flex; align-items: center; justify-content: center; gap: 7px; color: #8b978f; font-size: 11px; text-align: center; margin-top: 24px; }
+.auth-waiting { display: flex; align-items: center; gap: 10px; color: #728479; font-size: 13px; }
+.online-spinner { animation: online-spin 1s linear infinite; }
+@keyframes online-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .online-spinner { animation: none; } }
+@media (max-width: 620px) {
+  .guild-account-bar { padding-inline: 12px; gap: 8px; }
+  .online-account-email { display: none; }
+  .online-bar-actions { gap: 6px; }
+  .account-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
+  .account-dialog-header { padding: 20px 16px; }
+  .account-dialog-content { padding: 20px 16px; }
+  .account-tabs { padding: 8px; gap: 4px; }
+  .account-tabs button { flex: 1; padding: 0 8px; font-size: 12px; }
+  .account-tabs button svg { display: none; }
+  .guild-character-row { flex-wrap: wrap; }
+  .guild-character-actions { width: 100%; justify-content: flex-end; }
+  .online-invite-form > div { flex-direction: column; }
+  .guild-member-row { flex-wrap: wrap; gap: 8px; }
+  .guild-member-email { flex-basis: calc(100% - 100px); }
+  .auth-form-panel { padding: 24px; }
+  .auth-footer { max-width: 280px; line-height: 1.6; }
+}
 .guild-progress-table { max-height: 440px; overflow: auto; }
 .guild-progress-table table { width: 100%; }
 .guild-progress-table th, .guild-progress-table td { padding: 8px; text-align: left; }
 
-.daily-kills-card { text-align: left; color: #1d2923; cursor: pointer; }
+.daily-kills-card { display: block; text-align: left; color: #1d2923; cursor: pointer; min-width: 0; }
+.daily-kills-card .stat-status { font-size: 15px; line-height: 1.5; overflow-wrap: anywhere; }
 .daily-kills-card:hover { background: #e8f5ec; }
 .daily-kills-card:focus-visible { outline: 2px solid #287c53; outline-offset: 2px; }
 .daily-goal-progress { width: 100%; height: 16px; accent-color: #287c53; }
