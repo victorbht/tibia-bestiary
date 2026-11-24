@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from time import monotonic
 
 import httpx
+from app.services.sprite_catalog import ANIMATED_SPRITE_ASSETS
 
 BASE_URL = "https://api.tibiadata.com/v5"
 _cache: dict[str, tuple[float, dict]] = {}
@@ -19,10 +20,12 @@ async def _fetch(path: str, root: str) -> dict:
     if not isinstance(name, str) or not name.strip():
         raise ValueError("Missing boosted name")
     image = boosted.get("image_url")
+    asset = ANIMATED_SPRITE_ASSETS.get(name.casefold())
     return {
         "status": "available",
         "name": name,
         "image_url": image if isinstance(image, str) and image.startswith("https://static.tibia.com/") else None,
+        "animated_image_url": f"https://tibiadata.bytewizards.de/api/v1/assets/{asset}" if asset else None,
         "updated_at": payload.get("information", {}).get("timestamp"),
         "checked_at": datetime.now(timezone.utc).isoformat(),
     }

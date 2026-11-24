@@ -51,3 +51,4 @@ def test_normalizes_v5_response(monkeypatch):
     assert result["name"] == "Dragon"
     assert result["updated_at"] == "2026-11-24T10:00:00Z"
     assert result["image_url"].startswith("https://static.tibia.com/")
+    assert result["animated_image_url"].startswith("https://tibiadata.bytewizards.de/api/v1/assets/")

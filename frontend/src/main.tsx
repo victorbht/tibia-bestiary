@@ -679,6 +679,15 @@ function App() {
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
+  function openCreatureDetails(item: BestiaryItem) {
+    if (!selectedCharacterRef.current) {
+      setCharacterManagerOpen(true);
+      setToast({ tone: "info", message: "Escolha um personagem para consultar os detalhes e locais de hunt." });
+      return;
+    }
+    setPlannerTarget(item);
+  }
+
   function selectCharacter(id: number | null) {
     if (selectedCharacterRef.current === id) return;
     selectedCharacterRef.current = id;
@@ -1077,7 +1086,7 @@ function App() {
 
         <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
-          <button type="button" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined}><LayoutDashboard size={16} /> Visão geral</button>
+          <button type="button" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined}><LayoutDashboard size={16} /> Dashboard</button>
           <button type="button" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId}>
             <Users size={16} /> Comparar Bazar (beta)
           </button>
@@ -1119,7 +1128,7 @@ function App() {
       <section className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">{homeOpen ? "Visão geral" : "Seu progresso"}</p>
+            <p className="eyebrow">{homeOpen ? "Dashboard" : "Seu progresso"}</p>
             <h2>{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
           <div className="topbar-actions"><button type="button" className="character-switch-trigger" onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
@@ -1129,7 +1138,7 @@ function App() {
         </header>
 
         <nav className="subnav tracker-nav" aria-label="Trackers">
-          <button type="button" className={homeOpen ? "active" : ""} onClick={() => setHomeOpen(true)}><LayoutDashboard size={16} /> Visão geral</button>
+          <button type="button" className={homeOpen ? "active" : ""} onClick={() => setHomeOpen(true)}><LayoutDashboard size={16} /> Dashboard</button>
           <button type="button" className={!homeOpen && trackerMode === "bestiary" ? "active" : ""} onClick={() => { setHomeOpen(false); setTrackerMode("bestiary"); }}>
             <ShieldCheck size={16} />
             Bestiary
@@ -1143,16 +1152,23 @@ function App() {
         {homeOpen ? (
           <HomeDashboard character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
+            classes={classProgressRows}
             dailyKills={dailyKills} dailyError={dailyKillsError}
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
             onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
-            onStamina={() => setStaminaOpen(true)} onPlan={setPlannerTarget}
+            onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
             onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
             onClasses={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("classes"); }}
-            onBoostCreature={name => { setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
+            onBoostCreature={name => {
+              const target = allBestiaryRows.find(row => row.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"));
+              if (target) { openCreatureDetails(target); return; }
+              setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false);
+            }}
             onBoostBoss={name => { setBossQuery(name); setBossStatus("all"); setBossCategoryFilter("all"); setBossPage(1); setTrackerMode("bosstiary"); setHomeOpen(false); }}
+            onStatus={value => { setStatus(value); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
+            onClass={name => { setClassFilter(name); setStatus("all"); setQuery(""); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
           />
         ) : trackerMode === "bosstiary" ? (
           <>
@@ -1283,7 +1299,7 @@ function App() {
                   onPageSizeChange={setPageSize}
                   onSortChange={setSortState}
                   onManualUpdate={setManualTarget}
-                  onPlan={setPlannerTarget}
+                  onPlan={openCreatureDetails}
                 />
               </>
             )}
@@ -1358,7 +1374,10 @@ function App() {
         <PawFurDialog characterId={selectedCharacterId} creatures={creatures} onClose={() => setPawFurOpen(false)} />
       )}
 
-      {priorityOpen && <PriorityModal dashboard={dashboard} onClose={() => setPriorityOpen(false)} />}
+      {priorityOpen && <PriorityModal dashboard={dashboard} onClose={() => setPriorityOpen(false)} onSelect={id => {
+        const item = allBestiaryRows.find(row => row.creature_id === id);
+        if (item) { setPriorityOpen(false); openCreatureDetails(item); }
+      }} />}
 
       {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
 
@@ -1479,8 +1498,14 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
   </Dialog>;
 }
 
-type DailyBoost = { status: "available" | "unavailable"; name: string | null; image_url: string | null; updated_at: string | null };
+type DailyBoost = { status: "available" | "unavailable"; name: string | null; image_url: string | null; animated_image_url?: string | null; updated_at: string | null };
+function BoostSprite({ item, animate, kind }: { item: DailyBoost; animate: boolean; kind: string }) {
+  const [failed, setFailed] = useState<string[]>([]);
+  const source = [animate ? item.animated_image_url : null, item.image_url].find(url => url && !failed.includes(url));
+  return source ? <img src={source} alt="" onError={() => setFailed(current => [...current, source])} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />;
+}
 function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => void; onBoss: (name: string) => void }) {
+  const [animate, setAnimate] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem("tracker:animated-boosts") !== "false");
   const [data, setData] = useState<{ creature: DailyBoost; boss: DailyBoost } | null>(null);
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -1502,28 +1527,65 @@ function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => voi
     return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("focus", focus); };
   }, [revision]);
   return <section className="home-card daily-boosts">
-    <div className="home-card-heading"><div><p className="eyebrow">Fique de olho</p><h3>Boostados do dia</h3></div><button type="button" className="icon-button" title="Atualizar boostados" aria-label="Atualizar boostados" disabled={busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={busy ? "spin" : ""} /></button></div>
+    <div className="home-card-heading"><div><p className="eyebrow">Fique de olho</p><h3>Boostados do dia</h3></div><div className="boost-controls"><button type="button" className="home-text-button" aria-pressed={animate} onClick={() => setAnimate(value => { localStorage.setItem("tracker:animated-boosts", String(!value)); return !value; })}>{animate ? "Pausar sprites" : "Animar sprites"}</button><button type="button" className="icon-button" title="Atualizar boostados" aria-label="Atualizar boostados" disabled={busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={busy ? "spin" : ""} /></button></div></div>
     <div className="boost-grid">{(["creature", "boss"] as const).map(kind => {
       const item = data?.[kind];
       const available = item?.status === "available" && !!item.name;
       return <button key={kind} className="boost-card" disabled={!available} onClick={() => { if (item?.name) (kind === "creature" ? onCreature : onBoss)(item.name); }}>
-        <span className="boost-avatar">{available && item.image_url ? <img src={item.image_url} alt="" onError={event => { event.currentTarget.hidden = true; }} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />}</span>
-        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? "Ver no catálogo" : "O restante do tracker continua disponível."}</small></span>
+        <span className="boost-avatar">{available ? <BoostSprite key={item.name} item={item} animate={animate} kind={kind} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />}</span>
+        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? kind === "creature" ? "Ver detalhes e locais de hunt" : "Ver no catálogo" : "O restante do tracker continua disponível."}</small></span>
         {available && <Search size={16} />}
       </button>;
     })}</div>
-    <p className="home-support boost-source">Fonte: <a href="https://tibiadata.com" target="_blank" rel="noreferrer">TibiaData</a> · consulta automática a cada 5 minutos.{error && " Não foi possível consultar a fonte."}</p>
+    <p className="home-support boost-source">Dados: <a href="https://tibiadata.com" target="_blank" rel="noreferrer">TibiaData</a> · sprites: <a href="https://tibiadata.bytewizards.de" target="_blank" rel="noreferrer">ByteWizards</a> · consulta a cada 5 minutos.{error && " Não foi possível consultar a fonte."}</p>
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport }: {
+function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omit<ClassProgress, "name">; classes: ClassProgress[]; onStatus: (status: string) => void; onClass: (name: string) => void }) {
+  const complete = completionPercent(overall.completed, overall.total);
+  const ongoing = completionPercent(overall.inProgress, overall.total);
+  const states = [
+    { label: "Completas", count: overall.completed, color: "#28795b", filter: "completed" },
+    { label: "Em andamento", count: overall.inProgress, color: "#ac752a", filter: "progress" },
+    { label: "Não iniciadas", count: overall.notStarted, color: "#75887b", filter: "not_started" },
+  ];
+  const topClasses = [...classes].filter(row => row.killsEarned > 0)
+    .sort((a, b) => killProgressPercent(b.killsEarned, b.killsTotal) - killProgressPercent(a.killsEarned, a.killsTotal)).slice(0, 5);
+  return <section className="dashboard-charts" aria-label="Gráficos de progresso">
+    <article className="home-card">
+      <div className="home-card-heading"><div><p className="eyebrow">O mapa da sua jornada</p><h3>Estado do Bestiary</h3></div><ShieldCheck size={20} /></div>
+      <div className="dashboard-donut-layout"><div className="dashboard-donut">
+        <svg viewBox="0 0 128 128" role="img" aria-label={`${overall.completed} completas, ${overall.inProgress} em andamento e ${overall.notStarted} não iniciadas`}>
+          <circle cx="64" cy="64" r="52" fill="none" stroke="#75887b" strokeWidth="13" />
+          <g transform="rotate(-90 64 64)">
+            <circle cx="64" cy="64" r="52" fill="none" stroke="#28795b" strokeWidth="13" pathLength="100" strokeDasharray={`${complete} ${100 - complete}`} />
+            <circle cx="64" cy="64" r="52" fill="none" stroke="#ac752a" strokeWidth="13" pathLength="100" strokeDasharray={`${ongoing} ${100 - ongoing}`} strokeDashoffset={-complete} />
+          </g>
+        </svg><div className="dashboard-donut-label"><strong>{complete.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</strong><span>completo</span></div>
+      </div><div className="dashboard-chart-legend">{states.map(state => <button key={state.filter} onClick={() => onStatus(state.filter)}><i style={{ background: state.color }} /><span>{state.label}</span><strong>{formatNumber(state.count)}</strong></button>)}</div></div>
+      <p className="home-support">Selecione um estado para ver as criaturas no catálogo.</p>
+    </article>
+    <article className="home-card">
+      <div className="home-card-heading"><div><p className="eyebrow">Cada classe, um objetivo</p><h3>Classes em evolução</h3></div><BarChart3 size={20} /></div>
+      {topClasses.length ? <div className="dashboard-class-chart">{topClasses.map(row => {
+        const percent = killProgressPercent(row.killsEarned, row.killsTotal);
+        return <button key={row.name} onClick={() => onClass(row.name)} title={`${formatNumber(row.killsEarned)} de ${formatNumber(row.killsTotal)} kills válidas`}><span>{row.name}</span><progress max={100} value={percent} aria-label={`Progresso da classe ${row.name}`} /><strong>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</strong></button>;
+      })}</div> : <p className="home-support">Registre suas kills para acompanhar a evolução por classe.</p>}
+      <p className="home-support">Até 5 classes com maior progresso por kills válidas.</p>
+    </article>
+  </section>;
+}
+
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
+  classes: ClassProgress[];
   dailyKills: number | null; dailyError: boolean; onManage: () => void; onHunt: () => void;
   onHistory: () => void; onDaily: () => void; onStamina: () => void; onPlan: (row: BestiaryItem) => void;
   onCatalog: () => void; onBosses: () => void; onClasses: () => void;
   onBoostCreature: (name: string) => void; onBoostBoss: (name: string) => void;
   onImport?: () => void;
+  onStatus: (status: string) => void; onClass: (name: string) => void;
 }) {
   const percent = killProgressPercent(overall.killsEarned, overall.killsTotal);
   const next = rows.filter(row => row.kills > 0 && !row.completed)
@@ -1552,6 +1614,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong>{formatNumber(dashboard?.summary.echo_warden_completed ?? 0)}</strong><small>Primeiras vitórias registradas</small></button>
       <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong>{formatNumber(bossDashboard?.summary.boss_points_earned ?? 0)}</strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
     </section>
+    <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <div className="home-progress-grid">
       <section className="home-card">
         <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
@@ -1695,10 +1758,10 @@ function BosstiaryStats({ dashboard }: { dashboard: BosstiaryDashboard | null })
   );
 }
 
-function PriorityModal({ dashboard, onClose }: { dashboard: Dashboard | null; onClose: () => void }) {
+function PriorityModal({ dashboard, onClose, onSelect }: { dashboard: Dashboard | null; onClose: () => void; onSelect: (id: number) => void }) {
   return (
     <Dialog title="Próximos de completar" onClose={onClose}>
-      <PriorityList dashboard={dashboard} limit={10} showHeading={false} />
+      <PriorityList dashboard={dashboard} limit={10} showHeading={false} onSelect={onSelect} />
     </Dialog>
   );
 }
@@ -1900,10 +1963,12 @@ function PriorityList({
   dashboard,
   limit = 10,
   showHeading = true,
+  onSelect,
 }: {
   dashboard: Dashboard | null;
   limit?: number;
   showHeading?: boolean;
+  onSelect: (id: number) => void;
 }) {
   const rows = dashboard?.priority ?? [];
   return (
@@ -1923,7 +1988,7 @@ function PriorityList({
               <div className="priority-top">
                 <CreatureAvatar item={item} size="sm" />
                 <div>
-                  <strong>{item.name}</strong>
+                  <button type="button" className="creature-link" onClick={() => onSelect(item.creature_id)}>{item.name}</button>
                   <span>
                     {formatNumber(item.kills)} / {formatNumber(item.kills_required)}
                   </span>
@@ -2113,7 +2178,7 @@ function CreatureTable({
             <tr key={item.creature_id}>
               <td>
                 <div className="creature-name">
-                  <CreatureAvatar item={item} />
+                  <button type="button" className="creature-avatar-trigger" onClick={() => onPlan(item)} aria-label={`Ver detalhes de ${item.name}`}><CreatureAvatar item={item} /></button>
                   <div>
                     <button type="button" className="creature-link" onClick={() => onPlan(item)}>
                       {item.name}
@@ -2465,6 +2530,7 @@ function HuntPlannerDialog({
         <p className="beta-note">
           Sugestões experimentais baseadas em base curada. O histórico das suas hunts não é usado neste cálculo.
         </p>
+        <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
         {busy && <p className="muted dark">Carregando sugestões...</p>}
         {error && <p className="form-error">{error}</p>}
         {!busy && planner && planner.suggestions.length === 0 && (

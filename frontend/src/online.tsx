@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, RefreshCw, ShieldCheck, Upload, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, User, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 
 let client: SupabaseClient | null = null;
@@ -152,10 +152,10 @@ function LoginSpecimen() {
   </section>;
 }
 
-function AccountDialog({ children, onClose, busy }: { children: React.ReactNode; onClose: () => void; busy: boolean }) {
+function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { children: React.ReactNode; onClose: () => void; busy: boolean; label?: string }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); return () => ref.current?.close(); }, []);
-  return createPortal(<dialog ref={ref} className="account-dialog" onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+  return createPortal(<dialog ref={ref} className="account-dialog" aria-label={label} onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
     {children}
   </dialog>, document.body);
 }
@@ -243,10 +243,18 @@ function GuildDirectory() {
   </section>;
 }
 
+type ImportPreview = {
+  name: string; entries: number; valid_kills: number; exported_at: string;
+  character: { name: string; world: string | null; level: number; vocation: string | null };
+  summary: { creatures: number; creatures_started: number; completed: number; echo_wardens: number; charm_points: number; bosses: number; boss_points: number };
+  unknown: { name: string }[];
+};
+
 function GuildAccount({ member, onImported }: { member: { email: string; is_admin: boolean }; onImported: () => void }) {
   const [open, setOpen] = useState(false);
   const [snapshot, setSnapshot] = useState<unknown>(null);
-  const [preview, setPreview] = useState<{ name: string; entries: number; valid_kills: number; unknown: { name: string }[] } | null>(null);
+  const [preview, setPreview] = useState<ImportPreview | null>(null);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -293,22 +301,18 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
-        const file = event.target.files?.[0]; setPreview(null); setSnapshot(null);
+        const file = event.target.files?.[0]; setPreview(null); setPreviewOpen(false); setSnapshot(null);
+        event.target.value = "";
         setFilename(file?.name ?? "");
         if (file) void perform(async () => {
           if (file.size > 8_000_000) throw new Error("Arquivo muito grande (máximo 8 MB).");
           const value = JSON.parse(await file.text()); setSnapshot(value);
           setPreview(await onlineApi("/online/imports/preview", { method: "POST", body: JSON.stringify(value) }));
+          setPreviewOpen(true);
         });
       }} /></label>
       {preview && <>
-        <div className="online-import-summary"><strong>{preview.name}</strong><span>{preview.entries} registros</span><span>{preview.valid_kills.toLocaleString("pt-BR")} kills válidas</span></div>
-        <p className="online-note">O progresso será seu ponto de partida. As hunts offline não são importadas e não geram pontuação retroativa.</p>
-        {preview.unknown.length > 0 && <p className="form-error">Fora do catálogo: {preview.unknown.map(row => row.name).join(", ")}</p>}
-        <button disabled={busy || preview.unknown.length > 0} onClick={() => void perform(async () => {
-          await onlineApi("/online/imports/confirm", { method: "POST", body: JSON.stringify(snapshot) });
-          setPreview(null); setSnapshot(null); setFilename(""); setNotice("Personagem importado."); onImported();
-        })}><Check size={16} /> Confirmar importação</button>
+        <div className="online-import-summary"><strong>{preview.name}</strong><span>{preview.entries} registros encontrados</span><button className="online-secondary" disabled={busy} onClick={() => setPreviewOpen(true)}><Eye size={16} /> Revisar prévia</button></div>
       </>}
       </section>}
       {tab === "members" && member.is_admin && <section className="online-section">
@@ -327,6 +331,29 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
           })}>{row.active ? "Suspender" : "Reativar"}</button></div>)}</div>
       </section>}
       </div>
+    </AccountDialog>}
+    {previewOpen && preview && <AccountDialog label="Prévia da importação" busy={busy} onClose={() => setPreviewOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">IMPORTAÇÃO OFFLINE</span><h2>Confira seu personagem</h2><p>Nada foi importado ainda.</p></div><button className="online-icon" aria-label="Fechar prévia da importação" disabled={busy} onClick={() => setPreviewOpen(false)}><X size={20} /></button></header>
+      <div className="account-dialog-content import-preview-content">
+        {error && <p role="alert" className="online-alert error">{error}</p>}
+        <div className="import-character"><span className="import-character-icon"><User size={32} /></span><div><h3>{preview.character.name}</h3><p><MapPin size={13} /> {preview.character.world || "Mundo não informado"} <span>·</span> Nível {preview.character.level || "—"}</p><small>{preview.character.vocation || "Vocação não informada"}</small></div><span className="online-badge">Novo personagem</span></div>
+        <div className="import-preview-metrics">
+          <div><ShieldCheck size={19} /><strong>{preview.summary.creatures_started.toLocaleString("pt-BR")}</strong><span>Criaturas com kills</span><small>{preview.summary.completed.toLocaleString("pt-BR")} completas</small></div>
+          <div><Sparkles size={19} /><strong>{preview.summary.charm_points.toLocaleString("pt-BR")}</strong><span>Charm Points</span><small>Incluindo Echo Warden</small></div>
+          <div><Ghost size={19} /><strong>{preview.summary.echo_wardens.toLocaleString("pt-BR")}</strong><span>Echo Wardens</span><small>Marcados no arquivo</small></div>
+          <div><Trophy size={19} /><strong>{preview.summary.boss_points.toLocaleString("pt-BR")}</strong><span>Boss Points</span><small>{preview.summary.bosses.toLocaleString("pt-BR")} bosses no arquivo</small></div>
+        </div>
+        <div className="import-valid-kills"><span>Kills válidas do Bestiary</span><strong>{preview.valid_kills.toLocaleString("pt-BR")}</strong><small>Excedentes ao total necessário de cada criatura são desconsiderados.</small></div>
+        <p className="import-file-info"><FileJson size={16} /><span>{filename}<small>Exportado em {new Date(preview.exported_at).toLocaleString("pt-BR")}</small></span></p>
+        <p className="online-note">Este progresso será seu ponto de partida. O histórico de hunts offline não será importado e não contará retroativamente para os desafios.</p>
+        {preview.unknown.length > 0 && <p className="online-alert error" role="alert">Não é possível importar: {preview.unknown.length} registros fora do catálogo. Atualize o catálogo e tente novamente.<br />{preview.unknown.slice(0, 15).map(row => row.name).join(", ")}{preview.unknown.length > 15 ? "…" : ""}</p>}
+      </div>
+      <footer className="import-preview-footer"><button className="online-secondary" disabled={busy} onClick={() => { setPreviewOpen(false); setError(""); }}><ArrowLeft size={16} /> Voltar</button>
+        <button disabled={busy || preview.unknown.length > 0} onClick={() => void perform(async () => {
+          await onlineApi("/online/imports/confirm", { method: "POST", body: JSON.stringify(snapshot) });
+          setPreviewOpen(false); setPreview(null); setSnapshot(null); setFilename(""); setNotice("Personagem importado. Acesse Seus personagens para selecioná-lo."); onImported();
+        })}>{busy ? <LoaderCircle size={16} className="online-spinner" /> : <Check size={16} />}{busy ? "Importando…" : "Confirmar importação"}</button>
+      </footer>
     </AccountDialog>}
   </>;
 }

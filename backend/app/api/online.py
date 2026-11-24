@@ -12,8 +12,8 @@ from app.database import begin_character_write, get_session
 from app.models import Character, Creature, Boss, BestiaryProgress, BosstiaryProgress, GuildMember, SnapshotImport
 from app.services.online_auth import online_enabled, provider_request
 from app.api.characters import _validate_name
-from app.services.bestiary_service import build_bestiary_rows
-from app.services.bosstiary_service import build_bosstiary_rows
+from app.services.bestiary_service import build_bestiary_rows, ECHO_WARDEN_CHARM_POINTS
+from app.services.bosstiary_service import build_bosstiary_rows, boss_points_earned
 
 router = APIRouter(prefix="/online", tags=["online"])
 
@@ -219,8 +219,19 @@ def prepare_snapshot(payload, request, session):
 @router.post("/imports/preview")
 def preview(payload: Snapshot, request: Request, session: Session = Depends(get_session)):
     name, matched, unknown, total, fingerprint = prepare_snapshot(payload, request, session)
+    creatures = [(row, target) for kind, row, target in matched if kind == "bestiary"]
+    bosses = [(row, target) for kind, row, target in matched if kind == "bosstiary"]
+    completed = sum(row.kills >= target.kills_required for row, target in creatures)
+    echoes = sum(row.echo_warden_completed for row, _ in creatures)
     return {"name": name, "entries": len(matched), "unknown": unknown, "valid_kills": total,
-            "exported_at": payload.exported_at, "fingerprint": fingerprint}
+            "exported_at": payload.exported_at, "fingerprint": fingerprint,
+            "character": {**payload.character.model_dump(), "name": name},
+            "summary": {
+                "creatures": len(creatures), "creatures_started": sum(row.kills > 0 for row, _ in creatures),
+                "completed": completed, "echo_wardens": echoes,
+                "charm_points": sum(target.charm_points for row, target in creatures if row.kills >= target.kills_required) + echoes * ECHO_WARDEN_CHARM_POINTS,
+                "bosses": len(bosses), "boss_points": sum(boss_points_earned(row.kills, target) for row, target in bosses),
+            }}
 
 
 @router.post("/imports/confirm")
@@ -232,7 +243,8 @@ def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_
         raise HTTPException(422, "Há criaturas fora do catálogo. Atualize o catálogo antes de importar.")
     if session.exec(select(SnapshotImport).where(SnapshotImport.fingerprint == fingerprint)).first():
         raise HTTPException(409, "Esta exportação já foi importada.")
-    character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id)
+    character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id,
+        is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None)
     session.add(character)
     session.flush()
     for kind, row, target in matched:

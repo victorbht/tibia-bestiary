@@ -101,6 +101,11 @@ def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
     preview = online.post("/online/imports/preview", headers=headers(), json=snapshot)
     assert preview.status_code == 200
     assert preview.json()["valid_kills"] == 1000
+    assert preview.json()["character"]["name"] == "Imported Char"
+    assert preview.json()["summary"]["completed"] == 1
+    assert preview.json()["summary"]["charm_points"] == 30
+    assert preview.json()["summary"]["echo_wardens"] == 1
+    assert len(online.get("/characters", headers=headers()).json()) == 1
     result = online.post("/online/imports/confirm", headers=headers(), json=snapshot)
     assert result.status_code == 200
     character_id = result.json()["character"]["id"]
