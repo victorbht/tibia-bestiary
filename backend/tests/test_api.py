@@ -237,12 +237,15 @@ def test_bazaar_comparison_caps_kills_and_does_not_assume_missing_entries(client
     assert client.post("/characters/1/bazaar/compare", json=payload).status_code == 400
 
 
-@pytest.mark.parametrize("failure", ["blocked", "unavailable", "timeout", "connection"])
+@pytest.mark.parametrize("failure", ["blocked", "unavailable", "timeout", "connection", "verification_page"])
 def test_bazaar_unreachable_offers_html_and_saved_page_still_compares(client: TestClient, monkeypatch, failure: str) -> None:
     from urllib.error import HTTPError, URLError
     import app.api.bazaar as bazaar
 
     def unavailable(*args, **kwargs):
+        if failure == "verification_page":
+            from io import BytesIO
+            return BytesIO(b"<html><title>Verify your browser</title></html>")
         if failure in ("blocked", "unavailable"):
             raise HTTPError("https://www.tibia.com", 403 if failure == "blocked" else 503, "unavailable", {}, None)
         if failure == "timeout":
@@ -252,9 +255,8 @@ def test_bazaar_unreachable_offers_html_and_saved_page_still_compares(client: Te
     monkeypatch.setattr(bazaar, "urlopen", unavailable)
     payload = {"url": "https://www.tibia.com/charactertrade/?auctionid=2273583"}
     response = client.post("/characters/1/bazaar/compare", json=payload)
-    assert response.status_code == 200
-    assert response.json()["status"] == "requires_html"
-    assert "importe" in response.json()["notice"]
+    assert response.status_code == 424
+    assert "importe" in response.json()["detail"]
 
     payload["html"] = '''<link rel="canonical" href="https://www.tibia.com/charactertrade/?auctionid=2273583">
     <div id="BestiaryProgress"><table><tr><td>3</td><td>1,500</td><td>Dragon Lord</td>

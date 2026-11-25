@@ -18,12 +18,9 @@ logger = logging.getLogger(__name__)
 MAX_HTML_BYTES = 8_000_000
 
 
-def html_import_required(url: str, reason: str) -> dict:
-    return {
-        "status": "requires_html",
-        "url": url,
-        "notice": reason + " Abra o leilão no navegador e importe a página salva para continuar a comparação.",
-    }
+def html_import_required(url: str, reason: str):
+    # Non-success status also protects older clients that assume every 200 has rows.
+    raise HTTPException(424, reason + " Abra o leilão no navegador e importe a página salva para continuar a comparação.")
 
 
 class ComparisonInput(BaseModel):

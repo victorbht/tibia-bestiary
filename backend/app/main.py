@@ -68,6 +68,14 @@ app.add_middleware(
 )
 
 
+@app.middleware("http")
+async def revalidate_frontend_entry(request, call_next):
+    response = await call_next(request)
+    if request.url.path in ("/", "/index.html") and response.headers.get("content-type", "").startswith("text/html"):
+        response.headers["Cache-Control"] = "no-cache"
+    return response
+
+
 @app.get("/health")
 def health():
     return {"status": "ok"}

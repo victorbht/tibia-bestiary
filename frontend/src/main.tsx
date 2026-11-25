@@ -451,6 +451,10 @@ type ClassProgress = {
   stageTotal: number;
 };
 
+class ApiError extends Error {
+  constructor(message: string, public status: number) { super(message); }
+}
+
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const token = await accessToken();
   const response = await fetch(`${API_BASE}${path}`, {
@@ -470,7 +474,7 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
     } catch {
       // Keep the generic detail.
     }
-    throw new Error(detail);
+    throw new ApiError(detail, response.status);
   }
 
   return response.json() as Promise<T>;
@@ -3257,11 +3261,15 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
         method: "POST", body: JSON.stringify({ url, html }),
       });
       if ("status" in result && result.status === "requires_html") setImportNotice(result.notice);
-      else setData(result as BazaarComparison);
-    } catch (err) { setError(err instanceof Error ? err.message : "Falha ao comparar"); }
+      else if ("rows" in result && Array.isArray(result.rows)) setData(result);
+      else throw new Error("O servidor retornou uma comparação incompleta. Atualize a página e tente novamente.");
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 424) setImportNotice(err.message);
+      else setError(err instanceof Error ? err.message : "Falha ao comparar");
+    }
     finally { setBusy(false); }
   }
-  const rows = data?.rows.filter(row => filter === "all" || (filter === "behind" && row.difference < 0)
+  const rows = (Array.isArray(data?.rows) ? data.rows : []).filter(row => filter === "all" || (filter === "behind" && row.difference < 0)
     || (filter === "ahead" && row.difference > 0) || (filter === "equal" && row.difference === 0)) ?? [];
   return <Dialog title="Comparar Bazar (beta)" onClose={onClose}>
     <div className="dialog-stack wide">
@@ -3292,7 +3300,7 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
       {html && <p role="status">Página carregada: {fileName}</p>}
       <button type="button" disabled={busy || !url.trim()} onClick={() => void compare()}>{busy ? "Comparando…" : html ? "Comparar página importada" : "Comparar"}</button>
       {error && <p className="form-error">{error}</p>}
-      {data && <>
+      {data && Array.isArray(data.rows) && <>
         <h3>{data.name}</h3>
         <div className="bazaar-overview">
           <div className="bazaar-stat ahead"><ArrowUp size={18} /><strong>{data.rows.filter(r => r.difference > 0).length}</strong><span>À frente</span></div>
