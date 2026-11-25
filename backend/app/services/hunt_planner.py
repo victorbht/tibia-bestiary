@@ -2831,6 +2831,118 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="lower-spike-bestiary", name="The Spike - Lower Spike",
+        location="Três andares inferiores de The Spike, teleport em Kazordoon, 32624,31854,11",
+        recommended_level="200+ em equipe; solo conforme vocação e equipamento",
+        access_notes="Premium Account. Use o teleport de The Spike em Kazordoon e o acesso da Lower Spike, disponível para level 80+. O mínimo de acesso não equivale ao level recomendado para caçar. Circuito por diferentes setores e andares, com criaturas rápidas que fogem e podem atrair novos grupos. Na faixa 200–300, prefira equipe ao conhecer o local. Densidades relativas estimadas; não inclui criaturas de outras faixas da Spike.",
+        tags=("bestiary", "200–300", "team", "underground", "verified"), confidence="alta",
+        source="TibiaWiki: Lower Spike e catálogo de criaturas | https://www.tibiawiki.com.br/wiki/Lower_Spike | https://tibiawiki.com.br/wiki/Categoria:Criaturas_de_Lower_Spike",
+        creatures=(SpotCreature("Behemoth", "média"), SpotCreature("Drillworm", "média"), SpotCreature("Enslaved Dwarf", "média"), SpotCreature("Lost Basher", "média"), SpotCreature("Lost Husher", "média"), SpotCreature("Lost Thrower", "média"), SpotCreature("Massive Earth Elemental", "média"), SpotCreature("Nightmare Scion", "média"), SpotCreature("Vulcongra", "média"), SpotCreature("Wyrm", "média")),
+    ),
+    HuntSpot(
+        slug="banuta-floor-6-guardians", name="Deeper Banuta - Andar -6 / Guardians",
+        location="Andar -6 de Banuta, Tiquanda, seguindo a numeração da TibiaWiki BR",
+        recommended_level="250+ (estimativa conservadora)",
+        access_notes="Premium Account. Planeje o acesso a Deeper Banuta pela The Ape City Quest; o atalho da última missão leva ao andar -4, de onde é preciso continuar descendo. Este cadastro considera o andar -6, com Eternal Guardians, Hydras, Medusas e Serpent Spawns. Não equivale a todos os andares de Banuta. A numeração de pisos varia entre guias; confira o mapa da fonte. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Banuta, respawns por andar e atalho | https://www.tibiawiki.com.br/wiki/Banuta",
+        creatures=(SpotCreature("Eternal Guardian", "alta"), SpotCreature("Hydra", "média"), SpotCreature("Medusa", "média"), SpotCreature("Serpent Spawn", "alta")),
+    ),
+    HuntSpot(
+        slug="banuta-floor-8-souleaters", name="Deeper Banuta - Andar -8 / Souleaters",
+        location="Andar -8 de Banuta, Tiquanda, seguindo a numeração da TibiaWiki BR",
+        recommended_level="300+ (estimativa); duo para adaptação",
+        access_notes="Premium Account e acesso às profundezas de Banuta pela The Ape City Quest. Alternativa mais profunda ao circuito de Guardians do -6: inclui Souleaters, Bonebeasts e Elder Bonelords além das serpentes. Confirme a numeração do piso pelo mapa da fonte e evite atravessar os andares intermediários correndo. Densidades relativas estimadas; a composição é específica deste andar.",
+        tags=("bestiary", "200–300", "duo", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Banuta, composição do andar -8 | https://www.tibiawiki.com.br/wiki/Banuta",
+        creatures=(SpotCreature("Souleater", "alta"), SpotCreature("Eternal Guardian", "alta"), SpotCreature("Hydra", "média"), SpotCreature("Medusa", "média"), SpotCreature("Serpent Spawn", "alta"), SpotCreature("Bonebeast", "baixa"), SpotCreature("Elder Bonelord", "baixa")),
+    ),
+    HuntSpot(
+        slug="razachai-inner-sanctum-drakens", name="Razachai - Inner Sanctum / Elite Drakens",
+        location="Inner Sanctum de Razachai, Zao",
+        recommended_level="300+ duo ou equipe (estimativa conservadora)",
+        access_notes="Premium Account. Requer a progressão de Zao e os acessos da Wrath of the Emperor Quest até o Inner Sanctum. É uma alternativa de maior dificuldade às Draken Walls: Draken Elite e Abomination são diferentes de Warmaster e Spellweaver. O circuito inclui dragões fortes; na faixa até 300, planeje equipe e grupos controlados. Não inclui Hatebreeder nem os bosses da quest. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "team", "dragon", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Razachai / Inner Sanctum | https://tibia.gg/en/wiki/razachai-inner-sanctum",
+        creatures=(SpotCreature("Draken Elite", "alta"), SpotCreature("Draken Abomination", "média"), SpotCreature("Ghastly Dragon", "baixa"), SpotCreature("Undead Dragon", "baixa")),
+    ),
+    HuntSpot(
+        slug="drefia-grim-reaper-halls", name="Drefia - Grim Reaper Halls",
+        location="Andares -5 a -7 dos Grim Reaper Halls, Drefia, oeste de Darashia",
+        recommended_level="250+ (estimativa); duo ao conhecer o circuito",
+        access_notes="Premium Account. Alternativa aos Grim Reapers de Yalahar. O setor dos Grims fica nas profundezas de Drefia; os mapas da fonte indicam os pisos, mas a rota completa até a entrada não está detalhada. Spectres aparecem nos pisos inferiores e há Banshees no complexo. Não confundir com o circuito de undeads fracos das ruínas. Densidades relativas estimadas; leve dano adequado aos Spectres.",
+        tags=("bestiary", "200–300", "duo", "undead", "verified"), confidence="alta",
+        source="Intibia: Drefia Grim Reaper Halls e criaturas | https://intibia.com/es/database/locations/drefia-grim-reaper-halls | https://intibia.com/database/creatures/grim-reaper | https://intibia.com/database/items/candlestick",
+        creatures=(SpotCreature("Grim Reaper", "principal"), SpotCreature("Spectre", "média"), SpotCreature("Banshee", "baixa")),
+    ),
+    HuntSpot(
+        slug="lower-roshamuul-surface", name="Lower Roshamuul - Superfície",
+        location="Superfície de Lower Roshamuul, ao sul da muralha, acesso pelo acampamento dos inquisidores",
+        recommended_level="300+ em equipe (estimativa); solo acima desta faixa",
+        access_notes="Premium Account. Viaje para Roshamuul e acesse a área sul pelo acampamento dos inquisidores. Circuito pelos grupos regulares de Frazzlemaws, Guzzlemaws e Silencers. Não inclui o Silencer Plateau, suas ondas de Sight of Surrender, cavernas de quest ou Mawhawk. Nesta faixa de level, planeje equipe e não atraia grandes grupos. Densidades relativas estimadas, sem promessa de desempenho.",
+        tags=("bestiary", "200–300", "team", "surface", "verified"), confidence="alta",
+        source="TibiaWiki: Lower Roshamuul e composição | https://www.tibiawiki.com.br/wiki/Lower_Roshamuul | https://tibia.gg/en/wiki/frazzlemaw | https://tibia.gg/en/wiki/silencer",
+        creatures=(SpotCreature("Frazzlemaw", "alta"), SpotCreature("Guzzlemaw", "média"), SpotCreature("Silencer", "média")),
+    ),
+    HuntSpot(
+        slug="nightmare-isles-bestiary", name="Nightmare Isles",
+        location="Nightmare Isles, acesso por teleport variável no deserto de Darama",
+        recommended_level="300+ em equipe (estimativa conservadora)",
+        access_notes="Premium Account. A entrada muda com a Nightmare Isles Mini World Change: pode estar perto de Plague Spike / Drefia, na costa norte de Darashia ou nos tar pits de Ankrahmun. Consulte as mensagens do servidor ou os guias para a localização atual. Silencers, Retching Horrors e Choking Fears ocupam a rota; Terrorsleeps ficam numa ilha específica. A indicação até 300 é em equipe. Densidades relativas estimadas; não depende de um evento anual.",
+        tags=("bestiary", "200–300", "team", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Nightmare Isles, entrada variável e Terrorsleeps | https://tibia.gg/en/wiki/nightmare-isles | https://tibia.gg/en/wiki/nightmare-isles-mini-world-change | https://tibia.gg/en/wiki/nightmare-teddy-quest",
+        creatures=(SpotCreature("Silencer", "média"), SpotCreature("Retching Horror", "alta"), SpotCreature("Choking Fear", "média"), SpotCreature("Terrorsleep", "baixa")),
+    ),
+    HuntSpot(
+        slug="edron-orc-cults", name="Edron - Orc Cults",
+        location="Área cultista da Edron Orc Cave, entrada pelos Orc Lands ao sul de Edron",
+        recommended_level="200+",
+        access_notes="Premium Account. Pela península dos orcs, desça nas cavernas e acesse a área cultista pela escada em 33123,31919,9. Os setores mais profundos têm Orc Cultists e Orclops Doomhaulers. Na progressão da Cults of Tibia Quest, as barreiras exigem transformações lançadas por Orc Cult Priests: preserve um Priest quando precisar atravessar. Não inclui os Voidborn ou mecanismos da sala do boss. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "humanoid", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Edron Orc Lands e Cults of Tibia | https://www.tibiawiki.com.br/wiki/Edron_Orc_Lands | https://www.tibiawiki.com.br/wiki/Cults_of_Tibia_Quest",
+        creatures=(SpotCreature("Orc Cult Minion", "alta"), SpotCreature("Orc Cult Fanatic", "média"), SpotCreature("Orc Cult Inquisitor", "média"), SpotCreature("Orc Cult Priest", "média"), SpotCreature("Orc Cultist", "baixa"), SpotCreature("Orclops Doomhauler", "baixa")),
+    ),
+    HuntSpot(
+        slug="rathleton-catacombs-wrath", name="Rathleton Catacombs - Rotação Wrath",
+        location="Magistrate Dungeon / Rathleton Catacombs, Slime Slide ao lado do Magistrate",
+        recommended_level="300+ em equipe (estimativa conservadora)",
+        access_notes="Premium Account e rank Commoner da Rathleton Quest. ESTA COMPOSIÇÃO SÓ VALE NA ROTAÇÃO WRATH, escolhida por votação; confira com Marvin ou no quadro antes de viajar. Golem e Minotaur são outras rotações do mesmo local, não respawns simultâneos. Para a faixa até 300, planeje equipe com blocker e cura. Densidades relativas estimadas; não inclui bosses.",
+        tags=("bestiary", "200–300", "team", "rotation", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Rathleton Catacombs, acesso e rotações do Magistrate | https://www.tibiawiki.com.br/wiki/Rathleton_Catacombs | https://www.tibiawiki.com.br/wiki/Rathleton_Magistrate",
+        creatures=(SpotCreature("Dark Torturer", "alta"), SpotCreature("Demon", "média"), SpotCreature("Destroyer", "média"), SpotCreature("Grim Reaper", "alta"), SpotCreature("Hellhound", "baixa"), SpotCreature("Hellspawn", "média"), SpotCreature("Juggernaut", "baixa")),
+    ),
+    HuntSpot(
+        slug="rathleton-catacombs-golems", name="Rathleton Catacombs - Rotação Golem",
+        location="Magistrate Dungeon / Rathleton Catacombs, Slime Slide ao lado do Magistrate",
+        recommended_level="250+ (estimativa); duo para adaptação",
+        access_notes="Premium Account e rank Commoner. DEPENDE DA VOTAÇÃO GOLEM: confira a rotação atual com Marvin ou no quadro. Este é o mesmo local físico da rotação Wrath, com outra composição; não some as criaturas das duas listas numa mesma hunt. Alternativa para War Golem e os golems de Oramond. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "duo", "rotation", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Rathleton Catacombs e rotação Golem | https://www.tibiawiki.com.br/wiki/Rathleton_Catacombs | https://www.tibiawiki.com.br/wiki/Rathleton_Magistrate",
+        creatures=(SpotCreature("Glooth Golem", "alta"), SpotCreature("Rustheap Golem", "alta"), SpotCreature("War Golem", "média"), SpotCreature("Worker Golem", "média")),
+    ),
+    HuntSpot(
+        slug="rathleton-catacombs-minotaurs", name="Rathleton Catacombs - Rotação Minotaur",
+        location="Magistrate Dungeon / Rathleton Catacombs, Slime Slide ao lado do Magistrate",
+        recommended_level="250+ (estimativa); duo para adaptação",
+        access_notes="Premium Account e rank Commoner. DEPENDE DA VOTAÇÃO MINOTAUR: confira a composição ativa antes de entrar. É a mesma dungeon das rotações Wrath e Golem, não uma segunda localização permanente. Execowtioner, Minotaur Amazon e Moohtant são entradas diferentes dos Minotaur Cults de Mintwallin. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "duo", "rotation", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Rathleton Catacombs e rotação Minotaur | https://www.tibiawiki.com.br/wiki/Rathleton_Catacombs | https://www.tibiawiki.com.br/wiki/Rathleton_Magistrate",
+        creatures=(SpotCreature("Execowtioner", "média"), SpotCreature("Minotaur Amazon", "alta"), SpotCreature("Moohtant", "alta")),
+    ),
+    HuntSpot(
+        slug="asura-mirror-regular-circuit", name="Asura Mirror - Circuito regular",
+        location="Asura Vaults, acesso pelo espelho no térreo de Asura Palace, Tiquanda",
+        recommended_level="300+ (estimativa conservadora); duo para adaptação",
+        access_notes="Premium Account. Atravesse Asura Palace e use o espelho para entrar nas Vaults; confirme os acessos indicados pela rota da fonte. O circuito considera Dawnfire, Midnight e Frost Flower Asuras com Hellspawns. Não inclui as True Asuras dos setores mais perigosos. Na faixa até 300, ajuste grupos, proteção e rota à vocação; vídeos de outras vocações não garantem o mesmo desempenho. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "duo", "access", "verified"), confidence="alta",
+        source="Intibia: Asura Mirror, composição regular e acesso | https://intibia.com/hunts/ZM8Bb/monk-asura-mirror",
+        creatures=(SpotCreature("Dawnfire Asura", "alta"), SpotCreature("Midnight Asura", "alta"), SpotCreature("Frost Flower Asura", "média"), SpotCreature("Hellspawn", "baixa")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
