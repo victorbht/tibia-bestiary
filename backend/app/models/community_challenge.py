@@ -8,6 +8,7 @@ class CommunityChallenge(SQLModel, table=True):
     owner_id: str = Field(index=True)
     title: str
     metric: str
+    target_kills: int = 0
     creatures_json: str
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)
     ends_at: datetime

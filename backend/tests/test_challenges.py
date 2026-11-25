@@ -96,3 +96,41 @@ def test_selected_creatures_and_frozen_caps_cannot_multiply_score(online):
     for kills, expected in ((1100, 10), (1200, 10), (990, 0), (1100, 10)):
         online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": kills})
         assert detail(online, race)["leaderboard"][0]["score"] == expected
+
+
+def test_individual_goal_progress_corrections_and_privacy(online):
+    created = online.post("/online/challenges", headers=headers(), json={"title":"Goal race", "metric":"valid_kills", "duration_hours":24, "creature_ids":[1], "target_kills":10})
+    assert created.status_code == 200
+    race = created.json()["id"]
+    assert created.json()["target_kills"] == 10
+    join(online, race)
+    for kills, percent, remaining in ((5, 50, 5), (15, 100, 0), (7, 70, 3)):
+        online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills":kills})
+        data = detail(online, race)
+        row = data["leaderboard"][0]
+        assert (row["score"], row["progress_percent"], row["remaining_kills"]) == (kills, percent, remaining)
+        assert row["target_reached"] == (kills >= 10)
+        assert row["creatures"] == [{"id":1,"name":"Dragon","kills":kills}]
+        assert data["summary"] == {"participants":1,"target_reached":int(kills >= 10)}
+        assert data["status"] == "active"
+    event = online.get("/characters/1/changes", headers=headers()).json()["items"][0]["id"]
+    online.post(f"/characters/1/changes/{event}/undo", headers=headers())
+    assert detail(online, race)["leaderboard"][0]["target_reached"] is True
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public":False})
+    data = online.get(f"/online/challenges/{race}", headers=headers("bob")).json()
+    assert data["leaderboard"] == [] and data["summary"] == {"participants":0,"target_reached":0}
+
+
+def test_goal_validation_and_legacy_challenges_without_goal(online):
+    body = {"title":"Goal race", "metric":"valid_kills", "duration_hours":24, "creature_ids":[1]}
+    for target in (-1, True, 1.5, 1001, 1_000_000_001):
+        assert online.post("/online/challenges", headers=headers(), json={**body,"target_kills":target}).status_code == 422
+    body["metric"] = "total_kills"
+    assert online.post("/online/challenges", headers=headers(), json={**body,"target_kills":1001}).status_code == 200
+    race = create(online)
+    join(online, race)
+    data = detail(online, race)
+    assert data["target_kills"] == 0
+    assert data["leaderboard"][0]["progress_percent"] is None
+    assert data["leaderboard"][0]["remaining_kills"] is None
+    assert data["leaderboard"][0]["target_reached"] is False

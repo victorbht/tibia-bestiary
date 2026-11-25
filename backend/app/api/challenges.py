@@ -27,6 +27,7 @@ class ChallengeInput(BaseModel):
     metric: Literal["valid_kills", "total_kills"]
     duration_hours: Literal[24, 72, 168]
     creature_ids: list[StrictInt] = Field(min_length=1, max_length=100)
+    target_kills: StrictInt = Field(default=0, ge=0, le=1_000_000_000)
 
 
 class JoinInput(BaseModel):
@@ -42,6 +43,7 @@ def get_challenge(session, challenge_id):
 
 def payload(row, owner_id, joined=False):
     return {"id": row.id, "title": row.title, "metric": row.metric,
+        "target_kills": row.target_kills,
         "creatures": json.loads(row.creatures_json), "created_at": utc(row.created_at).isoformat(),
         "ends_at": utc(row.ends_at).isoformat(), "owned": row.owner_id == owner_id, "joined": joined,
         "status": "cancelled" if row.cancelled else "ended" if now() >= utc(row.ends_at) else "active"}
@@ -70,8 +72,10 @@ def create_challenge(value: ChallengeInput, request: Request, session: Session =
     creatures = session.exec(select(Creature).where(Creature.id.in_(ids)).order_by(Creature.name)).all()
     if len(creatures) != len(ids) or any(row.kills_required <= 0 for row in creatures):
         raise HTTPException(422, "Selecione criaturas válidas do Bestiary.")
+    if value.metric == "valid_kills" and value.target_kills > sum(c.kills_required for c in creatures):
+        raise HTTPException(422, "A meta excede o total de kills válidas das criaturas selecionadas.")
     start = now()
-    row = CommunityChallenge(owner_id=request.state.owner_id, title=title, metric=value.metric,
+    row = CommunityChallenge(owner_id=request.state.owner_id, title=title, metric=value.metric, target_kills=value.target_kills,
         creatures_json=json.dumps([{"id": c.id, "name": c.name, "required": c.kills_required} for c in creatures], ensure_ascii=False),
         created_at=start, ends_at=start + timedelta(hours=value.duration_hours))
     session.add(row); session.commit(); session.refresh(row)
@@ -132,6 +136,7 @@ def challenge_detail(challenge_id: int, request: Request, session: Session = Dep
     leaders = []
     for participant in visible:
         score = manual = 0
+        contributions = {key: 0 for key in creatures}
         for event in by_character.get(participant.character_id, []):
             if event.id <= participant.after_event_id or utc(event.created_at) < utc(participant.joined_at):
                 continue
@@ -145,10 +150,16 @@ def challenge_detail(challenge_id: int, request: Request, session: Session = Dep
                     before, after = min(before, cap), min(after, cap)
                 delta = after - before
                 score += delta
+                contributions[change["key"]] += delta
                 if event.kind == "manual_bestiary":
                     manual += delta
         character = characters[participant.character_id]
-        leaders.append({"character_id": character.id, "name": character.name, "score": max(0, score),
+        score = max(0, score)
+        leaders.append({"character_id": character.id, "name": character.name, "score": score,
+            "progress_percent": min(round(score / row.target_kills * 100, 2), 100) if row.target_kills else None,
+            "remaining_kills": max(0, row.target_kills - score) if row.target_kills else None,
+            "target_reached": bool(row.target_kills and score >= row.target_kills and not row.cancelled),
+            "creatures": [{"id": key, "name": creatures[key]["name"], "kills": value} for key, value in contributions.items()],
             "manual_delta": manual, "mine": participant.owner_id == request.state.owner_id,
             "joined_at": utc(participant.joined_at).isoformat()})
     leaders.sort(key=lambda item: (-item["score"], item["name"].casefold()))
@@ -156,4 +167,6 @@ def challenge_detail(challenge_id: int, request: Request, session: Session = Dep
         leader["rank"] = index + 1 if index == 0 or leader["score"] != leaders[index-1]["score"] else leaders[index-1]["rank"]
     own = next((p for p in participants if p.owner_id == request.state.owner_id), None)
     return {**payload(row, request.state.owner_id, own is not None), "leaderboard": leaders,
+        "summary": {"participants": len(leaders), "target_reached": sum(leader["target_reached"] for leader in leaders)},
+        "updated_at": now().isoformat(),
         "my_hidden": bool(own and not characters.get(own.character_id, Character(name="")).guild_public)}

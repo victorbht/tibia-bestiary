@@ -28,6 +28,7 @@ def init_db() -> None:
                 connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS is_main BOOLEAN NOT NULL DEFAULT FALSE'))
                 connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS badges_public BOOLEAN NOT NULL DEFAULT FALSE'))
             SQLModel.metadata.create_all(connection)
+            connection.execute(text('ALTER TABLE tracker.communitychallenge ADD COLUMN IF NOT EXISTS target_kills INTEGER NOT NULL DEFAULT 0'))
             for table in SQLModel.metadata.sorted_tables:
                 name = connection.dialect.identifier_preparer.quote(table.name)
                 connection.execute(text(f"ALTER TABLE tracker.{name} ENABLE ROW LEVEL SECURITY"))
@@ -45,6 +46,9 @@ def begin_character_write(session: Session) -> None:
 
 def ensure_schema_updates() -> None:
     inspector = inspect(engine)
+    if "communitychallenge" in inspector.get_table_names() and "target_kills" not in {c["name"] for c in inspector.get_columns("communitychallenge")}:
+        with engine.begin() as connection:
+            connection.execute(text('ALTER TABLE communitychallenge ADD COLUMN target_kills INTEGER NOT NULL DEFAULT 0'))
     if "creature" not in inspector.get_table_names():
         return
 
