@@ -1555,7 +1555,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
   </Dialog>;
 }
 
-type DailyBoost = { status: "available" | "unavailable"; name: string | null; image_url: string | null; animated_image_url?: string | null; updated_at: string | null };
+type DailyBoost = { status: "available" | "unavailable"; name: string | null; image_url: string | null; animated_image_url?: string | null; updated_at: string | null; checked_at?: string | null };
 function BoostSprite({ item, animate, kind }: { item: DailyBoost; animate: boolean; kind: string }) {
   const [failed, setFailed] = useState<string[]>([]);
   const source = [animate ? item.animated_image_url : null, item.image_url].find(url => url && !failed.includes(url));
@@ -1569,32 +1569,39 @@ function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => voi
   const [revision, setRevision] = useState(0);
   useEffect(() => {
     let stopped = false;
-    async function load() {
+    let pending = false;
+    async function load(force = false) {
+      if (pending) return;
+      pending = true;
       setBusy(true);
       try {
-        const result = await api<NonNullable<typeof data>>("/daily-boosts");
+        const result = await api<NonNullable<typeof data>>(force ? "/daily-boosts?refresh=true" : "/daily-boosts");
         if (!stopped) { setData(result); setError(false); }
       } catch { if (!stopped) { setData(null); setError(true); } }
-      finally { if (!stopped) setBusy(false); }
+      finally { pending = false; if (!stopped) setBusy(false); }
     }
-    void load();
-    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 300000);
+    void load(revision > 0);
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 60000);
     const focus = () => { void load(); };
+    const visibility = () => { if (!document.hidden) void load(); };
     window.addEventListener("focus", focus);
-    return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("focus", focus); };
+    document.addEventListener("visibilitychange", visibility);
+    return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", visibility); };
   }, [revision]);
   return <section className="home-card daily-boosts">
     <div className="home-card-heading"><div><p className="eyebrow">Fique de olho</p><h3>Boostados do dia</h3></div><div className="boost-controls"><button type="button" className="home-text-button" aria-pressed={animate} onClick={() => setAnimate(value => { localStorage.setItem("tracker:animated-boosts", String(!value)); return !value; })}>{animate ? "Pausar sprites" : "Animar sprites"}</button><button type="button" className="icon-button" title="Atualizar boostados" aria-label="Atualizar boostados" disabled={busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={busy ? "spin" : ""} /></button></div></div>
     <div className="boost-grid">{(["creature", "boss"] as const).map(kind => {
       const item = data?.[kind];
       const available = item?.status === "available" && !!item.name;
+      const timestamp = item?.updated_at || item?.checked_at;
+      const sourceTime = timestamp && !Number.isNaN(new Date(timestamp).valueOf()) ? new Date(timestamp).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
       return <button key={kind} className="boost-card" disabled={!available} onClick={() => { if (item?.name) (kind === "creature" ? onCreature : onBoss)(item.name); }}>
         <span className="boost-avatar">{available ? <BoostSprite key={item.name} item={item} animate={animate} kind={kind} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />}</span>
-        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? kind === "creature" ? "Ver detalhes e locais de hunt" : "Ver no catálogo" : "O restante do tracker continua disponível."}</small></span>
+        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? kind === "creature" ? "Ver detalhes e locais de hunt" : "Ver no catálogo" : "O restante do tracker continua disponível."}</small>{available && sourceTime && <small>{item.updated_at ? "Dados da fonte" : "Consultado"}: {sourceTime}</small>}</span>
         {available && <Search size={16} />}
       </button>;
     })}</div>
-    <p className="home-support boost-source">Dados: <a href="https://tibiadata.com" target="_blank" rel="noreferrer">TibiaData</a> · sprites: <a href="https://tibiadata.bytewizards.de" target="_blank" rel="noreferrer">ByteWizards</a> · consulta a cada 5 minutos.{error && " Não foi possível consultar a fonte."}</p>
+    <p className="home-support boost-source">Dados: <a href="https://tibiadata.com" target="_blank" rel="noreferrer">TibiaData</a> · sprites: <a href="https://tibiadata.bytewizards.de" target="_blank" rel="noreferrer">ByteWizards</a> · consulta a cada minuto. A fonte também utiliza cache.{error && " Não foi possível consultar a fonte."}</p>
   </section>;
 }
 

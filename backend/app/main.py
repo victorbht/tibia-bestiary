@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import os
 from fastapi.staticfiles import StaticFiles
 
-from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi import Depends, FastAPI, HTTPException, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from sqlmodel import Session
 
@@ -74,8 +74,9 @@ def health():
 
 
 @app.get("/daily-boosts")
-async def daily_boosts():
-    return await get_daily_boosts()
+async def daily_boosts(response: Response, refresh: bool = False):
+    response.headers["Cache-Control"] = "no-store"
+    return await get_daily_boosts(force=refresh)
 
 
 @app.post("/admin/creatures/sync")
