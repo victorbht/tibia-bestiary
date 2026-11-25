@@ -36,10 +36,22 @@ MVP para controlar Bestiary do Tibia com atualização manual e importação por
 - Metas diária e semanal persistidas por personagem, com migração opcional da antiga meta do navegador
 - Evolução em 7 ou 28 dias: kills válidas de hunts, atividade diária, variação de Charm Points, criaturas completas e Boss Points
 - Menu lateral retrátil no computador, com ícones identificados, preferência salva e suporte a movimentos reduzidos
+- Objetivos de hunt privados por personagem: estrelas no catálogo e no planejador, progresso dos favoritos e sugestões que combinam objetivos no mesmo respawn
 
 As metas usam kills válidas das hunts ainda registradas, pela data de importação e pelo fuso horário do usuário. A semana vai de segunda a domingo. A evolução do progresso usa o histórico de alterações: ajustes e reversões entram como variações, enquanto o progresso offline inicial não entra como conquista nova. Para personagens anteriores ao histórico, o ponto de partida é o estado anterior às alterações registradas.
 
 Endpoints: `GET/PATCH /characters/{character_id}/goals` e `GET /characters/{character_id}/evolution?days=7&tz=America/Sao_Paulo`. Use `days=28` para o período maior. Zero desativa uma meta.
+
+### Objetivos de hunt
+
+Use a estrela no catálogo ou no card de uma criatura. A área **Objetivos de hunt** mostra os pendentes e completos e reúne até 20 spots já cadastrados com confiança média ou alta. A ordem considera a quantidade de objetivos no respawn, os Charm Points dos objetivos e sua densidade. As criaturas completas continuam salvas, mas não contam como pendentes nem como pontos ainda disponíveis. Reversões do progresso atualizam essa classificação automaticamente.
+
+Nenhum spot é criado como fallback. Uma criatura sem local cadastrado continua na lista com essa indicação. Os Charm Points de um mesmo objetivo podem aparecer em vários spots alternativos; não se deve somar os pontos entre essas opções. A lista é privada mesmo quando o perfil do personagem é público.
+
+- `GET /characters/{character_id}/hunt-objectives`: objetivos com progresso e spots combinados.
+- `GET /characters/{character_id}/hunt-objectives/ids`: IDs salvos para marcar as estrelas.
+- `PUT /characters/{character_id}/hunt-objectives/{creature_id}`: salva de forma idempotente.
+- `DELETE /characters/{character_id}/hunt-objectives/{creature_id}`: remove somente o favorito, preservando o progresso.
 
 ## Versão do Python
 

@@ -103,6 +103,12 @@ def test_progress_history_and_undo_are_scoped_to_the_owner(online):
     assert online.get("/characters/1/evolution", headers=headers("bob")).status_code == 404
     assert online.patch("/characters/1/goals", headers=headers("bob"), json={"daily_valid_kills": 100}).status_code == 404
     assert online.get("/characters/1/goals", headers=headers()).json()["daily_valid_kills"] == 0
+    assert online.put("/characters/1/hunt-objectives/1", headers=headers()).status_code == 200
+    assert online.get("/characters/2/hunt-objectives/ids", headers=headers("bob")).json()["creature_ids"] == []
+    assert online.get("/characters/1/hunt-objectives", headers=headers("bob")).status_code == 404
+    assert online.delete("/characters/1/hunt-objectives/1", headers=headers("bob")).status_code == 404
+    assert online.put("/characters/1/hunt-objectives/1", headers=headers("bob")).status_code == 404
+    assert online.get("/characters/1/hunt-objectives/ids", headers=headers()).json()["creature_ids"] == [1]
 
 
 def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):

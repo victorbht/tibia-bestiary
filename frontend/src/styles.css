@@ -280,6 +280,58 @@ button.home-metric { display: grid; justify-content: start; text-align: left; ga
 .dashboard-class-chart progress::-moz-progress-bar { background: #347e61; border-radius: 5px; }
 .dashboard-chart-legend button:hover, .dashboard-class-chart button:hover { background: #eaf3e8; }
 .evolution-panel { min-width: 0; }
+.objective-preview h3 { display: flex; align-items: center; gap: 8px; }
+.objective-preview-stats { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 20px; color: #4f654c; font-size: 12px; }
+.objective-preview-stats > span { display: flex; align-items: center; gap: 6px; }
+.objective-empty-inline { display: flex; align-items: center; gap: 14px; margin-top: 22px; color: #53664f; }
+.objective-empty-inline p { flex: 1; font-size: 13px; line-height: 1.7; margin: 0; }
+button.objective-combo { width: 100%; display: flex; justify-content: flex-start; background: #edf4e8; color: #385e3f; border: 1px solid #d1e0c9; padding: 14px; margin-top: 18px; text-align: left; }
+.objective-combo > span { display: grid; gap: 5px; }
+.objective-combo strong { font-size: 13px; }
+.objective-combo small { font-size: 11px; font-weight: 400; }
+button.objective-star { display: grid; place-items: center; background: transparent; color: #596c55; border: 1px solid #d6dfd2; border-radius: 6px; padding: 7px; min-width: 32px; min-height: 32px; flex-shrink: 0; }
+button.objective-star.saved { background: #f6ebc8; color: #78571c; border-color: #dcc58b; }
+button.objective-star:not(:disabled):hover { background: #eee8cf; border-color: #9c7c32; }
+button.objective-save-button { width: fit-content; background: #edf3e8; color: #365e40; border: 1px solid #d5e0cc; font-size: 13px; padding: 10px 14px; }
+button.objective-save-button.saved { background: #f6ebc8; color: #78571c; border-color: #dcc58b; }
+.objective-dialog-intro { display: flex; align-items: center; gap: 14px; }
+.objective-dialog-intro .home-symbol { width: 58px; height: 58px; border-radius: 14px; flex-shrink: 0; }
+.objective-dialog-intro h4 { font-size: 21px; margin: 0 0 8px; }
+.objective-dialog-intro p { color: #53664f; font-size: 13px; line-height: 1.7; margin: 0; }
+.objective-summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0; }
+.objective-summary > div { display: grid; gap: 7px; border: 1px solid #dce5d5; border-radius: 8px; background: #f6f8f1; padding: 16px; }
+.objective-summary strong { font-size: 25px; color: #2e4932; }
+.objective-summary span { font-size: 11px; line-height: 1.5; color: #53664f; }
+.objective-navigation { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+.objective-navigation .online-segments button { font-size: 12px; }
+.objective-navigation .online-segments .selected { color: #fff; background: #285a3e; }
+.objective-filters { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px; }
+.objective-list { display: grid; gap: 10px; }
+.objective-item { display: flex; align-items: center; gap: 14px; background: #fff; border: 1px solid #dce5d5; border-radius: 8px; padding: 16px; }
+.objective-item.completed { background: #f2f7ee; }
+.objective-item > div { flex: 1; min-width: 0; }
+.objective-item p { font-size: 12px; color: #53664f; margin: 7px 0; }
+.objective-item small { display: block; color: #53664f; font-size: 11px; margin-top: 7px; line-height: 1.5; }
+.objective-no-spots { display: flex; align-items: center; gap: 8px; padding: 12px; background: #f7f2e2; color: #665124; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+.objective-no-spots svg { flex-shrink: 0; }
+.objective-spot-creatures { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 18px 0; }
+.objective-spot-creatures > button { display: flex; justify-content: flex-start; padding: 12px; background: #f6f8f3; color: #435d42; border: 1px solid #dfe6d8; text-align: left; min-width: 0; }
+.objective-spot-creatures > button.is-objective { background: #f6edcf; color: #635323; border-color: #ded1a3; }
+.objective-spot-creatures > button > span { min-width: 0; }
+.objective-spot-creatures strong { display: flex; align-items: center; gap: 5px; font-size: 12px; overflow-wrap: anywhere; }
+.objective-spot-creatures strong svg { flex-shrink: 0; }
+.objective-spot-creatures small { display: block; font-weight: 400; font-size: 11px; line-height: 1.6; margin-top: 4px; }
+@media (max-width: 650px) {
+  .objective-empty-inline { flex-wrap: wrap; }
+  .objective-empty-inline p { flex-basis: calc(100% - 40px); }
+  .objective-empty-inline > button { width: 100%; }
+  .objective-summary { gap: 7px; }
+  .objective-summary > div { padding: 12px; }
+  .objective-summary strong { font-size: 21px; }
+  .objective-filters, .objective-spot-creatures { grid-template-columns: 1fr; }
+  .objective-item { padding: 12px; gap: 10px; }
+  .objective-navigation .online-segments { flex-wrap: wrap; }
+}
 .evolution-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin: 22px 0; }
 .evolution-toolbar > span { color: #53664f; font-size: 12px; }
 .evolution-toolbar .online-segments button.selected { background: #285a3e; color: #fff; }

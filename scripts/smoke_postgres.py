@@ -26,6 +26,9 @@ with TestClient(app) as client:
     assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    assert client.put(path + "/hunt-objectives/1", headers=headers).status_code == 200
+    assert client.get(path + "/hunt-objectives/ids", headers=headers).json()["creature_ids"] == [1]
+    assert client.get(path + "/hunt-objectives", headers=headers).json()["summary"]["saved"] == 1
     assert client.patch(path + "/goals", headers=headers, json={"daily_valid_kills": 50, "weekly_valid_kills": 300}).status_code == 200
     assert client.get(path + "/evolution?tz=UTC", headers=headers).json()["goals"]["weekly_valid_kills"] == 300
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200

@@ -981,6 +981,61 @@ def test_evolution_uses_local_import_date_across_midnight(client: TestClient) ->
     assert data["days"][0]["hunts"] == 0
 
 
+def test_hunt_objective_crud_is_idempotent_and_does_not_modify_progress(client: TestClient) -> None:
+    assert client.get("/characters/1/hunt-objectives").json()["summary"]["saved"] == 0
+    for _ in range(2):
+        assert client.put("/characters/1/hunt-objectives/1").status_code == 200
+    assert client.get("/characters/1/hunt-objectives/ids").json()["creature_ids"] == [1]
+    assert client.get("/characters/1/changes").json()["total"] == 0
+    assert client.put("/characters/1/hunt-objectives/99999").status_code == 404
+    for _ in range(2):
+        assert client.delete("/characters/1/hunt-objectives/1").status_code == 200
+    assert client.get("/characters/1/hunt-objectives/ids").json()["creature_ids"] == []
+    client.put("/characters/1/hunt-objectives/1")
+    assert client.delete("/characters/1").status_code == 200
+
+
+def test_hunt_objectives_combine_real_spots_without_double_counting(client: TestClient) -> None:
+    for creature_id in [1, 3]:
+        client.put(f"/characters/1/hunt-objectives/{creature_id}")
+    data = client.get("/characters/1/hunt-objectives").json()
+    assert data["summary"]["active"] == 2
+    assert data["summary"]["charm_points"] == 50
+    assert len(data["spots"]) == len({spot["slug"] for spot in data["spots"]})
+    assert data["spots"][0]["objective_creatures_count"] == 2
+    fenrock = next(spot for spot in data["spots"] if spot["name"] == "Fenrock Dragon Lords")
+    assert fenrock["objective_charm_points"] == 50
+    assert all(spot["confidence"] != "baixa" for spot in data["spots"])
+    assert {row["name"] for row in fenrock["creatures"] if row["is_objective"]} == {"Dragon", "Dragon Lord"}
+
+
+def test_completed_objectives_are_kept_and_undo_reactivates_them(client: TestClient) -> None:
+    client.put("/characters/1/hunt-objectives/1")
+    client.patch("/characters/1/bestiary/1", json={"kills": 1200})
+    event = client.get("/characters/1/changes").json()["items"][0]["id"]
+    data = client.get("/characters/1/hunt-objectives").json()
+    assert data["summary"]["completed"] == 1 and data["summary"]["active"] == 0
+    assert data["summary"]["charm_points"] == 0 and data["spots"] == []
+    assert len(data["items"]) == 1
+    client.post(f"/characters/1/changes/{event}/undo")
+    data = client.get("/characters/1/hunt-objectives").json()
+    assert data["summary"]["active"] == 1 and data["spots"]
+
+
+def test_objective_without_curated_spot_does_not_get_a_generic_location(client: TestClient) -> None:
+    sessions = app.dependency_overrides[get_session]()
+    session = next(sessions)
+    try:
+        session.add(Creature(id=999, name="QA No Known Spot", kills_required=500, charm_points=15))
+        session.commit()
+    finally:
+        sessions.close()
+    client.put("/characters/1/hunt-objectives/999")
+    data = client.get("/characters/1/hunt-objectives").json()
+    assert data["summary"]["without_spots"] == 1
+    assert data["spots"] == [] and not data["items"][0]["has_spots"]
+
+
 def test_new_hunt_planner_spots_are_verified_and_targeted() -> None:
     from app.services.hunt_planner import HUNT_SPOTS
 

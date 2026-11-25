@@ -24,6 +24,7 @@ from app.api.online import router as online_router
 from app.services.daily_boosts import get_daily_boosts
 from app.api.progress_history import router as progress_history_router
 from app.api.evolution import router as evolution_router
+from app.api.hunt_objectives import router as hunt_objectives_router
 
 
 @asynccontextmanager
@@ -96,6 +97,7 @@ app.include_router(bazaar_router)
 app.include_router(online_router)
 app.include_router(progress_history_router)
 app.include_router(evolution_router)
+app.include_router(hunt_objectives_router)
 
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")

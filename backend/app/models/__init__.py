@@ -9,6 +9,7 @@ from .item_npc_value import ItemNpcValue
 from .online import GuildMember, SnapshotImport
 from .progress_change import ProgressChange
 from .character_goal import CharacterGoal
+from .hunt_objective import HuntObjective
 
 __all__ = [
     "Creature",
@@ -24,4 +25,5 @@ __all__ = [
     "SnapshotImport",
     "ProgressChange",
     "CharacterGoal",
+    "HuntObjective",
 ]

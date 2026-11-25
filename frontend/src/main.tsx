@@ -37,6 +37,7 @@ import {
   Skull,
   Sparkles,
   Star,
+  Target,
   Swords,
   Trophy,
   Upload,
@@ -680,6 +681,11 @@ function App() {
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
+  const [objectivesOpen, setObjectivesOpen] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
+  const [favoritesReady, setFavoritesReady] = useState(false);
+  const [favoriteBusy, setFavoriteBusy] = useState<number | null>(null);
+  const [favoriteVersion, setFavoriteVersion] = useState(0);
   const [lootTrackerOpen, setLootTrackerOpen] = useState(false);
   const [pawFurOpen, setPawFurOpen] = useState(false);
   const [staminaOpen, setStaminaOpen] = useState(false);
@@ -700,6 +706,28 @@ function App() {
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
     setChangesOpen(false);
+    setObjectivesOpen(false); setFavoriteIds(new Set()); setFavoritesReady(false); setFavoriteBusy(null);
+  }
+
+  async function loadFavoriteIds(characterId: number) {
+    const result = await api<{ creature_ids: number[] }>(`/characters/${characterId}/hunt-objectives/ids`);
+    if (selectedCharacterRef.current !== characterId) return;
+    setFavoriteIds(new Set(result.creature_ids)); setFavoritesReady(true); setFavoriteVersion(value => value + 1);
+  }
+
+  async function toggleObjective(item: BestiaryItem) {
+    const id = selectedCharacterRef.current;
+    if (!id || !favoritesReady || favoriteBusy !== null) return;
+    const saved = favoriteIds.has(item.creature_id);
+    setFavoriteBusy(item.creature_id);
+    try {
+      await api(`/characters/${id}/hunt-objectives/${item.creature_id}`, { method: saved ? "DELETE" : "PUT" });
+      if (selectedCharacterRef.current !== id) return;
+      setFavoriteIds(current => { const next = new Set(current); if (saved) next.delete(item.creature_id); else next.add(item.creature_id); return next; });
+      setFavoriteVersion(value => value + 1);
+      setToast({ tone: "ok", message: saved ? `${item.name} removido dos objetivos` : `${item.name} adicionado aos objetivos` });
+    } catch (error) { if (selectedCharacterRef.current === id) setToast({ tone: "error", message: error instanceof Error ? error.message : "Não foi possível salvar o objetivo" }); }
+    finally { if (selectedCharacterRef.current === id) setFavoriteBusy(null); }
   }
 
   async function loadCharacters() {
@@ -739,7 +767,7 @@ function App() {
     try {
       await Promise.all([loadCharacters(), loadCreatures(), loadBosses()]);
       if (characterId) {
-        await loadCharacterData(characterId);
+        await Promise.all([loadCharacterData(characterId), loadFavoriteIds(characterId)]);
       }
     } catch (error) {
       setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao carregar dados" });
@@ -776,7 +804,7 @@ function App() {
 
   useEffect(() => {
     if (selectedCharacterId) {
-      void loadCharacterData(selectedCharacterId).catch((error) => {
+      void Promise.all([loadCharacterData(selectedCharacterId), loadFavoriteIds(selectedCharacterId)]).catch((error) => {
         setToast({ tone: "error", message: error instanceof Error ? error.message : "Falha ao carregar personagem" });
       });
     } else {
@@ -1097,6 +1125,7 @@ function App() {
         <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
+          <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<FileText size={19} />} label="Hunt Analyser" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<History size={19} />} label="Histórico de hunts" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId} />
@@ -1142,6 +1171,7 @@ function App() {
             onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
             onChanges={() => setChangesOpen(true)}
+            onObjectives={() => setObjectivesOpen(true)} favoriteVersion={favoriteVersion}
             onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
             onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
@@ -1285,6 +1315,7 @@ function App() {
                   onSortChange={setSortState}
                   onManualUpdate={setManualTarget}
                   onPlan={openCreatureDetails}
+                  favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={!!selectedCharacterId && favoritesReady} onFavorite={toggleObjective}
                 />
               </>
             )}
@@ -1292,6 +1323,10 @@ function App() {
         )}
       </section>
 
+      {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}
+        revision={dashboard} version={favoriteVersion} busy={favoriteBusy !== null || !favoritesReady} onFavorite={toggleObjective} onPlan={openCreatureDetails}
+        onCatalog={() => { setObjectivesOpen(false); setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); setStatus("all"); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); }}
+        onClose={() => setObjectivesOpen(false)} />}
       {manualTarget && selectedCharacterId && (
         <ManualDialog
           characterId={selectedCharacterId}
@@ -1322,6 +1357,8 @@ function App() {
         <HuntPlannerDialog
           characterId={selectedCharacterId}
           item={plannerTarget}
+          favorite={favoriteIds.has(plannerTarget.creature_id)} onFavorite={() => void toggleObjective(plannerTarget)}
+          favoriteDisabled={!selectedCharacterId || !favoritesReady || favoriteBusy !== null}
           onClose={() => setPlannerTarget(null)}
         />
       )}
@@ -1586,7 +1623,7 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass, onChanges }: {
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass, onChanges, onObjectives, favoriteVersion }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1597,6 +1634,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onImport?: () => void;
   onStatus: (status: string) => void; onClass: (name: string) => void;
   onChanges: () => void;
+  onObjectives: () => void; favoriteVersion: number;
 }) {
   const [goals, setGoals] = useState<CharacterGoals | null>(null);
   useEffect(() => {
@@ -1638,6 +1676,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
     </section>
     <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
+    <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />
     <div className="home-progress-grid">
       <section className="home-card">
         <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
@@ -1756,6 +1795,90 @@ function EvolutionPanel({ characterId, revision, onGoals }: { characterId: numbe
       <details className="evolution-method"><summary><CircleHelp size={14} /> Entenda os números</summary><p className="home-support evolution-note">Hunts são agrupadas pela data de importação no seu fuso horário. A variação de progresso inclui ajustes e reversões; o progresso inicial importado não conta como conquista nova.{data.tracking_started_at ? ` Histórico desde ${new Date(data.tracking_started_at).toLocaleDateString("pt-BR")}.` : " A série de progresso começa na primeira alteração registrada."}</p></details>
     </div>}
   </section>;
+}
+
+type ObjectiveItem = BestiaryItem & { has_spots: boolean };
+type ObjectiveSpot = Omit<HuntPlannerSuggestion, "creatures"> & {
+  creatures: Array<HuntPlannerCreature & { is_objective: boolean }>;
+  objective_creatures_count: number; objective_charm_points: number; objective_remaining_kills: number;
+};
+type HuntObjectivesData = {
+  items: ObjectiveItem[]; spots: ObjectiveSpot[];
+  summary: { saved: number; active: number; completed: number; remaining_kills: number; charm_points: number; without_spots: number };
+};
+
+function useHuntObjectives(characterId: number, revision: Dashboard | null, version: number) {
+  const [data, setData] = useState<HuntObjectivesData | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let stopped = false;
+    setLoading(true); setError("");
+    void api<HuntObjectivesData>(`/characters/${characterId}/hunt-objectives`).then(value => { if (!stopped) setData(value); })
+      .catch(err => { if (!stopped) setError(err instanceof Error ? err.message : "Falha ao carregar objetivos"); })
+      .finally(() => { if (!stopped) setLoading(false); });
+    return () => { stopped = true; };
+  }, [characterId, revision, version, reload]);
+  return { data, error, loading, retry: () => setReload(value => value + 1) };
+}
+
+function HuntObjectivesPreview({ characterId, revision, version, onOpen, onCatalog, onPlan }: {
+  characterId: number; revision: Dashboard | null; version: number; onOpen: () => void; onCatalog: () => void; onPlan: (item: BestiaryItem) => void;
+}) {
+  const { data, error, loading, retry } = useHuntObjectives(characterId, revision, version);
+  const pending = data?.items.filter(item => !item.completed).sort((a, b) => a.remaining_kills - b.remaining_kills).slice(0, 3) ?? [];
+  return <section className="home-card objective-preview">
+    <div className="home-card-heading"><div><p className="eyebrow">Sua próxima sessão</p><h3><Target size={18} /> Objetivos de hunt</h3></div><button className="home-text-button" onClick={onOpen}>Abrir planejamento <MapPin size={15} /></button></div>
+    {loading && !data && <p className="home-support" role="status">Carregando objetivos…</p>}
+    {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
+    {data && !error && (data.items.length === 0 ? <div className="objective-empty-inline"><Star size={22} /><p>Marque a estrela de uma criatura para planejar o que completar na próxima hunt.</p><button className="small-button" onClick={onCatalog}>Escolher criaturas</button></div> : <>
+      <div className="objective-preview-stats"><span><Star size={14} /> {data.summary.active} pendentes</span><span><Check size={14} /> {data.summary.completed} completos</span><span><Sparkles size={14} /> {formatNumber(data.summary.charm_points)} CP ao completar</span></div>
+      {pending.length > 0 ? <div className="home-targets">{pending.map(item => <button className="home-target" key={item.creature_id} onClick={() => onPlan(item)}><div className="home-target-top"><CreatureAvatar item={item} size="sm" /><div><strong>{item.name}</strong><span>{formatNumber(item.remaining_kills)} kills restantes</span></div></div><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /><small>+{item.charm_points} CP · {item.has_spots ? "Ver locais de hunt" : "Sem spot cadastrado"}</small></button>)}</div> : <p className="home-support">Todos os seus objetivos estão completos. Escolha novas criaturas para continuar.</p>}
+      {data.spots[0]?.objective_creatures_count > 1 && <button className="objective-combo" onClick={onOpen}><MapPin size={18} /><span><strong>{data.spots[0].name}</strong><small>{data.spots[0].objective_creatures_count} objetivos podem avançar juntos neste local</small></span></button>}
+    </>)}
+  </section>;
+}
+
+function HuntObjectivesDialog({ characterId, characterName, revision, version, busy, onFavorite, onPlan, onCatalog, onClose }: {
+  characterId: number; characterName: string; revision: Dashboard | null; version: number; busy: boolean;
+  onFavorite: (item: BestiaryItem) => void; onPlan: (item: BestiaryItem) => void; onCatalog: () => void; onClose: () => void;
+}) {
+  const { data, loading, error, retry } = useHuntObjectives(characterId, revision, version);
+  const [tab, setTab] = useState<"creatures" | "spots">("creatures");
+  const [status, setStatus] = useState("pending");
+  const [query, setQuery] = useState("");
+  const items = data?.items.filter(item => (status === "all" || (status === "completed" ? item.completed : !item.completed)) && item.name.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")))
+    .sort((a, b) => Number(a.completed) - Number(b.completed) || a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)) ?? [];
+  return <Dialog title={`Objetivos de hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
+    <div className="dialog-stack">
+      <div className="objective-dialog-intro"><span className="home-symbol"><Target size={27} /></span><div><h4>Escolha o que quer completar</h4><p>Salve criaturas, acompanhe o progresso e encontre respawns que reúnem seus objetivos.</p></div></div>
+      {data && <div className="objective-summary"><div><strong>{data.summary.active}</strong><span>Objetivos pendentes</span></div><div><strong>{formatNumber(data.summary.remaining_kills)}</strong><span>Kills restantes</span></div><div><strong>{formatNumber(data.summary.charm_points)}</strong><span>CP ao completar objetivos</span></div></div>}
+      <div className="objective-navigation"><nav className="online-segments" aria-label="Visões dos objetivos"><button aria-pressed={tab === "creatures"} className={tab === "creatures" ? "selected" : ""} onClick={() => setTab("creatures")}><Star size={15} /> Criaturas</button><button aria-pressed={tab === "spots"} className={tab === "spots" ? "selected" : ""} onClick={() => setTab("spots")}><MapPin size={15} /> Hunts em conjunto</button></nav><button className="small-button" onClick={onCatalog}><Search size={14} /> Adicionar criaturas</button></div>
+      {loading && <p className="home-support" role="status">Atualizando objetivos…</p>}
+      {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
+      {data && !error && (data.items.length === 0 ? <div className="change-empty"><Star size={30} /><h4>Sua lista de objetivos está vazia</h4><p>Use a estrela no catálogo ou no card de uma criatura para salvá-la aqui.</p><button onClick={onCatalog}>Escolher criaturas</button></div> : tab === "creatures" ? <>
+        <div className="objective-filters"><input type="search" aria-label="Buscar nos objetivos" placeholder="Buscar nos seus objetivos" value={query} onChange={event => setQuery(event.target.value)} /><select aria-label="Status dos objetivos" value={status} onChange={event => setStatus(event.target.value)}><option value="pending">Pendentes ({data.summary.active})</option><option value="completed">Completos ({data.summary.completed})</option><option value="all">Todos ({data.summary.saved})</option></select></div>
+        <div className="objective-list">{items.map(item => <article className={`objective-item ${item.completed ? "completed" : ""}`} key={item.creature_id}>
+          <button className="creature-avatar-trigger" aria-label={`Ver detalhes de ${item.name}`} onClick={() => onPlan(item)}><CreatureAvatar item={item} /></button>
+          <div><button className="creature-link" onClick={() => onPlan(item)}>{item.name}</button><p>{item.completed ? "Bestiary completo" : `Faltam ${formatNumber(item.remaining_kills)} kills · +${item.charm_points} CP`}</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /><small>{formatNumber(item.kills)} / {formatNumber(item.kills_required)}{!item.completed && !item.has_spots ? " · Sem spot cadastrado na base" : ""}</small></div>
+          <button className="objective-star saved" disabled={busy || loading} aria-label={`Remover ${item.name} dos objetivos`} title="Remover dos objetivos" aria-pressed={true} onClick={() => onFavorite(item)}><Star size={19} fill="currentColor" /></button>
+        </article>)}</div>
+        {items.length === 0 && <p className="home-support">Nenhuma criatura corresponde a este filtro. Os objetivos completos continuam na opção “Completos”.</p>}
+      </> : <>
+        <p className="home-support">Locais da base curada, ordenados pela quantidade de objetivos pendentes no mesmo respawn. Os pontos são do Bestiary e dependem de completar as criaturas.</p>
+        {data.summary.without_spots > 0 && <p className="objective-no-spots"><CircleHelp size={16} /> {data.summary.without_spots} objetivos ainda não têm spot cadastrado. Nenhum local genérico foi acrescentado.</p>}
+        {data.spots.length === 0 ? <div className="change-empty"><MapPin size={28} /><p>{data.summary.active > 0 ? "Ainda não há locais cadastrados para seus objetivos pendentes." : "Escolha novos objetivos pendentes para receber sugestões."}</p></div> : <div className="planner-list">{data.spots.map(spot => <article className="planner-card objective-spot" key={spot.slug}>
+          <div className="planner-card-head"><div><p className="eyebrow">{spot.objective_creatures_count > 1 ? "Avance em conjunto" : "Local para seu objetivo"}</p><h3>{spot.name}</h3></div><span className={`confidence-pill ${spot.confidence}`}>Confiança {spot.confidence}</span></div>
+          <div className="planner-meta"><span><MapPin size={14} /> {spot.location}</span><span>Nível {spot.recommended_level}</span><span><Target size={14} /> {spot.objective_creatures_count} objetivos</span><span>+{spot.objective_charm_points} CP dos objetivos</span></div>
+          <p className="planner-notes">{spot.access_notes}</p>
+          <div className="objective-spot-creatures">{spot.creatures.map(creature => <button key={creature.creature_id} className={creature.is_objective ? "is-objective" : ""} onClick={() => onPlan(creature)}><CreatureAvatar item={creature} size="sm" /><span><strong>{creature.name}{creature.is_objective && <Star size={11} fill="currentColor" />}</strong><small>{creature.completed ? "Completo" : `Faltam ${formatNumber(creature.remaining_kills)}`} · respawn {creature.density}</small></span></button>)}</div>
+          <p className="home-support">Incluindo as outras criaturas pendentes deste local: até {formatNumber(spot.useful_charm_points)} CP ao completar. Esses pontos podem se repetir entre os locais sugeridos.</p>
+          <details className="evolution-method"><summary>Referência do local</summary><p className="home-support">{spot.source}</p>{spot.missing_from_catalog.length > 0 && <p className="home-support">Fora do catálogo: {spot.missing_from_catalog.join(", ")}.</p>}</details>
+        </article>)}</div>}
+      </>)}
+    </div>
+  </Dialog>;
 }
 
 function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
@@ -2230,6 +2353,7 @@ function CreatureTable({
   onSortChange,
   onManualUpdate,
   onPlan,
+  favoriteIds, favoriteBusy, canFavorite, onFavorite,
 }: {
   rows: BestiaryItem[];
   totalRows: number;
@@ -2242,6 +2366,7 @@ function CreatureTable({
   onSortChange: (sort: SortState) => void;
   onManualUpdate: (item: BestiaryItem) => void;
   onPlan: (item: BestiaryItem) => void;
+  favoriteIds: ReadonlySet<number>; favoriteBusy: number | null; canFavorite: boolean; onFavorite: (item: BestiaryItem) => void;
 }) {
   function toggleSort(key: SortKey) {
     onSortChange({
@@ -2297,6 +2422,10 @@ function CreatureTable({
             <tr key={item.creature_id}>
               <td>
                 <div className="creature-name">
+                  <button type="button" className={`objective-star ${favoriteIds.has(item.creature_id) ? "saved" : ""}`} disabled={!canFavorite || favoriteBusy !== null}
+                    aria-pressed={favoriteIds.has(item.creature_id)} aria-label={`${favoriteIds.has(item.creature_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.creature_id) ? "dos" : "aos"} objetivos`}
+                    title={!canFavorite ? "Selecione um personagem para salvar objetivos" : favoriteIds.has(item.creature_id) ? "Remover dos objetivos" : "Adicionar aos objetivos"}
+                    onClick={() => onFavorite(item)}><Star size={18} fill={favoriteIds.has(item.creature_id) ? "currentColor" : "none"} /></button>
                   <button type="button" className="creature-avatar-trigger" onClick={() => onPlan(item)} aria-label={`Ver detalhes de ${item.name}`}><CreatureAvatar item={item} /></button>
                   <div>
                     <button type="button" className="creature-link" onClick={() => onPlan(item)}>
@@ -2625,10 +2754,12 @@ function HuntPlannerDialog({
   characterId,
   item,
   onClose,
+  favorite, favoriteDisabled, onFavorite,
 }: {
   characterId: number | null;
   item: BestiaryItem;
   onClose: () => void;
+  favorite: boolean; favoriteDisabled: boolean; onFavorite: () => void;
 }) {
   const [planner, setPlanner] = useState<HuntPlannerResponse | null>(null);
   const [error, setError] = useState("");
@@ -2650,6 +2781,8 @@ function HuntPlannerDialog({
   return (
     <Dialog title={`Planejador beta: ${item.name}`} onClose={onClose}>
       <div className="dialog-stack wide">
+        <button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={onFavorite}
+          title={!characterId ? "Selecione um personagem para salvar objetivos" : undefined}><Star size={17} fill={favorite ? "currentColor" : "none"} />{favorite ? "Salvo nos seus objetivos" : "Adicionar aos objetivos"}</button>
         <p className="beta-note">
           Sugestões experimentais baseadas em base curada. O histórico das suas hunts não é usado neste cálculo.
         </p>
