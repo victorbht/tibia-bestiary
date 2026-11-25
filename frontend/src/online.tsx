@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient, type Session } from "@supabase/supab
 import CommunityComparison, { type CommunityComparisonData } from "./CommunityComparison";
 import { PublicBadges, type PublicBadgeSet } from "./PublicBadges";
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
+const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
 const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
 
 let client: SupabaseClient | null = null;
@@ -169,7 +170,7 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
 type GuildCharacter = { id: number; name: string; world: string | null; level: number; vocation: string | null; public: boolean; owned: boolean; badges_public?: boolean };
 type ProgressRow = { name: string; kills: number; kills_required: number; echo_warden_completed?: boolean };
 
-function GuildDirectory({ preferredId }: { preferredId?: number }) {
+function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: number; initialProfileId?: number }) {
   const profileHeading = useRef<HTMLDivElement>(null);
   const [characters, setCharacters] = useState<GuildCharacter[]>([]);
   const [profile, setProfile] = useState<{ character: GuildCharacter; bestiary: ProgressRow[]; bosstiary: ProgressRow[]; badges?: PublicBadgeSet } | null>(null);
@@ -185,11 +186,27 @@ function GuildDirectory({ preferredId }: { preferredId?: number }) {
   useEffect(() => { if (profile) profileHeading.current?.scrollIntoView({ block: "start" }); }, [profile?.character.id, comparison]);
   useEffect(() => {
     let stopped = false;
-    setBusy(true);
-    void onlineApi("/online/characters").then(value => { if (!stopped) { setCharacters(value); setLoaded(true); } })
+    setBusy(true); setError(""); setProfile(null); setComparison(null);
+    void onlineApi("/online/characters").then(async (value: GuildCharacter[]) => {
+      if (stopped) return;
+      setCharacters(value); setLoaded(true);
+      if (initialProfileId) {
+        const result = await onlineApi(`/online/profiles/${initialProfileId}`);
+        if (stopped) return;
+        setProfile(result);
+        const own = value.filter(row => row.owned && row.id !== initialProfileId);
+        const isOwnProfile = value.some(row => row.id === initialProfileId && row.owned);
+        const selected = isOwnProfile ? undefined : own.find(row => row.id === preferredId) ?? (own.length === 1 ? own[0] : undefined);
+        setMine(selected ? String(selected.id) : "");
+        if (selected) {
+          const compared = await onlineApi(`/online/profiles/${initialProfileId}/compare?mine=${selected.id}`);
+          if (!stopped) setComparison(compared);
+        }
+      }
+    })
       .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setBusy(false); });
     return () => { stopped = true; };
-  }, []);
+  }, [preferredId, initialProfileId]);
   async function action(work: () => Promise<void>) {
     if (busy) return;
     setBusy(true); setError(""); setSharingNotice("");
@@ -275,6 +292,8 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [communityMode, setCommunityMode] = useState(false);
   const [challengesOpen, setChallengesOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
+  const [initialProfileId, setInitialProfileId] = useState<number>();
   const [challengesBusy, setChallengesBusy] = useState(false);
   const [preferredId, setPreferredId] = useState<number>();
   const [snapshot, setSnapshot] = useState<unknown>(null);
@@ -295,10 +314,16 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   useEffect(() => {
     const openCommunity = (event: Event) => {
       setPreferredId((event as CustomEvent<{ characterId?: number }>).detail?.characterId);
+      setInitialProfileId(undefined);
       setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice("");
     };
     window.addEventListener("tracker:open-community", openCommunity);
     return () => window.removeEventListener("tracker:open-community", openCommunity);
+  }, []);
+  useEffect(() => {
+    const showRanking = (event: Event) => { setPreferredId((event as CustomEvent<{ characterId?: number }>).detail?.characterId); setLeaderboardOpen(true); };
+    window.addEventListener("tracker:open-leaderboard", showRanking);
+    return () => window.removeEventListener("tracker:open-leaderboard", showRanking);
   }, []);
   useEffect(() => {
     const openChallenges = (event: Event) => {
@@ -310,7 +335,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   }, []);
   useEffect(() => {
     const showAchievements = () => setAchievementsOpen(true);
-    const manageSharing = () => { setAchievementsOpen(false); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); };
+    const manageSharing = () => { setAchievementsOpen(false); setInitialProfileId(undefined); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); };
     window.addEventListener("tracker:open-achievements", showAchievements);
     window.addEventListener("tracker:manage-badge-sharing", manageSharing);
     return () => { window.removeEventListener("tracker:open-achievements", showAchievements); window.removeEventListener("tracker:manage-badge-sharing", manageSharing); };
@@ -341,10 +366,14 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
       <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
         {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
-        <button className="online-secondary" onClick={() => { setCommunityMode(false); setOpen(true); }}><Users size={16} /> Minha conta</button>
+        <button className="online-secondary" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setOpen(true); }}><Users size={16} /> Minha conta</button>
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
     </div>
+    {leaderboardOpen && <AccountDialog label="Ranking da comunidade" busy={false} onClose={() => setLeaderboardOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · PERSONAGENS PÚBLICOS</span><h2>Ranking</h2><p>Encontre seu lugar e sua próxima conquista.</p></div><button className="online-icon" aria-label="Fechar ranking" onClick={() => setLeaderboardOpen(false)}><X size={20} /></button></header>
+      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando ranking…</p>}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); setInitialProfileId(id); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); }} /></React.Suspense></div>
+    </AccountDialog>}
     {achievementsOpen && <AccountDialog label="Minhas conquistas" busy={false} onClose={() => setAchievementsOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">SUA JORNADA · BADGES</span><h2>Minhas conquistas</h2><p>Cada marco merece ser reconhecido.</p></div><button className="online-icon" aria-label="Fechar conquistas" onClick={() => setAchievementsOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando conquistas…</p>}><AchievementsPanel api={onlineApi} /></React.Suspense></div>
@@ -362,7 +391,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </nav>}
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
-      {tab === "guild" && <GuildDirectory preferredId={preferredId} />}
+      {tab === "guild" && <GuildDirectory preferredId={preferredId} initialProfileId={initialProfileId} />}
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
