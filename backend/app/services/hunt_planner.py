@@ -2704,6 +2704,118 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="tiquanda-medusa-tower", name="Tiquanda - Medusa Tower",
+        location="Medusa Tower, Tiquanda, torre em 32867,32832,7",
+        recommended_level="200+ (ajustar por andar e vocação)",
+        access_notes="Premium Account. Leve pá e acesse pelo túnel da torre. O circuito regional percorre andares distintos: Clay Guardians e Gargoyles embaixo, Omnivoras e Behemoths nos intermediários, Medusas e Serpent Spawns no alto. Não é um único pull. As escadas podem desembocar em salas cheias. Não inclui Gorga. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "tower", "verified"), confidence="alta",
+        source="TibiaWiki: Medusa Tower e composição por andar | https://tibia.gg/en/wiki/medusa-tower | https://www.tibiawiki.com.br/wiki/Medusa_Tower",
+        creatures=(SpotCreature("Medusa", "alta"), SpotCreature("Serpent Spawn", "alta"), SpotCreature("Behemoth", "média"), SpotCreature("Omnivora", "média"), SpotCreature("Clay Guardian", "baixa"), SpotCreature("Gargoyle", "baixa"), SpotCreature("Stone Golem", "baixa"), SpotCreature("Slime", "baixa")),
+    ),
+    HuntSpot(
+        slug="zao-draken-walls", name="Zao - Draken Walls",
+        location="Zaoan Draken Walls, muralhas de Razachai, acesso pela região do Zao Rebel Camp",
+        recommended_level="250+ (estimativa conservadora; duo na adaptação)",
+        access_notes="Premium Account. Planeje a progressão de Zao e os acessos de The New Frontier / Wrath of the Emperor até a região do Rebel Camp e das muralhas. O roteiro da fonte mostra as passagens e portas. War Masters e Spellweavers se distribuem pelos andares; comece com grupos pequenos. Não inclui Draken Elite ou Abomination de outras áreas de Razachai. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "duo", "dragon", "access", "verified"), confidence="alta",
+        source="Intibia: Zaoan Draken Walls e Draken Warmaster | https://intibia.com/database/locations/zaoan-draken-walls | https://intibia.com/database/creatures/draken-warmaster",
+        creatures=(SpotCreature("Draken Warmaster", "alta"), SpotCreature("Draken Spellweaver", "alta")),
+    ),
+    HuntSpot(
+        slug="darashia-lion-sanctum", name="Darashia - Lion Sanctum / Werelions",
+        location="Lion Sanctum, abaixo de Lion's Rock, noroeste de Darashia",
+        recommended_level="250+ (estimativa; ajustar grupos ao equipamento)",
+        access_notes="Premium Account. Avance na Grimvale Quest com Domizian para liberar os setores do Lion Sanctum; o segundo nível depende do Lion Ring. A entrada convencional passa por Lion's Rock e os atalhos são liberados durante a quest. Werelion e Werelioness são o foco; White Lion tem poucos pontos. Não exige lua cheia e não inclui os quatro bosses das salas próprias. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "lycanthrope", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Lion Sanctum e Grimvale Quest | https://www.tibiawiki.com.br/wiki/Lion_Sanctum | https://tibia.gg/en/wiki/grimvale",
+        creatures=(SpotCreature("Werelion", "alta"), SpotCreature("Werelioness", "alta"), SpotCreature("White Lion", "baixa")),
+    ),
+    HuntSpot(
+        slug="ab-barkless-trial-zone", name="Ab'Dendriel - Barkless Cult Trial Zone",
+        location="Área de provas do culto Barkless, subsolo de Ab'Dendriel",
+        recommended_level="200+ (estimativa conservadora)",
+        access_notes="Premium Account. Pela caverna de trolls de Ab'Dendriel, siga até a Mystic Flame e fale com Tigo sobre mission para entrar. Hunt voltada aos Barkless regulares; as provas da Cults of Tibia têm efeitos próprios, portanto evite executar seus mecanismos apenas para caçar. Atenção ao dano em área e life drain de grupos grandes. Não inclui Leiden / Ravenous Hunger. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Barkless Cult Trial Zone e Cults of Tibia | https://tibia.gg/en/wiki/barkless-cult-trial-zone | https://tibia.gg/en/wiki/cults-of-tibia",
+        creatures=(SpotCreature("Barkless Devotee", "alta"), SpotCreature("Barkless Fanatic", "alta")),
+    ),
+    HuntSpot(
+        slug="mintwallin-minotaur-cults", name="Mintwallin - Minotaur Cults",
+        location="Teleport junto à entrada de Mintwallin, 32496,32102,15, abaixo de Thais",
+        recommended_level="250+ (estimativa conservadora)",
+        access_notes="Premium Account. Faça a rota do Ancient Temple até Mintwallin; perto da entrada, siga a leste até o teleport do culto. Fale com Jamesfrancis sobre mission para acessar a área de caça. Os três tipos contam como criaturas distintas do bestiário. A progressão de 50 abates e a chave liberam setores internos da quest; não inclui The False God nem suas mecânicas. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "solo", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Cults of Tibia (The Minotaurs) e acesso | https://www.tibiawiki.com.br/wiki/Cults_of_Tibia_(The_Minotaurs) | https://tibia.gg/en/wiki/cults-of-tibia",
+        creatures=(SpotCreature("Minotaur Cult Follower", "alta"), SpotCreature("Minotaur Cult Zealot", "média"), SpotCreature("Minotaur Cult Prophet", "média")),
+    ),
+    HuntSpot(
+        slug="port-hope-haunted-temple-gazers", name="Port Hope - Haunted Temple / Gazer Spectres",
+        location="Haunted Temple, nordeste de Port Hope, Tiquanda",
+        recommended_level="250+ duo; 275+ MS com rota e equipamento adequados",
+        access_notes="Premium Account. Caminhe a nordeste de Port Hope e desça no Haunted Temple, área ligada à The Dream Courts Quest. Na faixa 200–300, a recomendação principal é duo com blocker e cura; a fonte também apresenta roteiro solo de Sorcerer 275+. Gazer Spectres dividem o andar com Thanatursus. Escolha dano elemental conforme as resistências e evite cercos. Densidades relativas estimadas, sem importar XP/h ou lucro do vídeo.",
+        tags=("bestiary", "200–300", "duo", "undead", "verified"), confidence="alta",
+        source="Intibia: Haunted Temple e roteiro MS 275+ | https://intibia.com/database/locations/haunted-temple | https://intibia.com/hunts/ExiVz/sorcerer-haunted-temple-1",
+        creatures=(SpotCreature("Gazer Spectre", "principal"), SpotCreature("Thanatursus", "média")),
+    ),
+    HuntSpot(
+        slug="darashia-haunted-tomb-bursters", name="Darashia - Haunted Tomb / Burster Spectres",
+        location="Haunted Tomb, noroeste de Darashia",
+        recommended_level="250+ duo; 275+ MS com rota e equipamento adequados",
+        access_notes="Premium Account. Siga a noroeste de Darashia até a entrada da Haunted Tomb, área ligada à The Dream Courts Quest. O foco é Burster Spectre. Na faixa 200–300, prefira duo com blocker e cura; o roteiro solo citado é específico para Sorcerer 275+, não uma indicação geral para todas as vocações. Densidade relativa estimada e grupos adaptados à equipe.",
+        tags=("bestiary", "200–300", "duo", "undead", "verified"), confidence="alta",
+        source="Intibia: Haunted Tomb e roteiro MS 275+ | https://intibia.com/database/locations/haunted-tomb | https://intibia.com/hunts/tJNLc/sorcerer-haunted-tomb",
+        creatures=(SpotCreature("Burster Spectre", "principal"),),
+    ),
+    HuntSpot(
+        slug="poh-haunted-nexus-rippers", name="Plains of Havoc - Haunted Nexus / Ripper Spectres",
+        location="Haunted Nexus Temple, acesso por teleport em Plains of Havoc, sudoeste de Venore",
+        recommended_level="300+ em equipe (estimativa); solo acima desta faixa",
+        access_notes="Premium Account. Acesso pela Haunted House em Plains of Havoc: fale com Stricken Soul e siga a etapa The Cellar da The Dream Courts Quest. O balde de ectoplasma libera a passagem selada; os acessos da quest alteram quais setores você alcança. Para esta faixa de level, planeje equipe com blocker e cura; a fonte de solo é para personagens mais altos. Ripper Spectres e Arachnophobicas ocupam vários andares; Bursters aparecem no primeiro. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "team", "undead", "verified"), confidence="alta",
+        source="Intibia: Haunted Nexus Temple; TibiaWiki: acesso da The Dream Courts Quest | https://intibia.com/database/locations/haunted-nexus-temple | https://www.tibiawiki.com.br/wiki/The_Dream_Courts_Quest | https://intibia.com/hunts/deIik/paladin-haunted-nexus-temple",
+        creatures=(SpotCreature("Ripper Spectre", "alta"), SpotCreature("Arachnophobica", "média"), SpotCreature("Burster Spectre", "baixa")),
+    ),
+    HuntSpot(
+        slug="buried-cathedral-spectres", name="Buried Cathedral - Spectres e Arachnophobicas",
+        location="Buried Cathedral, acesso pelo Haunted Nexus de Plains of Havoc",
+        recommended_level="300+ em equipe (estimativa conservadora)",
+        access_notes="Premium Account. Na etapa Haunted Houses da The Dream Courts Quest, restaure as três conexões (Cellar, Temple e Tomb). Após liberar a porta de ectoplasma da Cellar, o portal verde leva à Buried Cathedral. Os três Spectres e Arachnophobica se distribuem por andares diferentes, com composição variável. A indicação 300+ é para equipe, não solo. Não inclui Faceless Bane. Densidades relativas estimadas; use os mapas da fonte para escolher o andar.",
+        tags=("bestiary", "200–300", "team", "access", "undead", "verified"), confidence="alta",
+        source="Intibia: Buried Cathedral; TibiaWiki: acesso da The Dream Courts Quest | https://intibia.com/database/locations/buried-cathedral | https://www.tibiawiki.com.br/wiki/The_Dream_Courts_Quest",
+        creatures=(SpotCreature("Gazer Spectre", "alta"), SpotCreature("Burster Spectre", "alta"), SpotCreature("Ripper Spectre", "alta"), SpotCreature("Arachnophobica", "média")),
+    ),
+    HuntSpot(
+        slug="oskayaat-murky-caverns", name="Oskayaat - Murky Caverns / Werecrocodiles",
+        location="Murky Caverns, caverna a oeste de Oskayaat",
+        recommended_level="300+ mages no primeiro andar; demais vocações conforme equipe",
+        access_notes="Premium Account. Viaje de Ankrahmun com Tonar e siga a oeste para descer à caverna. A Grimvale Quest orienta a progressão da região. Para a faixa até 300, considere o primeiro andar com grupos controlados; o andar inferior pode exigir level e equipamento maiores. Werecrocodile, Feral Werecrocodile e Werepanther são entradas distintas. Não inclui Cunning Werepanther dos setores mais profundos neste circuito. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "mage", "lycanthrope", "verified"), confidence="alta",
+        source="Intibia: Oskayaat Werecrocodiles e roteiro MS 300+ | https://intibia.com/database/locations/oskayaat-werecrocodiles | https://intibia.com/hunts/sCVxy/sorcerer-oskayaat-werecrocodiles-1",
+        creatures=(SpotCreature("Werecrocodile", "alta"), SpotCreature("Feral Werecrocodile", "média"), SpotCreature("Werepanther", "baixa")),
+    ),
+    HuntSpot(
+        slug="oskayaat-undercity-weretigers", name="Oskayaat Undercity - Weretigers",
+        location="Oskayaat Undercity, teleport a sudeste dentro da caverna de acesso",
+        recommended_level="275+ mages (estimativa conservadora); duo para adaptação",
+        access_notes="Premium Account. A partir de Ankrahmun, viaje com Tonar a Oskayaat, caminhe a oeste, desça e siga ao teleport do setor de Weretigers. Consulte a progressão de Oskayaat da Grimvale Quest para portas e atalhos. A rota começa no primeiro andar; o segundo tem composição e pressão diferentes. Há roteiros de MS 250+ e 275+, mas isso não equivale a recomendação solo para todas as vocações. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "mage", "duo", "lycanthrope", "verified"), confidence="alta",
+        source="Intibia: Oskayaat Weretigers e roteiro MS 250+ | https://intibia.com/database/locations/oskayaat-weretigers | https://intibia.com/hunts/Xaik4/sorcerer-oskayaat-weretigers-1",
+        creatures=(SpotCreature("Weretiger", "alta"), SpotCreature("White Weretiger", "média"), SpotCreature("Cunning Werepanther", "média"), SpotCreature("Werepanther", "baixa")),
+    ),
+    HuntSpot(
+        slug="tiquanda-carnivoras-rocks", name="Tiquanda - Carnivora's Rocks",
+        location="Carnivora's Rocks, nordeste de Port Hope, Tiquanda",
+        recommended_level="250+ mages; outras vocações conforme equipamento e equipe",
+        access_notes="Premium Account. Inicie a missão correspondente da The Dream Courts Quest e peça permissão a Andrew Lyze para passar a porta próxima de Banuta, em 32761,32628,7. Lumbering Carnivors predominam no primeiro andar, Spiky no segundo e Menacing no terceiro. A referência de 250+ é de Sorcerer; o andar mais profundo exige mais cautela e não é recomendação solo geral. Densidades relativas estimadas; não inclui Lucifuga Aranea, criatura de quest.",
+        tags=("bestiary", "200–300", "mage", "plant", "access", "verified"), confidence="alta",
+        source="Intibia: roteiro de Carnivoras Rocks MS 250+; TibiaWiki: local | https://intibia.com/pt/hunts/fBwVY/sorcerer-carnivoras-rocks | https://www.tibiawiki.com.br/wiki/Carnivora%27s_Rocks",
+        creatures=(SpotCreature("Menacing Carnivor", "média"), SpotCreature("Spiky Carnivor", "média"), SpotCreature("Lumbering Carnivor", "alta")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
