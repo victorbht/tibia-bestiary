@@ -2427,3 +2427,29 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
   .achievement-summary progress { flex-basis: 100%; }
   .achievement-card { padding: 16px; }
 }
+.public-badge-comparison { margin: 20px 0; padding: 18px; background: #f7f8f5; border: 1px solid #d8dfd6; border-radius: 14px; }
+.public-badge-comparison > h4, .public-badge-heading h4, .public-badge-showcase > h4 { display: flex; align-items: center; gap: 8px; font-size: 15px; margin: 0; overflow-wrap: anywhere; }
+.public-badge-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.public-badge-showcase { background: white; border: 1px solid #d8dfd6; border-radius: 12px; padding: 16px; min-width: 0; }
+.public-badge-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+.public-badge-heading > strong { color: #52635c; font-size: 12px; white-space: nowrap; }
+.public-badge-list { display: grid; gap: 10px; }
+.public-badge-list article { display: flex; align-items: center; gap: 12px; padding: 9px; border: 1px solid transparent; border-radius: 10px; }
+.public-badge-list article.exclusive { background: #f9f3e6; border-color: #e1d2ad; }
+.public-badge-list .achievement-medal { width: 42px; height: 50px; border-radius: 14px 14px 20px 20px; }
+.public-badge-list strong { display: block; font-size: 12px; }
+.public-badge-list span:not(.achievement-medal), .public-badge-list small { display: block; font-size: 11px; color: #52635c; margin-top: 5px; line-height: 1.5; }
+.public-badge-list small { color: #725720; font-weight: 600; }
+.public-badge-showcase > button { font-size: 12px; margin-top: 12px; }
+.public-badge-score { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 14px 0; }
+.public-badge-score span { border: 1px solid #d8dfd6; background: white; padding: 10px; border-radius: 10px; font-size: 11px; overflow-wrap: anywhere; }
+.public-badge-score strong { font-size: 22px; display: block; margin-bottom: 4px; }
+.achievement-share-note { display: flex; gap: 12px; border: 1px solid #d8dfd6; border-radius: 12px; background: #f5f8f6; padding: 18px; font-size: 13px; margin-top: 20px; }
+.achievement-share-note > svg { flex-shrink: 0; }
+.achievement-share-note p { font-size: 12px; color: #52635c; line-height: 1.7; }
+.guild-character-actions { flex-wrap: wrap; }
+@media (max-width: 620px) {
+  .public-badge-columns { grid-template-columns: 1fr; }
+  .public-badge-comparison { padding: 12px; }
+  .public-badge-showcase { padding: 12px; }
+}

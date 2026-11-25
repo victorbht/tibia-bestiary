@@ -1,8 +1,10 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Equal, Ghost, ShieldCheck, Swords, Trophy } from "lucide-react";
+import { BadgeComparison, type PublicBadgeSet } from "./PublicBadges";
 
 export type ComparisonRow = { name: string; image_url?: string | null; mine: number; theirs: number; required: number; difference: number; my_echo: boolean | null; their_echo: boolean | null };
 export type CommunityComparisonData = { mine: string; theirs: string; bestiary: ComparisonRow[]; bosstiary: ComparisonRow[];
+  badges?: { mine: PublicBadgeSet; theirs: PublicBadgeSet };
   summaries: Record<"bestiary" | "bosstiary", { my_points: number; their_points: number; my_completed: number; their_completed: number }> };
 const number = (value: number) => value.toLocaleString("pt-BR");
 
@@ -37,6 +39,7 @@ export default function CommunityComparison({ data, tab }: { data: CommunityComp
   return <section className="community-comparison" aria-label="Comparativo entre personagens">
     <div className="community-versus"><strong><i className="comparison-dot mine" />{data.mine}<small>Seu personagem</small></strong><span>×</span><strong><i className="comparison-dot theirs" />{data.theirs}<small>Personagem comparado</small></strong></div>
     <p className="comparison-note">As diferenças são vistas pelo seu personagem. Kills excedentes à meta não entram na comparação.</p>
+    {data.badges && <BadgeComparison mine={data.badges.mine} theirs={data.badges.theirs} mineName={data.mine} theirName={data.theirs} />}
     <div className="comparison-scoreboard">
       {[{ key: "ahead", label: "À frente", count: ahead, icon: <ArrowUp size={20} /> }, { key: "behind", label: "Atrás", count: behind, icon: <ArrowDown size={20} /> }, { key: "equal", label: "Empatados", count: tied, icon: <Equal size={20} /> }].map(item => <button key={item.key} className={`comparison-score ${item.key}`} aria-pressed={filter === item.key} onClick={() => { setFilter(filter === item.key ? "progress" : item.key); setPage(1); }}>{item.icon}<strong>{number(item.count)}</strong><span>{item.label}</span></button>)}
     </div>

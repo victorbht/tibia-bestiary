@@ -26,6 +26,7 @@ def init_db() -> None:
             connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
             if inspect(connection).has_table("character", schema="tracker"):
                 connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS is_main BOOLEAN NOT NULL DEFAULT FALSE'))
+                connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS badges_public BOOLEAN NOT NULL DEFAULT FALSE'))
             SQLModel.metadata.create_all(connection)
             for table in SQLModel.metadata.sorted_tables:
                 name = connection.dialect.identifier_preparer.quote(table.name)
@@ -70,6 +71,7 @@ def ensure_schema_updates() -> None:
         "owner_id": "VARCHAR",
         "is_main": "BOOLEAN NOT NULL DEFAULT 0",
         "guild_public": "BOOLEAN NOT NULL DEFAULT 0",
+        "badges_public": "BOOLEAN NOT NULL DEFAULT 0",
         "level": "INTEGER NOT NULL DEFAULT 0",
         "vocation": "VARCHAR",
     }

@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
-import { Award, Check, Ghost, LockKeyhole, ScrollText, ShieldCheck, Swords, Trophy } from "lucide-react";
+import { Award, Check, LockKeyhole } from "lucide-react";
+import BadgeIcon from "./BadgeMedal";
 
 type Badge = { id: string; family: string; title: string; tier: string; level: number; label: string; target: number; current: number; unlocked: boolean; percent: number };
 type Data = { items: Badge[]; unlocked: number; total: number };
 type Api = (path: string) => Promise<any>;
 const number = (value: number) => value.toLocaleString("pt-BR");
-const icons: Record<string, typeof Award> = { valid_kills: Swords, completed: ShieldCheck, echo: Ghost, bosses: Trophy, hunts: ScrollText };
 const families = { valid_kills: "Kills válidas", completed: "Bestiary", echo: "Echo Wardens", bosses: "Bosstiary", hunts: "Hunts" };
 
 function useAchievements(api: Api, revision?: unknown) {
@@ -21,10 +21,6 @@ function useAchievements(api: Api, revision?: unknown) {
   return { data, error, reload: () => setRetry(value => value + 1) };
 }
 
-function BadgeIcon({ badge }: { badge: Badge }) {
-  const Icon = icons[badge.family] || Award;
-  return <span className={`achievement-medal level-${badge.level} ${badge.unlocked ? "unlocked" : "locked"}`}><Icon size={28} strokeWidth={1.7} />{badge.unlocked ? <Check className="achievement-state" size={14} /> : <LockKeyhole className="achievement-state" size={14} />}</span>;
-}
 
 export function AchievementsPreview({ api, revision, onOpen }: { api: Api; revision: unknown; onOpen: () => void }) {
   const { data, error } = useAchievements(api, revision);
@@ -51,6 +47,7 @@ export function AchievementsPanel({ api }: { api: Api }) {
       <div className="achievement-grid">{items.map(badge => <article key={badge.id} className={`achievement-card ${badge.unlocked ? "unlocked" : "locked"}`}><BadgeIcon badge={badge} /><div className="achievement-card-content"><span className={`achievement-tier level-${badge.level}`}>{badge.tier}</span><h3>{badge.title}</h3><p>{number(badge.target)} · {badge.label}</p><strong className="achievement-card-status">{badge.unlocked ? <><Check size={14} /> Desbloqueado</> : <><LockKeyhole size={13} /> Faltam {number(badge.target - badge.current)}</>}</strong><progress max={100} value={badge.percent} aria-label={`Progresso de ${badge.title} ${badge.tier}`} /><small>{number(Math.min(badge.current, badge.target))} / {number(badge.target)}</small></div></article>)}</div>
       {!items.length && <p className="online-empty">Nenhum badge para estes filtros. Continue sua jornada para desbloquear os próximos.</p>}
       <p className="comparison-note">Badges são marcos visuais do progresso atual, sem alterar Charm Points. Dados offline importados também contam. Correções ou exclusões podem bloquear novamente uma conquista. Suas conquistas de conta ficam visíveis apenas para você.</p>
+      <div className="achievement-share-note"><Award size={20} /><div><strong>Quer exibir suas conquistas na comunidade?</strong><p>Em Comparar personagens, ative Público e Exibir badges no personagem desejado. A vitrine usa apenas o progresso dele, sem expor outros personagens da conta.</p><button className="online-secondary" onClick={() => window.dispatchEvent(new Event("tracker:manage-badge-sharing"))}>Configurar exibição de badges</button></div></div>
     </>}
   </section>;
 }

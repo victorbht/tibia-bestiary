@@ -10,11 +10,12 @@ def test_existing_sqlite_keeps_characters_when_adding_main(tmp_path, monkeypatch
     SQLModel.metadata.create_all(engine)
     with engine.begin() as connection:
         connection.execute(text('ALTER TABLE character DROP COLUMN is_main'))
+        connection.execute(text('ALTER TABLE character DROP COLUMN badges_public'))
         connection.execute(text("INSERT INTO character (name, guild_public, level) VALUES ('Existing Character', 0, 123)"))
     monkeypatch.setattr(database, "engine", engine)
     monkeypatch.setattr(database, "IS_POSTGRES", False)
     database.init_db()
     database.init_db()
     with engine.connect() as connection:
-        row = connection.execute(text('SELECT name, level, is_main FROM character')).one()
-        assert tuple(row) == ("Existing Character", 123, 0)
+        row = connection.execute(text('SELECT name, level, is_main, badges_public FROM character')).one()
+        assert tuple(row) == ("Existing Character", 123, 0, 0)

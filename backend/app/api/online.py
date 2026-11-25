@@ -15,6 +15,7 @@ from app.api.characters import _validate_name
 from app.services.bestiary_service import build_bestiary_rows, echo_warden_points
 from app.services.bosstiary_service import build_bosstiary_rows, boss_points_earned
 from app.services.progress_history import record_change
+from app.services.achievements import public_badges
 
 router = APIRouter(prefix="/online", tags=["online"])
 
@@ -26,11 +27,32 @@ class VisibilityInput(BaseModel):
 @router.patch("/characters/{character_id}/visibility")
 def visibility(character_id: int, payload: VisibilityInput, session: Session = Depends(get_session)):
     require_online()
+    begin_character_write(session)
     character = session.get(Character, character_id)
     character.guild_public = payload.public
+    if not payload.public:
+        character.badges_public = False
     session.add(character)
     session.commit()
     return {"id": character.id, "public": character.guild_public}
+
+
+class BadgeVisibilityInput(BaseModel):
+    public: StrictBool
+
+
+@router.patch("/characters/{character_id}/badges-visibility")
+def badge_visibility(character_id: int, payload: BadgeVisibilityInput, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    begin_character_write(session)
+    character = session.get(Character, character_id)
+    if character is None or character.owner_id != request.state.owner_id:
+        raise HTTPException(404, "Personagem não encontrado.")
+    if payload.public and not character.guild_public:
+        raise HTTPException(409, "Torne o personagem público antes de compartilhar seus badges.")
+    character.badges_public = payload.public
+    session.add(character); session.commit()
+    return {"id": character.id, "badges_public": character.badges_public}
 
 
 @router.get("/characters")
@@ -38,7 +60,7 @@ def directory(request: Request, session: Session = Depends(get_session)):
     require_online()
     characters = session.exec(select(Character).where(Character.owner_id != None).order_by(Character.name)).all()
     return [{"id": row.id, "name": row.name, "world": row.world, "level": row.level,
-             "vocation": row.vocation, "public": row.guild_public,
+             "vocation": row.vocation, "public": row.guild_public, "badges_public": row.badges_public,
              "owned": row.owner_id == request.state.owner_id}
             for row in characters if row.guild_public or row.owner_id == request.state.owner_id]
 
@@ -59,7 +81,7 @@ def profile(public_id: int, request: Request, session: Session = Depends(get_ses
     return {"character": {"id": character.id, "name": character.name, "world": character.world,
             "level": character.level, "vocation": character.vocation},
             "bestiary": build_bestiary_rows(session, public_id),
-            "bosstiary": build_bosstiary_rows(session, public_id)}
+            "bosstiary": build_bosstiary_rows(session, public_id), "badges": public_badges(session, character)}
 
 
 @router.get("/profiles/{public_id}/compare")
@@ -92,6 +114,7 @@ def compare_profile(public_id: int, mine: int, request: Request, session: Sessio
                 "my_echo": own.get("echo_warden_completed"), "their_echo": row.get("echo_warden_completed")})
         payload[key] = rows
     payload["summaries"] = summaries
+    payload["badges"] = {"mine": public_badges(session, my_character), "theirs": public_badges(session, theirs)}
     return payload
 
 

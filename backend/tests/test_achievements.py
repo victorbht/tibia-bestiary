@@ -38,3 +38,35 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
     assert all(item["unlocked"] == (item["current"] >= item["target"]) for item in data["items"])
     online.delete(f"/characters/{second}", headers=headers())
     assert get(online)["metrics"]["valid_kills"] == 600
+
+
+def test_badge_sharing_is_opt_in_owned_and_revoked_with_private_profile(online):
+    endpoint = "/online/characters/1/badges-visibility"
+    assert online.patch(endpoint, headers=headers("bob"), json={"public": True}).status_code == 404
+    assert online.patch(endpoint, headers=headers(), json={"public": True}).status_code == 409
+    assert online.patch(endpoint, headers=headers(), json={"public": "false"}).status_code == 422
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
+    assert online.patch(endpoint, headers=headers(), json={"public": True}).status_code == 200
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["shared"] is True
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public": False})
+    assert online.get("/online/profiles/1", headers=headers("bob")).status_code == 404
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
+
+
+def test_public_badges_and_comparisons_never_use_other_characters(online):
+    private = online.post("/characters", headers=headers(), json={"name": "Secret Alice"}).json()["id"]
+    online.patch(f"/characters/{private}/bestiary/1", headers=headers(), json={"kills": 1000, "echo_warden_completed": True})
+    online.patch("/characters/2/bestiary/1", headers=headers("bob"), json={"kills": 1000, "echo_warden_completed": True})
+    for char, who in ((1, "alice"), (2, "bob")):
+        online.patch(f"/online/characters/{char}/visibility", headers=headers(who), json={"public": True})
+        online.patch(f"/online/characters/{char}/badges-visibility", headers=headers(who), json={"public": True})
+    assert get(online)["unlocked"] == 3
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["items"] == []
+    result = online.get("/online/profiles/2/compare?mine=1", headers=headers()).json()["badges"]
+    assert result["mine"]["unlocked"] == 0
+    assert result["theirs"]["unlocked"] == 3
+    assert all("current" not in item and "percent" not in item for item in result["theirs"]["items"])
+    online.patch("/online/characters/2/badges-visibility", headers=headers("bob"), json={"public": False})
+    assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).json()["badges"]["theirs"] == {"shared": False}
