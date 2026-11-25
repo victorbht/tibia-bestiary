@@ -1128,6 +1128,7 @@ function App() {
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
           {online && <SidebarAction icon={<Users size={19} />} label="Comparar personagens" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } }))} />}
+          {online && <SidebarAction icon={<Trophy size={19} />} label="Desafios (beta)" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId: selectedCharacterId } }))} />}
           <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
           {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
@@ -1674,7 +1675,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
         <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
-    {onCompare && <CommunityEntry onCompare={onCompare} />}
+    {onCompare && <CommunityEntry onCompare={onCompare} characterId={character.id} />}
     <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
@@ -1716,8 +1717,8 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   </div>;
 }
 
-function CommunityEntry({ onCompare }: { onCompare: () => void }) {
-  return <section className="home-community"><div className="home-community-symbol"><Users size={28} /></div><div><p className="eyebrow">EVOLUA EM COMUNIDADE</p><h3>Quem está à frente no Bestiary?</h3><p>Compare suas conquistas, encontre diferenças e escolha seu próximo objetivo.</p><div className="home-community-tags"><span><Sparkles size={14} /> Charm Points</span><span><Ghost size={14} /> Echo Wardens</span><span><Trophy size={14} /> Bosstiary</span></div></div><button onClick={onCompare}>Comparar personagens <ChevronRight size={17} /></button></section>;
+function CommunityEntry({ onCompare, characterId }: { onCompare: () => void; characterId?: number }) {
+  return <section className="home-community"><div className="home-community-symbol"><Users size={28} /></div><div><p className="eyebrow">EVOLUA EM COMUNIDADE</p><h3>Quem está à frente no Bestiary?</h3><p>Compare suas conquistas, encontre diferenças e escolha seu próximo objetivo.</p><div className="home-community-tags"><span><Sparkles size={14} /> Charm Points</span><span><Ghost size={14} /> Echo Wardens</span><span><Trophy size={14} /> Bosstiary</span></div></div><div className="home-community-actions"><button onClick={onCompare}>Comparar personagens <ChevronRight size={17} /></button><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId } }))}><Trophy size={17} /> Desafios da comunidade <span className="online-badge">Beta</span></button></div></section>;
 }
 
 function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashboard: Dashboard | null; dailyKills: number | null; dailyKillsError: boolean; onDailyClick: () => void }) {

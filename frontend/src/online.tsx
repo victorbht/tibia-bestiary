@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, User, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import CommunityComparison, { type CommunityComparisonData } from "./CommunityComparison";
+const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
 
 let client: SupabaseClient | null = null;
 const OnlineContext = createContext(false);
@@ -257,6 +258,8 @@ type ImportPreview = {
 function GuildAccount({ member, onImported }: { member: { email: string; is_admin: boolean }; onImported: () => void }) {
   const [open, setOpen] = useState(false);
   const [communityMode, setCommunityMode] = useState(false);
+  const [challengesOpen, setChallengesOpen] = useState(false);
+  const [challengesBusy, setChallengesBusy] = useState(false);
   const [preferredId, setPreferredId] = useState<number>();
   const [snapshot, setSnapshot] = useState<unknown>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
@@ -280,6 +283,14 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     };
     window.addEventListener("tracker:open-community", openCommunity);
     return () => window.removeEventListener("tracker:open-community", openCommunity);
+  }, []);
+  useEffect(() => {
+    const openChallenges = (event: Event) => {
+      setPreferredId((event as CustomEvent<{ characterId?: number }>).detail?.characterId);
+      setChallengesOpen(true);
+    };
+    window.addEventListener("tracker:open-challenges", openChallenges);
+    return () => window.removeEventListener("tracker:open-challenges", openChallenges);
   }, []);
   useEffect(() => {
     const openInvites = () => {
@@ -311,6 +322,10 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
     </div>
+    {challengesOpen && <AccountDialog label="Desafios da comunidade" busy={challengesBusy} onClose={() => setChallengesOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · BETA</span><h2>Desafios</h2><p>Cada criatura conta para uma nova conquista.</p></div><button className="online-icon" disabled={challengesBusy} aria-label="Fechar desafios" onClick={() => setChallengesOpen(false)}><X size={20} /></button></header>
+      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando desafios…</p>}><CommunityChallenges api={onlineApi} preferredId={preferredId} onBusy={setChallengesBusy} /></React.Suspense></div>
+    </AccountDialog>}
     {open && <AccountDialog label={communityMode ? "Comparar personagens" : "Minha conta"} busy={busy} onClose={() => setOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>{communityMode ? "Comparar personagens" : "Minha conta"}</h2><p>{communityMode ? "Sua evolução ganha uma nova perspectiva." : member.email}</p></div><button className="online-icon" disabled={busy} aria-label={communityMode ? "Fechar comparação" : "Fechar minha conta"} title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
       {!communityMode && <nav className="account-tabs" aria-label="Gestão da conta">

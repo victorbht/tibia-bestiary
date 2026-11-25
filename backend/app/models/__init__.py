@@ -10,6 +10,7 @@ from .online import GuildMember, SnapshotImport
 from .progress_change import ProgressChange
 from .character_goal import CharacterGoal
 from .hunt_objective import HuntObjective
+from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
     "Creature",
@@ -26,4 +27,6 @@ __all__ = [
     "ProgressChange",
     "CharacterGoal",
     "HuntObjective",
+    "CommunityChallenge",
+    "ChallengeParticipant",
 ]
