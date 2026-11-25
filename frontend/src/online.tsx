@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useRef, useState } from "r
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, User, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
+import CommunityComparison, { type CommunityComparisonData } from "./CommunityComparison";
 
 let client: SupabaseClient | null = null;
 const OnlineContext = createContext(false);
@@ -164,13 +165,11 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
 
 type GuildCharacter = { id: number; name: string; world: string | null; level: number; vocation: string | null; public: boolean; owned: boolean };
 type ProgressRow = { name: string; kills: number; kills_required: number; echo_warden_completed?: boolean };
-type ComparisonRow = { name: string; mine: number; theirs: number; required: number; difference: number; my_echo: boolean | null; their_echo: boolean | null };
 
 function GuildDirectory() {
   const [characters, setCharacters] = useState<GuildCharacter[]>([]);
   const [profile, setProfile] = useState<{ character: GuildCharacter; bestiary: ProgressRow[]; bosstiary: ProgressRow[] } | null>(null);
-  const [comparison, setComparison] = useState<{ mine: string; theirs: string; bestiary: ComparisonRow[]; bosstiary: ComparisonRow[];
-    summaries: Record<"bestiary" | "bosstiary", { my_points: number; their_points: number; my_completed: number; their_completed: number }> } | null>(null);
+  const [comparison, setComparison] = useState<CommunityComparisonData | null>(null);
   const [mine, setMine] = useState("");
   const [tab, setTab] = useState<"bestiary" | "bosstiary">("bestiary");
   const [filter, setFilter] = useState("progress");
@@ -193,7 +192,6 @@ function GuildDirectory() {
   }
   const owned = characters.filter(row => row.owned);
   const rows = profile?.[tab].filter(row => filter === "all" || row.kills > 0) ?? [];
-  const comparisons = comparison?.[tab].filter(row => filter === "all" || row.mine > 0 || row.theirs > 0) ?? [];
   return <section className="guild-directory online-section">
     <div className="online-section-heading"><div><h3>Comunidade</h3><p>{characters.length} personagens disponíveis</p></div>
       <button className="online-icon" title="Atualizar personagens" aria-label="Atualizar personagens" disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setLoaded(true); setProfile(null); setComparison(null); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
@@ -214,33 +212,28 @@ function GuildDirectory() {
           });
         }} /> Público</label>}
         <button className="online-secondary" disabled={busy} onClick={() => void action(async () => {
-          setComparison(null); setProfile(await onlineApi(`/online/profiles/${row.id}`));
+          setComparison(null); setMine(""); setProfile(await onlineApi(`/online/profiles/${row.id}`));
         })}>Ver progresso <ChevronRight size={15} /></button>
       </div>
     </div>)}</div>
     {profile && <>
-      <div className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
+      <div className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
       <div className="online-segments" role="tablist" aria-label="Catálogo do personagem">
         <button role="tab" aria-selected={tab === "bestiary"} onClick={() => setTab("bestiary")}>Bestiary</button>
         <button role="tab" aria-selected={tab === "bosstiary"} onClick={() => setTab("bosstiary")}>Bosstiary</button>
       </div>
       <div className="dialog-actions">
-        <select aria-label="Meu personagem para comparar" value={mine} onChange={event => { setMine(event.target.value); setComparison(null); }}>
+        <select aria-label="Meu personagem para comparar" disabled={busy} value={mine} onChange={event => { setMine(event.target.value); setComparison(null); }}>
           <option value="">Comparar com meu personagem…</option>
           {owned.filter(row => row.id !== profile.character.id).map(row => <option value={row.id} key={row.id}>{row.name}</option>)}
         </select>
         <button disabled={busy || !mine} onClick={() => void action(async () => setComparison(await onlineApi(`/online/profiles/${profile.character.id}/compare?mine=${mine}`)))}>Comparar</button>
-        <select aria-label="Filtrar progresso" value={filter} onChange={event => setFilter(event.target.value)}><option value="progress">Com progresso</option><option value="all">Todas as criaturas</option></select>
+        {!comparison && <select aria-label="Filtrar progresso" value={filter} onChange={event => setFilter(event.target.value)}><option value="progress">Com progresso</option><option value="all">Todas as criaturas</option></select>}
       </div>
-      {comparison && <p>{comparison.mine}: {comparison[tab].filter(row => row.difference > 0).length} à frente · {comparison[tab].filter(row => row.difference < 0).length} atrás · {comparison[tab].filter(row => row.difference === 0).length} empatadas</p>}
-      {comparison && <p>{tab === "bestiary" ? "Charm Points (com Echo)" : "Boss Points"}: {comparison.summaries[tab].my_points} / {comparison.summaries[tab].their_points} · Completos: {comparison.summaries[tab].my_completed} / {comparison.summaries[tab].their_completed}</p>}
-      <div className="guild-progress-table"><table>
-        <thead><tr><th>Criatura</th>{comparison ? <><th>{comparison.mine}</th><th>{comparison.theirs}</th><th>Diferença</th></> : <th>Kills / Meta</th>}<th>Echo Warden</th></tr></thead>
-        <tbody>{comparison ? comparisons.map(row => <tr key={row.name} className={`bazaar-row ${row.difference > 0 ? "ahead" : row.difference < 0 ? "behind" : "equal"}`}>
-          <td>{row.name}</td><td>{row.mine.toLocaleString("pt-BR")} / {row.required}</td><td>{row.theirs.toLocaleString("pt-BR")} / {row.required}</td><td>{row.difference > 0 ? "+" : ""}{row.difference}</td>
-          <td>{tab === "bestiary" ? `${row.my_echo ? "Sim" : "Não"} / ${row.their_echo ? "Sim" : "Não"}` : "Não se aplica"}</td>
-        </tr>) : rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.kills.toLocaleString("pt-BR")} / {row.kills_required}</td><td>{tab === "bestiary" ? row.echo_warden_completed ? "Sim" : "Não" : "Não se aplica"}</td></tr>)}</tbody>
-      </table></div>
+      {comparison ? <CommunityComparison key={`${mine}:${profile.character.id}:${tab}`} data={comparison} tab={tab} /> : <div className="guild-progress-table"><table>
+        <thead><tr><th>Criatura</th><th>Kills / Meta</th>{tab === "bestiary" && <th>Echo Warden</th>}</tr></thead>
+        <tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.kills.toLocaleString("pt-BR")} / {row.kills_required}</td>{tab === "bestiary" && <td>{row.echo_warden_completed ? "Sim" : "Não"}</td>}</tr>)}</tbody>
+      </table></div>}
     </>}
   </section>;
 }

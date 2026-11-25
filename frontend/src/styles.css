@@ -2273,3 +2273,55 @@ button.creature-avatar-trigger:hover { outline: 2px solid #527e5a; outline-offse
     justify-content: flex-start;
   }
 }
+.community-comparison { margin-top: 20px; color: #25352f; min-width: 0; width: 100%; }
+.community-versus { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 18px; padding: 18px; border: 1px solid #dbe4df; border-radius: 14px; background: #f5f8f6; }
+.community-versus strong { overflow-wrap: anywhere; font-size: 18px; }
+.community-versus small { display: block; font-size: 12px; font-weight: 400; color: #52635c; margin-top: 5px; }
+.comparison-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 7px; }
+.comparison-dot.mine, .comparison-track .mine { background: #26745e; }
+.comparison-dot.theirs, .comparison-track .theirs { background: #5168b1; }
+.comparison-note { font-size: 12px; color: #52635c; line-height: 1.6; }
+.comparison-scoreboard { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0 12px; }
+button.comparison-score { display: flex; flex-direction: column; gap: 5px; padding: 14px 8px; border: 1px solid transparent; border-radius: 12px; }
+button.comparison-score strong { font-size: 28px; line-height: 1.2; }
+button.comparison-score span { font-size: 13px; }
+.comparison-score.ahead, .comparison-difference.ahead { background: #e8f5ec; color: #245b38; }
+.comparison-score.behind, .comparison-difference.behind { background: #fff0ee; color: #8c3535; }
+.comparison-score.equal, .comparison-difference.equal { background: #f0f2f4; color: #485461; }
+button.comparison-score[aria-pressed="true"] { border-color: currentColor; outline: 2px solid currentColor; outline-offset: 2px; }
+.comparison-distribution { display: flex; height: 9px; border-radius: 10px; overflow: hidden; background: #e1e6e3; }
+.comparison-distribution .ahead { background: #26745e; }
+.comparison-distribution .behind { background: #b55246; }
+.comparison-distribution .equal { background: #a6b2ac; }
+.comparison-metrics { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 18px 0; }
+.comparison-metrics article { padding: 16px; border: 1px solid #dbe4df; border-radius: 12px; background: white; min-width: 0; }
+.comparison-metrics h5 { display: flex; align-items: center; gap: 8px; font-size: 13px; margin: 0 0 14px; }
+.comparison-metrics article > small { display: block; color: #52635c; margin-top: 10px; }
+.comparison-pair { display: grid; gap: 5px; font-size: 12px; }
+.comparison-pair > span { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.comparison-track { height: 6px; background: #e5eae7; border-radius: 6px; overflow: hidden; margin-bottom: 5px; }
+.comparison-track i { display: block; height: 100%; border-radius: inherit; }
+.comparison-kills-total { display: grid; gap: 7px; font-size: 12px; padding: 14px; background: #f5f8f6; border-radius: 10px; }
+.comparison-controls { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 10px; margin: 20px 0 12px; }
+.comparison-controls label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; min-width: 0; }
+.comparison-controls input, .comparison-controls select { width: 100%; min-width: 0; font-size: 13px; }
+.community-comparison-table { width: 100%; min-width: 540px; border-collapse: collapse; }
+.community-comparison-table caption { text-align: left; padding-bottom: 10px; }
+.community-comparison-table th, .community-comparison-table td { text-align: left; padding: 14px 10px; border-bottom: 1px solid #dbe4df; }
+.community-comparison-table thead { color: #52635c; font-size: 12px; }
+.community-comparison-table tbody tr.ahead { background: #f3faf5; }
+.community-comparison-table tbody tr.behind { background: #fff7f5; }
+.community-comparison-table tbody th { font-size: 13px; }
+.comparison-creature { display: flex; align-items: center; gap: 10px; }
+.comparison-creature img { width: 36px; height: 36px; object-fit: contain; image-rendering: pixelated; }
+.comparison-difference { display: inline-flex; align-items: center; gap: 4px; border-radius: 20px; padding: 5px 8px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.comparison-echo { display: grid; gap: 7px; font-size: 11px; }
+.comparison-pagination { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 14px; font-size: 12px; }
+@media (max-width: 620px) {
+  .community-versus { gap: 10px; padding: 12px; }
+  .community-versus strong { font-size: 15px; }
+  .comparison-metrics { gap: 8px; }
+  .comparison-metrics article { padding: 10px; }
+  .comparison-controls { grid-template-columns: 1fr 1fr; }
+  .comparison-controls label:first-child { grid-column: 1 / -1; }
+}
