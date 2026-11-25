@@ -3232,6 +3232,7 @@ type BazaarComparison = {
   rows: Array<{ name: string; class: string; mine: number; theirs: number; required: number; difference: number;
     image_url?: string; my_echo: boolean; their_echo: boolean | null; their_mastery: boolean | null }>;
 };
+type BazaarImportRequired = { status: "requires_html"; url: string; notice: string };
 
 function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
   const [url, setUrl] = useState("");
@@ -3240,12 +3241,23 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [filter, setFilter] = useState("all");
-  async function compare() {
-    setBusy(true); setError(""); setData(null);
+  const [importNotice, setImportNotice] = useState("");
+  const [fileName, setFileName] = useState("");
+  const auctionLink = (() => {
     try {
-      setData(await api<BazaarComparison>(`/characters/${characterId}/bazaar/compare`, {
+      const parsed = new URL(url);
+      return parsed.protocol === "https:" && ["tibia.com", "www.tibia.com"].includes(parsed.hostname)
+        && /^\d+$/.test(parsed.searchParams.get("auctionid") ?? "") ? parsed.href : "";
+    } catch { return ""; }
+  })();
+  async function compare() {
+    setBusy(true); setError(""); setData(null); setImportNotice("");
+    try {
+      const result = await api<BazaarComparison | BazaarImportRequired>(`/characters/${characterId}/bazaar/compare`, {
         method: "POST", body: JSON.stringify({ url, html }),
-      }));
+      });
+      if ("status" in result && result.status === "requires_html") setImportNotice(result.notice);
+      else setData(result as BazaarComparison);
     } catch (err) { setError(err instanceof Error ? err.message : "Falha ao comparar"); }
     finally { setBusy(false); }
   }
@@ -3254,15 +3266,31 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
   return <Dialog title="Comparar Bazar (beta)" onClose={onClose}>
     <div className="dialog-stack wide">
       <label className="field-label">Link do leilão</label>
-      <input type="url" value={url} onChange={event => { setUrl(event.target.value); setData(null); setHtml(""); }} placeholder="https://www.tibia.com/charactertrade/?..." />
+      <input type="url" value={url} disabled={busy} onChange={event => { setUrl(event.target.value); setData(null); setHtml(""); setFileName(""); setImportNotice(""); setError(""); }} placeholder="https://www.tibia.com/charactertrade/?..." />
+      {importNotice && <section className="empty-state" role="status">
+        <h3>Continue com a página salva</h3>
+        <p>{importNotice}</p>
+        {auctionLink && <a href={auctionLink} target="_blank" rel="noopener noreferrer">Abrir leilão no Tibia.com ↗</a>}
+        <ol>
+          <li>Abra o leilão e conclua a verificação do site, se aparecer.</li>
+          <li>Confira se a seção Bestiary Progress está presente.</li>
+          <li>Use Salvar página como… no navegador (Ctrl+S no Windows ou ⌘S no Mac) e escolha HTML.</li>
+          <li>Importe o arquivo abaixo e clique em Comparar página importada.</li>
+        </ol>
+      </section>}
       <label className="file-picker"><FolderOpen size={16} /> Importar HTML do leilão
-        <input type="file" accept=".html,.htm,text/html" onChange={async event => {
+        <input type="file" disabled={busy} accept=".html,.htm,text/html" onChange={async event => {
           const file = event.target.files?.[0];
-          if (file) { setHtml(await file.text()); setData(null); }
+          if (!file) return;
+          setError(""); setData(null); setHtml(""); setFileName("");
+          if (file.size > 8_000_000) { setError("O arquivo deve ter até 8 MB."); event.target.value = ""; return; }
+          try { setHtml(await file.text()); setFileName(file.name); }
+          catch { setError("Não foi possível ler o arquivo. Tente salvar a página novamente."); }
+          event.target.value = "";
         }} />
       </label>
-      {html && <p>HTML carregado</p>}
-      <button type="button" disabled={busy || !url.trim()} onClick={() => void compare()}>{busy ? "Comparando…" : "Comparar"}</button>
+      {html && <p role="status">Página carregada: {fileName}</p>}
+      <button type="button" disabled={busy || !url.trim()} onClick={() => void compare()}>{busy ? "Comparando…" : html ? "Comparar página importada" : "Comparar"}</button>
       {error && <p className="form-error">{error}</p>}
       {data && <>
         <h3>{data.name}</h3>

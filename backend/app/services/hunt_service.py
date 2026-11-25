@@ -32,6 +32,8 @@ from app.services.paw_fur_service import active_paw_fur_matches, apply_paw_fur_h
 
 ITEM_DATA_API_URL = "https://tibiadata.bytewizards.de/api/v1/items"
 ITEM_ASSET_API_URL = "https://tibiadata.bytewizards.de/api/v1/assets"
+# Verified client sprite for an item absent from the primary provider's catalogue.
+ITEM_SPRITE_FALLBACKS = {"piercing bolt": "https://media.tibia.gg/client/images/items/7363.png"}
 
 
 def normalize_hunt_text(text: str) -> str:
@@ -53,6 +55,8 @@ def resolve_item_sprite_url(item_name: str) -> str | None:
         if normalized.startswith(article):
             normalized = normalized[len(article) :]
             break
+    if normalized in ITEM_SPRITE_FALLBACKS:
+        return ITEM_SPRITE_FALLBACKS[normalized]
     request = Request(
         f"{ITEM_DATA_API_URL}/{quote(normalized, safe='')}",
         headers={"User-Agent": "TibiaBestiaryTracker/1.0", "Accept": "application/json"},

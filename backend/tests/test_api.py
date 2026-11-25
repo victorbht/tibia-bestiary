@@ -237,6 +237,57 @@ def test_bazaar_comparison_caps_kills_and_does_not_assume_missing_entries(client
     assert client.post("/characters/1/bazaar/compare", json=payload).status_code == 400
 
 
+@pytest.mark.parametrize("failure", ["blocked", "unavailable", "timeout", "connection"])
+def test_bazaar_unreachable_offers_html_and_saved_page_still_compares(client: TestClient, monkeypatch, failure: str) -> None:
+    from urllib.error import HTTPError, URLError
+    import app.api.bazaar as bazaar
+
+    def unavailable(*args, **kwargs):
+        if failure in ("blocked", "unavailable"):
+            raise HTTPError("https://www.tibia.com", 403 if failure == "blocked" else 503, "unavailable", {}, None)
+        if failure == "timeout":
+            raise TimeoutError()
+        raise URLError("connection unavailable")
+
+    monkeypatch.setattr(bazaar, "urlopen", unavailable)
+    payload = {"url": "https://www.tibia.com/charactertrade/?auctionid=2273583"}
+    response = client.post("/characters/1/bazaar/compare", json=payload)
+    assert response.status_code == 200
+    assert response.json()["status"] == "requires_html"
+    assert "importe" in response.json()["notice"]
+
+    payload["html"] = '''<link rel="canonical" href="https://www.tibia.com/charactertrade/?auctionid=2273583">
+    <div id="BestiaryProgress"><table><tr><td>3</td><td>1,500</td><td>Dragon Lord</td>
+    <td><img src="icon_yes.png"></td><td><img src="icon_no.png"></td></tr></table></div>'''
+    compared = client.post("/characters/1/bazaar/compare", json=payload)
+    assert compared.status_code == 200
+    assert compared.json()["theirs"] == 1000
+    assert compared.json()["rows"][0]["their_mastery"] is True
+    assert compared.json()["rows"][0]["their_echo"] is False
+
+
+def test_bazaar_rejects_saved_page_from_different_auction(client: TestClient) -> None:
+    response = client.post("/characters/1/bazaar/compare", json={
+        "url": "https://www.tibia.com/charactertrade/?auctionid=123",
+        "html": '<link rel="canonical" href="https://www.tibia.com/charactertrade/?auctionid=456"><div id="BestiaryProgress"></div>',
+    })
+    assert response.status_code == 422
+    assert "outro leilão" in response.json()["detail"]
+
+
+def test_piercing_bolt_sprite_works_without_primary_catalogue(client: TestClient, monkeypatch) -> None:
+    from app.services import hunt_service
+
+    def unexpected_fetch(*args, **kwargs):
+        raise AssertionError("Known fallback must not query the missing primary item")
+
+    monkeypatch.setattr(hunt_service, "urlopen", unexpected_fetch)
+    hunt_service.resolve_item_sprite_url.cache_clear()
+    response = client.get("/characters/1/hunt-analyser/item-sprites/a%20piercing%20bolt", follow_redirects=False)
+    assert response.status_code == 307
+    assert response.headers["location"] == "https://media.tibia.gg/client/images/items/7363.png"
+
+
 def test_hunt_analyser_import_is_incremental_and_duplicate_protected(client: TestClient) -> None:
     client.patch("/characters/1/bestiary/1", json={"kills": 900})
     text = "Killed Monsters:\n  50x dragon lord"

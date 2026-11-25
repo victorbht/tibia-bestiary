@@ -1,6 +1,7 @@
 from urllib.parse import urlparse, parse_qs
 from urllib.request import Request, urlopen
-from urllib.error import URLError
+from urllib.error import HTTPError, URLError
+import logging
 
 from bs4 import BeautifulSoup
 from fastapi import APIRouter, Depends, HTTPException
@@ -13,6 +14,16 @@ from app.services.bestiary_service import build_bestiary_rows
 from app.services.hunt_service import normalize_name
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
+MAX_HTML_BYTES = 8_000_000
+
+
+def html_import_required(url: str, reason: str) -> dict:
+    return {
+        "status": "requires_html",
+        "url": url,
+        "notice": reason + " Abra o leilão no navegador e importe a página salva para continuar a comparação.",
+    }
 
 
 class ComparisonInput(BaseModel):
@@ -30,16 +41,34 @@ def compare(character_id: int, payload: ComparisonInput, session: Session = Depe
         raise HTTPException(400, "Informe um link HTTPS de leilão do Tibia.com")
     url = f"https://www.tibia.com/charactertrade/?subtopic=currentcharactertrades&page=details&auctionid={auction}"
     content = payload.html
-    if not content:
+    downloaded = not content
+    if downloaded:
         try:
-            with urlopen(Request(url, headers={"User-Agent": "TibiaBestiaryTracker/1.0"}), timeout=20) as response:
-                content = response.read(8_000_001).decode("utf-8", errors="replace")
-        except URLError:
-            raise HTTPException(502, "Não foi possível acessar o Bazar. Abra o link no navegador e importe o HTML da página.")
+            with urlopen(Request(url, headers={"User-Agent": "TibiaBestiaryTracker/1.0", "Accept": "text/html"}), timeout=12) as response:
+                raw = response.read(MAX_HTML_BYTES + 1)
+            if len(raw) > MAX_HTML_BYTES:
+                raise HTTPException(422, "A página excede o limite de 8 MB. Importe somente o HTML do leilão.")
+            content = raw.decode("utf-8", errors="replace")
+        except HTTPError as exc:
+            logger.warning("Bazaar upstream HTTP %s for auction %s", exc.code, auction)
+            if exc.code in (404, 410):
+                raise HTTPException(422, "O leilão não foi encontrado no Tibia.com. Confira o link e o número do leilão.") from exc
+            return html_import_required(url, "O Tibia.com não permitiu consultar este leilão pelo servidor.")
+        except (URLError, TimeoutError, ConnectionError) as exc:
+            logger.warning("Bazaar upstream connection failure (%s) for auction %s", type(exc).__name__, auction)
+            return html_import_required(url, "A conexão do servidor com o Tibia.com falhou ou demorou demais.")
     soup = BeautifulSoup(content, "html.parser")
     section = soup.find(id="BestiaryProgress")
     if section is None:
+        if downloaded:
+            return html_import_required(url, "A página recebida não trouxe o bestiário; ela pode exigir uma verificação no navegador.")
         raise HTTPException(422, "A página não contém a seção Bestiary Progress. Importe o HTML completo do leilão.")
+    # Saved pages usually retain a canonical link. Never compare another auction silently.
+    canonical = soup.find("link", rel="canonical")
+    if canonical and canonical.get("href"):
+        imported_auction = parse_qs(urlparse(canonical["href"]).query).get("auctionid", [""])[0]
+        if imported_auction and imported_auction != auction:
+            raise HTTPException(422, "O HTML pertence a outro leilão. Use o link correspondente ao arquivo importado.")
     entries = {}
     for row in section.select("tr"):
         cells = row.find_all("td", recursive=False)
