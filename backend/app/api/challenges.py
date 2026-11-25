@@ -121,6 +121,10 @@ def cancel_challenge(challenge_id: int, request: Request, session: Session = Dep
 @router.get("/{challenge_id}")
 def challenge_detail(challenge_id: int, request: Request, session: Session = Depends(get_session)):
     require_online()
+    return build_challenge_detail(challenge_id, request.state.owner_id, session)
+
+
+def build_challenge_detail(challenge_id: int, owner_id: str, session: Session):
     row = get_challenge(session, challenge_id)
     participants = session.exec(select(ChallengeParticipant).where(ChallengeParticipant.challenge_id == challenge_id)).all()
     creatures = {c["id"]: c for c in json.loads(row.creatures_json)}
@@ -160,13 +164,13 @@ def challenge_detail(challenge_id: int, request: Request, session: Session = Dep
             "remaining_kills": max(0, row.target_kills - score) if row.target_kills else None,
             "target_reached": bool(row.target_kills and score >= row.target_kills and not row.cancelled),
             "creatures": [{"id": key, "name": creatures[key]["name"], "kills": value} for key, value in contributions.items()],
-            "manual_delta": manual, "mine": participant.owner_id == request.state.owner_id,
+            "manual_delta": manual, "mine": participant.owner_id == owner_id,
             "joined_at": utc(participant.joined_at).isoformat()})
     leaders.sort(key=lambda item: (-item["score"], item["name"].casefold()))
     for index, leader in enumerate(leaders):
         leader["rank"] = index + 1 if index == 0 or leader["score"] != leaders[index-1]["score"] else leaders[index-1]["rank"]
-    own = next((p for p in participants if p.owner_id == request.state.owner_id), None)
-    return {**payload(row, request.state.owner_id, own is not None), "leaderboard": leaders,
+    own = next((p for p in participants if p.owner_id == owner_id), None)
+    return {**payload(row, owner_id, own is not None), "leaderboard": leaders,
         "summary": {"participants": len(leaders), "target_reached": sum(leader["target_reached"] for leader in leaders)},
         "updated_at": now().isoformat(),
         "my_hidden": bool(own and not characters.get(own.character_id, Character(name="")).guild_public)}

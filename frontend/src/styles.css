@@ -2558,3 +2558,30 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .challenge-ranking strong.character-heading { display: flex; }
 .community-versus .character-heading { align-items: center; }
 @media (max-width: 620px) { .community-versus .character-heading { flex-wrap: wrap; } }
+.hunt-impact { padding: 22px; border: 1px solid #cbdad0; border-radius: 14px; background: #f5f8f6; color: #25352f; }
+.hunt-impact.confirmed { background: #f0f8f2; border-color: #93b79f; }
+.hunt-impact-heading { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+.hunt-impact-heading > span { width: 44px; height: 44px; display: grid; place-items: center; flex-shrink: 0; background: #dfede3; border-radius: 14px; color: #26745e; }
+.hunt-impact-heading h3 { margin: 0 0 6px; font-size: 20px; }
+.hunt-impact-heading p { margin: 0; color: #52635c; font-size: 12px; line-height: 1.6; }
+.hunt-impact-metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 20px; }
+.hunt-impact-metrics > div { display: grid; gap: 6px; padding: 14px; border: 1px solid #d3dfd8; border-radius: 10px; background: white; }
+.hunt-impact-metrics strong { font-size: 24px; }
+.hunt-impact-metrics span { font-size: 11px; color: #52635c; }
+.hunt-impact-progress { display: grid; gap: 10px; margin-bottom: 14px; }
+.hunt-impact-progress article, .hunt-impact-challenges article { padding: 14px; background: white; border: 1px solid #d3dfd8; border-radius: 10px; min-width: 0; }
+.hunt-impact-progress article.completed { border-color: #8db49b; background: #eaf5ed; }
+.hunt-impact-progress article > div:first-child { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 7px; font-size: 13px; }
+.hunt-impact-progress article span, .hunt-impact-progress small, .hunt-impact-challenges small, .hunt-impact-challenges article > span { color: #52635c; font-size: 11px; }
+.hunt-impact-bar { height: 9px; background: #dfe7e1; border-radius: 10px; overflow: hidden; margin: 12px 0 8px; }
+.hunt-impact-bar > span { height: 100%; display: block; background: #26745e; border-radius: inherit; }
+.hunt-impact-bar.animated > span { transition: width 1.1s cubic-bezier(.2,.7,.2,1); }
+.hunt-impact-challenges h4, .hunt-impact-badges h4 { display: flex; align-items: center; gap: 7px; font-size: 14px; }
+.hunt-impact-challenges article { margin-bottom: 10px; }
+.hunt-impact-challenges article > strong, .hunt-impact-challenges article > span { display: block; margin-bottom: 5px; }
+.hunt-impact-challenges p { font-size: 12px; }
+.hunt-impact-badges > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.hunt-impact-badges > div > span { display: inline-flex; align-items: center; gap: 7px; flex-wrap: wrap; border: 1px solid #e1d2ad; background: #fff8e8; border-radius: 10px; padding: 10px; color: #685020; font-size: 12px; }
+.hunt-impact-badges small { font-size: 11px; }
+@media (max-width: 620px) { .hunt-impact { padding: 14px; } .hunt-impact-metrics { grid-template-columns: 1fr 1fr; gap: 7px; } .hunt-impact-heading h3 { font-size: 18px; } }
+@media (prefers-reduced-motion: reduce) { .hunt-impact-bar.animated > span { transition: none; } }

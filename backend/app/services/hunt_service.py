@@ -209,14 +209,20 @@ def import_hunt_analyser(
     text: str,
     adjustments: list[dict] | None = None,
     paw_fur_updates: list[dict] | None = None,
+    include_impact: bool = False,
 ) -> dict:
     begin_character_write(session)
     before = capture_state(session, character_id)
-    adjusted_text = apply_hunt_kill_adjustments(session, text, adjustments or [])
+    impact = None
+    if include_impact:
+        from app.services.hunt_impact import hunt_impact
+        impact = hunt_impact(session, character_id, text, adjustments or [])
+    differential = build_differential_hunt_text(session, character_id, text)
+    effective_text = differential["text"] if differential else text
+    adjusted_text = apply_hunt_kill_adjustments(session, effective_text, adjustments or [])
     if adjusted_text is None:
         return {"duplicate": False, "error": "invalid_adjustment"}
-    differential = build_differential_hunt_text(session, character_id, adjusted_text)
-    text = differential["text"] if differential else adjusted_text
+    text = adjusted_text
     hash_value = content_hash(text)
     if is_duplicate_import(session, character_id, hash_value):
         return {"duplicate": True}
@@ -277,6 +283,9 @@ def import_hunt_analyser(
         return {"duplicate": False, "error": "invalid_paw_fur_update"}
     session.flush()
     record_change(session, character_id, before, "hunt_import", "Importação de hunt", hunt_id=hunt_record.id)
+    if impact is not None:
+        from app.services.hunt_impact import confirm_challenge_impact
+        impact = confirm_challenge_impact(session, character_id, impact)
     session.commit()
     return {
         "duplicate": False,
@@ -284,6 +293,7 @@ def import_hunt_analyser(
         "unmatched": unmatched,
         "significant_kills": significant_kills,
         "paw_fur_imported": paw_fur_imported,
+        "impact": impact,
     }
 
 

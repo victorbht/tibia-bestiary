@@ -51,6 +51,8 @@ import {
 import "./styles.css";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
+import type { HuntImpactData } from "./HuntImpact";
+const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
@@ -1379,7 +1381,6 @@ function App() {
           characterName={selectedCharacter?.name ?? ""}
           onClose={() => setHuntOpen(false)}
           onImported={async () => {
-            setHuntOpen(false);
             await afterProgressChange();
             setToast({ tone: "ok", message: "Hunt importada" });
           }}
@@ -3324,9 +3325,33 @@ function HuntDialog({
   const [pawFurConfirm, setPawFurConfirm] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [impact, setImpact] = useState<{ key: string; data: HuntImpactData } | null>(null);
+  const [impactError, setImpactError] = useState("");
+  const [impactRevision, setImpactRevision] = useState(0);
+  const [applied, setApplied] = useState<HuntImpactData | null>(null);
+  const [refreshNotice, setRefreshNotice] = useState("");
+  const pendingAdjustments = preview ? buildPreviewAdjustments(preview.items, previewEditValues) : null;
+  const impactKey = preview && pendingAdjustments !== null ? JSON.stringify({ text, adjustments: pendingAdjustments }) : "";
+  const impactReady = !!impact && impact.key === impactKey && !impact.data.duplicate;
+  useEffect(() => {
+    let stopped = false;
+    setImpact(null); setImpactError("");
+    if (!impactKey || applied) return;
+    const timer = window.setTimeout(() => {
+      void api<HuntImpactData>(`/characters/${characterId}/hunt-analyser/impact`, { method: "POST", body: impactKey })
+        .then(data => { if (!stopped) setImpact({ key: impactKey, data }); })
+        .catch(err => { if (!stopped) setImpactError(err instanceof Error ? err.message : "Não foi possível calcular o impacto."); });
+    }, 300);
+    return () => { stopped = true; window.clearTimeout(timer); };
+  }, [characterId, impactKey, impactRevision, applied]);
   const significantKills = preview
     ? significantKillsFromPreview(preview.items, previewEditValues)
     : 0;
+  const editedTotalKills = preview?.items.reduce((sum, item) => {
+    const value = Number(previewEditValues[huntItemKey(item)] ?? huntItemKills(item));
+    return sum + (Number.isInteger(value) && value >= 0 ? value : 0);
+  }, 0) ?? 0;
+  const editedKillsPerHour = preview ? killsPerHour(editedTotalKills, preview.summary.duration_seconds) : null;
 
   async function buildPreview() {
     setBusy(true);
@@ -3356,7 +3381,7 @@ function HuntDialog({
   }
 
   async function importHunt() {
-    if (!preview) return;
+    if (!preview || !impactReady) return;
     const adjustments = buildPreviewAdjustments(preview.items, previewEditValues);
     if (adjustments === null) {
       setError("Informe apenas números inteiros positivos na prévia");
@@ -3370,11 +3395,13 @@ function HuntDialog({
     setBusy(true);
     setError("");
     try {
-      await api(`/characters/${characterId}/hunt-analyser/import`, {
+      const result = await api<{ impact: HuntImpactData }>(`/characters/${characterId}/hunt-analyser/import`, {
         method: "POST",
         body: JSON.stringify({ text, adjustments, paw_fur_updates }),
       });
-      await onImported();
+      setApplied(result.impact);
+      try { await onImported(); }
+      catch { setRefreshNotice("A hunt foi registrada. Atualize o dashboard ao fechar para consultar o resumo mais recente."); }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao importar");
     } finally {
@@ -3397,8 +3424,11 @@ function HuntDialog({
     }
   }
 
+  if (applied) return <Dialog title={`Hunt registrada · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
+    <div className="dialog-stack wide"><React.Suspense fallback={<p role="status">Preparando o resultado…</p>}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}<div className="dialog-actions"><button disabled={busy} onClick={onClose}><Check size={17} /> Concluir</button><button className="secondary" disabled={busy} onClick={() => { setApplied(null); setText(""); setPreview(null); setPreviewEditValues({}); setPawFurConfirm({}); setError(""); setRefreshNotice(""); }}>Outra hunt</button></div></div>
+  </Dialog>;
   return (
-    <Dialog title={`Importar hunt · ${characterName}`} onClose={onClose}>
+    <Dialog title={`Importar hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
       <div className="dialog-stack wide">
         <label className="file-picker">
           <FolderOpen size={16} />
@@ -3419,11 +3449,12 @@ function HuntDialog({
           <button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>
             Preview
           </button>
-          <button type="button" onClick={importHunt} disabled={busy || !preview || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
+          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
             Confirmar importação
           </button>
         </div>
         {error && <p className="form-error">{error}</p>}
+        {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<p role="status">Preparando o impacto…</p>}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <p role="status">{pendingAdjustments === null ? "Corrija as quantidades para calcular o impacto." : "Calculando o impacto antes de aplicar…"}</p>}</>}
         {preview?.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues) && (
           <p className="form-error">Este Hunt Analyser já foi importado para este personagem.</p>
         )}
@@ -3436,10 +3467,10 @@ function HuntDialog({
               </p>
             )}
             <div className="hunt-summary-grid detail-grid">
-              <span>{formatNumber(preview.summary.total_kills)} kills</span>
+              <span>{formatNumber(editedTotalKills)} kills</span>
               <span>{formatNumber(significantKills)} kills significativas</span>
               <span>{formatDuration(preview.summary.duration_seconds)}</span>
-              <span>{preview.summary.kills_per_hour == null ? "-" : `${formatNumber(preview.summary.kills_per_hour)} kills/h`}</span>
+              <span>{editedKillsPerHour == null ? "-" : `${formatNumber(editedKillsPerHour)} kills/h`}</span>
               <span>{preview.summary.matched_creatures} criaturas</span>
               <span>{formatNumber(preview.summary.looted_item_quantity)} itens</span>
               <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>

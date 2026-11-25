@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 from app.database import get_session
 from app.models import Character, HuntImport
 from app.schemas.common import HuntAnalyserInput, HuntKillUpdate
+from app.services.hunt_impact import hunt_impact
 from app.services.hunt_service import (
     build_hunt_preview,
     build_loot_item_tracker,
@@ -66,6 +67,7 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
         payload.text,
         [adjustment.model_dump() for adjustment in payload.adjustments],
         [update.model_dump() for update in payload.paw_fur_updates],
+        include_impact=True,
     )
     if result.get("error") == "invalid_adjustment":
         raise HTTPException(status_code=400, detail="Invalid Hunt Analyser adjustment")
@@ -78,7 +80,13 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
         "unmatched": result["unmatched"],
         "significant_kills": result["significant_kills"],
         "paw_fur_imported": result["paw_fur_imported"],
+        "impact": result["impact"],
     }
+
+
+@router.post("/impact")
+def preview_impact(character_id: int, payload: HuntAnalyserInput, session: Session = Depends(get_session)):
+    return hunt_impact(session, character_id, payload.text, [row.model_dump() for row in payload.adjustments])
 
 
 @router.get("/imports")
