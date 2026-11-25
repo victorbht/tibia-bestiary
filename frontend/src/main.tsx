@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
+const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -1129,6 +1130,7 @@ function App() {
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
           {online && <SidebarAction icon={<Users size={19} />} label="Comparar personagens" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } }))} />}
           {online && <SidebarAction icon={<Trophy size={19} />} label="Desafios (beta)" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId: selectedCharacterId } }))} />}
+          {online && <SidebarAction icon={<Star size={19} />} label="Minhas conquistas" onClick={() => window.dispatchEvent(new Event("tracker:open-achievements"))} />}
           <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
           {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
@@ -1676,6 +1678,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
     {onCompare && <CommunityEntry onCompare={onCompare} characterId={character.id} />}
+    {onCompare && <React.Suspense fallback={<p role="status">Carregando conquistas…</p>}><AchievementsPreview api={api} revision={dashboard} onOpen={() => window.dispatchEvent(new Event("tracker:open-achievements"))} /></React.Suspense>}
     <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>

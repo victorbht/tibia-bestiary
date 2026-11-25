@@ -4,6 +4,7 @@ import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, Globe, Lo
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import CommunityComparison, { type CommunityComparisonData } from "./CommunityComparison";
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
+const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
 
 let client: SupabaseClient | null = null;
 const OnlineContext = createContext(false);
@@ -259,6 +260,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [open, setOpen] = useState(false);
   const [communityMode, setCommunityMode] = useState(false);
   const [challengesOpen, setChallengesOpen] = useState(false);
+  const [achievementsOpen, setAchievementsOpen] = useState(false);
   const [challengesBusy, setChallengesBusy] = useState(false);
   const [preferredId, setPreferredId] = useState<number>();
   const [snapshot, setSnapshot] = useState<unknown>(null);
@@ -293,6 +295,11 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     return () => window.removeEventListener("tracker:open-challenges", openChallenges);
   }, []);
   useEffect(() => {
+    const showAchievements = () => setAchievementsOpen(true);
+    window.addEventListener("tracker:open-achievements", showAchievements);
+    return () => window.removeEventListener("tracker:open-achievements", showAchievements);
+  }, []);
+  useEffect(() => {
     const openInvites = () => {
       if (!member.is_admin) return;
       setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice("");
@@ -322,6 +329,10 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
     </div>
+    {achievementsOpen && <AccountDialog label="Minhas conquistas" busy={false} onClose={() => setAchievementsOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">SUA JORNADA · BADGES</span><h2>Minhas conquistas</h2><p>Cada marco merece ser reconhecido.</p></div><button className="online-icon" aria-label="Fechar conquistas" onClick={() => setAchievementsOpen(false)}><X size={20} /></button></header>
+      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando conquistas…</p>}><AchievementsPanel api={onlineApi} /></React.Suspense></div>
+    </AccountDialog>}
     {challengesOpen && <AccountDialog label="Desafios da comunidade" busy={challengesBusy} onClose={() => setChallengesOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · BETA</span><h2>Desafios</h2><p>Cada criatura conta para uma nova conquista.</p></div><button className="online-icon" disabled={challengesBusy} aria-label="Fechar desafios" onClick={() => setChallengesOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando desafios…</p>}><CommunityChallenges api={onlineApi} preferredId={preferredId} onBusy={setChallengesBusy} /></React.Suspense></div>

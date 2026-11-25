@@ -2387,3 +2387,43 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
   .challenge-creature-picker small { display: none; }
   .challenge-ranking li { padding: 12px 8px; gap: 8px; }
 }
+.achievements-panel { min-width: 0; color: #25352f; }
+.achievement-summary { display: flex; align-items: center; gap: 18px; padding: 22px; background: #f6f2e9; border: 1px solid #e2d8c3; border-radius: 14px; margin: 20px 0; color: #685020; }
+.achievement-summary strong { display: block; font-size: 34px; line-height: 1.2; }
+.achievement-summary strong small { font-size: 18px; font-weight: 400; }
+.achievement-summary span { display: block; font-size: 12px; margin-top: 4px; }
+.achievement-summary progress { flex: 1; min-width: 30px; height: 9px; accent-color: #9a742b; }
+.achievement-filters { display: flex; align-items: end; flex-wrap: wrap; gap: 12px; margin-bottom: 20px; }
+.achievement-filters label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; flex: 1; min-width: 130px; }
+.achievement-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.achievement-card { display: flex; align-items: flex-start; gap: 16px; padding: 20px; border: 1px solid #d3dfd8; border-radius: 14px; min-width: 0; background: white; }
+.achievement-card.unlocked { border-color: #c1d6c6; background: #f5faf6; }
+.achievement-medal { width: 60px; height: 68px; display: flex; align-items: center; justify-content: center; border: 2px solid #b7c0ba; border-radius: 20px 20px 26px 26px; background: #f0f3f1; color: #64756a; flex-shrink: 0; position: relative; }
+.achievement-medal.unlocked.level-1 { border-color: #b77f58; background: #f4e7dd; color: #805334; }
+.achievement-medal.unlocked.level-2 { border-color: #91a3b2; background: #eaf0f5; color: #4b6476; }
+.achievement-medal.unlocked.level-3 { border-color: #c49b3f; background: #fff4d6; color: #806018; }
+.achievement-medal.unlocked.level-4 { border-color: #68a39f; background: #e7f4f1; color: #356c68; }
+.achievement-medal.unlocked.level-5 { border-color: #a28ac9; background: #f0eafa; color: #6c4e98; }
+.achievement-state { position: absolute; bottom: -5px; right: -4px; padding: 3px; box-sizing: content-box; border: 1px solid #c5d0c9; border-radius: 50%; background: white; color: #405b4a; }
+.achievement-card-content { flex: 1; min-width: 0; }
+.achievement-tier { display: inline-block; color: #52635c; text-transform: uppercase; letter-spacing: 1.1px; font-size: 10px; font-weight: 700; }
+.achievement-card h3 { margin: 6px 0; font-size: 16px; line-height: 1.35; }
+.achievement-card p { margin: 6px 0 12px; font-size: 12px; color: #52635c; }
+.achievement-card-status { display: flex; align-items: center; gap: 5px; color: #405b4a; font-size: 11px; }
+.achievement-card progress, .achievement-next progress { display: block; width: 100%; height: 6px; accent-color: #26745e; margin: 10px 0 6px; }
+.achievement-card-content > small { color: #52635c; font-size: 11px; }
+.achievement-preview-count { color: #52635c; font-size: 13px; }
+.achievement-preview-count strong { font-size: 24px; color: #25352f; }
+.achievement-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.achievement-next button { display: flex; align-items: center; gap: 12px; min-width: 0; background: #f5f8f6; border: 1px solid #d3dfd8; border-radius: 12px; padding: 14px; color: #25352f; text-align: left; }
+.achievement-next .achievement-medal { width: 42px; height: 50px; border-radius: 14px 14px 20px 20px; }
+.achievement-next button > span:last-child { flex: 1; min-width: 0; }
+.achievement-next strong { font-size: 12px; display: block; }
+.achievement-next small { font-size: 11px; font-weight: 400; display: block; color: #52635c; margin-top: 6px; }
+@media (max-width: 1100px) { .achievement-next { grid-template-columns: 1fr; } }
+@media (max-width: 620px) {
+  .achievement-grid { grid-template-columns: 1fr; }
+  .achievement-summary { flex-wrap: wrap; padding: 16px; }
+  .achievement-summary progress { flex-basis: 100%; }
+  .achievement-card { padding: 16px; }
+}
