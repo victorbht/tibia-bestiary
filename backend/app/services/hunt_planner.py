@@ -2640,6 +2640,70 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="kazordoon-mini-otherworld-instables",
+        name="Dwarf Bridge - Mini Otherworld de Kazordoon",
+        location="Caverna a sudoeste de Dwarf Bridge, próxima de Kazordoon, entrada em 32541,32021,7",
+        recommended_level="150+ (estimativa conservadora)",
+        access_notes="Procure a entrada do Mini Otherworld próximo de Dwarf Bridge; se o buraco não estiver aberto, pode ser necessário aguardar sua aparição. O circuito é a caverna dos Instable, antes de atravessar o Glowing Vortex para outras áreas. Instable Breach Brood e Breach Brood são entradas diferentes. O acesso à caverna não exige concluir a Opticording Sphere Quest. Não inclui Burster, que é aparição especial. Densidades relativas estimadas; não há garantia de kills/h.",
+        tags=("bestiary", "extra dimensional", "underground", "verified"), confidence="alta",
+        source="TibiaMaps: entrada de Kazordoon; Intibia: Instable Breach Brood; TibiaWiki: Opticording Sphere | https://tibiamaps.io/blog/1094-map-updates | https://intibia.com/database/creatures/instable-breach-brood | https://tibia.gg/en/wiki/opticording-sphere-quest",
+        creatures=(SpotCreature("Instable Breach Brood", "principal"), SpotCreature("Instable Sparkion", "alta")),
+    ),
+    HuntSpot(
+        slug="yalahar-factory-war-golems",
+        name="Factory Quarter - Setor de War Golems",
+        location="Subsolo do Factory Quarter, Yalahar, setor dedicado de War Golems",
+        recommended_level="150+ (estimativa conservadora para War Golems)",
+        access_notes="Premium Account e acesso a Yalahar. O portão direto depende da In Service of Yalahar Quest. Procure o setor subterrâneo de War Golems, distinto da rota inicial de Damaged Worker Golems. A lista destaca War Golem e Worker Golem; outros setores da fábrica têm criaturas diferentes. Evite puxar salas inteiras ao conhecer a rota. Densidades relativas estimadas.",
+        tags=("bestiary", "construct", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Yalahar Factory Quarter e War Golem | https://www.tibiawiki.com.br/wiki/Yalahar_Factory_Quarter | https://tibia.gg/en/wiki/war-golem",
+        creatures=(SpotCreature("War Golem", "principal"), SpotCreature("Worker Golem", "média")),
+    ),
+    HuntSpot(
+        slug="lower-glooth-factory-south-war-golems",
+        name="Lower Glooth Factory South - War Golems",
+        location="Setor sul da fábrica subterrânea de Oramond / Rathleton",
+        recommended_level="250+ (estimativa conservadora)",
+        access_notes="Premium Account. Requer rank Citizen em Rathleton para acessar a área. Alternativa de maior dificuldade a Yalahar, com vários tipos de golems e elementais. Não confundir com Glooth Tower nem com invasões selecionadas por votação; este cadastro considera a fauna regular do setor sul. Não inclui Glooth Bomb ou mecanismos da luta de quest. Densidades relativas estimadas e dependentes do circuito.",
+        tags=("bestiary", "construct", "access", "underground", "verified"), confidence="alta",
+        source="TibiaWiki: Lower Glooth Factory South | https://www.tibiawiki.com.br/wiki/Lower_Glooth_Factory_South",
+        creatures=(SpotCreature("War Golem", "média"), SpotCreature("Worker Golem", "média"), SpotCreature("Glooth Golem", "média"), SpotCreature("Rustheap Golem", "média"), SpotCreature("Metal Gargoyle", "média"), SpotCreature("High Voltage Elemental", "média")),
+    ),
+    HuntSpot(
+        slug="outlaw-camp-misguided-hideout",
+        name="Outlaw Camp - Misguided Hideout",
+        location="Subsolo de Outlaw Camp, entrada na casa abandonada em 32637,32266,7",
+        recommended_level="150+",
+        access_notes="Área associada ao culto Misguided da Cults of Tibia Quest. Desça pela casa, atravesse o Water Vortex e peça passagem a Noozer; siga pelo buraco ao sul até os andares dos Misguided. A passagem pelo Water Vortex não requer equipamento de mergulho. Misguided Camp e Misguided Hideout são nomes do mesmo local, não duas alternativas. A lista inclui só os abates regulares: Misguided Shadow depende da mecânica do amuleto da quest e não é um respawn comum de bestiário. Densidades relativas estimadas.",
+        tags=("bestiary", "human", "access", "underground", "verified"), confidence="alta",
+        source="TibiaWiki: Misguided Hideout e Cults of Tibia; Intibia: rota | https://www.tibiawiki.com.br/wiki/Misguided_Hideout | https://tibia.gg/en/wiki/cults-of-tibia | https://intibia.com/pt/database/locations/misguided-camp",
+        creatures=(SpotCreature("Misguided Thief", "alta"), SpotCreature("Misguided Bully", "alta")),
+    ),
+    HuntSpot(
+        slug="rascacoon-pirat-mine",
+        name="Rascacoon - Pirat Mine",
+        location="Pirat Mine, cavernas sob Rascacoon na região da Exotic Cave",
+        recommended_level="150+ (estimativa conservadora)",
+        access_notes="Premium Account. Requer liberar Rascacoon pela A Pirate's Tail Quest. Após liberar o atalho, viaje com Eustacio em Venore dizendo shortcut e siga para nordeste para descer à mina. Esta é a área dos Pirats, distinta do circuito de Exotic Bats e Exotic Cave Spiders. A lista destaca os dois alvos confirmados na rota. Densidades relativas estimadas; não inclui raids de Pirats nas cidades.",
+        tags=("bestiary", "humanoid", "access", "underground", "verified"), confidence="alta",
+        source="Intibia: Pirat Mine e Pirat Scoundrel; TibiaWiki: acesso | https://intibia.com/database/locations/pirat-mine | https://intibia.com/database/creatures/pirat-scoundrel | https://tibia.gg/en/wiki/a-pirates-tail",
+        creatures=(SpotCreature("Pirat Scoundrel", "alta"), SpotCreature("Pirat Cutthroat", "alta")),
+    ),
+    HuntSpot(
+        slug="the-wreckoning-pirats",
+        name="The Wreckoning - Pirats",
+        location="The Wreckoning, esconderijo dos Pirats, acessível por Rascacoon",
+        recommended_level="200+ (estimativa conservadora)",
+        access_notes="Premium Account. Exige avançar na A Pirate's Tail Quest: liberar Rascacoon, conquistar a confiança dos Rascoohan e derrotar Tentugly's Head ao menos uma vez para chegar ao local. Após liberar o trajeto, retorne pelo navio de Captain Jack Rat usando sail / safe / yes. Rota para os quatro Pirats regulares, sem os bosses e mecanismos da sala de Ratmiral. Densidades relativas estimadas; ajuste os grupos à vocação e ao equipamento.",
+        tags=("bestiary", "humanoid", "access", "verified"), confidence="alta",
+        source="TibiaWiki: The Wreckoning e A Pirate's Tail; Intibia: roteiro | https://tibia.gg/en/wiki/the-wreckoning | https://tibia.gg/en/wiki/a-pirates-tail | https://intibia.com/hunts/FjqXJ/sorcerer-the-wreckoning",
+        creatures=(SpotCreature("Pirat Scoundrel", "alta"), SpotCreature("Pirat Cutthroat", "alta"), SpotCreature("Pirat Bombardier", "média"), SpotCreature("Pirat Mate", "média")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
