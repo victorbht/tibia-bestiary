@@ -155,7 +155,7 @@ def challenge_detail(challenge_id: int, request: Request, session: Session = Dep
                     manual += delta
         character = characters[participant.character_id]
         score = max(0, score)
-        leaders.append({"character_id": character.id, "name": character.name, "score": score,
+        leaders.append({"character_id": character.id, "name": character.name, "vocation": character.vocation, "score": score,
             "progress_percent": min(round(score / row.target_kills * 100, 2), 100) if row.target_kills else None,
             "remaining_kills": max(0, row.target_kills - score) if row.target_kills else None,
             "target_reached": bool(row.target_kills and score >= row.target_kills and not row.cancelled),

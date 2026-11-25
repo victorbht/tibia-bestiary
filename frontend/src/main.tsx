@@ -50,6 +50,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
+import VocationIcon from "./VocationIcon";
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
@@ -1150,7 +1151,7 @@ function App() {
         <header className="topbar">
           <div>
             <p className="eyebrow">{homeOpen ? "Dashboard" : "Seu progresso"}</p>
-            <h2>{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
+            <h2 className="character-heading">{selectedCharacter && <VocationIcon vocation={selectedCharacter.vocation} size="md" />}{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
           <div className="topbar-actions"><button type="button" className="character-switch-trigger" onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
           <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
@@ -1540,7 +1541,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
         </div>
         {characters.length === 0 ? <p>Nenhum personagem cadastrado.</p> : <div className="preview-list">
           {[...characters].sort((a, b) => Number(!!b.is_main) - Number(!!a.is_main)).map(character => <div className={`preview-row character-manager-row ${character.id === activeId ? "is-active" : ""}`} key={character.id}>
-            <div><strong>{character.name}</strong><div className="character-badges">{character.is_main && <span><Star size={12} fill="currentColor" /> Principal</span>}{character.id === activeId && <span>Em uso</span>}</div><span>{character.world || "Sem mundo"} · Nível {character.level || "-"}</span></div>
+            <div><strong className="character-heading"><VocationIcon vocation={character.vocation} />{character.name}</strong><div className="character-badges">{character.is_main && <span><Star size={12} fill="currentColor" /> Principal</span>}{character.id === activeId && <span>Em uso</span>}</div><span>{character.world || "Sem mundo"} · Nível {character.level || "-"}</span><div className="character-vocation-label">{character.vocation || "Vocação não informada"}</div></div>
             <div className="dialog-actions">
               <button type="button" className="small-button" disabled={busy || character.id === activeId} onClick={() => onSelect(character.id)}>Usar personagem</button>
               {!character.is_main && <button type="button" className="small-button character-main-button" disabled={busy} onClick={() => void makeMain(character)}><Star size={13} /> Tornar principal</button>}
@@ -1674,7 +1675,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   return <div className="home-dashboard">
     <section className="home-hero">
       <div><span className="home-hero-label"><Sparkles size={15} /> CADA HUNT CONTA</span><h3>Qual é a próxima conquista?</h3>
-        <p>{character.world || "Mundo não informado"} · Nível {character.level || "—"} · {character.vocation || "Vocação não informada"}</p>
+        <p className="home-vocation-line">{character.world || "Mundo não informado"} · Nível {character.level || "—"} · <VocationIcon vocation={character.vocation} showLabel /></p>
         <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>

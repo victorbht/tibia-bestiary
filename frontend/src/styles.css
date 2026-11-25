@@ -2540,3 +2540,21 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
   .challenge-tracking-summary span { font-size: 11px; }
   .challenge-personal-goal { padding: 16px; }
 }
+.vocation-identity { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.vocation-icon { display: inline-flex; align-items: center; justify-content: center; position: relative; width: 30px; height: 30px; flex-shrink: 0; border: 1px solid #c8d2cc; border-radius: 9px; background: #edf1ef; color: #52635c; }
+.vocation-icon.md { width: 42px; height: 42px; border-radius: 12px; }
+.vocation-icon.knight { background: #f7e8e6; border-color: #e5bdb8; color: #8a433b; }
+.vocation-icon.paladin { background: #faf0d9; border-color: #e3cd91; color: #806018; }
+.vocation-icon.sorcerer { background: #eee9fa; border-color: #d0c0e8; color: #6a4c98; }
+.vocation-icon.druid { background: #e5f2e7; border-color: #b6d5bd; color: #366c43; }
+.vocation-icon.monk { background: #e2f1f1; border-color: #b2d2d3; color: #356b70; }
+.vocation-icon .vocation-promotion { position: absolute; right: -5px; bottom: -4px; display: grid; place-items: center; width: 17px; height: 17px; background: #fff2cb; border: 1px solid #b79647; border-radius: 50%; color: #785819; }
+.vocation-label { font-size: inherit; }
+.character-heading { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.character-heading > span:not(.vocation-identity) { min-width: 0; overflow-wrap: anywhere; }
+.character-vocation-label { margin-top: 10px; font-size: 12px; color: #52635c; }
+.home-vocation-line { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.leaderboard-character > strong.character-heading { display: flex; }
+.challenge-ranking strong.character-heading { display: flex; }
+.community-versus .character-heading { align-items: center; }
+@media (max-width: 620px) { .community-versus .character-heading { flex-wrap: wrap; } }

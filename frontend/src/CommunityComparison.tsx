@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { ArrowDown, ArrowUp, Equal, Ghost, ShieldCheck, Swords, Trophy } from "lucide-react";
 import { BadgeComparison, type PublicBadgeSet } from "./PublicBadges";
+import VocationIcon from "./VocationIcon";
 
 export type ComparisonRow = { name: string; image_url?: string | null; mine: number; theirs: number; required: number; difference: number; my_echo: boolean | null; their_echo: boolean | null };
 export type CommunityComparisonData = { mine: string; theirs: string; bestiary: ComparisonRow[]; bosstiary: ComparisonRow[];
+  vocations?: { mine: string | null; theirs: string | null };
   badges?: { mine: PublicBadgeSet; theirs: PublicBadgeSet };
   summaries: Record<"bestiary" | "bosstiary", { my_points: number; their_points: number; my_completed: number; their_completed: number }> };
 const number = (value: number) => value.toLocaleString("pt-BR");
@@ -37,7 +39,7 @@ export default function CommunityComparison({ data, tab }: { data: CommunityComp
     ...(tab === "bestiary" ? [{ label: "Echo Wardens", mine: echoMine, theirs: echoTheirs, icon: <Ghost size={18} /> }] : []),
   ];
   return <section className="community-comparison" aria-label="Comparativo entre personagens">
-    <div className="community-versus"><strong><i className="comparison-dot mine" />{data.mine}<small>Seu personagem</small></strong><span>×</span><strong><i className="comparison-dot theirs" />{data.theirs}<small>Personagem comparado</small></strong></div>
+    <div className="community-versus"><strong><span className="character-heading"><VocationIcon vocation={data.vocations?.mine} /><span>{data.mine}</span></span><small>Seu personagem</small></strong><span>×</span><strong><span className="character-heading"><VocationIcon vocation={data.vocations?.theirs} /><span>{data.theirs}</span></span><small>Personagem comparado</small></strong></div>
     <p className="comparison-note">As diferenças são vistas pelo seu personagem. Kills excedentes à meta não entram na comparação.</p>
     {data.badges && <BadgeComparison mine={data.badges.mine} theirs={data.badges.theirs} mineName={data.mine} theirName={data.theirs} />}
     <div className="comparison-scoreboard">

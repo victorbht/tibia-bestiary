@@ -1,10 +1,12 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, Globe, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, User, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
-import CommunityComparison, { type CommunityComparisonData } from "./CommunityComparison";
+import type { CommunityComparisonData } from "./CommunityComparison";
 import { PublicBadges, type PublicBadgeSet } from "./PublicBadges";
+import VocationIcon from "./VocationIcon";
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
+const CommunityComparison = React.lazy(() => import("./CommunityComparison"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
 const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
 
@@ -226,8 +228,8 @@ function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: numbe
     {!loaded && busy && <div className="online-empty"><LoaderCircle size={22} className="online-spinner" /><p>Carregando personagens…</p></div>}
     {loaded && characters.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum personagem por aqui</h4><p>Crie seu personagem no tracker ou importe um progresso offline.</p></div>}
     <div className="guild-character-list">{characters.filter(row => `${row.name} ${row.world ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))).map(row => <div className="guild-character-row" key={row.id}>
-      <span className="guild-character-icon">{row.public ? <Globe size={21} /> : <LockKeyhole size={21} />}</span>
-      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.public ? "Público na comunidade" : "Privado"}</span></div>
+      <VocationIcon vocation={row.vocation} size="md" />
+      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.vocation || "Vocação não informada"} · {row.public ? "Público na comunidade" : "Privado"}</span></div>
       <div className="guild-character-actions">
         {!row.owned && <button disabled={busy || !owned.length} onClick={() => void action(async () => {
           setComparison(null);
@@ -258,7 +260,7 @@ function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: numbe
       </div>
     </div>)}</div>
     {profile && <>
-      <div ref={profileHeading} className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
+      <div ref={profileHeading} className="online-profile-heading"><h4 className="character-heading"><VocationIcon vocation={profile.character.vocation} />{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
       {!comparison && profile.badges && <PublicBadges key={profile.character.id} badges={profile.badges} name={profile.character.name} />}
       <div className="online-segments" role="tablist" aria-label="Catálogo do personagem">
         <button role="tab" aria-selected={tab === "bestiary"} onClick={() => setTab("bestiary")}>Bestiary</button>
@@ -272,7 +274,7 @@ function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: numbe
         <button disabled={busy || !mine} onClick={() => void action(async () => setComparison(await onlineApi(`/online/profiles/${profile.character.id}/compare?mine=${mine}`)))}>Comparar</button>
         {!comparison && <select aria-label="Filtrar progresso" value={filter} onChange={event => setFilter(event.target.value)}><option value="progress">Com progresso</option><option value="all">Todas as criaturas</option></select>}
       </div>
-      {comparison ? <CommunityComparison key={`${mine}:${profile.character.id}:${tab}`} data={comparison} tab={tab} /> : <div className="guild-progress-table"><table>
+      {comparison ? <React.Suspense fallback={<p role="status">Carregando comparativo…</p>}><CommunityComparison key={`${mine}:${profile.character.id}:${tab}`} data={comparison} tab={tab} /></React.Suspense> : <div className="guild-progress-table"><table>
         <thead><tr><th>Criatura</th><th>Kills / Meta</th>{tab === "bestiary" && <th>Echo Warden</th>}</tr></thead>
         <tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.kills.toLocaleString("pt-BR")} / {row.kills_required}</td>{tab === "bestiary" && <td>{row.echo_warden_completed ? "Sim" : "Não"}</td>}</tr>)}</tbody>
       </table></div>}
@@ -437,7 +439,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <header className="account-dialog-header"><div><span className="online-eyebrow">IMPORTAÇÃO OFFLINE</span><h2>Confira seu personagem</h2><p>Nada foi importado ainda.</p></div><button className="online-icon" aria-label="Fechar prévia da importação" disabled={busy} onClick={() => setPreviewOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content import-preview-content">
         {error && <p role="alert" className="online-alert error">{error}</p>}
-        <div className="import-character"><span className="import-character-icon"><User size={32} /></span><div><h3>{preview.character.name}</h3><p><MapPin size={13} /> {preview.character.world || "Mundo não informado"} <span>·</span> Nível {preview.character.level || "—"}</p><small>{preview.character.vocation || "Vocação não informada"}</small></div><span className="online-badge">Novo personagem</span></div>
+        <div className="import-character"><VocationIcon vocation={preview.character.vocation} size="md" /><div><h3>{preview.character.name}</h3><p><MapPin size={13} /> {preview.character.world || "Mundo não informado"} <span>·</span> Nível {preview.character.level || "—"}</p><small>{preview.character.vocation || "Vocação não informada"}</small></div><span className="online-badge">Novo personagem</span></div>
         <div className="import-preview-metrics">
           <div><ShieldCheck size={19} /><strong>{preview.summary.creatures_started.toLocaleString("pt-BR")}</strong><span>Criaturas com kills</span><small>{preview.summary.completed.toLocaleString("pt-BR")} completas</small></div>
           <div><Sparkles size={19} /><strong>{preview.summary.charm_points.toLocaleString("pt-BR")}</strong><span>Charm Points</span><small>Incluindo Echo Warden</small></div>

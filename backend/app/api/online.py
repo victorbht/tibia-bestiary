@@ -91,7 +91,8 @@ def compare_profile(public_id: int, mine: int, request: Request, session: Sessio
     my_character = session.get(Character, mine)
     if my_character is None or my_character.owner_id != request.state.owner_id:
         raise HTTPException(404, "Seu personagem não foi encontrado.")
-    payload = {"mine": my_character.name, "theirs": theirs.name}
+    payload = {"mine": my_character.name, "theirs": theirs.name,
+        "vocations": {"mine": my_character.vocation, "theirs": theirs.vocation}}
     summaries = {}
     for key, build, identity in (("bestiary", build_bestiary_rows, "creature_id"), ("bosstiary", build_bosstiary_rows, "boss_id")):
         my_rows = {row[identity]: row for row in build(session, mine)}
