@@ -906,6 +906,81 @@ def test_echo_warden_reward_depends_on_difficulty_even_for_rare_creatures(diffic
     assert echo_warden_points(Creature(name="Example", difficulty=difficulty, kills_required=5)) == points
 
 
+def test_character_goals_persist_and_validate_without_changing_progress(client: TestClient) -> None:
+    assert client.get("/characters/1/goals").json() == {"daily_valid_kills": 0, "weekly_valid_kills": 0, "configured": False}
+    saved = client.patch("/characters/1/goals", json={"daily_valid_kills": 100, "weekly_valid_kills": 600})
+    assert saved.status_code == 200 and saved.json()["configured"]
+    assert client.get("/characters/1/goals").json()["weekly_valid_kills"] == 600
+    client.patch("/characters/1/goals", json={"weekly_valid_kills": 0})
+    assert client.get("/characters/1/goals").json()["daily_valid_kills"] == 100
+    for value in [-1, 1.2, True, 1_000_000_001]:
+        assert client.patch("/characters/1/goals", json={"daily_valid_kills": value}).status_code == 422
+    assert client.get("/characters/1/changes").json()["total"] == 0
+    assert client.delete("/characters/1").status_code == 200
+
+
+def test_evolution_zero_filled_periods_and_invalid_inputs(client: TestClient) -> None:
+    data = client.get("/characters/1/evolution?days=7&tz=UTC").json()
+    assert len(data["days"]) == 7
+    assert data["summary"]["hunt_valid_kills"] == 0
+    assert data["tracking_started_at"] is None
+    assert len(client.get("/characters/1/evolution?days=28").json()["days"]) == 28
+    assert client.get("/characters/1/evolution?days=8").status_code == 422
+    assert client.get("/characters/1/evolution?tz=Bad/Timezone").status_code == 400
+    assert client.get("/characters/999999/evolution").status_code == 404
+
+
+def test_evolution_distinguishes_hunts_from_manual_growth_and_handles_undo(client: TestClient) -> None:
+    client.patch("/characters/1/goals", json={"daily_valid_kills": 10, "weekly_valid_kills": 10})
+    client.patch("/characters/1/bestiary/1", json={"kills": 990})
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  15x dragon lord"})
+    first_hunt = client.get("/characters/1/changes").json()["items"][0]["id"]
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  7x dragon lord"})
+    second_hunt = client.get("/characters/1/changes").json()["items"][0]["id"]
+    data = client.get("/characters/1/evolution?tz=UTC").json()
+    assert data["summary"]["hunt_valid_kills"] == 10
+    assert data["summary"]["hunts"] == 2
+    assert data["summary"]["goal_days"] == 1
+    assert data["summary"]["growth"]["charm_points"] == 25
+    assert data["summary"]["growth"]["completed"] == 1
+    assert data["week"]["valid_kills"] == 10
+    assert data["current"]["valid_kills"] == 1000
+    assert data["baseline"]["valid_kills"] == 0
+    assert data["since_baseline"]["valid_kills"] == 1000
+    assert client.post(f"/characters/1/changes/{second_hunt}/undo").status_code == 200
+    assert client.post(f"/characters/1/changes/{first_hunt}/undo").status_code == 200
+    data = client.get("/characters/1/evolution?tz=UTC").json()
+    assert data["summary"]["hunt_valid_kills"] == 0 and data["summary"]["hunts"] == 0
+    assert data["summary"]["growth"]["charm_points"] == 0
+    assert data["current"]["valid_kills"] == 990
+
+
+def test_evolution_uses_local_import_date_across_midnight(client: TestClient) -> None:
+    from datetime import datetime, timedelta, timezone
+    from app.models import ProgressChange, BestiaryUpdate
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  3x dragon lord"})
+    client.post("/characters/1/hunt-analyser/import", json={"text": "Killed Monsters:\n  4x werehyaena"})
+    sessions = app.dependency_overrides[get_session]()
+    session = next(sessions)
+    try:
+        hunts = session.exec(select(HuntImport).order_by(HuntImport.id)).all()
+        changes = session.exec(select(ProgressChange).order_by(ProgressChange.id)).all()
+        updates = session.exec(select(BestiaryUpdate).order_by(BestiaryUpdate.id)).all()
+        for index, hour in enumerate([2, 4]):
+            at = datetime(2026, 11, 24, hour, 30, tzinfo=timezone.utc)
+            hunts[index].created_at = at
+            changes[index].created_at = at
+            updates[index].created_at = at - timedelta(seconds=1)
+        session.commit()
+    finally:
+        sessions.close()
+    data = client.get("/characters/1/evolution?days=7&end=2026-11-24&tz=America/Sao_Paulo").json()
+    assert data["days"][-2]["hunt_valid_kills"] == 3
+    assert data["days"][-1]["hunt_valid_kills"] == 4
+    assert data["days"][-1]["valid_kills"] == 4
+    assert data["days"][0]["hunts"] == 0
+
+
 def test_new_hunt_planner_spots_are_verified_and_targeted() -> None:
     from app.services.hunt_planner import HUNT_SPOTS
 

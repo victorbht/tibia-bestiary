@@ -100,6 +100,9 @@ def test_progress_history_and_undo_are_scoped_to_the_owner(online):
     assert online.get(f"/characters/2/changes/{event}", headers=headers("bob")).status_code == 404
     assert online.post(f"/characters/2/changes/{event}/undo", headers=headers("bob")).status_code == 404
     assert online.get("/characters/1/bestiary", headers=headers()).json()["items"][0]["kills"] == 30
+    assert online.get("/characters/1/evolution", headers=headers("bob")).status_code == 404
+    assert online.patch("/characters/1/goals", headers=headers("bob"), json={"daily_valid_kills": 100}).status_code == 404
+    assert online.get("/characters/1/goals", headers=headers()).json()["daily_valid_kills"] == 0
 
 
 def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
@@ -121,6 +124,11 @@ def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
     character_id = result.json()["character"]["id"]
     assert result.json()["character"]["owner_id"] == "alice-id"
     assert result.json()["character"]["guild_public"] is False
+    evolution = online.get(f"/characters/{character_id}/evolution", headers=headers()).json()
+    assert evolution["baseline_kind"] == "offline_import"
+    assert evolution["baseline"]["charm_points"] == 35
+    assert evolution["since_baseline"]["charm_points"] == 0
+    assert evolution["summary"]["hunt_valid_kills"] == 0
     assert online.get(f"/characters/{character_id}/hunt-analyser/imports", headers=headers()).json() == []
     assert online.post("/online/imports/confirm", headers=headers(), json=snapshot).status_code == 409
     assert online.get(f"/characters/{character_id}/bestiary", headers=headers("bob")).status_code == 404

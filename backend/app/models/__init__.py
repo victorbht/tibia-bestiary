@@ -8,6 +8,7 @@ from .boss import Boss, BosstiaryProgress
 from .item_npc_value import ItemNpcValue
 from .online import GuildMember, SnapshotImport
 from .progress_change import ProgressChange
+from .character_goal import CharacterGoal
 
 __all__ = [
     "Creature",
@@ -22,4 +23,5 @@ __all__ = [
     "GuildMember",
     "SnapshotImport",
     "ProgressChange",
+    "CharacterGoal",
 ]

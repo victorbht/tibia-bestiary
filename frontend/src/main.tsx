@@ -28,6 +28,8 @@ import {
   MapPin,
   Mountain,
   PawPrint,
+  PanelLeftClose,
+  PanelLeftOpen,
   RefreshCw,
   RotateCcw,
   Search,
@@ -649,6 +651,7 @@ function App() {
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
   const [homeOpen, setHomeOpen] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("tracker:sidebar-collapsed") === "true");
   const [query, setQuery] = useState("");
   const [bossQuery, setBossQuery] = useState("");
   const [status, setStatus] = useState("all");
@@ -1070,14 +1073,20 @@ function App() {
   }
 
   return (
-    <main className="app-shell">
+    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <aside className="sidebar">
+        <div className="sidebar-header">
         <div className="brand">
           <ShieldCheck size={28} />
           <div>
             <h1>Tibia Tracker</h1>
             <p>Sua jornada em números</p>
           </div>
+        </div>
+        <button className="sidebar-toggle" type="button" aria-label={sidebarCollapsed ? "Expandir menu" : "Recolher menu"} title={sidebarCollapsed ? "Expandir menu" : "Recolher menu"} aria-expanded={!sidebarCollapsed} aria-controls="tracker-tools"
+          onClick={() => setSidebarCollapsed(value => { try { localStorage.setItem("tracker:sidebar-collapsed", String(!value)); } catch { /* keep the in-session preference */ } return !value; })}>
+          {sidebarCollapsed ? <PanelLeftOpen size={19} /> : <PanelLeftClose size={19} />}
+        </button>
         </div>
 
         {characterManagerOpen && (
@@ -1087,43 +1096,16 @@ function App() {
 
         <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
-          <button type="button" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined}><LayoutDashboard size={16} /> Dashboard</button>
-          <button type="button" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId}>
-            <Users size={16} /> Comparar Bazar (beta)
-          </button>
-          <button type="button" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId}>
-            <FileText size={16} />
-            Hunt Analyser
-          </button>
-          <button type="button" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId}>
-            <History size={16} />
-            Histórico de hunts
-          </button>
-          <button type="button" onClick={() => setChangesOpen(true)} disabled={!selectedCharacterId}><RotateCcw size={16} /> Alterações e recuperação</button>
-          <button type="button" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId}>
-            <Archive size={16} />
-            Itens
-          </button>
-          <button type="button" onClick={() => setPawFurOpen(true)} disabled={!selectedCharacterId}>
-            <PawPrint size={16} />
-            Paw and Fur
-          </button>
-          <button type="button" onClick={() => setStaminaOpen(true)}>
-            <Clock size={16} />
-            Stamina
-          </button>
-          <button type="button" onClick={openExportDialog} disabled={!selectedCharacter}>
-            <Download size={16} />
-            Exportar JSON
-          </button>
-          <button type="button" onClick={syncCatalog} disabled={syncing}>
-            <Database size={16} />
-            {syncing ? "Sincronizando" : "Sincronizar"}
-          </button>
-          <button type="button" disabled title="Planejado para uma etapa futura">
-            <Upload size={16} />
-            Screenshot
-          </button>
+          <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
+          <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<FileText size={19} />} label="Hunt Analyser" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<History size={19} />} label="Histórico de hunts" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<RotateCcw size={19} />} label="Alterações e recuperação" onClick={() => setChangesOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<Archive size={19} />} label="Itens" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<PawPrint size={19} />} label="Paw and Fur" onClick={() => setPawFurOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<Clock size={19} />} label="Stamina" onClick={() => setStaminaOpen(true)} />
+          <SidebarAction icon={<Download size={19} />} label="Exportar JSON" onClick={openExportDialog} disabled={!selectedCharacter} />
+          <SidebarAction icon={<Database size={19} />} label={syncing ? "Sincronizando" : "Sincronizar"} onClick={syncCatalog} disabled={syncing} />
         </section>
       </aside>
 
@@ -1399,6 +1381,30 @@ function App() {
   );
 }
 
+function SidebarAction({ label, icon, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string; icon: React.ReactNode }) {
+  return <button type="button" {...props} title={props.title ?? label} aria-label={label} data-label={label}>{icon}<span className="sidebar-action-label">{label}</span></button>;
+}
+
+function AnimatedNumber({ value }: { value: number }) {
+  const [display, setDisplay] = useState(value);
+  const current = useRef(value);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { current.current = value; setDisplay(value); return; }
+    let frame = 0;
+    const from = current.current;
+    const started = performance.now();
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - started) / 450);
+      current.current = Math.round(from + (value - from) * (1 - (1 - progress) ** 3));
+      setDisplay(current.current);
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    if (from !== value) frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <><span aria-hidden="true">{formatNumber(display)}</span><span className="visually-hidden">{formatNumber(value)}</span></>;
+}
+
 function CharacterManager({ characters, activeId, onSelect, onChange, onClose }: {
   characters: Character[];
   activeId: number | null;
@@ -1592,10 +1598,21 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onStatus: (status: string) => void; onClass: (name: string) => void;
   onChanges: () => void;
 }) {
+  const [goals, setGoals] = useState<CharacterGoals | null>(null);
+  useEffect(() => {
+    let stopped = false;
+    setGoals(null);
+    const load = () => {
+      if (!character) { setGoals(null); return; }
+      void api<CharacterGoals>(`/characters/${character.id}/goals`).then(value => { if (!stopped) setGoals(value); }).catch(() => { if (!stopped) setGoals(null); });
+    };
+    load(); window.addEventListener("tracker:goals-changed", load);
+    return () => { stopped = true; window.removeEventListener("tracker:goals-changed", load); };
+  }, [character?.id]);
   const percent = killProgressPercent(overall.killsEarned, overall.killsTotal);
   const next = rows.filter(row => row.kills > 0 && !row.completed)
     .sort((a, b) => a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)).slice(0, 3);
-  const goal = character ? Number(localStorage.getItem(`bestiary-daily-goal:${character.id}`) || 0) : 0;
+  const goal = goals?.daily_valid_kills ?? 0;
   const goalPercent = goal > 0 ? Math.min(100, ((dailyKills ?? 0) / goal) * 100) : 0;
   if (!character) return <div className="home-dashboard"><section className="home-empty home-card">
     <span className="home-symbol"><ShieldCheck size={32} /></span>
@@ -1611,15 +1628,16 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       <div><span className="home-hero-label"><Sparkles size={15} /> CADA HUNT CONTA</span><h3>Qual é a próxima conquista?</h3>
         <p>{character.world || "Mundo não informado"} · Nível {character.level || "—"} · {character.vocation || "Vocação não informada"}</p>
         <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
-      </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong>{formatNumber(overall.completed)}</strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
+      </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
     <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
     <section className="home-metrics" aria-label="Resumo do personagem">
-      <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong>{formatNumber(dashboard?.summary.charm_points_earned ?? 0)}</strong><small>Inclui os pontos de Echo Warden</small></button>
-      <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong>{formatNumber(dashboard?.summary.echo_warden_completed ?? 0)}</strong><small>Primeiras vitórias registradas</small></button>
-      <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong>{formatNumber(bossDashboard?.summary.boss_points_earned ?? 0)}</strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
+      <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
+      <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
+      <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong><AnimatedNumber value={bossDashboard?.summary.boss_points_earned ?? 0} /></strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
     </section>
     <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
+    <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
     <div className="home-progress-grid">
       <section className="home-card">
         <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
@@ -1674,13 +1692,95 @@ function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashb
   );
 }
 
+type CharacterGoals = { daily_valid_kills: number; weekly_valid_kills: number; configured: boolean };
+type EvolutionData = {
+  days: Array<{ date: string; hunt_valid_kills: number; hunts: number; valid_kills: number; charm_points: number; completed: number; echo_wardens: number; boss_points: number }>;
+  start: string; end: string; goals: CharacterGoals;
+  summary: { hunt_valid_kills: number; hunts: number; active_days: number; goal_days: number; growth: Record<string, number> };
+  week: { start: string; end: string; valid_kills: number };
+  current: Record<string, number>; baseline: Record<string, number>; since_baseline: Record<string, number>;
+  tracking_started_at: string | null; baseline_kind: string;
+};
+
+function EvolutionPanel({ characterId, revision, onGoals }: { characterId: number; revision: Dashboard | null; onGoals: () => void }) {
+  const [days, setDays] = useState<7 | 28>(7);
+  const [data, setData] = useState<EvolutionData | null>(null);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [reload, setReload] = useState(0);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  useEffect(() => {
+    const update = () => setReload(value => value + 1);
+    window.addEventListener("tracker:goals-changed", update);
+    return () => window.removeEventListener("tracker:goals-changed", update);
+  }, []);
+  useEffect(() => {
+    let stopped = false;
+    setLoading(true); setData(null); setError(""); setSelectedDay(null);
+    void api<EvolutionData>(`/characters/${characterId}/evolution?days=${days}&tz=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`)
+      .then(value => { if (!stopped) setData(value); })
+      .catch(err => { if (!stopped) setError(err instanceof Error ? err.message : "Falha ao carregar evolução"); })
+      .finally(() => { if (!stopped) setLoading(false); });
+    return () => { stopped = true; };
+  }, [characterId, days, revision, reload]);
+  const dateLabel = (date: string) => new Date(date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+  const signed = (value: number) => `${value > 0 ? "+" : ""}${formatNumber(value)}`;
+  const dailyGoal = data?.goals.daily_valid_kills ?? 0;
+  const weeklyGoal = data?.goals.weekly_valid_kills ?? 0;
+  const maximum = Math.max(dailyGoal, ...data?.days.map(day => day.hunt_valid_kills) ?? [], 1);
+  const selected = data?.days.find(day => day.date === selectedDay);
+  return <section className="home-card evolution-panel">
+    <div className="home-card-heading"><div><p className="eyebrow">Seu ritmo, ao longo do tempo</p><h3>Metas e evolução</h3></div><button className="home-text-button" onClick={onGoals}><Trophy size={15} /> Definir metas</button></div>
+    <div className="evolution-toolbar"><div className="online-segments" aria-label="Período da evolução">{([7, 28] as const).map(value => <button key={value} aria-pressed={days === value} className={days === value ? "selected" : ""} onClick={() => setDays(value)}>{value} dias</button>)}</div><span>{data && `${dateLabel(data.start)} a ${dateLabel(data.end)}`}</span></div>
+    {loading && <p className="home-support" role="status">Carregando evolução…</p>}
+    {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={() => setReload(value => value + 1)}>Tentar novamente</button></div>}
+    {data && !error && <div aria-busy={loading}>
+      <div className="evolution-summary"><div><strong>{formatNumber(data.summary.hunt_valid_kills)}</strong><span>Kills válidas em hunts</span></div><div><strong>{data.summary.hunts}</strong><span>Hunts no período</span></div><div><strong>{data.summary.active_days} / {days}</strong><span>Dias com hunts</span></div><div><strong>{dailyGoal > 0 ? data.summary.goal_days : "—"}</strong><span>Dias acima da meta atual</span></div></div>
+      <div className="evolution-chart-scroll"><div className="evolution-chart" style={{ "--days": days, minWidth: days === 28 ? 560 : undefined } as React.CSSProperties} aria-label="Kills válidas por dia">
+        {dailyGoal > 0 && <div className="evolution-goal-line" style={{ bottom: `${dailyGoal / maximum * 100}%` }} aria-hidden="true" />}
+        {data.days.map(day => <button key={day.date} className={`evolution-day ${dailyGoal > 0 && day.hunt_valid_kills >= dailyGoal ? "goal-met" : ""} ${selectedDay === day.date ? "selected" : ""}`}
+          aria-label={`${dateLabel(day.date)}: ${formatNumber(day.hunt_valid_kills)} kills válidas em ${day.hunts} hunts`} aria-pressed={selectedDay === day.date}
+          title={`${dateLabel(day.date)} · ${formatNumber(day.hunt_valid_kills)} kills válidas`} onClick={() => setSelectedDay(day.date)}>
+          <span className="evolution-bar" style={{ height: `${day.hunt_valid_kills > 0 ? Math.max(3, day.hunt_valid_kills / maximum * 100) : 0}%` }} />
+          <span className="evolution-day-dot" />
+        </button>)}
+      </div></div>
+      <div className="evolution-axis"><span>{dateLabel(data.start)}</span><span>{dailyGoal > 0 ? `Linha tracejada: meta de ${formatNumber(dailyGoal)} / dia` : "Selecione um dia para ver os detalhes"}</span><span>{dateLabel(data.end)}</span></div>
+      {selected && <div className="evolution-day-detail" role="status"><strong>{dateLabel(selected.date)}</strong><span>{formatNumber(selected.hunt_valid_kills)} kills válidas · {selected.hunts} hunts</span><span>{signed(selected.charm_points)} Charm Points · {signed(selected.completed)} criaturas completas</span></div>}
+      {data.summary.hunts === 0 && <p className="home-support">Sem hunts importadas neste período. O gráfico será preenchido conforme você registrar suas sessões.</p>}
+      <div className="evolution-week"><div><strong>Semana atual · {dateLabel(data.week.start)} a {dateLabel(data.week.end)}</strong><span>{formatNumber(data.week.valid_kills)} kills válidas{weeklyGoal > 0 ? ` / ${formatNumber(weeklyGoal)}` : " · defina uma meta semanal"}</span></div>
+        {weeklyGoal > 0 && <><progress className="home-progress" max={weeklyGoal} value={Math.min(data.week.valid_kills, weeklyGoal)} aria-label="Progresso da meta semanal" /><small>{data.week.valid_kills >= weeklyGoal ? "Meta semanal atingida!" : `Faltam ${formatNumber(weeklyGoal - data.week.valid_kills)} até domingo`}</small></>}
+      </div>
+      <div className="evolution-growth"><div><p className="eyebrow">Variação registrada no período</p><strong>{signed(data.summary.growth.charm_points)} CP</strong><span>{signed(data.summary.growth.completed)} criaturas completas · {signed(data.summary.growth.boss_points)} Boss Points</span></div>
+        <div><p className="eyebrow">Desde o ponto de partida</p><strong>{signed(data.since_baseline.charm_points)} CP</strong><span>{signed(data.since_baseline.completed)} criaturas completas · {signed(data.since_baseline.valid_kills)} kills válidas</span></div></div>
+      <details className="evolution-method"><summary><CircleHelp size={14} /> Entenda os números</summary><p className="home-support evolution-note">Hunts são agrupadas pela data de importação no seu fuso horário. A variação de progresso inclui ajustes e reversões; o progresso inicial importado não conta como conquista nova.{data.tracking_started_at ? ` Histórico desde ${new Date(data.tracking_started_at).toLocaleDateString("pt-BR")}.` : " A série de progresso começa na primeira alteração registrada."}</p></details>
+    </div>}
+  </section>;
+}
+
 function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
   const [tab, setTab] = useState("goal");
   const [data, setData] = useState<{ significant_kills: number; creatures: Array<{ creature_id: number; name: string; kills: number }> } | null>(null);
   const [error, setError] = useState("");
   const storageKey = `bestiary-daily-goal:${characterId}`;
-  const [goal, setGoal] = useState(() => localStorage.getItem(storageKey) ?? "");
+  const [goal, setGoal] = useState("");
+  const [weeklyGoal, setWeeklyGoal] = useState("");
+  const [goalsLoaded, setGoalsLoaded] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [legacyGoal, setLegacyGoal] = useState(false);
   const [saved, setSaved] = useState(false);
+  useEffect(() => {
+    let stopped = false;
+    void api<CharacterGoals>(`/characters/${characterId}/goals`).then(value => {
+      if (stopped) return;
+      const local = Number(localStorage.getItem(storageKey) ?? 0);
+      const migrate = !value.configured && Number.isSafeInteger(local) && local > 0 && local <= 1_000_000_000;
+      setGoal(String(migrate ? local : value.daily_valid_kills || ""));
+      setWeeklyGoal(String(value.weekly_valid_kills || ""));
+      setLegacyGoal(migrate); setGoalsLoaded(true);
+    }).catch(err => { if (!stopped) setError(err instanceof Error ? err.message : "Falha ao carregar metas"); });
+    return () => { stopped = true; };
+  }, [characterId]);
   useEffect(() => {
     let cancelled = false;
     const now = new Date();
@@ -1692,23 +1792,36 @@ function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClo
   }, [characterId]);
   const target = Number(goal);
   const validGoal = Number.isSafeInteger(target) && target > 0;
+  const weeklyTarget = Number(weeklyGoal);
+  const canSave = goalsLoaded && Number.isSafeInteger(target) && target >= 0 && target <= 1_000_000_000 && Number.isSafeInteger(weeklyTarget) && weeklyTarget >= 0 && weeklyTarget <= 1_000_000_000;
   const total = data?.significant_kills ?? 0;
   const goalRatio = validGoal && data ? Math.min(total / target, 1) : null;
   const goalTone = goalRatio === null ? "" : goalRatio >= 1 ? "goal-complete" : goalRatio >= 0.5 ? "goal-midway" : "goal-start";
-  return <Dialog title="Kills válidas de hoje" onClose={onClose} className={`daily-goal-dialog ${goalTone}`}><div className="dialog-stack wide">
+  return <Dialog title="Kills válidas de hoje" onClose={() => { if (!saving) onClose(); }} className={`daily-goal-dialog ${goalTone}`}><div className="dialog-stack wide">
     <div className="dialog-actions" role="tablist" aria-label="Kills diárias">
-      <button type="button" role="tab" aria-selected={tab === "goal"} onClick={() => setTab("goal")}><Trophy size={16} /> Meta diária</button>
+      <button type="button" role="tab" aria-selected={tab === "goal"} onClick={() => setTab("goal")}><Trophy size={16} /> Metas</button>
       <button type="button" role="tab" aria-selected={tab === "creatures"} onClick={() => setTab("creatures")}><Swords size={16} /> Por criatura</button>
     </div>
     {error && <p className="form-error">{error}</p>}
     {!data && !error && <p>Carregando…</p>}
     {tab === "goal" && <div role="tabpanel" className="dialog-stack">
       <label className="field-label" htmlFor="daily-kill-goal">Meta de kills válidas por dia</label>
-      <input id="daily-kill-goal" type="number" min="1" step="1" value={goal} onChange={event => { setGoal(event.target.value); setSaved(false); }} />
-      <button type="button" disabled={!validGoal} onClick={() => {
-        try { localStorage.setItem(storageKey, String(target)); setSaved(true); } catch { setError("Não foi possível salvar a meta neste navegador"); }
-      }}><Check size={16} /> Salvar meta</button>
-      {saved && <p className="form-success">Meta salva para este personagem neste navegador.</p>}
+      <input id="daily-kill-goal" type="number" min="0" max="1000000000" step="1" disabled={!goalsLoaded || saving} value={goal} onChange={event => { setGoal(event.target.value); setSaved(false); }} />
+      <label className="field-label" htmlFor="weekly-kill-goal">Meta de kills válidas por semana</label>
+      <input id="weekly-kill-goal" type="number" min="0" max="1000000000" step="1" disabled={!goalsLoaded || saving} value={weeklyGoal} onChange={event => { setWeeklyGoal(event.target.value); setSaved(false); }} />
+      <p className="home-support">A semana vai de segunda a domingo. Use zero ou deixe em branco para desativar uma meta. As metas ficam salvas para este personagem.</p>
+      {legacyGoal && !saved && <p className="home-support">Encontramos sua meta antiga neste navegador. Salve para disponibilizá-la também nos outros dispositivos.</p>}
+      <button type="button" disabled={!canSave || saving} onClick={async () => {
+        setSaving(true); setError("");
+        try {
+          await api<CharacterGoals>(`/characters/${characterId}/goals`, { method: "PATCH", body: JSON.stringify({ daily_valid_kills: target, weekly_valid_kills: weeklyTarget }) });
+          setSaved(true); setLegacyGoal(false);
+          try { localStorage.removeItem(storageKey); } catch { /* server goals are already saved */ }
+          window.dispatchEvent(new Event("tracker:goals-changed"));
+        } catch (err) { setError(err instanceof Error ? err.message : "Não foi possível salvar as metas"); }
+        finally { setSaving(false); }
+      }}><Check size={16} />{saving ? "Salvando…" : "Salvar metas"}</button>
+      {saved && <p className="form-success" role="status">Metas salvas para este personagem.</p>}
       {data && <><strong>{formatNumber(total)} kills válidas hoje{validGoal ? ` / ${formatNumber(target)}` : ""}</strong>
         {validGoal && <><progress className="daily-goal-progress" value={Math.min(total, target)} max={target} aria-label="Progresso da meta diária" />
           <span>{Math.min(100, Math.round(total / target * 100))}% · {total >= target ? "Meta atingida" : `Faltam ${formatNumber(target - total)} kills`}</span></>}

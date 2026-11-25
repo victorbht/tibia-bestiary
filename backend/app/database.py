@@ -19,17 +19,19 @@ engine = create_engine(
 def init_db() -> None:
     if IS_POSTGRES:
         with engine.begin() as connection:
+            # The old and new public addresses share this database. Serialize startup
+            # DDL so concurrent deploys cannot race while creating a new table.
+            connection.execute(text("SELECT pg_advisory_xact_lock(846390)"))
             connection.execute(text("CREATE SCHEMA IF NOT EXISTS tracker"))
             connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
             if inspect(connection).has_table("character", schema="tracker"):
                 connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS is_main BOOLEAN NOT NULL DEFAULT FALSE'))
-    SQLModel.metadata.create_all(engine)
-    if IS_POSTGRES:
-        with engine.begin() as connection:
+            SQLModel.metadata.create_all(connection)
             for table in SQLModel.metadata.sorted_tables:
                 name = connection.dialect.identifier_preparer.quote(table.name)
                 connection.execute(text(f"ALTER TABLE tracker.{name} ENABLE ROW LEVEL SECURITY"))
         return
+    SQLModel.metadata.create_all(engine)
     ensure_schema_updates()
 
 

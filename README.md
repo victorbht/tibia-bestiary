@@ -33,6 +33,13 @@ MVP para controlar Bestiary do Tibia com atualização manual e importação por
 - Submenu de progresso geral e progresso por classe do Bestiary
 - Sprites das criaturas carregados via TibiaData Assets quando disponíveis
 - Controle de Echo Warden por criatura, com bônus pela dificuldade: Harmless 1, Trivial 2, Easy 5, Medium 10, Hard 15 e Challenging 30 Charm Points
+- Metas diária e semanal persistidas por personagem, com migração opcional da antiga meta do navegador
+- Evolução em 7 ou 28 dias: kills válidas de hunts, atividade diária, variação de Charm Points, criaturas completas e Boss Points
+- Menu lateral retrátil no computador, com ícones identificados, preferência salva e suporte a movimentos reduzidos
+
+As metas usam kills válidas das hunts ainda registradas, pela data de importação e pelo fuso horário do usuário. A semana vai de segunda a domingo. A evolução do progresso usa o histórico de alterações: ajustes e reversões entram como variações, enquanto o progresso offline inicial não entra como conquista nova. Para personagens anteriores ao histórico, o ponto de partida é o estado anterior às alterações registradas.
+
+Endpoints: `GET/PATCH /characters/{character_id}/goals` e `GET /characters/{character_id}/evolution?days=7&tz=America/Sao_Paulo`. Use `days=28` para o período maior. Zero desativa uma meta.
 
 ## Versão do Python
 
