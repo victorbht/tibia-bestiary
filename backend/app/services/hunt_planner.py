@@ -2816,6 +2816,21 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="seacrest-grounds-west-serpents",
+        name="Oramond - Seacrest Grounds (setor oeste)",
+        location="Western Seacrest Grounds, oceano profundo a noroeste de Rathleton",
+        recommended_level="250+ (referência para Knights e Paladins; ajustar à vocação)",
+        access_notes="Premium Account. Chegue ao Maelstrom próximo de Mr Brandon, a noroeste de Rathleton. Para o SETOR OESTE das serpentes, avance na primeira missão da Twenty Miles Beneath the Sea Quest e devolva Brandon's Wedding Ring para liberar o portal oeste. A entrada inicial não exige concluir toda a quest. Leve Helmet of the Deep ou equipamento equivalente para evitar dano de afogamento. Este circuito combina Seacrest Serpent, Sea Serpent, Deepsea Blood Crab e Abyssal Calamary em pontos distintos. DEPENDE DO ESTADO DA WORLD CHANGE: quando The Fire-Feathered Serpent está desperta, as serpentes são substituídas por Renegade Quaras; consulte um NPC guia com Sea Serpent antes de viajar. Não inclui Crustacea Gigantica, aparição especial. Densidades relativas estimadas.",
+        tags=("bestiary", "200–300", "aquatic", "access", "world change", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Seacrest Grounds, acesso oeste e World Change | https://www.tibiawiki.com.br/wiki/Seacrest_Grounds | https://tibia.gg/en/wiki/twenty-miles-beneath-the-sea | https://www.tibiawiki.com.br/wiki/The_Fire-Feathered_Serpent_World_Change",
+        creatures=(SpotCreature("Seacrest Serpent", "principal"), SpotCreature("Sea Serpent", "alta"), SpotCreature("Deepsea Blood Crab", "baixa"), SpotCreature("Abyssal Calamary", "baixa")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
