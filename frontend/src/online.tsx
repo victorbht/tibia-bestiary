@@ -5,7 +5,9 @@ import { createClient, type SupabaseClient, type Session } from "@supabase/supab
 
 let client: SupabaseClient | null = null;
 const OnlineContext = createContext(false);
+const AdminContext = createContext(false);
 export function useOnline() { return useContext(OnlineContext); }
+export function useAdmin() { return useContext(AdminContext); }
 export async function accessToken() {
   return client ? (await client.auth.getSession()).data.session?.access_token : undefined;
 }
@@ -82,10 +84,10 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   }
 
   if (ready && !enabled) return <>{children}</>;
-  if (session && member && !passwordMode) return <OnlineContext.Provider value={true}><div className="online-shell">
+  if (session && member && !passwordMode) return <OnlineContext.Provider value={true}><AdminContext.Provider value={member.is_admin}><div className="online-shell">
     <GuildAccount member={member} onImported={() => window.dispatchEvent(new Event("tracker:characters-changed"))} />
     <React.Fragment key={session.user.id}>{children}</React.Fragment>
-  </div></OnlineContext.Provider>;
+  </div></AdminContext.Provider></OnlineContext.Provider>;
   const waiting = !ready || (!!session && !member && !passwordMode);
   return <main className="auth-shell">
     <aside className="auth-journal">
@@ -268,6 +270,14 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     return () => window.removeEventListener("tracker:open-import", openImport);
   }, []);
   useEffect(() => {
+    const openInvites = () => {
+      if (!member.is_admin) return;
+      setTab("members"); setOpen(true); setError(""); setNotice("");
+    };
+    window.addEventListener("tracker:open-invites", openInvites);
+    return () => window.removeEventListener("tracker:open-invites", openInvites);
+  }, [member.is_admin]);
+  useEffect(() => {
     if (!open || tab !== "members" || !member.is_admin) return;
     let stopped = false;
     setBusy(true);
@@ -284,6 +294,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     <div className="guild-account-bar">
       <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
       <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
+        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
         <button className="online-secondary" onClick={() => setOpen(true)}><Users size={16} /> Minha conta</button>
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
@@ -293,7 +304,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <nav className="account-tabs" aria-label="Gestão da conta">
         <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Comunidade</button>
         <button aria-pressed={tab === "import"} disabled={busy} onClick={() => { setTab("import"); setError(""); setNotice(""); }}><Upload size={17} /> Importar progresso</button>
-        {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Usuários</button>}
+        {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Usuários e convites</button>}
       </nav>
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
@@ -316,12 +327,19 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </>}
       </section>}
       {tab === "members" && member.is_admin && <section className="online-section">
-        <div className="online-section-heading"><div><h3>Usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : "Carregando usuários…"}</p></div>
+        <div className="online-section-heading"><div><h3>Convites e usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : "Carregando usuários…"}</p></div>
           <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
         </div>
         <form className="online-invite-form" onSubmit={event => {
-          event.preventDefault(); const email = String(new FormData(event.currentTarget).get("email"));
-          void perform(async () => { await onlineApi("/online/invites", { method: "POST", body: JSON.stringify({ email }) }); setNotice("Convite enviado por e-mail."); });
+          event.preventDefault();
+          const form = event.currentTarget;
+          const email = String(new FormData(form).get("email"));
+          void perform(async () => {
+            await onlineApi("/online/invites", { method: "POST", body: JSON.stringify({ email }) });
+            setNotice("Convite enviado por e-mail."); form.reset();
+            try { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); }
+            catch { setNotice("Convite enviado por e-mail. Atualize a lista para consultar o novo usuário."); }
+          });
         }}><label htmlFor="guild-invite-email">Convidar usuário</label><div><input id="guild-invite-email" name="email" type="email" required placeholder="usuario@exemplo.com" /><button disabled={busy}><Mail size={16} /> Enviar convite</button></div></form>
         {memberLoaded && members.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum convite enviado</h4><p>Os usuários convidados aparecerão aqui.</p></div>}
         <div className="guild-character-list">{members.map(row => <div className="guild-member-row" key={row.id}><span className="guild-member-email">{row.email}</span><span className={`online-badge ${row.active ? "active" : "suspended"}`}>{row.active ? "Ativo" : "Suspenso"}</span>

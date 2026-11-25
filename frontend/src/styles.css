@@ -654,6 +654,8 @@ button.character-switch-trigger { background: #fff; color: #536d5c; border: 1px 
   .guild-account-bar { padding-inline: 12px; gap: 8px; }
   .online-account-email { display: none; }
   .online-bar-actions { gap: 6px; }
+  .online-invite-label, .online-bar-actions > .online-badge.admin { display: none; }
+  button.online-invite-shortcut { min-width: 34px; padding: 0 8px; }
   .account-dialog { width: calc(100vw - 16px); max-height: calc(100dvh - 16px); }
   .account-dialog-header { padding: 20px 16px; }
   .account-dialog-content { padding: 20px 16px; }

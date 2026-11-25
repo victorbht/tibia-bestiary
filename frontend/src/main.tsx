@@ -48,7 +48,7 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
-import { accessToken, OnlineGate, useOnline } from "./online";
+import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -637,6 +637,7 @@ function bossStagesFor(item: Pick<BosstiaryItem, "stage_1_kills" | "stage_2_kill
 
 function App() {
   const online = useOnline();
+  const isAdmin = useAdmin();
   const [characters, setCharacters] = useState<Character[]>([]);
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null);
   const selectedCharacterRef = useRef<number | null>(null);
@@ -1126,6 +1127,7 @@ function App() {
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
           <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
+          {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<FileText size={19} />} label="Hunt Analyser" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<History size={19} />} label="Histórico de hunts" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId} />
