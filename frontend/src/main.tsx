@@ -11,6 +11,7 @@ import {
   Bug,
   Check,
   ChevronDown,
+  ChevronRight,
   CircleHelp,
   Clock,
   Copy,
@@ -1126,6 +1127,7 @@ function App() {
         <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
+          {online && <SidebarAction icon={<Users size={19} />} label="Comparar personagens" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } }))} />}
           <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
           {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
@@ -1171,6 +1173,7 @@ function App() {
             dailyKills={dailyKills} dailyError={dailyKillsError}
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
             onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
+            onCompare={online ? () => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } })) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
             onChanges={() => setChangesOpen(true)}
             onObjectives={() => setObjectivesOpen(true)} favoriteVersion={favoriteVersion}
@@ -1625,7 +1628,7 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onStatus, onClass, onChanges, onObjectives, favoriteVersion }: {
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1634,6 +1637,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onCatalog: () => void; onBosses: () => void; onClasses: () => void;
   onBoostCreature: (name: string) => void; onBoostBoss: (name: string) => void;
   onImport?: () => void;
+  onCompare?: () => void;
   onStatus: (status: string) => void; onClass: (name: string) => void;
   onChanges: () => void;
   onObjectives: () => void; favoriteVersion: number;
@@ -1661,7 +1665,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
     <div className="home-welcome-actions"><button onClick={onManage}><UserPlus size={17} /> Criar personagem</button>
     {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
     {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
-  </section><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
+  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
   if (loading) return <section className="home-card home-loading" role="status"><RefreshCw className="spin" size={24} /><h3>Preparando seu resumo…</h3><p>Carregando o progresso do personagem.</p></section>;
   return <div className="home-dashboard">
     <section className="home-hero">
@@ -1670,6 +1674,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
         <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
+    {onCompare && <CommunityEntry onCompare={onCompare} />}
     <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
@@ -1709,6 +1714,10 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       <button onClick={onChanges}><RotateCcw size={21} /><span><strong>Alterações e recuperação</strong><small>Consulte e desfaça ajustes recentes</small></span></button>
     </section>
   </div>;
+}
+
+function CommunityEntry({ onCompare }: { onCompare: () => void }) {
+  return <section className="home-community"><div className="home-community-symbol"><Users size={28} /></div><div><p className="eyebrow">EVOLUA EM COMUNIDADE</p><h3>Quem está à frente no Bestiary?</h3><p>Compare suas conquistas, encontre diferenças e escolha seu próximo objetivo.</p><div className="home-community-tags"><span><Sparkles size={14} /> Charm Points</span><span><Ghost size={14} /> Echo Wardens</span><span><Trophy size={14} /> Bosstiary</span></div></div><button onClick={onCompare}>Comparar personagens <ChevronRight size={17} /></button></section>;
 }
 
 function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashboard: Dashboard | null; dailyKills: number | null; dailyKillsError: boolean; onDailyClick: () => void }) {

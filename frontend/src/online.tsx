@@ -166,7 +166,8 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
 type GuildCharacter = { id: number; name: string; world: string | null; level: number; vocation: string | null; public: boolean; owned: boolean };
 type ProgressRow = { name: string; kills: number; kills_required: number; echo_warden_completed?: boolean };
 
-function GuildDirectory() {
+function GuildDirectory({ preferredId }: { preferredId?: number }) {
+  const profileHeading = useRef<HTMLDivElement>(null);
   const [characters, setCharacters] = useState<GuildCharacter[]>([]);
   const [profile, setProfile] = useState<{ character: GuildCharacter; bestiary: ProgressRow[]; bosstiary: ProgressRow[] } | null>(null);
   const [comparison, setComparison] = useState<CommunityComparisonData | null>(null);
@@ -177,6 +178,7 @@ function GuildDirectory() {
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
   const [loaded, setLoaded] = useState(false);
+  useEffect(() => { if (profile) profileHeading.current?.scrollIntoView({ block: "start" }); }, [profile?.character.id, comparison]);
   useEffect(() => {
     let stopped = false;
     setBusy(true);
@@ -193,7 +195,7 @@ function GuildDirectory() {
   const owned = characters.filter(row => row.owned);
   const rows = profile?.[tab].filter(row => filter === "all" || row.kills > 0) ?? [];
   return <section className="guild-directory online-section">
-    <div className="online-section-heading"><div><h3>Comunidade</h3><p>{characters.length} personagens disponíveis</p></div>
+    <div className="online-section-heading"><div><h3>Compare sua próxima conquista</h3><p>Escolha um personagem para comparar Bestiary, Bosstiary e Echo Wardens.</p><p>{characters.length} personagens disponíveis · apenas perfis públicos e seus personagens</p></div>
       <button className="online-icon" title="Atualizar personagens" aria-label="Atualizar personagens" disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setLoaded(true); setProfile(null); setComparison(null); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
     </div>
     <input className="online-search" type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label="Buscar personagem da comunidade" placeholder="Buscar personagem ou mundo" />
@@ -204,6 +206,13 @@ function GuildDirectory() {
       <span className="guild-character-icon">{row.public ? <Globe size={21} /> : <LockKeyhole size={21} />}</span>
       <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.public ? "Público na comunidade" : "Privado"}</span></div>
       <div className="guild-character-actions">
+        {!row.owned && <button disabled={busy || !owned.length} onClick={() => void action(async () => {
+          setComparison(null);
+          const own = owned.find(item => item.id === preferredId) ?? (owned.length === 1 ? owned[0] : undefined);
+          setMine(own ? String(own.id) : "");
+          setProfile(await onlineApi(`/online/profiles/${row.id}`));
+          if (own) setComparison(await onlineApi(`/online/profiles/${row.id}/compare?mine=${own.id}`));
+        })}>Comparar <ChevronRight size={15} /></button>}
         {row.owned && <label className="online-checkbox"><input type="checkbox" disabled={busy} checked={row.public} onChange={event => {
           const isPublic = event.target.checked;
           void action(async () => {
@@ -217,7 +226,7 @@ function GuildDirectory() {
       </div>
     </div>)}</div>
     {profile && <>
-      <div className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
+      <div ref={profileHeading} className="online-profile-heading"><h4>{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
       <div className="online-segments" role="tablist" aria-label="Catálogo do personagem">
         <button role="tab" aria-selected={tab === "bestiary"} onClick={() => setTab("bestiary")}>Bestiary</button>
         <button role="tab" aria-selected={tab === "bosstiary"} onClick={() => setTab("bosstiary")}>Bosstiary</button>
@@ -247,6 +256,8 @@ type ImportPreview = {
 
 function GuildAccount({ member, onImported }: { member: { email: string; is_admin: boolean }; onImported: () => void }) {
   const [open, setOpen] = useState(false);
+  const [communityMode, setCommunityMode] = useState(false);
+  const [preferredId, setPreferredId] = useState<number>();
   const [snapshot, setSnapshot] = useState<unknown>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -258,14 +269,22 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [filename, setFilename] = useState("");
   const [memberLoaded, setMemberLoaded] = useState(false);
   useEffect(() => {
-    const openImport = () => { setTab("import"); setOpen(true); setError(""); setNotice(""); };
+    const openImport = () => { setCommunityMode(false); setTab("import"); setOpen(true); setError(""); setNotice(""); };
     window.addEventListener("tracker:open-import", openImport);
     return () => window.removeEventListener("tracker:open-import", openImport);
   }, []);
   useEffect(() => {
+    const openCommunity = (event: Event) => {
+      setPreferredId((event as CustomEvent<{ characterId?: number }>).detail?.characterId);
+      setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice("");
+    };
+    window.addEventListener("tracker:open-community", openCommunity);
+    return () => window.removeEventListener("tracker:open-community", openCommunity);
+  }, []);
+  useEffect(() => {
     const openInvites = () => {
       if (!member.is_admin) return;
-      setTab("members"); setOpen(true); setError(""); setNotice("");
+      setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice("");
     };
     window.addEventListener("tracker:open-invites", openInvites);
     return () => window.removeEventListener("tracker:open-invites", openInvites);
@@ -287,21 +306,21 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     <div className="guild-account-bar">
       <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
       <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
-        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
-        <button className="online-secondary" onClick={() => setOpen(true)}><Users size={16} /> Minha conta</button>
+        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
+        <button className="online-secondary" onClick={() => { setCommunityMode(false); setOpen(true); }}><Users size={16} /> Minha conta</button>
         <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
       </div>
     </div>
-    {open && <AccountDialog busy={busy} onClose={() => setOpen(false)}>
-      <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>Minha conta</h2><p>{member.email}</p></div><button className="online-icon" disabled={busy} aria-label="Fechar minha conta" title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
-      <nav className="account-tabs" aria-label="Gestão da conta">
+    {open && <AccountDialog label={communityMode ? "Comparar personagens" : "Minha conta"} busy={busy} onClose={() => setOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>{communityMode ? "Comparar personagens" : "Minha conta"}</h2><p>{communityMode ? "Sua evolução ganha uma nova perspectiva." : member.email}</p></div><button className="online-icon" disabled={busy} aria-label={communityMode ? "Fechar comparação" : "Fechar minha conta"} title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
+      {!communityMode && <nav className="account-tabs" aria-label="Gestão da conta">
         <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Comunidade</button>
         <button aria-pressed={tab === "import"} disabled={busy} onClick={() => { setTab("import"); setError(""); setNotice(""); }}><Upload size={17} /> Importar progresso</button>
         {member.is_admin && <button aria-pressed={tab === "members"} disabled={busy} onClick={() => { setTab("members"); setError(""); setNotice(""); }}><ShieldCheck size={17} /> Usuários e convites</button>}
-      </nav>
+      </nav>}
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
-      {tab === "guild" && <GuildDirectory />}
+      {tab === "guild" && <GuildDirectory preferredId={preferredId} />}
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
