@@ -1,6 +1,7 @@
 import os
 
 from sqlalchemy import inspect, text
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.engine import make_url
 from sqlmodel import SQLModel, Session, create_engine
 
@@ -18,23 +19,40 @@ engine = create_engine(
 
 def init_db() -> None:
     if IS_POSTGRES:
-        with engine.begin() as connection:
-            # The old and new public addresses share this database. Serialize startup
-            # DDL so concurrent deploys cannot race while creating a new table.
-            connection.execute(text("SELECT pg_advisory_xact_lock(846390)"))
-            connection.execute(text("CREATE SCHEMA IF NOT EXISTS tracker"))
-            connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
-            if inspect(connection).has_table("character", schema="tracker"):
-                connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS is_main BOOLEAN NOT NULL DEFAULT FALSE'))
-                connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN IF NOT EXISTS badges_public BOOLEAN NOT NULL DEFAULT FALSE'))
-            SQLModel.metadata.create_all(connection)
-            connection.execute(text('ALTER TABLE tracker.communitychallenge ADD COLUMN IF NOT EXISTS target_kills INTEGER NOT NULL DEFAULT 0'))
-            for table in SQLModel.metadata.sorted_tables:
-                name = connection.dialect.identifier_preparer.quote(table.name)
-                connection.execute(text(f"ALTER TABLE tracker.{name} ENABLE ROW LEVEL SECURITY"))
+        for attempt in range(3):
+            try:
+                _init_postgres()
+                return
+            except OperationalError as error:
+                # A schema transaction can conflict with a live request reading tables
+                # in another order. Roll back and retry only transient lock failures.
+                if attempt == 2 or getattr(error.orig, "sqlstate", None) not in {"40P01", "55P03"}:
+                    raise
         return
     SQLModel.metadata.create_all(engine)
     ensure_schema_updates()
+
+
+def _init_postgres() -> None:
+    with engine.begin() as connection:
+        connection.execute(text("SET LOCAL lock_timeout = '5s'"))
+        connection.execute(text("SELECT pg_advisory_xact_lock(846390)"))
+        connection.execute(text("CREATE SCHEMA IF NOT EXISTS tracker"))
+        connection.execute(text("REVOKE ALL ON SCHEMA tracker FROM PUBLIC"))
+        inspector = inspect(connection)
+        if inspector.has_table("character", schema="tracker"):
+            columns = {column["name"] for column in inspector.get_columns("character", schema="tracker")}
+            for column in ("is_main", "badges_public"):
+                if column not in columns:
+                    connection.execute(text(f'ALTER TABLE tracker."character" ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT FALSE'))
+        SQLModel.metadata.create_all(connection)
+        if "target_kills" not in {column["name"] for column in inspect(connection).get_columns("communitychallenge", schema="tracker")}:
+            connection.execute(text('ALTER TABLE tracker.communitychallenge ADD COLUMN target_kills INTEGER NOT NULL DEFAULT 0'))
+        unprotected = set(connection.execute(text("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity")).scalars())
+        for table in SQLModel.metadata.sorted_tables:
+            if table.name in unprotected:
+                name = connection.dialect.identifier_preparer.quote(table.name)
+                connection.execute(text(f"ALTER TABLE tracker.{name} ENABLE ROW LEVEL SECURITY"))
 
 
 def begin_character_write(session: Session) -> None:

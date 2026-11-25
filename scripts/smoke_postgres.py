@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import text
 from sqlmodel import Session
 from app.main import app
-from app.database import engine
+from app.database import engine, init_db
 from app.services import online_auth
 
 assert engine.dialect.name == "postgresql", "Use a disposable PostgreSQL database"
@@ -43,3 +43,15 @@ with TestClient(app) as client:
 with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
+
+# This script only runs against the disposable CI database. Exercise an upgrade,
+# then ensure repeat startup does not request table-altering locks during reads.
+with engine.begin() as connection:
+    connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
+init_db()
+with engine.connect() as reader:
+    reader.execute(text('SELECT id FROM tracker."character" LIMIT 1'))
+    reader.execute(text('SELECT id FROM tracker.creature LIMIT 1'))
+    reader.execute(text('SELECT target_kills FROM tracker.communitychallenge LIMIT 1'))
+    init_db()
+print("PostgreSQL: legacy challenge goals migrated; repeat startup allowed concurrent readers")

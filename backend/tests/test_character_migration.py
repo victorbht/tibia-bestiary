@@ -1,4 +1,6 @@
 from sqlalchemy import text
+from sqlalchemy.exc import OperationalError
+import pytest
 from sqlmodel import SQLModel, create_engine
 
 from app import database
@@ -33,3 +35,37 @@ def test_existing_challenge_migrates_to_no_goal_without_losing_rules(tmp_path, m
     with engine.connect() as connection:
         row = connection.execute(text('SELECT title, metric, target_kills FROM communitychallenge')).one()
         assert tuple(row) == ("Legacy", "valid_kills", 0)
+
+
+@pytest.mark.parametrize("sqlstate", ["40P01", "55P03"])
+def test_postgres_startup_retries_transient_locks(monkeypatch, sqlstate):
+    class LockError(Exception):
+        pass
+    failure = LockError("lock conflict")
+    failure.sqlstate = sqlstate
+    attempts = []
+    def initialize():
+        attempts.append(True)
+        if len(attempts) == 1:
+            raise OperationalError("startup", {}, failure)
+    monkeypatch.setattr(database, "IS_POSTGRES", True)
+    monkeypatch.setattr(database, "_init_postgres", initialize)
+    database.init_db()
+    assert len(attempts) == 2
+
+
+@pytest.mark.parametrize("sqlstate,expected_attempts", [("40P01", 3), ("42P01", 1)])
+def test_postgres_startup_does_not_hide_persistent_errors(monkeypatch, sqlstate, expected_attempts):
+    class StartupError(Exception):
+        pass
+    failure = StartupError("startup failure")
+    failure.sqlstate = sqlstate
+    attempts = []
+    def initialize():
+        attempts.append(True)
+        raise OperationalError("startup", {}, failure)
+    monkeypatch.setattr(database, "IS_POSTGRES", True)
+    monkeypatch.setattr(database, "_init_postgres", initialize)
+    with pytest.raises(OperationalError):
+        database.init_db()
+    assert len(attempts) == expected_attempts
