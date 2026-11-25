@@ -3047,6 +3047,91 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="old-masonry-shapers", name="Old Masonry - Shapers e mortos-vivos",
+        location="Old Masonry, acesso pelo portal de Death dos Halls of Hope, norte de Thais",
+        recommended_level="150+ (estimativa conservadora; depende da vocação e dos pulls)",
+        access_notes="Premium Account. Forgotten Knowledge Quest: entregue 50 Pelvis Bones para Albinius para liberar o portal de Death. Os andares superiores têm cavaleiros e necromantes; os Shapers ficam mais abaixo. A fauna listada distribui-se pelo percurso, não por uma única sala. Não exige enfrentar Lady Tenebris para caçar esses monstros; a sala do boss não faz parte desta sugestão. Densidades relativas estimadas.",
+        tags=("bestiary", "shapers", "undead", "quest access", "verified"), confidence="alta",
+        source="TibiaWiki: Old Masonry e Forgotten Knowledge | https://tibia.gg/en/wiki/old-masonry | https://tibia.gg/en/wiki/forgotten-knowledge",
+        creatures=(SpotCreature("Shaper Matriarch", "média"), SpotCreature("Broken Shaper", "alta"), SpotCreature("Twisted Shaper", "alta"), SpotCreature("Necromancer", "média"), SpotCreature("Renegade Knight", "média"), SpotCreature("Vicious Squire", "média"), SpotCreature("Undead Gladiator", "média"), SpotCreature("Vile Grandmaster", "baixa"), SpotCreature("Lich", "baixa")),
+    ),
+    HuntSpot(
+        slug="astral-shaper-dungeon", name="Astral Shaper Dungeon - Portal dourado",
+        location="Subsolo de Tiquanda, acesso pelo portal dourado dos Halls of Hope",
+        recommended_level="150+ (estimativa conservadora para bestiário)",
+        access_notes="Premium Account. Forgotten Knowledge Quest: entregue 50 Incantation Notes para Albinius para liberar o portal dourado (Holy). Esta sugestão cobre Broken e Twisted Shapers naturais da dungeon. Não confundir com as Lore Keeper Ruins do portal final nem com as criaturas da luta contra The Time Guardian. Densidades relativas estimadas.",
+        tags=("bestiary", "shapers", "quest access", "verified"), confidence="alta",
+        source="TibiaWiki: Astral Shaper Dungeon e acesso do portal | https://tibia.gg/en/wiki/astral-shaper-dungeon | https://www.tibiawiki.com.br/wiki/Forgotten_Knowledge_Quest",
+        creatures=(SpotCreature("Broken Shaper", "alta"), SpotCreature("Twisted Shaper", "alta")),
+    ),
+    HuntSpot(
+        slug="tiquanda-water-elementals-west", name="Water Elemental Caverns - Oeste",
+        location="Trapwood, ao sul de Port Hope, entrada oeste em Tiquanda",
+        recommended_level="70+; portão de acesso exige nível 50",
+        access_notes="Premium Account. Há um portão de nível 50 após a entrada. Esta sugestão considera o primeiro andar, com Water Elementals e Quara Mantassin Scouts. Leve Fishing Rod para aproveitar os corpos dos elementais. Use Helmet of the Deep ou Depth Galea para os trechos submersos; prepare proteção contra gelo. Densidades relativas estimadas.",
+        tags=("bestiary", "aquatic", "solo", "verified"), confidence="alta",
+        source="TibiaWiki: Water Elemental Caverns (Oeste) | https://www.tibiawiki.com.br/wiki/Water_Elemental_Caverns_(Oeste)",
+        creatures=(SpotCreature("Water Elemental", "principal"), SpotCreature("Quara Mantassin Scout", "média")),
+    ),
+    HuntSpot(
+        slug="tiquanda-water-elementals-south", name="Water Elemental Caverns - Sul",
+        location="Península centro-sul de Tiquanda, entrada em Trapwood",
+        recommended_level="70+ no primeiro andar; maior cautela no submerso; acesso nível 50",
+        access_notes="Premium Account. Portão de nível 50; leve Shovel para a entrada. Water Elementals e scouts ficam no primeiro andar, enquanto Massive Water Elementals ficam no andar submerso inferior. O redemoinho leva para baixo e o geyser permite retornar. Leve Helmet of the Deep ou Depth Galea para mergulhar, proteção contra gelo e Fishing Rod. Densidades relativas estimadas; as espécies não ocupam todas o mesmo piso.",
+        tags=("bestiary", "aquatic", "underwater", "verified"), confidence="alta",
+        source="TibiaWiki: Water Elemental Caverns (Sul), fauna por andar | https://www.tibiawiki.com.br/wiki/Water_Elemental_Caverns_(Sul)",
+        creatures=(SpotCreature("Water Elemental", "principal"), SpotCreature("Massive Water Elemental", "alta"), SpotCreature("Quara Hydromancer Scout", "média"), SpotCreature("Quara Mantassin Scout", "média"), SpotCreature("Quara Pincher Scout", "média")),
+    ),
+    HuntSpot(
+        slug="cormaya-dryad-gardens", name="Cormaya - Dryad Gardens",
+        location="Jardim subterrâneo acessado pela fonte na praia oeste de Cormaya",
+        recommended_level="50+ (estimativa para explorar também as colinas)",
+        access_notes="Premium Account. Use a fonte na praia a oeste da vila para entrar; a fonte subterrânea permite sair. O piso de chegada tem criaturas menores e Wilting Leaf Golems. Colinas acima têm Forest e Elder Forest Furies, Haunted Treelings e Earth Elementals. A lista combina os setores, não um único pull. Dryads só aparecem em invasões e não integram o respawn permanente aqui listado. Densidades relativas estimadas.",
+        tags=("bestiary", "plant", "solo", "verified"), confidence="alta",
+        source="TibiaWiki: Dryad Gardens, fauna por andar e invasões | https://www.tibiawiki.com.br/wiki/Dryad_Gardens | https://tibia.gg/en/wiki/dryad-gardens",
+        creatures=(SpotCreature("Wilting Leaf Golem", "alta"), SpotCreature("Forest Fury", "média"), SpotCreature("Elder Forest Fury", "média"), SpotCreature("Haunted Treeling", "média"), SpotCreature("Earth Elemental", "média"), SpotCreature("Leaf Golem", "alta"), SpotCreature("Emerald Damselfly", "média"), SpotCreature("Marsh Stalker", "média"), SpotCreature("Deer", "baixa"), SpotCreature("Rabbit", "baixa")),
+    ),
+    HuntSpot(
+        slug="forest-furies-camp", name="Forest Furies' Camp - Torres e subsolo",
+        location="Floresta entre Carlin e Ab'Dendriel, perto de A Fluffy Squirrel",
+        recommended_level="40+",
+        access_notes="Disponível para Free Account. Explore as torres e a caverna: Forest Furies aparecem no subsolo e nos pisos superiores; Wilting Leaf Golems também ocupam as torres. Leaf Golems ficam na superfície. Cuidado com ataques à distância e redução de shielding das Forest Furies. A fauna dos pisos está reunida nesta sugestão. Densidades relativas estimadas.",
+        tags=("bestiary", "free account", "plant", "verified"), confidence="alta",
+        source="TibiaWiki: Forest Furies' Camp, setores e acesso | https://www.tibiawiki.com.br/wiki/Forest_Furies%27_Camp",
+        creatures=(SpotCreature("Forest Fury", "principal"), SpotCreature("Wilting Leaf Golem", "alta"), SpotCreature("Leaf Golem", "média")),
+    ),
+    HuntSpot(
+        slug="darashia-caverna-exanima", name="Darashia - Caverna Exanima",
+        location="Abaixo da Daramian Minotaur Pyramid, norte de Darashia",
+        recommended_level="150+ (estimativa conservadora para todas as vocações)",
+        access_notes="Premium Account. Desça a pirâmide dos minotauros até o setor de Angelo e peça a missão de Cults of Tibia para passar pela porta da hunt. O cadastro cobre os Putrid Mummies e os Bonebeasts e Giant Spiders do complexo, não bosses. Prepare resistência a terra e morte e evite juntar muitos inimigos. Densidades relativas estimadas.",
+        tags=("bestiary", "undead", "quest access", "verified"), confidence="alta",
+        source="TibiaWiki: Caverna Exanima, Angelo e criaturas | https://www.tibiawiki.com.br/wiki/Caverna_Exanima | https://tibia.gg/en/wiki/caverna-exanima",
+        creatures=(SpotCreature("Putrid Mummy", "principal"), SpotCreature("Bonebeast", "média"), SpotCreature("Giant Spider", "baixa")),
+    ),
+    HuntSpot(
+        slug="edron-demonwar-crypt", name="Edron - Demonwar Crypt",
+        location="Profundezas da Hero Cave, Edron, complexo dos Askarak e Shaburak",
+        recommended_level="100+ (estimativa conservadora; maior cautela nos pisos dos líderes)",
+        access_notes="Premium Account. A Demon Wars World Change altera a ocupação das torres. Consulte um NPC guia sobre Demon War antes de ir. Askarak e Shaburak Demons são os alvos básicos; Lords e Princes dependem da vantagem ou domínio de cada facção e não estão garantidos simultaneamente. Evite beams, waves e pulls grandes. Densidades relativas estimadas para os respectivos setores e estados do mundo.",
+        tags=("bestiary", "demon", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Demonwar Crypt e Demon Wars | https://tibia.gg/en/wiki/demonwar-crypt | https://www.tibiawiki.com.br/wiki/Demon_Wars_World_Change | https://intibia.com/database/world-changes/demon-wars",
+        creatures=(SpotCreature("Shaburak Demon", "alta"), SpotCreature("Askarak Demon", "alta"), SpotCreature("Shaburak Lord", "baixa"), SpotCreature("Shaburak Prince", "baixa"), SpotCreature("Askarak Lord", "baixa"), SpotCreature("Askarak Prince", "baixa")),
+    ),
+    HuntSpot(
+        slug="oramond-minotaur-camp-east", name="Oramond - Minotaur Camp (planície leste)",
+        location="Leste de Rathleton, planície e Minotaur Hill sul",
+        recommended_level="150+ (estimativa para a planície; depende da vocação)",
+        access_notes="Premium Account. Esta rota considera a planície leste e a colina sul, com Mooh'Tah Warriors, Minotaur Hunters e Worm Priestesses. Não inclui a composição mais perigosa da colina norte ou de Minotaur Strait nem Bullwark. Prepare-se para ataques à distância e muitos inimigos próximos; não é a rotação Minotaur das Catacombs. Densidades relativas estimadas.",
+        tags=("bestiary", "minotaur", "solo", "verified"), confidence="alta",
+        source="TibiaWiki: Oramond Minotaur Camp, fauna por setor | https://www.tibiawiki.com.br/wiki/Oramond_Minotaur_Camp | https://tibia.gg/en/wiki/oramond-minotaur-camp",
+        creatures=(SpotCreature("Mooh'Tah Warrior", "alta"), SpotCreature("Minotaur Hunter", "alta"), SpotCreature("Worm Priestess", "alta")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
