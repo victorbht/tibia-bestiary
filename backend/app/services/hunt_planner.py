@@ -252,11 +252,14 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
         name="Orc Fortress",
         location="Ulderek's Rock",
         recommended_level="40+",
-        access_notes="Grande concentração de orcs; cuidado com waves e berserkers.",
+        access_notes="Grande concentração de orcs; cuidado com waves e berserkers. Orc Riders são secundários; Pigs e Chickens ficam em setores específicos da área, não em toda a fortaleza. Densidades relativas estimadas, sem contagem exata de respawns.",
         tags=("bestiary", "solo", "dangerous"),
         confidence="média",
-        source="Base curada beta",
+        source="TibiaWiki / Intibia: Orc Rider, Pig e Chicken | https://tibia.fandom.com/wiki/Orc_Rider | https://www.tibiawiki.com.br/wiki/Pig | https://intibia.com/database/creatures/chicken",
         creatures=(
+            SpotCreature("Orc Rider", "baixa"),
+            SpotCreature("Pig", "baixa"),
+            SpotCreature("Chicken", "baixa"),
             SpotCreature("Orc Warrior", "principal"),
             SpotCreature("Orc Berserker", "alta"),
             SpotCreature("Orc Spearman", "alta"),
@@ -682,8 +685,9 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
         access_notes="Rota para vampires e variantes; densidade depende do andar escolhido.",
         tags=("bestiary", "solo", "undead"),
         confidence="alta",
-        source="TibiaWiki: Edron Vampire Crypt",
+        source="TibiaWiki: Edron Vampire Crypt; Skeleton Warrior | https://www.tibiawiki.com.br/wiki/Edron_Vampire_Crypt | https://tibia.gg/en/wiki/skeleton-warrior",
         creatures=(
+            SpotCreature("Skeleton Warrior", "baixa"),
             SpotCreature("Vampire", "principal"),
             SpotCreature("Vampire Bride", "média"),
             SpotCreature("Vampire Viscount", "baixa"),
@@ -816,8 +820,11 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
         access_notes="Exige acesso por Fiehonja e só fica aberta durante o estágio 2 da World Change Dark Disintegration. Reúne quase todas as castas de Deeplings.",
         tags=("bestiary", "aquatic", "world change", "access", "verified"),
         confidence="alta",
-        source="TibiaWiki: Drowned Library",
+        source="TibiaWiki: Drowned Library / Northern Pike; Quirefang | https://www.tibiawiki.com.br/wiki/Drowned_Library | https://tibia.fandom.com/wiki/Northern_Pike_(Creature) | https://tibia.gg/pt-br/wiki/quirefang",
         creatures=(
+            SpotCreature("Northern Pike (Creature)", "baixa"),
+            SpotCreature("Fish (Creature)", "baixa"),
+            SpotCreature("Calamary", "baixa"),
             SpotCreature("Deepling Elite", "alta"),
             SpotCreature("Deepling Guard", "alta"),
             SpotCreature("Deepling Master Librarian", "média"),
@@ -1262,8 +1269,10 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
         access_notes="Acesso pela Ape City Quest; grupos de elementais e criaturas fortes tornam a rota perigosa em level baixo.",
         tags=("bestiary", "team", "access", "dangerous", "verified"),
         confidence="alta",
-        source="TibiaWiki: Forbidden Lands of Tiquanda",
+        source="TibiaWiki: Forbidden Lands e Elephant; Intibia: Cobra | https://www.tibiawiki.com.br/wiki/Forbidden_Lands_of_Tiquanda | https://intibia.com/es/database/creatures/cobra | https://www.tibiawiki.com.br/wiki/Elephant",
         creatures=(
+            SpotCreature("Cobra", "média"),
+            SpotCreature("Elephant", "baixa"),
             SpotCreature("Massive Earth Elemental", "principal"),
             SpotCreature("Stone Golem", "alta"),
             SpotCreature("Carniphila", "média"),
@@ -2134,6 +2143,171 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
             SpotCreature("Demon Skeleton", "média"),
         ),
     ),
+    HuntSpot(
+        slug="deepling-outpost-aquatic-bestiary",
+        name="Deepling Outpost - Peixes de Fiehonja",
+        location="Sudeste de Fiehonja, acesso por Gray Beach; setores inferiores -7 e -8",
+        recommended_level="100+ (estimativa conservadora)",
+        access_notes="Premium Account. Vá de Gray Island/Gray Beach para Fiehonja. Os peixes são passivos, mas a rota tem Sharks e Deepling Warriors; o level sugerido considera esses perigos. Northern Pike é a criatura viva, não o item de pesca. Densidades relativas estimadas; não são quantidades exatas.",
+        tags=("bestiary", "aquatic", "access", "verified"),
+        confidence="alta",
+        source="TibiaWiki / Intibia: Deepling Outpost (Fiehonja) | https://www.tibiawiki.com.br/wiki/Deepling_Outpost | https://intibia.com/database/locations/fiehonja",
+        creatures=(
+            SpotCreature("Northern Pike (Creature)", "baixa"),
+            SpotCreature("Fish (Creature)", "média"),
+            SpotCreature("Calamary", "média"),
+            SpotCreature("Jellyfish", "média"),
+            SpotCreature("Shark", "média"),
+            SpotCreature("Deepling Scout", "média"),
+            SpotCreature("Deepling Warrior", "média"),
+        ),
+    ),
+    HuntSpot(
+        slug="meriana-surface-bestiary",
+        name="Meriana - Superfície e fauna da ilha",
+        location="Ilha de Meriana, Shattered Isles; superfície, fora das cavernas",
+        recommended_level="20+ (estimativa)",
+        access_notes="Premium Account e acesso a Meriana pela The Shattered Isles Quest, com Sebastian em Liberty Bay. Percorra a ilha para alcançar os diferentes grupos; não é um único pull. Não inclui criaturas adicionais de raids. Densidades relativas estimadas para o conjunto da superfície.",
+        tags=("bestiary", "surface", "access", "verified"),
+        confidence="alta",
+        source="TibiaWiki via TibiaGG: Meriana; Intibia: Green Frog e Flamingo | https://tibia.gg/en/wiki/meriana | https://intibia.com/database/creatures/green-frog | https://intibia.com/es/database/creatures/flamingo",
+        creatures=(
+            SpotCreature("Green Frog", "alta"),
+            SpotCreature("Flamingo", "média"),
+            SpotCreature("Chicken", "baixa"),
+            SpotCreature("Cobra", "baixa"),
+            SpotCreature("Parrot", "baixa"),
+            SpotCreature("Tiger", "baixa"),
+            SpotCreature("Crab", "média"),
+            SpotCreature("Crocodile", "baixa"),
+            SpotCreature("Tarantula", "baixa"),
+            SpotCreature("Poison Spider", "baixa"),
+        ),
+    ),
+    HuntSpot(
+        slug="northport-chicken-pen",
+        name="Northport - Cercado de galinhas",
+        location="Northport, nordeste de Carlin, cercado junto de Marlene",
+        recommended_level="8+",
+        access_notes="Free Account. Foque o cercado e recolha as galinhas que fugirem das posições de respawn. O guia usa Rapid Respawn; fora do evento o tempo é maior. Não foi cadastrada uma quantidade exata de criaturas ou kills/h.",
+        tags=("bestiary", "surface", "free account", "verified"),
+        confidence="alta",
+        source="Xarkost: Bestiary Chicken; TibiaWiki: Northport | https://www.youtube.com/watch?v=DdwekZ_CX2Y | https://tibia.fandom.com/wiki/Daily_Respawns#Northport",
+        creatures=(SpotCreature("Chicken", "principal"),),
+    ),
+    HuntSpot(
+        slug="orc-lands-pig-enclosures",
+        name="Orc Lands - Cercados de porcos ao norte da fortaleza",
+        location="Orc Lands / Ulderek's Rock, cercados ao norte de Orc Fortress",
+        recommended_level="20+ (estimativa para a rota)",
+        access_notes="Free Account. O foco são os cercados de Pigs, não os andares profundos da fortaleza. A travessia passa por orcs; ajuste a rota ao seu equipamento. O vídeo é uma referência de localização, não uma promessa de tempo para completar.",
+        tags=("bestiary", "surface", "free account", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Pig; Tibia Capotao: Bestiário Pig | https://www.tibiawiki.com.br/wiki/Pig | https://www.youtube.com/watch?v=HpmemqSUSLY",
+        creatures=(SpotCreature("Pig", "principal"),),
+    ),
+    HuntSpot(
+        slug="femor-hills-woodland-bestiary",
+        name="Femor Hills - Bosque e fauna da superfície",
+        location="Superfície de Femor Hills, entre Carlin e Kazordoon; bosque e arredores das colinas",
+        recommended_level="30+ (estimativa)",
+        access_notes="Free Account. Fauna distribuída pela região: esta rota não inclui cavernas nem invasões de orcs. White Deer aparece em poucos pontos e depende de não haver Overhunting; pode estar indisponível. Cuidado com Hunters. Todas as densidades abaixo são estimativas baixas, sem contagem fixa.",
+        tags=("bestiary", "surface", "free account", "world change", "verified"),
+        confidence="alta",
+        source="TibiaWiki: White Deer e Femor Hills; Intibia: Squirrel | https://tibia.fandom.com/wiki/White_Deer | https://tibia.gg/en/wiki/femor-hills | https://intibia.com/database/creatures/squirrel",
+        creatures=(
+            SpotCreature("White Deer", "baixa"),
+            SpotCreature("Squirrel", "baixa"),
+            SpotCreature("Pig", "baixa"),
+            SpotCreature("Chicken", "baixa"),
+            SpotCreature("Sheep", "baixa"),
+            SpotCreature("Black Sheep", "baixa"),
+            SpotCreature("Starving Wolf", "baixa"),
+        ),
+    ),
+    HuntSpot(
+        slug="desecrated-glade-orclops",
+        name="Desecrated Glade - Cave Parrots e Orclops",
+        location="Subsolo de Outlaw Camp, acesso pelo Stony Pond próximo da Weakened Forest Fury",
+        recommended_level="150+ (estimativa conservadora)",
+        access_notes="Premium Account. A entrada é pelo Stony Pond de Outlaw Camp; o atalho do Halls of Hope exige liberar o portal de terra na Forgotten Knowledge Quest (50 Acorns). O perigo vem dos Orclops, não dos Cave Parrots. Não inclui o boss da quest. Densidades relativas estimadas.",
+        tags=("bestiary", "underground", "access", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Desecrated Glade / Forgotten Knowledge Quest | https://www.tibiawiki.com.br/wiki/Desecrated_Glade | https://tibia.fandom.com/wiki/Forgotten_Knowledge_Quest",
+        creatures=(
+            SpotCreature("Cave Parrot", "média"),
+            SpotCreature("Orclops Ravager", "alta"),
+            SpotCreature("Orclops Doomhauler", "média"),
+        ),
+    ),
+    HuntSpot(
+        slug="mammoth-shearing-factory",
+        name="Mammoth Shearing Factory",
+        location="Norte de Hrodmir, a noroeste de Formorgar Glacier, Svargrond",
+        recommended_level="40+",
+        access_notes="Premium Account. Atravesse a montanha, desça a escada em 32269,31050,5 e siga para noroeste. Elephants ficam no setor sudoeste da caverna; os demais grupos se distribuem pelo andar. Atenção às Witches. Level conservador para Knight; densidades relativas estimadas.",
+        tags=("bestiary", "underground", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Mammoth Shearing Factory | https://www.tibiawiki.com.br/wiki/Mammoth_Shearing_Factory | https://tibia.fandom.com/wiki/Mammoth_Shearing_Factory",
+        creatures=(
+            SpotCreature("Elephant", "média"),
+            SpotCreature("Mammoth", "alta"),
+            SpotCreature("Frost Giant", "média"),
+            SpotCreature("Frost Giantess", "média"),
+            SpotCreature("Witch", "média"),
+        ),
+    ),
+)
+
+
+# One basin per suggestion: the ten event creatures do not share a respawn.
+# Density denotes the target of the triggered raid, not a permanent spawn rate.
+HUNT_SPOTS += tuple(
+    HuntSpot(
+        slug=f"lightbearer-{slug}",
+        name=f"Lightbearer (evento anual) - {place}",
+        location=location,
+        recommended_level="Variável conforme a rota e a invasão",
+        access_notes=(
+            "EXCLUSIVO DO EVENTO LIGHTBEARER: de 11 de novembro até o server save de 15 de novembro. "
+            "Não é um respawn permanente e pode ficar indisponível se o mundo falhar no evento. "
+            "As criaturas podem aparecer após acender o Lightbringer's Basin com a Magical Torch; "
+            "a invasão não é garantida. Combine a participação com a organização do seu mundo. "
+            "A densidade 'principal' identifica o alvo da invasão, não uma quantidade fixa ou kills/h. "
+            + notes
+        ),
+        tags=("bestiary", "evento sazonal", "lightbearer", "11–15 novembro", "verified"),
+        confidence="alta",
+        source=(
+            "TibiaWiki: The Lightbearer (basins e criaturas) | "
+            "https://www.tibiawiki.com.br/wiki/Lightbearer | "
+            "https://tibia.fandom.com/wiki/The_Lightbearer | "
+            "https://intibia.com/database/events/types/lightbearer"
+        ),
+        creatures=(SpotCreature(creature, "principal"),),
+    )
+    for slug, place, location, creature, notes in (
+        ("drefia", "Drefia", "Drefia, basin próximo ao portão de level 60 da Medusa Shield Quest / Drefia Wyrm Lair",
+         "Acolyte of Darkness", "Atenção às criaturas de Drefia durante o percurso; confirme o andar do basin antes de seguir para áreas mais profundas."),
+        ("formorgar", "Formorgar Glacier", "Topo de Formorgar Glacier, a oeste de Svargrond, junto ao basin",
+         "Bane of Light", "Premium Account. A rota usa Levitate para subir o glaciar; prepare o acesso e os suprimentos antes de viajar."),
+        ("dwacatra", "Dwacatra", "Extremo norte da prisão de Dwacatra, Kazordoon, ao norte da entrada",
+         "Bride of Night", "Área Free Account. Leve a Key 3802 para a porta de Dwacatra."),
+        ("tarpit-tomb", "Tarpit Tomb", "Primeiro andar de hunt da Tarpit Tomb, Ankrahmun, basin a noroeste da entrada",
+         "Doomsday Cultist", "Premium Account. Verifique a rota da tumba e leve uma pá para o acesso."),
+        ("magician-quarter", "Magician Quarter", "Subsolo dos Hellspawns no Magician Quarter, Yalahar, basin junto à rampa oeste",
+         "Duskbringer", "Premium Account. Uma das invasões mais perigosas: verifique a rampa leste antes de entrar pela oeste. Hellspawns e acúmulo de Duskbringers tornam o local arriscado, mesmo em level alto."),
+        ("hero-cave", "Hero Cave", "Hero Cave / Northern Ruins, Edron, basin ao norte do poço com Demon, na rota da Annihilator",
+         "Herald of Gloom", "Premium Account. Não é necessário entrar no poço do Demon; evite o teleport que leva para dentro dele."),
+        ("forbidden-lands", "Forbidden Lands", "Forbidden Lands of Tiquanda, basin na costa nordeste, próximo à Behemoth Cave",
+         "Midnight Spawn", "Premium Account. Requer acesso às Forbidden Lands pela The Ape City Quest (missão 8 iniciada). Risco de acúmulo de invasões e criaturas fortes da região; considere ir em grupo."),
+        ("plains-of-havoc", "Plains of Havoc", "Sul de Plains of Havoc, próximo à Knightwatch Tower, ao sul da montanha da Holy Tible",
+         "Midnight Warrior", "Área Free Account. Avalie as criaturas do caminho e possíveis invasões acumuladas ao redor do basin."),
+        ("hellgate", "Hellgate", "Hellgate, subsolo de Ab'Dendriel, junto ao Lightbringer's Basin",
+         "Nightslayer", "Área Free Account. Planeje tanto a entrada quanto a saída de Hellgate e leve a Key 3012 para a entrada convencional."),
+        ("ramoa", "Ramoa", "Costa oeste de Ramoa, seguindo para sul até o basin, Forbidden Islands",
+         "Shadow Hound", "Premium Account. Requer acesso a Ramoa pela The Shattered Isles Quest. O percurso por Goroma pode ter criaturas perigosas e ser afetado por Fire from the Earth."),
+    )
 )
 
 
