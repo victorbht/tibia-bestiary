@@ -3298,6 +3298,64 @@ HUNT_SPOTS += (
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="otherworld-main-regular-creatures", name="Otherworld - Dungeon principal",
+        location="Otherworld principal, pelo vortex ativo de Svargrond, Ankrahmun ou Zao Steppe",
+        recommended_level="250+ em duo/equipe (estimativa conservadora para conhecer a rota)",
+        access_notes="Premium Account. Confira qual vortex está ativo: sudoeste de Svargrond, norte de Ankrahmun ou oeste de Zao Steppe. Só um dos três fica aberto por vez; o sorteio ocorre a cada duas horas a partir do server save e pode manter a mesma entrada. São acessos diferentes à mesma dungeon, não três respawns independentes. Esta sugestão cobre Sparkion, Breach Brood, Dread Intruder e Reality Reaver regulares; os Mini Otherworlds de Kazordoon e Edron têm variantes diferentes. Não é necessário concluir Heart of Destruction para caçar a fauna regular. Não inclui salas de bosses. Densidades relativas estimadas.",
+        tags=("bestiary", "otherworld", "team", "access", "verified"), confidence="alta",
+        source="TibiaWiki: Otherworld e Heart of Destruction, entradas e criaturas regulares | https://tibia.fandom.com/wiki/Otherworld | https://www.tibiawiki.com.br/wiki/Heart_of_Destruction_Quest | https://tibia.gg/en/wiki/otherworld",
+        creatures=(SpotCreature("Sparkion", "alta"), SpotCreature("Breach Brood", "alta"), SpotCreature("Dread Intruder", "alta"), SpotCreature("Reality Reaver", "alta")),
+    ),
+    HuntSpot(
+        slug="issavi-nykri-delta", name="Issavi - Nykri Delta",
+        location="Nykri Delta, área ao oeste de Issavi, norte de Kilmaresh",
+        recommended_level="300+ (estimativa conservadora; vocação e tamanho dos grupos alteram o risco)",
+        access_notes="Premium Account. Viaje a Issavi e siga para o delta a oeste da cidade, usando o mapa da região. Sphinx e Lamassu são os alvos fortes; as criaturas menores aparecem em outros pontos da superfície. Não confunda Sphinx com Feral Sphinx. Não exige concluir toda a Kilmaresh Quest para caçar a fauna regular. Não inclui Xogixath ou salas de boss. Densidades relativas estimadas; evite juntar vários Sphinxes ao explorar.",
+        tags=("bestiary", "issavi", "surface", "verified"), confidence="alta",
+        source="TibiaWiki: Nykri Delta, localização e fauna | https://www.tibiawiki.com.br/wiki/Nykri_Delta | https://tibia.gg/en/wiki/nykri-delta",
+        creatures=(SpotCreature("Sphinx", "alta"), SpotCreature("Lamassu", "alta"), SpotCreature("Cobra", "baixa"), SpotCreature("Crab", "baixa"), SpotCreature("Crocodile", "baixa"), SpotCreature("Flamingo", "baixa"), SpotCreature("Sandcrawler", "baixa"), SpotCreature("Scorpion", "baixa"), SpotCreature("Seagull", "baixa"), SpotCreature("Sheep", "baixa")),
+    ),
+    HuntSpot(
+        slug="kilmaresh-catacombs-sphinx-crypt-warden", name="Kilmaresh Catacombs - Sphinx e Crypt Warden",
+        location="Setor subterrâneo de Sphinx e Crypt Warden nas Kilmaresh Catacombs",
+        recommended_level="350+ em duo/equipe (estimativa conservadora); solo exige avaliação da vocação e equipamento",
+        access_notes="Premium Account. Parta de Issavi e siga os mapas da Kilmaresh Quest até as catacumbas; a rachadura no piso em 33852,31442,8 dá acesso ao setor inferior com Sphinx e Crypt Warden. Esta sugestão considera esse circuito, não todas as áreas de cultistas do complexo. Prepare proteção contra holy e evite grupos grandes. Não inclui Sister Hetai, bosses ou requisito de concluir toda a quest. Densidades relativas estimadas.",
+        tags=("bestiary", "issavi", "underground", "team", "verified"), confidence="alta",
+        source="TibiaWiki: Kilmaresh Catacombs e rota da Kilmaresh Quest | https://tibia.gg/en/wiki/kilmaresh-catacombs | https://www.tibiawiki.com.br/wiki/Kilmaresh_Quest",
+        creatures=(SpotCreature("Sphinx", "principal"), SpotCreature("Crypt Warden", "alta")),
+    ),
+    HuntSpot(
+        slug="kilmaresh-central-steppe", name="Kilmaresh - Central Steppe",
+        location="Estepe central de Kilmaresh, acessível pela ponte de Issavi",
+        recommended_level="350+ em duo/equipe (estimativa conservadora para o circuito misto)",
+        access_notes="Premium Account. Saia de Issavi pela ponte e use os mapas da Central Steppe para planejar o circuito. A fauna mistura Goannas, ogres, Sphinxes, Lamassus e Manticores em setores diferentes; a lista não descreve um único pull. Feral Sphinx é uma criatura diferente de Sphinx. Não é necessário concluir toda a Kilmaresh Quest para caçar na superfície. Não inclui Enusat ou outras aparições de boss. Densidades relativas estimadas.",
+        tags=("bestiary", "issavi", "surface", "team", "verified"), confidence="alta",
+        source="TibiaWiki: Kilmaresh Central Steppe, composição e acesso regional | https://tibia.gg/en/wiki/kilmaresh-central-steppe | https://intibia.com/pt/database/locations/kilmaresh-southern-steppe",
+        creatures=(SpotCreature("Adult Goanna", "alta"), SpotCreature("Young Goanna", "alta"), SpotCreature("Feral Sphinx", "média"), SpotCreature("Sphinx", "média"), SpotCreature("Lamassu", "média"), SpotCreature("Manticore", "média"), SpotCreature("Ogre Rowdy", "média"), SpotCreature("Ogre Ruffian", "média"), SpotCreature("Ogre Sage", "média"), SpotCreature("Crocodile", "baixa"), SpotCreature("Flamingo", "baixa"), SpotCreature("Hyaena", "baixa"), SpotCreature("Lion", "baixa"), SpotCreature("Scorpion", "baixa"), SpotCreature("Seagull", "baixa")),
+    ),
+    HuntSpot(
+        slug="kilmaresh-southern-steppe", name="Kilmaresh - Southern Steppe",
+        location="Estepe ao sul de Kilmaresh, depois da Central Steppe",
+        recommended_level="350+ em duo/equipe (estimativa conservadora para os grupos)",
+        access_notes="Premium Account. A partir de Issavi, atravesse a ponte, siga para sudoeste pela Central Steppe e depois para sul pelas passagens indicadas no mapa. É uma região distinta da estepe central, com Goannas, Sphinxes, Lamassus e ogres. As espécies variam conforme o setor; não reúna o circuito inteiro em um pull. Não confunda Feral Sphinx com Sphinx. Densidades relativas estimadas; a indicação de equipe não garante segurança a personagens de nível baixo.",
+        tags=("bestiary", "issavi", "surface", "team", "verified"), confidence="alta",
+        source="TibiaWiki: Southern Steppe; Intibia: rota e fauna | https://tibia.gg/en/wiki/kilmaresh-southern-steppe | https://intibia.com/pt/database/locations/kilmaresh-southern-steppe",
+        creatures=(SpotCreature("Adult Goanna", "alta"), SpotCreature("Young Goanna", "alta"), SpotCreature("Sphinx", "média"), SpotCreature("Lamassu", "média"), SpotCreature("Feral Sphinx", "média"), SpotCreature("Ogre Rowdy", "média"), SpotCreature("Ogre Ruffian", "média"), SpotCreature("Ogre Sage", "média")),
+    ),
+    HuntSpot(
+        slug="kilmaresh-green-belt", name="Kilmaresh - Green Belt",
+        location="Green Belt, sudeste de Kilmaresh",
+        recommended_level="350+ em duo/equipe (estimativa conservadora para explorar a região)",
+        access_notes="Premium Account. Viaje a Issavi e planeje o percurso até o cinturão verde no sudeste de Kilmaresh pelo mapa da região. Adult e Young Goannas aparecem junto a Feral Sphinxes, Manticores e ogres em setores diferentes. Não contém Sphinx comum nem Lamassu na composição desta sugestão. O circuito de superfície não inclui a caverna, as formas ou a luta de Urmahlullu. Densidades relativas estimadas; cuidado com os grupos durante o acesso.",
+        tags=("bestiary", "issavi", "surface", "team", "verified"), confidence="alta",
+        source="TibiaWiki: Green Belt, localização e criaturas | https://www.tibiawiki.com.br/wiki/Green_Belt | https://tibia.gg/en/wiki/green-belt",
+        creatures=(SpotCreature("Adult Goanna", "alta"), SpotCreature("Young Goanna", "alta"), SpotCreature("Feral Sphinx", "média"), SpotCreature("Manticore", "média"), SpotCreature("Ogre Rowdy", "média"), SpotCreature("Ogre Ruffian", "média"), SpotCreature("Ogre Sage", "média"), SpotCreature("Flamingo", "baixa"), SpotCreature("Lion", "baixa"), SpotCreature("Scorpion", "baixa")),
+    ),
+)
+
+
 # One basin per suggestion: the ten event creatures do not share a respawn.
 # Density denotes the target of the triggered raid, not a permanent spawn rate.
 HUNT_SPOTS += tuple(
