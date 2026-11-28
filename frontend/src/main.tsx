@@ -53,6 +53,8 @@ import { ThemeProvider, ThemeControl } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
+import MarketPriceEditor from "./MarketPriceEditor";
+import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
 import { preferredNpcGroup, matchesNpcBuyer, djinnLabel } from "./npcGroups";
 import type { HuntImpactData } from "./HuntImpact";
@@ -230,6 +232,8 @@ type HuntSummary = {
 type HuntLootItem = {
   name: string;
   amount: number;
+  unit_market_value?: number | null;
+  market_value_updated_at?: string | null;
   unit_npc_value?: number | null;
   npc_buyers?: string[];
   npc_sale_only?: boolean;
@@ -258,6 +262,8 @@ type LootTrackerItem = {
   last_seen_at: string;
   is_relevant: boolean;
   relevance: LootRelevanceTag[];
+  unit_market_value?: number | null;
+  market_value_updated_at?: string | null;
   unit_npc_value?: number | null;
   total_npc_value?: number | null;
   npc_buyers?: string[];
@@ -274,6 +280,8 @@ type LootTrackerResponse = {
     total_item_quantity: number;
     total_duration_seconds: number;
     estimated_npc_value: number;
+    estimated_market_value?: number;
+    market_priced_item_types?: number;
     priced_item_types: number;
     npc_sale_only_item_types: number;
     npc_sale_only_value: number;
@@ -3906,6 +3914,7 @@ function HuntHistoryDialog({
 }
 
 function LootTrackerDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
+  const [valuation, setValuation] = useState<Valuation>("npc");
   const [data, setData] = useState<LootTrackerResponse | null>(null);
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
@@ -3919,7 +3928,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
   const [syncingValues, setSyncingValues] = useState(false);
   const [error, setError] = useState("");
 
-  useEffect(() => setPage(1), [query, sort, relevanceFilter, buyerFilter, pageSize]);
+  useEffect(() => setPage(1), [query, sort, relevanceFilter, buyerFilter, pageSize, valuation]);
   useEffect(() => {
     setLoading(true);
     setError("");
@@ -3944,10 +3953,10 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
       if (sort === "hunts") return b.hunt_count - a.hunt_count || b.total_amount - a.total_amount;
       if (sort === "rate") return (b.amount_per_hour ?? -1) - (a.amount_per_hour ?? -1) || b.total_amount - a.total_amount;
       if (sort === "recent") return new Date(b.last_seen_at).getTime() - new Date(a.last_seen_at).getTime();
-      if (sort === "npc_value") return (b.total_npc_value ?? -1) - (a.total_npc_value ?? -1);
+      if (sort === "npc_value") return (unitLootValue(b, valuation) == null ? -1 : unitLootValue(b, valuation)! * b.total_amount) - (unitLootValue(a, valuation) == null ? -1 : unitLootValue(a, valuation)! * a.total_amount);
       return b.total_amount - a.total_amount || a.name.localeCompare(b.name, "pt-BR");
     });
-  }, [data, query, relevanceFilter, sort, buyerFilter]);
+  }, [data, query, relevanceFilter, sort, buyerFilter, valuation]);
   const pages = Math.max(1, Math.ceil(rows.length / pageSize));
   const currentPage = Math.min(page, pages);
   const visibleRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -3963,10 +3972,10 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
       .map(([name, items]) => ({
         name,
         items,
-        value: items.reduce((total, item) => total + (item.total_npc_value ?? 0), 0),
+        value: items.reduce((total, item) => total + ((unitLootValue(item, valuation) ?? 0) * item.total_amount), 0),
       }))
       .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "pt-BR"));
-  }, [groupByNpc, rows, currentPage, pageSize]);
+  }, [groupByNpc, rows, currentPage, pageSize, valuation]);
 
   async function syncNpcValues() {
     setSyncingValues(true);
@@ -3994,11 +4003,14 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
               <span>{formatNumber(data.summary.total_item_quantity)} unidades</span>
               <span>{formatNumber(data.summary.hunts_with_loot)} hunts com loot</span>
               <span>{formatDuration(data.summary.total_duration_seconds)}</span>
-              <span>{formatNumber(data.summary.estimated_npc_value)} gps estimados</span>
+              <span>{formatNumber(data.summary.estimated_npc_value)} gps · NPC</span>
+              <span>{formatNumber(data.summary.estimated_market_value ?? 0)} gps · Market informado</span>
+              <span>{data.summary.market_priced_item_types ?? 0} tipos com valor de market</span>
               <span>{formatNumber(data.summary.priced_item_types)} itens com preço</span>
               <span>{formatNumber(data.summary.npc_sale_only_item_types)} tipos para venda NPC</span>
               <span>{formatNumber(data.summary.npc_sale_only_value)} gps em venda direta</span>
             </div>
+            <div className="loot-market-reference"><label>Referência da estimativa<select aria-label="Referência de valor dos itens acumulados" value={valuation} onChange={event => setValuation(event.target.value as Valuation)}><option value="npc">Preço de NPC</option><option value="market">Market médio informado</option><option value="best">Maior referência disponível</option></select></label><p>Valores de market informados por você, salvos neste personagem. Estimativas antes das taxas; não alteram o loot ou o balance do Hunt Analyser.</p></div>
             <div className="loot-value-actions">
               <button type="button" onClick={() => void syncNpcValues()} disabled={syncingValues}>
                 <RefreshCw size={16} className={syncingValues ? "spin" : ""} />
@@ -4020,7 +4032,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 <option value="rate">Maior quantidade/h</option>
                 <option value="hunts">Mais hunts</option>
                 <option value="recent">Mais recente</option>
-                <option value="npc_value">Maior valor no NPC</option>
+                <option value="npc_value">Maior valor estimado</option>
                 <option value="name">Nome A-Z</option>
               </select>
               <select value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
@@ -4031,7 +4043,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 <option value="npc_sale_only">Venda direta para NPC</option>
               </select>
             </div>
-            <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option><option value="djinn_green">Djinn verdes · Alesar / Yaman</option><option value="djinn_blue">Djinn azuis · Nah’Bob / Haroun</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + (item.total_npc_value ?? 0), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
+            <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option><option value="djinn_green">Djinn verdes · Alesar / Yaman</option><option value="djinn_blue">Djinn azuis · Nah’Bob / Haroun</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + ((unitLootValue(item, valuation) ?? 0) * item.total_amount), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
             {rows.length === 0 ? (
               <p className="empty dark">Nenhum item encontrado no histórico de hunts.</p>
             ) : (
@@ -4045,8 +4057,8 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                       <th>Por hora</th>
                       <th>Média/hunt</th>
                       <th>Melhor hunt</th>
-                      <th>Preço unitário</th>
-                      <th>Valor estimado</th>
+                      <th>NPC / Market médio</th>
+                      <th>Estimativa · {valuationLabels[valuation]}</th>
                       <th>Melhor comprador</th>
                       <th>Último registro</th>
                     </tr>
@@ -4100,8 +4112,8 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                         <td>{item.amount_per_hour == null ? "-" : formatNumber(item.amount_per_hour)}</td>
                         <td>{new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 }).format(item.average_per_hunt)}</td>
                         <td>{formatNumber(item.max_amount_in_hunt)}</td>
-                        <td>{item.unit_npc_value ? `${formatNumber(item.unit_npc_value)} gps` : "-"}</td>
-                        <td className="loot-value-cell">{item.total_npc_value ? `${formatNumber(item.total_npc_value)} gps` : "-"}</td>
+                        <td><small>NPC: {item.unit_npc_value == null ? "Não informado" : `${formatNumber(item.unit_npc_value)} gps/un.`}</small><MarketPriceEditor name={item.name} price={item.unit_market_value} updatedAt={item.market_value_updated_at} onSave={async price => { await api(`/characters/${characterId}/hunt-analyser/loot-items/market-price`, { method: "PUT", body: JSON.stringify({ name: item.name, price }) }); setData(await api<LootTrackerResponse>(`/characters/${characterId}/hunt-analyser/loot-items`)); }} /></td>
+                        <td className="loot-value-cell">{unitLootValue(item, valuation) == null ? "Sem referência" : `${formatNumber(unitLootValue(item, valuation)! * item.total_amount)} gps`}</td>
                         <td>
                           {djinnLabel(item.npc_buyers) && <small className="loot-djinn-label">{djinnLabel(item.npc_buyers)}</small>}
                           {item.npc_buyers?.length ? (
@@ -4146,7 +4158,7 @@ function LootItemAvatar({ characterId, name }: { characterId: number; name: stri
 }
 
 function LootItemsPanel({ characterId, items, values, onChange, onSave, disabled }: { characterId: number; items: HuntLootItem[]; values?: Record<string,string>; onChange?: (values: Record<string,string>) => void; onSave?: (updates: {name:string;amount:number}[]) => Promise<void>; disabled?: boolean }) {
-  return <HuntLootPanel characterId={characterId} apiBase={API_BASE} items={items} values={values} onChange={onChange} onSave={onSave} disabled={disabled} />;
+  return <HuntLootPanel characterId={characterId} apiBase={API_BASE} items={items} values={values} onChange={onChange} onSave={onSave} disabled={disabled} onMarketPriceSave={async (name, price) => { await api(`/characters/${characterId}/hunt-analyser/loot-items/market-price`, { method: "PUT", body: JSON.stringify({ name, price }) }); }} />;
 }
 
 function PawFurHuntConfirmation({

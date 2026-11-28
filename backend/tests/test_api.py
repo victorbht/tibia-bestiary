@@ -477,6 +477,8 @@ Looted Items:
         "total_item_quantity": 303,
         "total_duration_seconds": 5400,
         "estimated_npc_value": 0,
+        "estimated_market_value": 0,
+        "market_priced_item_types": 0,
         "priced_item_types": 0,
         "npc_sale_only_item_types": 0,
         "npc_sale_only_value": 0,

@@ -7,8 +7,9 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.database import get_session
 from app.models import Character, HuntImport
-from app.schemas.common import HuntAnalyserInput, HuntKillUpdate, HuntLootEdits
+from app.schemas.common import HuntAnalyserInput, HuntKillUpdate, HuntLootEdits, MarketPriceInput
 from app.services.hunt_impact import hunt_impact
+from app.services.market_prices import save_market_price
 from app.services.hunt_service import (
     build_hunt_preview,
     build_loot_item_tracker,
@@ -179,4 +180,14 @@ def edit_hunt_loot(character_id: int, import_id: int, payload: HuntLootEdits, se
         raise HTTPException(404, "Hunt não encontrada.")
     if result.get("error"):
         raise HTTPException(400, "Ajuste de loot inválido. Confira os itens e quantidades.")
+    return result
+
+
+@router.put("/loot-items/market-price")
+def put_market_price(character_id: int, payload: MarketPriceInput, session: Session = Depends(get_session)):
+    result = save_market_price(session, character_id, payload.name, payload.price)
+    if result is None:
+        raise HTTPException(404, "Personagem não encontrado.")
+    if result.get("error"):
+        raise HTTPException(400, "Informe um nome de item válido.")
     return result

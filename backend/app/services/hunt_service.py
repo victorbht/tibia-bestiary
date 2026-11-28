@@ -27,6 +27,7 @@ from app.services.hunt_analyser import (
     parse_looted_items,
 )
 from app.services.item_relevance import item_relevance
+from app.services.market_prices import character_market_prices
 from app.services.item_market import canonical_item_name, item_npc_values, sync_item_npc_values
 from app.services.paw_fur_service import active_paw_fur_matches, apply_paw_fur_hunt_updates
 
@@ -118,7 +119,7 @@ def build_hunt_preview(session: Session, character_id: int, text: str) -> dict:
     creatures = _creature_map(session)
     bosses = _boss_map(session)
     items = []
-    loot_items = _enrich_hunt_loot(session, _loot_items_payload(parse_looted_items(effective_text)))
+    loot_items = _enrich_hunt_loot(session, character_id, _loot_items_payload(parse_looted_items(effective_text)))
     duration_seconds = parse_hunt_duration_seconds(effective_text)
     killed_by_name: dict[str, int] = {}
 
@@ -424,12 +425,15 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
             row["max_amount_in_hunt"] = max(row["max_amount_in_hunt"], amount)
 
     market_values = item_npc_values(session, [str(row["name"]) for row in grouped.values()])
+    user_prices = character_market_prices(session, character_id, [str(row["name"]) for row in grouped.values()])
     items = []
     for row in grouped.values():
         duration_seconds = int(row["duration_seconds"])
         relevance = item_relevance(str(row["name"]))
         market = market_values.get(canonical_item_name(str(row["name"])), {})
         unit_npc_value = market.get("unit_npc_value")
+        user_price = user_prices.get(canonical_item_name(str(row["name"])), {})
+        unit_market_value = user_price.get("unit_market_value")
         items.append(
             {
                 **row,
@@ -439,6 +443,9 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
                 "is_relevant": bool(relevance),
                 **market,
                 "unit_npc_value": unit_npc_value,
+                **user_price,
+                "unit_market_value": unit_market_value,
+                "total_market_value": int(row["total_amount"]) * unit_market_value if unit_market_value is not None else None,
                 "total_npc_value": int(row["total_amount"]) * unit_npc_value if unit_npc_value else None,
             }
         )
@@ -453,6 +460,8 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
             "total_item_quantity": sum(item["total_amount"] for item in items),
             "total_duration_seconds": total_duration_seconds,
             "estimated_npc_value": sum(item["total_npc_value"] or 0 for item in items),
+            "estimated_market_value": sum(item["total_market_value"] or 0 for item in items),
+            "market_priced_item_types": sum(item["unit_market_value"] is not None for item in items),
             "priced_item_types": sum(1 for item in items if item["unit_npc_value"]),
             "npc_sale_only_item_types": sum(1 for item in items if item.get("npc_sale_only")),
             "npc_sale_only_value": sum(
@@ -663,7 +672,7 @@ def update_hunt_import_kill(
 
 def _build_import_summary(session: Session, hunt_import: HuntImport, include_items: bool = False) -> dict:
     preview = build_hunt_preview(session, hunt_import.character_id, hunt_import.raw_text)
-    loot_items = _enrich_hunt_loot(session, _stored_loot_items(hunt_import))
+    loot_items = _enrich_hunt_loot(session, hunt_import.character_id, _stored_loot_items(hunt_import))
     parsed_duration_seconds = parse_hunt_duration_seconds(hunt_import.raw_text)
     duration_seconds = parsed_duration_seconds or hunt_import.duration_seconds or preview["summary"]["duration_seconds"]
     creatures = _creature_map(session)
@@ -968,9 +977,10 @@ def _adjust_loot_items(items: list[dict], updates: list[dict]) -> list[dict] | N
     return [item for item in grouped.values() if item["amount"] > 0]
 
 
-def _enrich_hunt_loot(session: Session, items: list[dict]) -> list[dict]:
+def _enrich_hunt_loot(session: Session, character_id: int, items: list[dict]) -> list[dict]:
     values = item_npc_values(session, [row["name"] for row in items])
-    return [{**row, **values.get(canonical_item_name(row["name"]), {})}
+    user_prices = character_market_prices(session, character_id, [row["name"] for row in items])
+    return [{**row, **values.get(canonical_item_name(row["name"]), {}), **user_prices.get(canonical_item_name(row["name"]), {})}
             for row in _loot_items_with_relevance(items)]
 
 

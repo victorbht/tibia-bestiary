@@ -41,11 +41,16 @@ with TestClient(app) as client:
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
+    market_price = client.put(path + "/hunt-analyser/loot-items/market-price", headers=headers,
+        json={"name": "gold coin", "price": 5})
+    assert market_price.status_code == 200, market_price.text
+    assert market_price.json()["unit_market_value"] == 5
     assert client.post(path + "/hunt-analyser/import", headers=headers,
         json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel\nLooted Items:\n  20x a gold coin", "loot_adjustments": [{"name": "gold coin", "amount": 15}]}).status_code == 200
     imported_hunt = client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]
     assert imported_hunt["summary"]["significant_kills"] == 12
     assert imported_hunt["summary"]["collected_gold"] == 15
+    assert client.get(path + "/hunt-analyser/loot-items", headers=headers).json()["summary"]["estimated_market_value"] == 75
     edited_loot = client.patch(path + f"/hunt-analyser/imports/{imported_hunt['id']}/loot-items", headers=headers,
         json={"updates": [{"name": "gold coin", "amount": 0}]})
     assert edited_loot.status_code == 200, edited_loot.text
@@ -58,6 +63,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
+    assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
 
 # This script only runs against the disposable CI database. Exercise an upgrade,

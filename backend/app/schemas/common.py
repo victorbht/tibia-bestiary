@@ -56,3 +56,8 @@ class HuntLootUpdate(BaseModel):
 
 class HuntLootEdits(BaseModel):
     updates: list[HuntLootUpdate] = Field(max_length=2000)
+
+
+class MarketPriceInput(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    price: StrictInt | None = Field(ge=0, le=1_000_000_000)
