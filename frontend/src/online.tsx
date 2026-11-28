@@ -5,6 +5,7 @@ import { createClient, type SupabaseClient, type Session } from "@supabase/supab
 import type { CommunityComparisonData } from "./CommunityComparison";
 import { PublicBadges, type PublicBadgeSet } from "./PublicBadges";
 import VocationIcon from "./VocationIcon";
+import BadgeCelebration from "./BadgeCelebration";
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
 const CommunityComparison = React.lazy(() => import("./CommunityComparison"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
@@ -26,6 +27,7 @@ async function onlineApi(path: string, options: RequestInit = {}) {
   });
   const data = await response.json();
   if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Dados inválidos. Confira o arquivo e os campos informados.");
+  if (options.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
   return data;
 }
 
@@ -364,6 +366,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     finally { setBusy(false); }
   }
   return <>
+    <BadgeCelebration api={onlineApi} />
     <div className="guild-account-bar">
       <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
       <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}

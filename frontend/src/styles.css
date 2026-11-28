@@ -2608,3 +2608,27 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .hunt-impact-badges small { font-size: 11px; }
 @media (max-width: 620px) { .hunt-impact { padding: 14px; } .hunt-impact-metrics { grid-template-columns: 1fr 1fr; gap: 7px; } .hunt-impact-heading h3 { font-size: 18px; } }
 @media (prefers-reduced-motion: reduce) { .hunt-impact-bar.animated > span { transition: none; } }
+
+.badge-celebration { position:fixed; z-index:10000; right:24px; bottom:24px; width:min(350px,calc(100vw - 32px)); padding:28px 24px 16px; overflow:hidden; color:#f7f3df; background:radial-gradient(ellipse at top,#485035,#182720 70%); border:1px solid #d7bc67; border-radius:20px; box-shadow:0 16px 60px #0006,0 0 28px #d7bc6722; animation:badge-arrive .55s ease-out both; }
+.badge-celebration.secret { background:radial-gradient(ellipse at top,#59406d,#241c35 70%); border-color:#c7a2ef; }
+.badge-celebration-content { position:relative; display:flex; flex-direction:column; align-items:center; gap:8px; text-align:center; pointer-events:none; }
+.badge-celebration .achievement-medal { width:76px; height:76px; margin-bottom:10px; animation:badge-medal-pop .8s ease-out both; box-shadow:0 0 30px #ebc96544; }
+.badge-celebration-kicker { color:#f2d787; font-size:12px; font-weight:800; letter-spacing:.09em; text-transform:uppercase; }
+.badge-celebration.secret .badge-celebration-kicker { color:#dec0ff; }
+.badge-celebration-content > strong { font-size:23px; line-height:1.2; color:#fff9e9; }
+.badge-celebration-tier { font-size:13px; color:#f2d787; }
+.badge-celebration-content p { color:#e0e6dd; font-size:13px; line-height:1.5; margin:4px 0 16px; }
+.badge-celebration-close { position:absolute; z-index:2; top:8px; right:8px; display:grid; place-items:center; width:32px; height:32px; padding:0; color:#fff9e9; background:transparent; border:0; border-radius:8px; }
+.badge-celebration-close:hover { background:#ffffff20; }
+.badge-celebration-next { position:relative; display:flex; align-items:center; justify-content:center; gap:6px; width:100%; padding:10px; border:1px solid #ffffff30; border-radius:10px; background:#ffffff12; color:#fff9e9; font-size:13px; }
+.badge-celebration-next:hover { background:#ffffff25; }
+.badge-celebration button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.badge-celebration-particles { position:absolute; inset:0; pointer-events:none; }
+.badge-celebration-particles i { position:absolute; left:calc(var(--particle) * 6.2%); top:-12px; width:5px; height:9px; border-radius:1px; background:#efcd75; opacity:0; animation:badge-confetti 1.8s ease-out calc(var(--particle) * .045s) both; }
+.badge-celebration-particles i:nth-child(3n) { background:#84d5ae; }
+.badge-celebration.secret .badge-celebration-particles i:nth-child(2n) { background:#d1a3fa; }
+@keyframes badge-arrive { from { opacity:0; transform:translateY(28px) scale(.95); } to { opacity:1; transform:translateY(0) scale(1); } }
+@keyframes badge-medal-pop { 0% { transform:scale(.6) rotate(-15deg); } 65% { transform:scale(1.12) rotate(5deg); } 100% { transform:scale(1) rotate(0); } }
+@keyframes badge-confetti { 15% { opacity:1; } 100% { opacity:0; transform:translateY(340px) rotate(270deg); } }
+@media (max-width:600px) { .badge-celebration { right:16px; bottom:16px; } }
+@media (prefers-reduced-motion:reduce) { .badge-celebration,.badge-celebration .achievement-medal { animation:none; } .badge-celebration-particles { display:none; } }

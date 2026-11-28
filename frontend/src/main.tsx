@@ -478,7 +478,9 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
     throw new ApiError(detail, response.status);
   }
 
-  return response.json() as Promise<T>;
+  const data = await response.json() as T;
+  if (token && options?.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
+  return data;
 }
 
 function formatNumber(value: number): string {
