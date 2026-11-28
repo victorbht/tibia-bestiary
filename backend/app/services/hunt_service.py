@@ -118,7 +118,7 @@ def build_hunt_preview(session: Session, character_id: int, text: str) -> dict:
     creatures = _creature_map(session)
     bosses = _boss_map(session)
     items = []
-    loot_items = _loot_items_with_relevance(_loot_items_payload(parse_looted_items(effective_text)))
+    loot_items = _enrich_hunt_loot(session, _loot_items_payload(parse_looted_items(effective_text)))
     duration_seconds = parse_hunt_duration_seconds(effective_text)
     killed_by_name: dict[str, int] = {}
 
@@ -214,6 +214,7 @@ def import_hunt_analyser(
     adjustments: list[dict] | None = None,
     paw_fur_updates: list[dict] | None = None,
     include_impact: bool = False,
+    loot_adjustments: list[dict] | None = None,
 ) -> dict:
     begin_character_write(session)
     before = capture_state(session, character_id)
@@ -226,6 +227,9 @@ def import_hunt_analyser(
     adjusted_text = apply_hunt_kill_adjustments(session, effective_text, adjustments or [])
     if adjusted_text is None:
         return {"duplicate": False, "error": "invalid_adjustment"}
+    corrected_loot = _adjust_loot_items(_loot_items_payload(parse_looted_items(adjusted_text)), loot_adjustments or [])
+    if corrected_loot is None:
+        return {"duplicate": False, "error": "invalid_loot_adjustment"}
     text = adjusted_text
     hash_value = content_hash(text)
     if is_duplicate_import(session, character_id, hash_value):
@@ -278,7 +282,7 @@ def import_hunt_analyser(
             character_id=character_id,
             raw_text=text,
             content_hash=hash_value,
-            loot_items_json=_dump_loot_items(parse_looted_items(text)),
+            loot_items_json=json.dumps({"items": corrected_loot, "edited": True}, ensure_ascii=False) if loot_adjustments else _dump_loot_items(parse_looted_items(text)),
             duration_seconds=parse_hunt_duration_seconds(text),
         )
     session.add(hunt_record)
@@ -389,9 +393,7 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
     hunts_with_loot = 0
 
     for hunt_import in imports:
-        loot_items = _load_loot_items(hunt_import.loot_items_json)
-        if not loot_items:
-            loot_items = _loot_items_payload(parse_looted_items(hunt_import.raw_text))
+        loot_items = _stored_loot_items(hunt_import)
         duration_seconds = parse_hunt_duration_seconds(hunt_import.raw_text) or hunt_import.duration_seconds
         total_duration_seconds += duration_seconds
         if loot_items:
@@ -400,7 +402,7 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
         session_range = parse_hunt_session_range(hunt_import.raw_text)
         occurred_at = session_range[1] if session_range else hunt_import.created_at
         for item in loot_items:
-            key = normalize_name(item["name"])
+            key = canonical_item_name(item["name"])
             row = grouped.setdefault(
                 key,
                 {
@@ -465,9 +467,7 @@ def sync_loot_item_npc_values(session: Session, character_id: int) -> dict:
     imports = session.exec(select(HuntImport).where(HuntImport.character_id == character_id)).all()
     names: list[str] = []
     for hunt_import in imports:
-        loot_items = _load_loot_items(hunt_import.loot_items_json)
-        if not loot_items:
-            loot_items = _loot_items_payload(parse_looted_items(hunt_import.raw_text))
+        loot_items = _stored_loot_items(hunt_import)
         names.extend(str(item["name"]) for item in loot_items)
     return sync_item_npc_values(session, names)
 
@@ -642,7 +642,8 @@ def update_hunt_import_kill(
 
     hunt_import.raw_text = new_text
     hunt_import.content_hash = new_hash
-    hunt_import.loot_items_json = _dump_loot_items(parse_looted_items(new_text))
+    if not hunt_import.loot_items_json.lstrip().startswith("{"):
+        hunt_import.loot_items_json = _dump_loot_items(parse_looted_items(new_text))
     hunt_import.duration_seconds = parse_hunt_duration_seconds(new_text)
     session.add(hunt_import)
     record_change(session, character_id, before, "hunt_edit", f"Edição de {current_row.name} na hunt #{import_id}", hunt_id=import_id)
@@ -662,8 +663,7 @@ def update_hunt_import_kill(
 
 def _build_import_summary(session: Session, hunt_import: HuntImport, include_items: bool = False) -> dict:
     preview = build_hunt_preview(session, hunt_import.character_id, hunt_import.raw_text)
-    loot_items = _load_loot_items(hunt_import.loot_items_json) or preview["loot_items"]
-    loot_items = _loot_items_with_relevance(loot_items)
+    loot_items = _enrich_hunt_loot(session, _stored_loot_items(hunt_import))
     parsed_duration_seconds = parse_hunt_duration_seconds(hunt_import.raw_text)
     duration_seconds = parsed_duration_seconds or hunt_import.duration_seconds or preview["summary"]["duration_seconds"]
     creatures = _creature_map(session)
@@ -795,7 +795,7 @@ def _format_duration(seconds: int) -> str:
 
 
 def _loot_items_payload(rows: list[ParsedLootItem]) -> list[dict]:
-    return [{"name": row.name, "amount": row.amount} for row in rows]
+    return _adjust_loot_items([{"name": row.name, "amount": row.amount} for row in rows], []) or []
 
 
 def _loot_items_with_relevance(items: list[dict]) -> list[dict]:
@@ -821,6 +821,8 @@ def _load_loot_items(value: str | None) -> list[dict]:
         rows = json.loads(value)
     except json.JSONDecodeError:
         return []
+    if isinstance(rows, dict):
+        rows = rows.get("items", [])
     if not isinstance(rows, list):
         return []
 
@@ -938,3 +940,51 @@ def _first_existing_key(payload: dict, candidates: list[str]) -> str | None:
         if key is not None:
             return key
     return None
+
+
+
+def _stored_loot_items(hunt_import: HuntImport) -> list[dict]:
+    rows = _load_loot_items(hunt_import.loot_items_json)
+    if not rows and not (hunt_import.loot_items_json or "").lstrip().startswith("{"):
+        rows = _loot_items_payload(parse_looted_items(hunt_import.raw_text))
+    return _adjust_loot_items(rows, []) or []
+
+
+def _adjust_loot_items(items: list[dict], updates: list[dict]) -> list[dict] | None:
+    grouped = {}
+    for item in items:
+        key = canonical_item_name(item["name"])
+        if key not in grouped:
+            grouped[key] = {"name": item["name"], "amount": 0}
+        grouped[key]["amount"] += item["amount"]
+    seen = set()
+    for update in updates:
+        key = canonical_item_name(update["name"])
+        amount = update["amount"]
+        if key not in grouped or key in seen or type(amount) is not int or not 0 <= amount <= 1_000_000_000:
+            return None
+        seen.add(key)
+        grouped[key]["amount"] = amount
+    return [item for item in grouped.values() if item["amount"] > 0]
+
+
+def _enrich_hunt_loot(session: Session, items: list[dict]) -> list[dict]:
+    values = item_npc_values(session, [row["name"] for row in items])
+    return [{**row, **values.get(canonical_item_name(row["name"]), {})}
+            for row in _loot_items_with_relevance(items)]
+
+
+def update_hunt_loot(session: Session, character_id: int, import_id: int, updates: list[dict]) -> dict | None:
+    begin_character_write(session)
+    hunt = session.get(HuntImport, import_id)
+    if hunt is None or hunt.character_id != character_id:
+        return None
+    before = capture_state(session, character_id, hunt_id=import_id)
+    corrected = _adjust_loot_items(_stored_loot_items(hunt), updates)
+    if corrected is None:
+        return {"error": "invalid_loot_adjustment"}
+    hunt.loot_items_json = json.dumps({"items": corrected, "edited": True}, ensure_ascii=False)
+    session.add(hunt)
+    record_change(session, character_id, before, "hunt_edit", "Correção de itens da hunt", hunt_id=hunt.id)
+    session.commit()
+    return get_hunt_import_detail(session, character_id, import_id)

@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.database import get_session
 from app.models import Character, HuntImport
-from app.schemas.common import HuntAnalyserInput, HuntKillUpdate
+from app.schemas.common import HuntAnalyserInput, HuntKillUpdate, HuntLootEdits
 from app.services.hunt_impact import hunt_impact
 from app.services.hunt_service import (
     build_hunt_preview,
@@ -19,6 +19,7 @@ from app.services.hunt_service import (
     resolve_item_sprite_url,
     sync_loot_item_npc_values,
     update_hunt_import_kill,
+    update_hunt_loot,
     _build_import_summary,
 )
 
@@ -68,7 +69,10 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
         [adjustment.model_dump() for adjustment in payload.adjustments],
         [update.model_dump() for update in payload.paw_fur_updates],
         include_impact=True,
+        loot_adjustments=[row.model_dump() for row in payload.loot_adjustments],
     )
+    if result.get("error") == "invalid_loot_adjustment":
+        raise HTTPException(400, "Ajuste de loot inválido. Confira os itens e quantidades.")
     if result.get("error") == "invalid_adjustment":
         raise HTTPException(status_code=400, detail="Invalid Hunt Analyser adjustment")
     if result.get("error") == "invalid_paw_fur_update":
@@ -165,4 +169,14 @@ def rollback_import(character_id: int, import_id: int, session: Session = Depend
     result = rollback_hunt_import(session, character_id, import_id)
     if result is None:
         raise HTTPException(status_code=404, detail="Hunt import not found")
+    return result
+
+
+@router.patch("/imports/{import_id}/loot-items")
+def edit_hunt_loot(character_id: int, import_id: int, payload: HuntLootEdits, session: Session = Depends(get_session)):
+    result = update_hunt_loot(session, character_id, import_id, [row.model_dump() for row in payload.updates])
+    if result is None:
+        raise HTTPException(404, "Hunt não encontrada.")
+    if result.get("error"):
+        raise HTTPException(400, "Ajuste de loot inválido. Confira os itens e quantidades.")
     return result

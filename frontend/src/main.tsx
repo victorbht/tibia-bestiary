@@ -53,6 +53,7 @@ import { ThemeProvider, ThemeControl } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
+import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
 import type { HuntImpactData } from "./HuntImpact";
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
@@ -228,6 +229,9 @@ type HuntSummary = {
 type HuntLootItem = {
   name: string;
   amount: number;
+  unit_npc_value?: number | null;
+  npc_buyers?: string[];
+  npc_sale_only?: boolean;
   is_relevant?: boolean;
   relevance?: LootRelevanceTag[];
 };
@@ -3363,6 +3367,7 @@ function HuntDialog({
     paw_fur_matches: PawFurHuntMatch[];
     differential?: HuntDifferential | null;
   } | null>(null);
+  const [lootValues, setLootValues] = useState<Record<string,string>>({});
   const [previewEditValues, setPreviewEditValues] = useState<Record<string, string>>({});
   const [pawFurConfirm, setPawFurConfirm] = useState<Record<string, boolean>>({});
   const [error, setError] = useState("");
@@ -3410,6 +3415,7 @@ function HuntDialog({
         `/characters/${characterId}/hunt-analyser/preview`,
         { method: "POST", body: JSON.stringify({ text }) },
       );
+      setLootValues({});
       setPreview(payload);
       setPreviewEditValues(editValuesFromHuntItems(payload.items));
       setPawFurConfirm(
@@ -3429,6 +3435,8 @@ function HuntDialog({
       setError("Informe apenas números inteiros positivos na prévia");
       return;
     }
+    const loot_adjustments = lootEdits(preview.loot_items, lootValues);
+    if (!loot_adjustments) { setError("Confira as quantidades dos itens antes de importar."); return; }
     const paw_fur_updates =
       preview.paw_fur_matches
         .filter((match) => pawFurConfirm[match.task_slug] && match.applied_kills > 0)
@@ -3439,7 +3447,7 @@ function HuntDialog({
     try {
       const result = await api<{ impact: HuntImpactData }>(`/characters/${characterId}/hunt-analyser/import`, {
         method: "POST",
-        body: JSON.stringify({ text, adjustments, paw_fur_updates }),
+        body: JSON.stringify({ text, adjustments, paw_fur_updates, loot_adjustments }),
       });
       setApplied(result.impact);
       try { await onImported(); }
@@ -3491,7 +3499,7 @@ function HuntDialog({
           <button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>
             Preview
           </button>
-          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
+          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
             Confirmar importação
           </button>
         </div>
@@ -3566,7 +3574,7 @@ function HuntDialog({
                 );
               })}
             </div>
-            <LootItemsPanel characterId={characterId} items={preview.loot_items} />
+            <LootItemsPanel characterId={characterId} items={preview.loot_items} values={lootValues} onChange={setLootValues} disabled={busy} />
             <PawFurHuntConfirmation
               matches={preview.paw_fur_matches}
               selected={pawFurConfirm}
@@ -3846,7 +3854,12 @@ function HuntHistoryDialog({
                 );
               })}
             </div>}
-            {detailTab === "items" && <LootItemsPanel characterId={characterId} items={detail.loot_items} />}
+            {detailTab === "items" && <LootItemsPanel characterId={characterId} items={detail.loot_items} disabled={busy} onSave={async updates => {
+              const updated = await api<HuntImportDetail>(`/characters/${characterId}/hunt-analyser/imports/${detail.id}/loot-items`, { method: "PATCH", body: JSON.stringify({ updates }) });
+              setDetail(updated);
+              await loadImports();
+              await onChanged();
+            }} />}
           </section>
           </Dialog>
         )}
@@ -3891,6 +3904,10 @@ function HuntHistoryDialog({
 
 function LootTrackerDialog({ characterId, onClose }: { characterId: number; onClose: () => void }) {
   const [data, setData] = useState<LootTrackerResponse | null>(null);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [buyerFilter, setBuyerFilter] = useState("all");
+  const [statistics, setStatistics] = useState(false);
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState("quantity");
   const [relevanceFilter, setRelevanceFilter] = useState("all");
@@ -3899,6 +3916,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
   const [syncingValues, setSyncingValues] = useState(false);
   const [error, setError] = useState("");
 
+  useEffect(() => setPage(1), [query, sort, relevanceFilter, buyerFilter, pageSize]);
   useEffect(() => {
     setLoading(true);
     setError("");
@@ -3916,7 +3934,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
         || (relevanceFilter === "relevant" && item.is_relevant)
         || (relevanceFilter === "npc_sale_only" && item.npc_sale_only)
         || item.relevance.some((tag) => tag.key === relevanceFilter);
-      return matchesQuery && matchesRelevance;
+      return matchesQuery && matchesRelevance && (buyerFilter === "all" || item.npc_buyers?.includes(buyerFilter));
     });
     return [...filtered].sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name, "pt-BR");
@@ -3926,12 +3944,15 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
       if (sort === "npc_value") return (b.total_npc_value ?? -1) - (a.total_npc_value ?? -1);
       return b.total_amount - a.total_amount || a.name.localeCompare(b.name, "pt-BR");
     });
-  }, [data, query, relevanceFilter, sort]);
+  }, [data, query, relevanceFilter, sort, buyerFilter]);
+  const pages = Math.max(1, Math.ceil(rows.length / pageSize));
+  const currentPage = Math.min(page, pages);
+  const visibleRows = rows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
   const npcGroups = useMemo(() => {
-    if (!groupByNpc) return [{ name: "", value: 0, items: rows }];
+    if (!groupByNpc) return [{ name: "", value: 0, items: visibleRows }];
     const grouped = new Map<string, LootTrackerItem[]>();
-    rows.forEach((item) => {
+    visibleRows.forEach((item) => {
       const key = preferredNpcGroup(item.npc_buyers);
       grouped.set(key, [...(grouped.get(key) ?? []), item]);
     });
@@ -3942,7 +3963,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
         value: items.reduce((total, item) => total + (item.total_npc_value ?? 0), 0),
       }))
       .sort((a, b) => b.value - a.value || a.name.localeCompare(b.name, "pt-BR"));
-  }, [groupByNpc, rows]);
+  }, [groupByNpc, rows, currentPage, pageSize]);
 
   async function syncNpcValues() {
     setSyncingValues(true);
@@ -3959,7 +3980,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
 
   return (
     <Dialog title="Tracker de Itens" onClose={onClose}>
-      <div className="dialog-stack wide loot-tracker">
+      <div className={`dialog-stack wide loot-tracker ${statistics ? "show-statistics" : "compact-statistics"}`}>
         {loading && <p className="muted dark">Carregando itens...</p>}
         {error && <p className="form-error">{error}</p>}
         {data && (
@@ -3980,6 +4001,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 <RefreshCw size={16} className={syncingValues ? "spin" : ""} />
                 {syncingValues ? "Consultando preços..." : "Atualizar valores de NPC"}
               </button>
+              <label className="inline-check"><input type="checkbox" checked={statistics} onChange={event => setStatistics(event.target.checked)} /> Estatísticas detalhadas</label>
               <label className="inline-check">
                 <input type="checkbox" checked={groupByNpc} onChange={(event) => setGroupByNpc(event.target.checked)} />
                 Agrupar pelo melhor comprador
@@ -4006,6 +4028,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 <option value="npc_sale_only">Venda direta para NPC</option>
               </select>
             </div>
+            <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + (item.total_npc_value ?? 0), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
             {rows.length === 0 ? (
               <p className="empty dark">Nenhum item encontrado no histórico de hunts.</p>
             ) : (
@@ -4032,7 +4055,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                           <tr className="loot-npc-group-row">
                             <td colSpan={10}>
                               <strong>{group.name}</strong>
-                              <span>{formatNumber(group.value)} gps</span>
+                              <span>{formatNumber(group.value)} gps nesta página</span>
                             </td>
                           </tr>
                         )}
@@ -4092,6 +4115,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 </table>
               </div>
             )}
+            <div className="community-pagination"><span>{rows.length} tipos encontrados</span><button className="secondary small-button" disabled={currentPage <= 1} onClick={() => setPage(currentPage - 1)}>Anterior</button><span>{currentPage} / {pages}</span><button className="secondary small-button" disabled={currentPage >= pages} onClick={() => setPage(currentPage + 1)}>Próxima</button></div>
           </>
         )}
       </div>
@@ -4117,69 +4141,8 @@ function LootItemAvatar({ characterId, name }: { characterId: number; name: stri
   );
 }
 
-function LootItemsPanel({ characterId, items }: { characterId: number; items: HuntLootItem[] }) {
-  if (items.length === 0) {
-    return <p className="empty dark compact-empty">Nenhum item lootado identificado nesta hunt.</p>;
-  }
-
-  const groups = [
-    {
-      key: "weekly_task",
-      title: "Weekly Tasks",
-      items: items.filter((item) => item.relevance?.some((tag) => tag.key === "weekly_task")),
-    },
-    {
-      key: "imbuement",
-      title: "Imbuements",
-      items: items.filter(
-        (item) => !item.relevance?.some((tag) => tag.key === "weekly_task")
-          && item.relevance?.some((tag) => tag.key === "imbuement"),
-      ),
-    },
-    {
-      key: "other",
-      title: "Outros itens",
-      items: items.filter((item) => !item.is_relevant),
-    },
-  ].filter((group) => group.items.length > 0);
-
-  return (
-    <section className="loot-items-panel">
-      <div className="section-heading">
-        <Archive size={18} />
-        <h3>Itens lootados</h3>
-      </div>
-      <div className="loot-preview-groups">
-        {groups.map((group) => (
-          <div className="loot-preview-group" key={group.key}>
-            <h4>{group.title} <span>{group.items.length}</span></h4>
-            <div className="loot-items-list">
-              {group.items.map((item) => (
-                <div className="loot-item-row" key={`${item.name}-${item.amount}`}>
-                  <div className="loot-tracker-name">
-                    <LootItemAvatar characterId={characterId} name={item.name} />
-                    <div>
-                      <strong>{item.name}</strong>
-                      {item.relevance && item.relevance.length > 0 && (
-                        <div className="loot-relevance-list">
-                          {item.relevance.map((tag) => (
-                            <span className={`loot-relevance-tag ${tag.key}`} key={`${item.name}-${tag.key}`} title={tag.detail}>
-                              {tag.label}{tag.key === "imbuement" ? `: ${tag.detail}` : ""}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <span>{formatNumber(item.amount)}x</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
+function LootItemsPanel({ characterId, items, values, onChange, onSave, disabled }: { characterId: number; items: HuntLootItem[]; values?: Record<string,string>; onChange?: (values: Record<string,string>) => void; onSave?: (updates: {name:string;amount:number}[]) => Promise<void>; disabled?: boolean }) {
+  return <HuntLootPanel characterId={characterId} apiBase={API_BASE} items={items} values={values} onChange={onChange} onSave={onSave} disabled={disabled} />;
 }
 
 function PawFurHuntConfirmation({

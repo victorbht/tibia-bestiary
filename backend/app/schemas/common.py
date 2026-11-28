@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 
 
 class CharacterCreate(BaseModel):
@@ -28,6 +28,7 @@ class HuntAnalyserInput(BaseModel):
     text: str = Field(min_length=1)
     adjustments: list["HuntKillUpdate"] = Field(default_factory=list)
     paw_fur_updates: list["HuntPawFurUpdate"] = Field(default_factory=list)
+    loot_adjustments: list["HuntLootUpdate"] = Field(default_factory=list)
 
 
 class HuntKillUpdate(BaseModel):
@@ -46,3 +47,12 @@ class PawFurProgressUpdate(BaseModel):
     completed_runs: int | None = Field(default=None, ge=0)
     boss_killed: bool | None = None
     active: bool | None = None
+
+
+class HuntLootUpdate(BaseModel):
+    name: str = Field(min_length=1, max_length=200)
+    amount: StrictInt = Field(ge=0, le=1_000_000_000)
+
+
+class HuntLootEdits(BaseModel):
+    updates: list[HuntLootUpdate] = Field(max_length=2000)

@@ -42,8 +42,15 @@ with TestClient(app) as client:
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
     assert client.post(path + "/hunt-analyser/import", headers=headers,
-        json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel"}).status_code == 200
-    assert client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]["summary"]["significant_kills"] == 12
+        json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel\nLooted Items:\n  20x a gold coin", "loot_adjustments": [{"name": "gold coin", "amount": 15}]}).status_code == 200
+    imported_hunt = client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]
+    assert imported_hunt["summary"]["significant_kills"] == 12
+    assert imported_hunt["summary"]["collected_gold"] == 15
+    edited_loot = client.patch(path + f"/hunt-analyser/imports/{imported_hunt['id']}/loot-items", headers=headers,
+        json={"updates": [{"name": "gold coin", "amount": 0}]})
+    assert edited_loot.status_code == 200, edited_loot.text
+    assert edited_loot.json()["loot_items"] == []
+    assert client.get(path + "/hunt-analyser/loot-items", headers=headers).json()["items"] == []
     assert client.patch(f"/online/characters/{character_id}/visibility", headers=headers, json={"public": True}).status_code == 200
     assert client.get(f"/online/profiles/{character_id}", headers=headers).status_code == 200
     assert client.delete(path, headers=headers).status_code == 200
