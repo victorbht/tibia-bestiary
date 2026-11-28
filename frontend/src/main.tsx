@@ -49,6 +49,7 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
+import { ThemeProvider, ThemeControl } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
@@ -1135,6 +1136,7 @@ function App() {
         )}
 
 
+        <ThemeControl />
         <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
@@ -1617,9 +1619,9 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
   const complete = completionPercent(overall.completed, overall.total);
   const ongoing = completionPercent(overall.inProgress, overall.total);
   const states = [
-    { label: "Completas", count: overall.completed, color: "#28795b", filter: "completed" },
-    { label: "Em andamento", count: overall.inProgress, color: "#ac752a", filter: "progress" },
-    { label: "Não iniciadas", count: overall.notStarted, color: "#75887b", filter: "not_started" },
+    { label: "Completas", count: overall.completed, color: "var(--chart-complete, #28795b)", filter: "completed" },
+    { label: "Em andamento", count: overall.inProgress, color: "var(--chart-progress, #ac752a)", filter: "progress" },
+    { label: "Não iniciadas", count: overall.notStarted, color: "var(--chart-pending, #75887b)", filter: "not_started" },
   ];
   const topClasses = [...classes].filter(row => row.killsEarned > 0)
     .sort((a, b) => killProgressPercent(b.killsEarned, b.killsTotal) - killProgressPercent(a.killsEarned, a.killsTotal)).slice(0, 5);
@@ -1628,10 +1630,10 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
       <div className="home-card-heading"><div><p className="eyebrow">O mapa da sua jornada</p><h3>Estado do Bestiary</h3></div><ShieldCheck size={20} /></div>
       <div className="dashboard-donut-layout"><div className="dashboard-donut">
         <svg viewBox="0 0 128 128" role="img" aria-label={`${overall.completed} completas, ${overall.inProgress} em andamento e ${overall.notStarted} não iniciadas`}>
-          <circle cx="64" cy="64" r="52" fill="none" stroke="#75887b" strokeWidth="13" />
+          <circle cx="64" cy="64" r="52" fill="none" stroke="var(--chart-pending, #75887b)" strokeWidth="13" />
           <g transform="rotate(-90 64 64)">
-            <circle cx="64" cy="64" r="52" fill="none" stroke="#28795b" strokeWidth="13" pathLength="100" strokeDasharray={`${complete} ${100 - complete}`} />
-            <circle cx="64" cy="64" r="52" fill="none" stroke="#ac752a" strokeWidth="13" pathLength="100" strokeDasharray={`${ongoing} ${100 - ongoing}`} strokeDashoffset={-complete} />
+            <circle cx="64" cy="64" r="52" fill="none" stroke="var(--chart-complete, #28795b)" strokeWidth="13" pathLength="100" strokeDasharray={`${complete} ${100 - complete}`} />
+            <circle cx="64" cy="64" r="52" fill="none" stroke="var(--chart-progress, #ac752a)" strokeWidth="13" pathLength="100" strokeDasharray={`${ongoing} ${100 - ongoing}`} strokeDashoffset={-complete} />
           </g>
         </svg><div className="dashboard-donut-label"><strong>{complete.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</strong><span>completo</span></div>
       </div><div className="dashboard-chart-legend">{states.map(state => <button key={state.filter} onClick={() => onStatus(state.filter)}><i style={{ background: state.color }} /><span>{state.label}</span><strong>{formatNumber(state.count)}</strong></button>)}</div></div>
@@ -4331,6 +4333,6 @@ function Dialog({ title, children, onClose, className = "" }: { title: string; c
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <OnlineGate><App /></OnlineGate>
+    <ThemeProvider><OnlineGate><App /></OnlineGate></ThemeProvider>
   </React.StrictMode>,
 );

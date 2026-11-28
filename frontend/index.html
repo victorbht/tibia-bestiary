@@ -4,6 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" href="data:," />
+    <script>
+      // Apply appearance before rendering, including when browser storage is unavailable.
+      (() => {
+        let theme = 'system';
+        try { theme = localStorage.getItem('tracker:theme') || 'system'; } catch {}
+        const resolved = theme === 'dark' || theme === 'light' ? theme : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.dataset.theme = resolved;
+        document.documentElement.style.colorScheme = resolved;
+      })();
+    </script>
     <title>Tibia Tracker</title>
   </head>
   <body>

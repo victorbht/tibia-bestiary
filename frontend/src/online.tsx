@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import VocationIcon from "./VocationIcon";
+import { ThemeControl } from "./Theme";
 import BadgeCelebration from "./BadgeCelebration";
 const CommunityDirectory = React.lazy(() => import("./CommunityDirectory"));
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
@@ -104,7 +105,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     <p className="auth-journal-foot">Planeje. Explore. Complete.</p>
     </aside>
     <div className="auth-access">
-    <div className="auth-access-intro"><span>TIBIA TRACKER</span><span>ACESSO PESSOAL</span></div>
+    <div className="auth-access-intro"><span>TIBIA TRACKER</span><ThemeControl /></div>
     <section className="auth-form-panel" aria-label="Acesso à conta">
       <div className="auth-heading"><span className="auth-symbol">{passwordMode ? <LockKeyhole size={22} /> : recovering ? <Mail size={22} /> : <Users size={22} />}</span>
         <h1>{waiting ? "Conectando à sua conta" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na sua conta"}</h1>

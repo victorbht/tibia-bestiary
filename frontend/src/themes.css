@@ -1,0 +1,85 @@
+/* Shared dark palette. Original colors remain the light-theme fallbacks in styles.css. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --theme-bg-amber-accent: #71582c;
+  --theme-bg-amber-page: #252116;
+  --theme-bg-amber-surface: #2d281c;
+  --theme-bg-amber-tint: #423722;
+  --theme-bg-amber-tint-55: rgb(66 55 34 / 0.333);
+  --theme-bg-blue-accent: #355b82;
+  --theme-bg-blue-page: #17222f;
+  --theme-bg-cyan-tint: #233d3f;
+  --theme-bg-green-accent: #256347;
+  --theme-bg-green-page: #14251b;
+  --theme-bg-green-tint: #243e2d;
+  --theme-bg-neutral-accent: #344c3d;
+  --theme-bg-neutral-accent-33: rgb(52 76 61 / 0.200);
+  --theme-bg-neutral-page: #131e18;
+  --theme-bg-neutral-surface: #1c2922;
+  --theme-bg-neutral-tint: #293b30;
+  --theme-bg-purple-page: #221c2e;
+  --theme-bg-purple-tint: #3b2d4e;
+  --theme-bg-red-accent: #7d3e37;
+  --theme-bg-red-page: #281b1a;
+  --theme-border-amber-border: #796337;
+  --theme-border-blue-border: #45678b;
+  --theme-border-cyan-border: #3f6c70;
+  --theme-border-green-border: #416b50;
+  --theme-border-neutral-border: #3c5043;
+  --theme-border-neutral-border-4d: rgb(60 80 67 / 0.302);
+  --theme-border-neutral-border-66: rgb(60 80 67 / 0.400);
+  --theme-border-purple-border: #705889;
+  --theme-border-red-border: #82514b;
+  --theme-fg-amber-muted: #d8bc84;
+  --theme-fg-amber-strong: #f0cf83;
+  --theme-fg-blue-muted: #aec6e5;
+  --theme-fg-cyan-muted: #a1cbd0;
+  --theme-fg-cyan-strong: #a0dfe3;
+  --theme-fg-green-muted: #9acbb0;
+  --theme-fg-green-strong: #a3e4bb;
+  --theme-fg-neutral-muted: #afbeb4;
+  --theme-fg-neutral-strong: #e7eee9;
+  --theme-fg-purple-muted: #ccb2e5;
+  --theme-fg-red-muted: #eab1aa;
+  --chart-complete: #75c99d;
+  --chart-progress: #e2b76a;
+  --chart-pending: #708b7b;
+}
+
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] ::selection { background:#416b50; color:#fff; }
+:root[data-theme="dark"] input::placeholder,
+:root[data-theme="dark"] textarea::placeholder { color:#9aafa1; opacity:1; }
+:root[data-theme="dark"] input:focus-visible,
+:root[data-theme="dark"] select:focus-visible,
+:root[data-theme="dark"] textarea:focus-visible,
+:root[data-theme="dark"] button:focus-visible { outline:2px solid #8bd5ac; outline-offset:3px; }
+:root[data-theme="dark"] dialog { color:#e7eee9; }
+:root[data-theme="dark"] .community-browser { color:#e7eee9; }
+:root[data-theme="dark"] .guild-progress-table,
+:root[data-theme="dark"] .community-catalog { background:#1c2922; }
+
+.theme-control { position:relative; display:flex; align-items:center; gap:9px; min-height:38px; color:#486650; background:#f3f6f3; border:1px solid #cbd8ce; border-radius:9px; padding:0 10px; }
+.theme-control > svg { flex-shrink:0; pointer-events:none; }
+.theme-control select { min-height:36px; padding:0 22px 0 0; font-size:12px; border:0; background:transparent; color:inherit; width:100%; cursor:pointer; }
+.theme-control select:focus { outline-offset:3px; }
+.sidebar > .theme-control { color:#dbe8dc; background:#223a2b; border-color:#486550; }
+.sidebar .theme-control select option { color:#17201b; background:#fff; }
+.auth-access-intro .theme-control { font-size:12px; letter-spacing:normal; text-transform:none; }
+:root[data-theme="dark"] .theme-control { color:#c4dccc; background:#263c2e; border-color:#526e5a; }
+:root[data-theme="dark"] .theme-control select option { color:#e7eee9; background:#1c2922; }
+@media (min-width:1051px) {
+  .sidebar-collapsed > .sidebar > .theme-control { width:40px; min-height:40px; justify-content:center; padding:0; }
+  .sidebar-collapsed .theme-control select { position:absolute; inset:0; opacity:0; width:100%; height:100%; padding:0; }
+  .sidebar-collapsed .theme-control:focus-within { outline:2px solid #8bd5ac; outline-offset:3px; }
+}
+@media (max-width:600px) { .auth-access-intro { gap:10px; } .auth-access-intro .theme-control { max-width:190px; } }
+
+/* Native progress tracks also need an explicit dark surface on WebKit. */
+:root[data-theme="dark"] progress { --progress-accent:var(--chart-complete); background:#293b30; accent-color:var(--progress-accent); border:0; }
+:root[data-theme="dark"] progress::-webkit-progress-bar { background:#293b30; }
+:root[data-theme="dark"] progress::-webkit-progress-value { background:var(--progress-accent); }
+:root[data-theme="dark"] progress::-moz-progress-bar { background:var(--progress-accent); }
+:root[data-theme="dark"] .achievement-summary progress { --progress-accent:var(--chart-progress); }
+:root[data-theme="dark"] .daily-goal-dialog.goal-start progress { --progress-accent:#d98279; }
+:root[data-theme="dark"] .daily-goal-dialog.goal-midway progress { --progress-accent:var(--chart-progress); }
