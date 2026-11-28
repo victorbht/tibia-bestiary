@@ -26,6 +26,11 @@ with TestClient(app) as client:
     assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    achievements = client.get("/online/achievements", headers=headers)
+    assert achievements.status_code == 200, achievements.text
+    assert achievements.json()["total"] == 43
+    assert achievements.json()["secret_locked"] == 8
+    assert not any(item["secret"] for item in achievements.json()["items"])
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
     assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
     assert client.put(path + "/hunt-objectives/1", headers=headers).status_code == 200

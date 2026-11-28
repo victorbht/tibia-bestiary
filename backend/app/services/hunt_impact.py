@@ -10,7 +10,7 @@ from app.services.hunt_analyser import parse_hunt_analyser
 from app.services.hunt_service import apply_hunt_kill_adjustments, build_differential_hunt_text, content_hash, is_duplicate_import, normalize_name
 
 
-def hunt_impact(session: Session, character_id: int, text: str, adjustments: list[dict]) -> dict:
+def hunt_impact(session: Session, character_id: int, text: str, adjustments: list[dict], *, reveal_secrets: bool = False) -> dict:
     character = session.get(Character, character_id)
     if character is None:
         raise HTTPException(404, "Personagem não encontrado.")
@@ -52,7 +52,8 @@ def hunt_impact(session: Session, character_id: int, text: str, adjustments: lis
         before = build_achievements(session, character.owner_id)
         after = build_achievements(session, character.owner_id, projection=projection, additional_hunt_hash=fingerprint)
         unlocked = {item["id"] for item in before["items"] if item["unlocked"]}
-        badges = [item for item in after["items"] if item["unlocked"] and item["id"] not in unlocked]
+        badges = [item for item in after["items"] if item["unlocked"] and item["id"] not in unlocked
+                  and (reveal_secrets or not item.get("secret"))]
     challenges = []
     if character.owner_id and not duplicate:
         from app.api.challenges import build_challenge_detail

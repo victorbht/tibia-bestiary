@@ -1,7 +1,7 @@
 from test_online import online, headers
 from app.main import app
 from app.database import get_session
-from app.models import BestiaryProgress, BosstiaryProgress, HuntImport
+from app.models import BestiaryProgress, BosstiaryProgress, HuntImport, Creature
 
 
 def get(client, who="alice"):
@@ -15,7 +15,8 @@ def test_achievements_are_private_and_exclude_overkills(online):
     assert get(online)["unlocked"] == 0
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 5000, "echo_warden_completed": True})
     own = get(online)
-    assert own["metrics"] == {"valid_kills": 1000, "completed": 1, "echo": 1, "bosses": 0, "hunts": 0}
+    assert own["metrics"] == {"valid_kills": 1000, "completed": 1, "echo": 1, "bosses": 0, "hunts": 0,
+                              "explored": 1, "classes": 0, "charm": 25, "boss_points": 0}
     assert own["unlocked"] == 3
     assert get(online, "bob")["unlocked"] == 0
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 900, "echo_warden_completed": False})
@@ -31,9 +32,11 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
             session.add(HuntImport(character_id=char, raw_text="sample", content_hash="same-hunt"))
         session.commit()
     data = get(online)
-    assert data["metrics"] == {"valid_kills": 800, "completed": 0, "echo": 1, "bosses": 1, "hunts": 1}
-    assert data["total"] == 21
-    assert len({item["id"] for item in data["items"]}) == 21
+    assert data["metrics"] == {"valid_kills": 800, "completed": 0, "echo": 1, "bosses": 1, "hunts": 1,
+                               "explored": 1, "classes": 0, "charm": 0, "boss_points": 100}
+    assert data["total"] == 43
+    assert len({item["id"] for item in data["items"]}) == 35
+    assert data["secret_locked"] == 8
     assert all(0 <= item["percent"] <= 100 for item in data["items"])
     assert all(item["unlocked"] == (item["current"] >= item["target"]) for item in data["items"])
     online.delete(f"/characters/{second}", headers=headers())
@@ -70,3 +73,102 @@ def test_public_badges_and_comparisons_never_use_other_characters(online):
     assert all("current" not in item and "percent" not in item for item in result["theirs"]["items"])
     online.patch("/online/characters/2/badges-visibility", headers=headers("bob"), json={"public": False})
     assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).json()["badges"]["theirs"] == {"shared": False}
+
+
+def seed_tiny_collection(online, *, split_character=None, final_kills=4):
+    names = ["Rat", "Cave Rat", "Bug", "Spider", "Poison Spider"]
+    for session in app.dependency_overrides[get_session]():
+        for index, name in enumerate(names):
+            session.add(Creature(id=100 + index, name=name, kills_required=5, charm_points=5))
+        session.commit()
+        for index in range(5):
+            session.add(BestiaryProgress(character_id=split_character if split_character and index < 2 else 1,
+                creature_id=100 + index, kills=5 if index < 4 else final_kills))
+        session.commit()
+
+
+def test_locked_secrets_never_include_identity_requirements_or_progress(online):
+    data = get(online)
+    assert data["total"] == 43 and data["secret_locked"] == 8
+    assert data["secret_unlocked"] == 0
+    assert not any(item["secret"] for item in data["items"])
+    import json
+    serialized = json.dumps(data)
+    for hidden in ("tiny_army", "Pequenos gigantes", "Poison Spider", "dragon_lineage", "Sangue de drag"):
+        assert hidden not in serialized
+    seed_tiny_collection(online)
+    assert not any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
+
+
+def test_secret_reveals_only_after_hunt_confirmation_and_relocks_after_correction(online):
+    seed_tiny_collection(online)
+    payload = {"text": "Killed Monsters:\n 1x poison spider"}
+    for _ in range(2):
+        preview = online.post("/characters/1/hunt-analyser/impact", headers=headers(), json=payload).json()
+        assert not any(item.get("secret") for item in preview["badges"])
+        assert get(online)["secret_unlocked"] == 0
+    result = online.post("/characters/1/hunt-analyser/import", headers=headers(), json=payload)
+    assert result.status_code == 200, result.text
+    secrets = [item for item in result.json()["impact"]["badges"] if item.get("secret")]
+    assert {item["id"] for item in secrets} == {"secret_tiny_army"}
+    badge = next(item for item in get(online)["items"] if item["id"] == "secret_tiny_army")
+    assert badge["unlocked"] and badge["title"] == "Pequenos gigantes" and "Poison Spider" in badge["label"]
+    assert get(online)["secret_locked"] == 7
+    assert get(online, "bob")["secret_unlocked"] == 0
+    duplicate = online.post("/characters/1/hunt-analyser/impact", headers=headers(), json=payload).json()
+    assert duplicate["badges"] == []
+    online.patch("/characters/1/bestiary/104", headers=headers(), json={"kills": 4})
+    assert not any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
+
+
+def test_secret_account_collections_and_public_profiles_respect_character_scope(online):
+    private = online.post("/characters", headers=headers(), json={"name": "Private Collection"}).json()["id"]
+    seed_tiny_collection(online, split_character=private, final_kills=5)
+    assert any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
+    online.patch("/online/characters/1/badges-visibility", headers=headers(), json={"public": True})
+    public = online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]
+    assert not any(item["id"] == "secret_tiny_army" for item in public["items"])
+    for creature_id in (100, 101):
+        online.patch(f"/characters/1/bestiary/{creature_id}", headers=headers(), json={"kills": 5})
+    public = online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]
+    assert any(item["id"] == "secret_tiny_army" and item["secret"] for item in public["items"])
+    assert all("percent" not in item and "current" not in item for item in public["items"])
+    online.patch("/online/characters/1/badges-visibility", headers=headers(), json={"public": False})
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
+
+
+def test_new_metrics_use_unique_species_classes_and_best_boss_progress(online):
+    second = online.post("/characters", headers=headers(), json={"name": "Duplicate Metrics"}).json()["id"]
+    for session in app.dependency_overrides[get_session]():
+        for key, kind in enumerate(("Aquatic", "Bird", "Demon"), start=200):
+            session.add(Creature(id=key, name=f"Metric Creature {key}", bestiary_class=kind,
+                                 kills_required=10, charm_points=50))
+        session.commit()
+        for cid in (1, second):
+            for key in (200, 201, 202):
+                session.add(BestiaryProgress(character_id=cid, creature_id=key, kills=999))
+            session.add(BosstiaryProgress(character_id=cid, boss_id=1, kills=1000))
+        session.commit()
+    data = get(online)
+    assert data["metrics"]["classes"] == 3 and data["metrics"]["explored"] == 3
+    assert data["metrics"]["charm"] == 150 and data["metrics"]["boss_points"] == 100
+    unlocked = {item["id"] for item in data["items"] if item["unlocked"]}
+    assert {"classes_3", "charm_100", "boss_points_100"} <= unlocked
+    assert "secret_closed_chapter" not in unlocked  # one-entry fixture classes are not full-class achievements
+
+
+def test_all_eight_secrets_can_be_revealed_and_incomplete_requirements_stay_absent():
+    from app.services.achievements import _secret_badges, SECRET_BADGE_TOTAL
+    names = {"rat", "cave rat", "bug", "spider", "poison spider",
+        "dragon", "dragon hatchling", "dragon lord", "dragon lord hatchling", "frost dragon", "frost dragon hatchling",
+        "werewolf", "werebear", "wereboar", "werebadger", "werefox",
+        "fire elemental", "water elemental", "earth elemental", "energy elemental",
+        "acolyte of darkness", "bane of light", "bride of night", "doomsday cultist", "duskbringer", "herald of gloom", "midnight spawn", "midnight warrior", "nightslayer", "shadow hound"}
+    completed = set(range(30))
+    metrics = {"completed": 30, "bosses": 5, "echo": 10}
+    revealed = _secret_badges(names, completed, set(range(10)), metrics, {"test class": set(range(5))})
+    assert len(revealed) == SECRET_BADGE_TOTAL == 8
+    assert len({item["id"] for item in revealed}) == 8
+    assert all(item["secret"] and item["unlocked"] for item in revealed)
+    assert _secret_badges(set(), set(), set(), {"completed": 0, "bosses": 0, "echo": 0}, {}) == []

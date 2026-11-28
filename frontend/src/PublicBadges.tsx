@@ -2,17 +2,17 @@ import { useState } from "react";
 import { Award, LockKeyhole } from "lucide-react";
 import BadgeMedal from "./BadgeMedal";
 
-type PublicBadge = { id: string; family: string; title: string; tier: string; level: number; label: string; target: number };
+type PublicBadge = { id: string; family: string; title: string; tier: string; level: number; label: string; target: number; secret?: boolean };
 export type PublicBadgeSet = { shared: boolean; items?: PublicBadge[]; unlocked?: number; total?: number };
 
 export function PublicBadges({ badges, name, highlight }: { badges?: PublicBadgeSet; name: string; highlight?: Set<string> }) {
   const [expanded, setExpanded] = useState(false);
   if (!badges?.shared) return <section className="public-badge-showcase"><h4><Award size={17} /> {name}</h4><p className="comparison-note"><LockKeyhole size={14} /> Não compartilha badges.</p></section>;
   const items = badges.items ?? [];
-  const best = items.filter(item => !items.some(other => other.family === item.family && other.level > item.level));
-  return <section className="public-badge-showcase" aria-label={`Badges de ${name}`}><div className="public-badge-heading"><h4><Award size={17} /> {name}</h4><strong>{items.length} / {badges.total ?? 21}</strong></div>
+  const best = items.filter(item => item.secret || !items.some(other => other.family === item.family && other.level > item.level));
+  return <section className="public-badge-showcase" aria-label={`Badges de ${name}`}><div className="public-badge-heading"><h4><Award size={17} /> {name}</h4><strong>{items.length} / {badges.total ?? items.length}</strong></div>
     {!items.length ? <p className="comparison-note">Ainda não há badges desbloqueados neste personagem.</p> : <>
-      <div className="public-badge-list">{(expanded ? items : best).map(badge => <article key={badge.id} className={highlight?.has(badge.id) ? "exclusive" : ""}><BadgeMedal badge={{ ...badge, unlocked: true }} /><div><strong>{badge.title}</strong><span>{badge.tier} · {badge.target.toLocaleString("pt-BR")} {badge.label.toLocaleLowerCase("pt-BR")}</span>{highlight?.has(badge.id) && <small>Exclusivo neste comparativo</small>}</div></article>)}</div>
+      <div className="public-badge-list">{(expanded ? items : best).map(badge => <article key={badge.id} className={highlight?.has(badge.id) ? "exclusive" : ""}><BadgeMedal badge={{ ...badge, unlocked: true }} /><div><strong>{badge.title}</strong><span>{badge.secret ? `Secreta revelada · ${badge.label}` : `${badge.tier} · ${badge.target.toLocaleString("pt-BR")} ${badge.label.toLocaleLowerCase("pt-BR")}`}</span>{highlight?.has(badge.id) && <small>Exclusivo neste comparativo</small>}</div></article>)}</div>
       {items.length > best.length && <button className="online-link" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}>{expanded ? "Mostrar maior nível por categoria" : `Ver todos os ${items.length} badges`}</button>}
     </>}
   </section>;

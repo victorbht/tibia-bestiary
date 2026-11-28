@@ -2424,6 +2424,11 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .achievement-medal.unlocked.level-5 { border-color: #a28ac9; background: #f0eafa; color: #6c4e98; }
 .achievement-state { position: absolute; bottom: -5px; right: -4px; padding: 3px; box-sizing: content-box; border: 1px solid #c5d0c9; border-radius: 50%; background: white; color: #405b4a; }
 .achievement-card-content { flex: 1; min-width: 0; }
+.achievement-secret-hint { display: flex; align-items: center; gap: 8px; color: #66567b; font-size: 12px; }
+.achievement-card.secret-revealed { border-color: #bba3d6; background: linear-gradient(130deg, #fbf7ff, #f0e7fb); }
+.achievement-card.secret-revealed .achievement-tier { display: inline-flex; align-items: center; gap: 5px; background: #e6d8f5; color: #583c77; }
+.achievement-card.secret-locked { border-style: dashed; border-color: #c7bdcf; background: #f7f5f9; }
+.achievement-mystery { display: grid; place-items: center; width: 58px; height: 68px; flex: 0 0 auto; border-radius: 18px 18px 26px 26px; background: #e9e3ee; color: #6b5b79; border: 1px solid #c8bbd4; font-size: 32px; font-weight: 800; }
 .achievement-tier { display: inline-block; color: #52635c; text-transform: uppercase; letter-spacing: 1.1px; font-size: 10px; font-weight: 700; }
 .achievement-card h3 { margin: 6px 0; font-size: 16px; line-height: 1.35; }
 .achievement-card p { margin: 6px 0 12px; font-size: 12px; color: #52635c; }

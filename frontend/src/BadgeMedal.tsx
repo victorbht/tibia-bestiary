@@ -1,5 +1,6 @@
-import { Award, Check, Ghost, LockKeyhole, ScrollText, ShieldCheck, Swords, Trophy } from "lucide-react";
-const icons: Record<string, typeof Award> = { valid_kills: Swords, completed: ShieldCheck, echo: Ghost, bosses: Trophy, hunts: ScrollText };
+import { Award, Check, Compass, Crown, Gem, Ghost, Layers, LockKeyhole, ScrollText, ShieldCheck, Sparkles, Swords, Trophy } from "lucide-react";
+const icons: Record<string, typeof Award> = { valid_kills: Swords, completed: ShieldCheck, echo: Ghost, bosses: Trophy, hunts: ScrollText,
+  explored: Compass, classes: Layers, charm: Gem, boss_points: Crown, secret: Sparkles };
 
 export default function BadgeMedal({ badge }: { badge: { family: string; level: number; unlocked: boolean } }) {
   const Icon = icons[badge.family] || Award;

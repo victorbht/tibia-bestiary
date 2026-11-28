@@ -20,7 +20,7 @@ def test_preview_is_read_only_and_confirmation_matches_projection(online):
     online.post(f"/online/challenges/{race}/join", headers=headers(), json={"character_id":1})
     predicted = impact(online)
     assert (predicted["valid_kills"],predicted["charm_points"],predicted["boss_points"],predicted["completed"]) == (10,25,100,1)
-    assert {b["id"] for b in predicted["badges"]} == {"valid_kills_1000","completed_1","bosses_1","hunts_1"}
+    assert {b["id"] for b in predicted["badges"]} == {"valid_kills_1000","completed_1","bosses_1","boss_points_100","hunts_1"}
     assert predicted["challenges"][0]["added"] == 10
     for session in app.dependency_overrides[get_session]():
         assert session.exec(select(HuntImport)).all() == []

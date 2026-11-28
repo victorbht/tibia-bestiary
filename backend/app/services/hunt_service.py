@@ -220,7 +220,7 @@ def import_hunt_analyser(
     impact = None
     if include_impact:
         from app.services.hunt_impact import hunt_impact
-        impact = hunt_impact(session, character_id, text, adjustments or [])
+        impact = hunt_impact(session, character_id, text, adjustments or [], reveal_secrets=True)
     differential = build_differential_hunt_text(session, character_id, text)
     effective_text = differential["text"] if differential else text
     adjusted_text = apply_hunt_kill_adjustments(session, effective_text, adjustments or [])

@@ -2,6 +2,7 @@
 from sqlmodel import Session, select
 
 from app.models import BestiaryProgress, BosstiaryProgress, Character, Creature, Boss, HuntImport
+from app.services.bosstiary_service import boss_points_earned
 
 
 TRACKS = (
@@ -10,8 +11,39 @@ TRACKS = (
     ("echo", "Guardião dos ecos", "Echo Wardens únicos", (1, 5, 25, 100)),
     ("bosses", "Caçador de bosses", "Bosses completos", (1, 5, 25, 50)),
     ("hunts", "Diário de caça", "Hunts registradas", (1, 10, 50, 100)),
+    ("explored", "Desbravador", "Espécies com kills válidas", (25, 100, 300, 600)),
+    ("classes", "Além das fronteiras", "Classes com espécies completas", (3, 8, 15)),
+    ("charm", "Colecionador de charms", "Charm Points base de espécies únicas", (100, 1000, 5000, 10000)),
+    ("boss_points", "Mestre do Bosstiary", "Boss Points de bosses únicos", (100, 500, 2000)),
 )
 TIERS = ("Bronze", "Prata", "Ouro", "Platina", "Diamante")
+SECRET_BADGE_TOTAL = 8
+
+
+def _secret_badges(completed_names: set[str], completed: set[int], echoes: set[int],
+                   metrics: dict, classes: dict[str, set[int]]) -> list[dict]:
+    # Definitions remain server-side. Locked secrets are never serialized.
+    collections = (
+        ("tiny_army", "Pequenos gigantes", "Complete Rat, Cave Rat, Bug, Spider e Poison Spider.",
+         {"rat", "cave rat", "bug", "spider", "poison spider"}, 3),
+        ("dragon_lineage", "Sangue de dragão", "Complete Dragon, Dragon Hatchling, Dragon Lord, Dragon Lord Hatchling, Frost Dragon e Frost Dragon Hatchling.",
+         {"dragon", "dragon hatchling", "dragon lord", "dragon lord hatchling", "frost dragon", "frost dragon hatchling"}, 4),
+        ("moon_pack", "Sob a lua cheia", "Complete Werewolf, Werebear, Wereboar, Werebadger e Werefox.",
+         {"werewolf", "werebear", "wereboar", "werebadger", "werefox"}, 4),
+        ("elemental_balance", "Equilíbrio elemental", "Complete Fire Elemental, Water Elemental, Earth Elemental e Energy Elemental.",
+         {"fire elemental", "water elemental", "earth elemental", "energy elemental"}, 3),
+        ("lightbearer", "Luz contra as trevas", "Complete as dez espécies dos basins do evento Lightbearer.",
+         {"acolyte of darkness", "bane of light", "bride of night", "doomsday cultist", "duskbringer", "herald of gloom", "midnight spawn", "midnight warrior", "nightslayer", "shadow hound"}, 5),
+    )
+    rules = [(key, title, label, species <= completed_names, level) for key, title, label, species, level in collections]
+    rules += [
+        ("beyond_the_record", "Além do registro", "Complete o bestiário e registre o Echo Warden de dez espécies distintas.", len(completed & echoes) >= 10, 4),
+        ("three_paths", "Três caminhos, uma jornada", "Complete 25 espécies, cinco bosses e registre cinco Echo Wardens únicos.", metrics["completed"] >= 25 and metrics["bosses"] >= 5 and metrics["echo"] >= 5, 5),
+        ("closed_chapter", "Uma página encerrada", "Complete todas as espécies de uma classe do catálogo que tenha pelo menos cinco criaturas.", any(len(ids) >= 5 and ids <= completed for ids in classes.values()), 5),
+    ]
+    return [{"id": f"secret_{key}", "family": "secret", "title": title, "tier": "Especial",
+             "level": level, "label": label, "target": 1, "current": 1, "unlocked": True,
+             "percent": 100, "secret": True} for key, title, label, unlocked, level in rules if unlocked]
 
 
 def build_achievements(session: Session, owner: str, character_id: int | None = None,
@@ -19,6 +51,7 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
     scope = [Character.owner_id == owner]
     if character_id is not None:
         scope.append(Character.id == character_id)
+    catalogue = {c.id: c for c in session.exec(select(Creature)).all()}
     best = {}
     completed = set()
     echoes = set()
@@ -42,6 +75,7 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
         if echo:
             echoes.add(creature.id)
     bosses = set()
+    boss_points = {}
     rows = session.exec(select(BosstiaryProgress, Boss).join(Boss, Boss.id == BosstiaryProgress.boss_id)
         .join(Character, Character.id == BosstiaryProgress.character_id).where(*scope)).all()
     boss_states = {(p.character_id, p.boss_id):(p.kills,b) for p,b in rows}
@@ -53,25 +87,39 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
     for kills, boss in boss_states.values():
         if boss.stage_3_kills > 0 and kills >= boss.stage_3_kills:
             bosses.add(boss.id)
+        if boss.stage_3_kills > 0:
+            boss_points[boss.id] = max(boss_points.get(boss.id, 0), boss_points_earned(max(0, kills), boss))
     hunts = set(session.exec(select(HuntImport.content_hash).join(Character, Character.id == HuntImport.character_id)
         .where(*scope)).all())
     if additional_hunt_hash:
         hunts.add(additional_hunt_hash)
-    metrics = {"valid_kills": sum(best.values()), "completed": len(completed), "echo": len(echoes), "bosses": len(bosses), "hunts": len(hunts)}
+    classes = {}
+    for creature in catalogue.values():
+        if creature.bestiary_class and creature.kills_required > 0:
+            classes.setdefault(creature.bestiary_class.strip().casefold(), set()).add(creature.id)
+    completed_classes = {catalogue[key].bestiary_class.strip().casefold() for key in completed
+                         if catalogue[key].bestiary_class and catalogue[key].bestiary_class.strip()}
+    metrics = {"valid_kills": sum(best.values()), "completed": len(completed), "echo": len(echoes), "bosses": len(bosses), "hunts": len(hunts),
+               "explored": sum(value > 0 for value in best.values()), "classes": len(completed_classes),
+               "charm": sum(max(0, catalogue[key].charm_points) for key in completed), "boss_points": sum(boss_points.values())}
     items = []
     for family, title, label, thresholds in TRACKS:
         for index, target in enumerate(thresholds):
             current = metrics[family]
             items.append({"id": f"{family}_{target}", "family": family, "title": title,
                 "tier": TIERS[index], "level": index + 1, "label": label, "target": target, "current": current,
-                "unlocked": current >= target, "percent": round(min(current / target, 1) * 100, 2)})
-    return {"items": items, "metrics": metrics, "unlocked": sum(item["unlocked"] for item in items), "total": len(items)}
+                "unlocked": current >= target, "percent": round(min(current / target, 1) * 100, 2), "secret": False})
+    secrets = _secret_badges({catalogue[key].name.strip().casefold() for key in completed}, completed, echoes, metrics, classes)
+    visible_total = len(items)
+    items.extend(secrets)
+    return {"items": items, "metrics": metrics, "unlocked": sum(item["unlocked"] for item in items),
+            "total": visible_total + SECRET_BADGE_TOTAL, "secret_unlocked": len(secrets), "secret_locked": SECRET_BADGE_TOTAL - len(secrets)}
 
 
 def public_badges(session: Session, character: Character):
     if not character.guild_public or not character.badges_public:
         return {"shared": False}
     data = build_achievements(session, character.owner_id, character.id)
-    fields = ("id", "family", "title", "tier", "level", "label", "target")
+    fields = ("id", "family", "title", "tier", "level", "label", "target", "secret")
     items = [{key: item[key] for key in fields} for item in data["items"] if item["unlocked"]]
     return {"shared": True, "items": items, "unlocked": len(items), "total": data["total"]}
