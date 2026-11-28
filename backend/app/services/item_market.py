@@ -28,7 +28,7 @@ def item_npc_values(session: Session, item_names: list[str]) -> dict[str, dict]:
         row.item_name: {
             "unit_npc_value": row.npc_value or None,
             "npc_buyers": json.loads(row.buyers_json),
-            "npc_sale_only": row.npc_sale_only,
+            "npc_sale_only": row.npc_sale_only and not bool(item_relevance(row.item_name)),
             "npc_source_url": row.source_url,
             "npc_value_updated_at": row.updated_at,
         }

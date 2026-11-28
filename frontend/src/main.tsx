@@ -54,6 +54,7 @@ import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
+import { preferredNpcGroup, matchesNpcBuyer, djinnLabel } from "./npcGroups";
 import type { HuntImpactData } from "./HuntImpact";
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
@@ -241,6 +242,8 @@ type LootRelevanceTag = {
   label: string;
   detail: string;
   source_url: string;
+  quantity_min?: number | null;
+  quantity_max?: number | null;
 };
 
 type LootTrackerItem = {
@@ -3934,7 +3937,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
         || (relevanceFilter === "relevant" && item.is_relevant)
         || (relevanceFilter === "npc_sale_only" && item.npc_sale_only)
         || item.relevance.some((tag) => tag.key === relevanceFilter);
-      return matchesQuery && matchesRelevance && (buyerFilter === "all" || item.npc_buyers?.includes(buyerFilter));
+      return matchesQuery && matchesRelevance && matchesNpcBuyer(item.npc_buyers, buyerFilter);
     });
     return [...filtered].sort((a, b) => {
       if (sort === "name") return a.name.localeCompare(b.name, "pt-BR");
@@ -4023,12 +4026,12 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
               <select value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
                 <option value="all">Todos os itens</option>
                 <option value="relevant">Somente relevantes</option>
-                <option value="weekly_task">Weekly Tasks</option>
+                <option value="weekly_task">Delivery Tasks</option>
                 <option value="imbuement">Imbuements</option>
                 <option value="npc_sale_only">Venda direta para NPC</option>
               </select>
             </div>
-            <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + (item.total_npc_value ?? 0), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
+            <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option><option value="djinn_green">Djinn verdes · Alesar / Yaman</option><option value="djinn_blue">Djinn azuis · Nah’Bob / Haroun</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + (item.total_npc_value ?? 0), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
             {rows.length === 0 ? (
               <p className="empty dark">Nenhum item encontrado no histórico de hunts.</p>
             ) : (
@@ -4084,7 +4087,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                                       target="_blank"
                                       title={tag.detail}
                                     >
-                                      {tag.label}{tag.key === "imbuement" ? `: ${tag.detail}` : ""}
+                                      {tag.label}{tag.key === "imbuement" || tag.key === "weekly_task" ? `: ${tag.detail}` : ""}
                                     </a>
                                   ))}
                                 </div>
@@ -4100,6 +4103,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                         <td>{item.unit_npc_value ? `${formatNumber(item.unit_npc_value)} gps` : "-"}</td>
                         <td className="loot-value-cell">{item.total_npc_value ? `${formatNumber(item.total_npc_value)} gps` : "-"}</td>
                         <td>
+                          {djinnLabel(item.npc_buyers) && <small className="loot-djinn-label">{djinnLabel(item.npc_buyers)}</small>}
                           {item.npc_buyers?.length ? (
                             item.npc_source_url ? (
                               <a href={item.npc_source_url} rel="noreferrer" target="_blank">{item.npc_buyers.join(", ")}</a>
@@ -4247,22 +4251,6 @@ function hasPreviewAdjustments(items: HuntPreviewItem[], values: Record<string, 
   });
 }
 
-function preferredNpcGroup(buyers?: string[]): string {
-  if (!buyers?.length) return "Sem comprador NPC confirmado";
-  const preferred = [
-    "Moedas",
-    "Rashid",
-    "Yasir",
-    "Nah'Bob",
-    "Alesar",
-    "Haroun",
-    "Yaman",
-    "Grizzly Adams",
-    "Esrik",
-    "Flint",
-  ];
-  return preferred.find((npc) => buyers.includes(npc)) ?? buyers[0];
-}
 
 function Dialog({ title, children, onClose, className = "" }: { title: string; children: React.ReactNode; onClose: () => void; className?: string }) {
   const dialogRef = React.useRef<HTMLElement>(null);

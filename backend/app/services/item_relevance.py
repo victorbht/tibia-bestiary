@@ -1,4 +1,5 @@
 import re
+from app.services.delivery_tasks import DELIVERY_TASKS, DELIVERY_TASK_SOURCE
 
 
 IMBUEMENT_SOURCE = "https://www.tibiawiki.com.br/wiki/Imbuements"
@@ -43,42 +44,17 @@ IMBUEMENT_ITEMS = {
     for item in items
 }
 
-# Verified against TibiaWiki's Delivery Task item category (snapshot 2026-09-21).
-# These are the entries currently observed in the local hunt history; the list can
-# be extended without changing the tracker contract.
-WEEKLY_TASK_ITEMS = {
-    _canonical_name(item)
-    for item in (
-        "Ancient Stone", "Angelic Axe", "Banana Sash", "Basalt Figurine", "Battle Shield",
-        "Black Shield", "Blood Preservation", "Boggy Dreads", "Bola", "Bone Fetish",
-        "Bonecarving Knife", "Bony Tail", "Book of Necromantic Rituals", "Broadsword",
-        "Broken Gladiator Shield", "Broken Halberd", "Centipede Leg", "Cheese Cutter",
-        "Cheesy Figurine", "Colourful Feather", "Colourful Snail Shell", "Compound Eye",
-        "Crystal Sword", "Crystalline Spikes", "Damselfly Eye", "Dandelion Seeds",
-        "Deepling Ridge", "Deeptags", "Double Axe", "Dowser", "Dragon's Tail", "Dung Ball",
-        "Earflap", "Elder Bonelord Tentacle", "Elven Astral Observer", "Fir Cone", "Focus Cape",
-        "Gauze Bandage", "Glob of Acid Slime", "Glob of Tar", "Glorious Axe", "Gold Tooth",
-        "Green Bandage", "Guardian Shield", "Halberd", "Half-Digested Stones", "Half-Eaten Brain",
-        "Heavy Machete", "Hibiscus Dress", "Hydra Head", "Infernoid Ember",
-        "Key to the Drowned Library", "Knight Legs", "Kongra's Shoulderpad", "Lancer Beetle Shell",
-        "Lizard Tail", "Lump of Earth", "Magma Clump", "Mammoth Tusk", "Mammoth Whopper",
-        "Mutated Bat Ear", "Mutated Flesh", "Mutated Rat Tail", "Ogre Ear Stud", "Orcish Axe",
-        "Orcish Gear", "Piece of Warrior Armor", "Plate Legs", "Quara Bone", "Quara Eye",
-        "Quara Pincers", "Quara Tentacle", "Ratana", "Raw Meat", "Rotten Piece of Cloth",
-        "Sandcrawler Shell", "Scimitar", "Scroll of Heroic Deeds", "Shaggy Tail",
-        "Shamanic Talisman", "Shimmering Beetles", "Single Human Eye", "Skull Fetish", "Sliver",
-        "Small Flask of Eyedrops", "Spellsinger's Seal", "Spiked Iron Ball", "Spiky Club",
-        "Stone Wing", "Strange Helmet", "Striped Fur", "Sulphurous Stone", "Swampling Club",
-        "Swarmer Antenna", "Taurus Mace", "Terramite Legs", "Thorn", "Tooth File",
-        "Vampire's Cape Chain", "Venison", "Waspoid Claw", "Werebadger Claws", "Werebadger Skull",
-        "Widow's Mandibles", "Wild Flowers", "Witch Broom", "Wyrm Scale",
-    )
-}
+# The former local subset is replaced with the complete supplied source.
+DELIVERY_TASK_QUANTITIES = {_canonical_name(name): quantity for name, quantity in DELIVERY_TASKS.items()}
+# Previously verified in the Delivery Task category; absent from this revision's table.
+# Preserve its existing tag without inventing a quantity.
+DELIVERY_TASK_QUANTITIES.setdefault("wyrm scale", (None, None))
+WEEKLY_TASK_ITEMS = set(DELIVERY_TASK_QUANTITIES)
 
 
-def item_relevance(item_name: str) -> list[dict[str, str]]:
+def item_relevance(item_name: str) -> list[dict]:
     key = _canonical_name(item_name)
-    tags: list[dict[str, str]] = []
+    tags: list[dict] = []
     imbuement = IMBUEMENT_ITEMS.get(key)
     if imbuement:
         tags.append(
@@ -90,12 +66,16 @@ def item_relevance(item_name: str) -> list[dict[str, str]]:
             }
         )
     if key in WEEKLY_TASK_ITEMS:
+        minimum, maximum = DELIVERY_TASK_QUANTITIES[key]
+        quantity_text = f"{minimum}–{maximum} unidades por tarefa" if minimum is not None else "Quantidade não informada na fonte"
         tags.append(
             {
                 "key": "weekly_task",
-                "label": "Weekly Task",
-                "detail": "Item de delivery semanal",
-                "source_url": WEEKLY_TASK_SOURCE,
+                "label": "Delivery Task",
+                "detail": quantity_text,
+                "quantity_min": minimum,
+                "quantity_max": maximum,
+                "source_url": WEEKLY_TASK_SOURCE if key == "wyrm scale" else DELIVERY_TASK_SOURCE,
             }
         )
     return tags
