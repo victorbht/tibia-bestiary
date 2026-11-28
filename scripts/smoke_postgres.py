@@ -26,6 +26,8 @@ with TestClient(app) as client:
     assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
+    assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
     assert client.put(path + "/hunt-objectives/1", headers=headers).status_code == 200
     assert client.get(path + "/hunt-objectives/ids", headers=headers).json()["creature_ids"] == [1]
     assert client.get(path + "/hunt-objectives", headers=headers).json()["summary"]["saved"] == 1
@@ -42,13 +44,18 @@ with TestClient(app) as client:
     assert client.delete(path, headers=headers).status_code == 200
 with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
 
 # This script only runs against the disposable CI database. Exercise an upgrade,
 # then ensure repeat startup does not request table-altering locks during reads.
 with engine.begin() as connection:
     connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
+    connection.execute(text('DROP TABLE tracker.weeklyhunttarget'))
 init_db()
+with Session(engine) as session:
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
 with engine.connect() as reader:
     reader.execute(text('SELECT id FROM tracker."character" LIMIT 1'))
     reader.execute(text('SELECT id FROM tracker.creature LIMIT 1'))

@@ -3,7 +3,7 @@ from sqlalchemy import delete
 from sqlmodel import Session, select
 
 from app.database import begin_character_write, get_session
-from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress, SnapshotImport, ProgressChange, CharacterGoal, HuntObjective, ChallengeParticipant
+from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress, SnapshotImport, ProgressChange, CharacterGoal, HuntObjective, ChallengeParticipant, WeeklyHuntTarget
 from app.schemas.common import CharacterCreate, CharacterUpdate
 
 router = APIRouter(prefix="/characters", tags=["characters"])
@@ -94,7 +94,7 @@ def delete_character(character_id: int, session: Session = Depends(get_session))
     character = session.get(Character, character_id)
     if not character:
         raise HTTPException(404, "Personagem não encontrado.")
-    for model in (ChallengeParticipant, HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
+    for model in (ChallengeParticipant, WeeklyHuntTarget, HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
         session.execute(delete(model).where(model.character_id == character_id))
     if character.is_main:
         replacement = session.exec(select(Character).where(

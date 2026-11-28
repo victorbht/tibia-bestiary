@@ -54,6 +54,15 @@ def headers(who="alice"):
     return {"Authorization": "Bearer " + who}
 
 
+def test_weekly_targets_are_owned_by_the_character_owner(online):
+    assert online.get("/characters/1/hunt-planner/weekly").status_code == 401
+    assert online.put("/characters/1/hunt-planner/weekly/targets", headers=headers(), json={"creature_ids": [1]}).status_code == 200
+    assert online.get("/characters/1/hunt-planner/weekly", headers=headers("bob")).status_code == 404
+    assert online.put("/characters/1/hunt-planner/weekly/targets", headers=headers("bob"), json={"creature_ids": []}).status_code == 404
+    assert online.get("/characters/1/hunt-planner/weekly", headers=headers()).json()["selected_ids"] == [1]
+    assert online.get("/characters/2/hunt-planner/weekly", headers=headers("bob")).json()["selected_ids"] == []
+
+
 def test_main_character_is_private_persistent_and_unique_per_owner(online):
     second = online.post("/characters", headers=headers(), json={"name": "Second Alice"}).json()
     assert online.post("/characters/2/main", headers=headers("bob")).status_code == 200

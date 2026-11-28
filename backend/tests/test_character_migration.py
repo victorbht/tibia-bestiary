@@ -23,6 +23,21 @@ def test_existing_sqlite_keeps_characters_when_adding_main(tmp_path, monkeypatch
         assert tuple(row) == ("Existing Character", 123, 0, 0)
 
 
+def test_weekly_table_is_added_without_changing_existing_character(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'weekly-old.db'}")
+    SQLModel.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text("DROP TABLE weeklyhunttarget"))
+        connection.execute(text("INSERT INTO character (name, guild_public, badges_public, is_main, level) VALUES ('Existing Weekly Char', 0, 0, 1, 150)"))
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "IS_POSTGRES", False)
+    database.init_db()
+    database.init_db()
+    with engine.connect() as connection:
+        assert connection.execute(text("SELECT name, level FROM character")).one() == ("Existing Weekly Char", 150)
+        assert connection.execute(text("SELECT count(*) FROM weeklyhunttarget")).scalar() == 0
+
+
 def test_existing_challenge_migrates_to_no_goal_without_losing_rules(tmp_path, monkeypatch):
     engine = create_engine(f"sqlite:///{tmp_path / 'challenge.db'}")
     SQLModel.metadata.create_all(engine)

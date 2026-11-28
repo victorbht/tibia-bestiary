@@ -51,6 +51,7 @@ import {
 import "./styles.css";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
+import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import type { HuntImpactData } from "./HuntImpact";
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
@@ -1874,19 +1875,20 @@ function HuntObjectivesDialog({ characterId, characterName, revision, version, b
   onFavorite: (item: BestiaryItem) => void; onPlan: (item: BestiaryItem) => void; onCatalog: () => void; onClose: () => void;
 }) {
   const { data, loading, error, retry } = useHuntObjectives(characterId, revision, version);
-  const [tab, setTab] = useState<"creatures" | "spots">("creatures");
+  const [tab, setTab] = useState<"creatures" | "spots" | "weekly">("creatures");
   const [status, setStatus] = useState("pending");
   const [query, setQuery] = useState("");
   const items = data?.items.filter(item => (status === "all" || (status === "completed" ? item.completed : !item.completed)) && item.name.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")))
     .sort((a, b) => Number(a.completed) - Number(b.completed) || a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)) ?? [];
   return <Dialog title={`Objetivos de hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
     <div className="dialog-stack">
-      <div className="objective-dialog-intro"><span className="home-symbol"><Target size={27} /></span><div><h4>Escolha o que quer completar</h4><p>Salve criaturas, acompanhe o progresso e encontre respawns que reúnem seus objetivos.</p></div></div>
-      {data && <div className="objective-summary"><div><strong>{data.summary.active}</strong><span>Objetivos pendentes</span></div><div><strong>{formatNumber(data.summary.remaining_kills)}</strong><span>Kills restantes</span></div><div><strong>{formatNumber(data.summary.charm_points)}</strong><span>CP ao completar objetivos</span></div></div>}
-      <div className="objective-navigation"><nav className="online-segments" aria-label="Visões dos objetivos"><button aria-pressed={tab === "creatures"} className={tab === "creatures" ? "selected" : ""} onClick={() => setTab("creatures")}><Star size={15} /> Criaturas</button><button aria-pressed={tab === "spots"} className={tab === "spots" ? "selected" : ""} onClick={() => setTab("spots")}><MapPin size={15} /> Hunts em conjunto</button></nav><button className="small-button" onClick={onCatalog}><Search size={14} /> Adicionar criaturas</button></div>
-      {loading && <p className="home-support" role="status">Atualizando objetivos…</p>}
-      {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
-      {data && !error && (data.items.length === 0 ? <div className="change-empty"><Star size={30} /><h4>Sua lista de objetivos está vazia</h4><p>Use a estrela no catálogo ou no card de uma criatura para salvá-la aqui.</p><button onClick={onCatalog}>Escolher criaturas</button></div> : tab === "creatures" ? <>
+      {tab !== "weekly" && <div className="objective-dialog-intro"><span className="home-symbol"><Target size={27} /></span><div><h4>Escolha o que quer completar</h4><p>Salve criaturas, acompanhe o progresso e encontre respawns que reúnem seus objetivos.</p></div></div>}
+      {tab !== "weekly" && data && <div className="objective-summary"><div><strong>{data.summary.active}</strong><span>Objetivos pendentes</span></div><div><strong>{formatNumber(data.summary.remaining_kills)}</strong><span>Kills restantes</span></div><div><strong>{formatNumber(data.summary.charm_points)}</strong><span>CP ao completar objetivos</span></div></div>}
+      <div className="objective-navigation"><nav className="online-segments" aria-label="Visões dos objetivos"><button aria-pressed={tab === "creatures"} className={tab === "creatures" ? "selected" : ""} onClick={() => setTab("creatures")}><Star size={15} /> Criaturas</button><button aria-pressed={tab === "spots"} className={tab === "spots" ? "selected" : ""} onClick={() => setTab("spots")}><MapPin size={15} /> Hunts em conjunto</button><button aria-pressed={tab === "weekly"} className={tab === "weekly" ? "selected" : ""} onClick={() => setTab("weekly")}><Target size={15} /> Weekly tasks</button></nav>{tab !== "weekly" && <button className="small-button" onClick={onCatalog}><Search size={14} /> Adicionar criaturas</button>}</div>
+      {tab === "weekly" && <WeeklyHuntPlanner key={characterId} characterId={characterId} request={api} onPlan={onPlan} avatar={item => <CreatureAvatar item={item} size="sm" />} />}
+      {tab !== "weekly" && loading && <p className="home-support" role="status">Atualizando objetivos…</p>}
+      {tab !== "weekly" && error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
+      {tab !== "weekly" && data && !error && (data.items.length === 0 ? <div className="change-empty"><Star size={30} /><h4>Sua lista de objetivos está vazia</h4><p>Use a estrela no catálogo ou no card de uma criatura para salvá-la aqui.</p><button onClick={onCatalog}>Escolher criaturas</button></div> : tab === "creatures" ? <>
         <div className="objective-filters"><input type="search" aria-label="Buscar nos objetivos" placeholder="Buscar nos seus objetivos" value={query} onChange={event => setQuery(event.target.value)} /><select aria-label="Status dos objetivos" value={status} onChange={event => setStatus(event.target.value)}><option value="pending">Pendentes ({data.summary.active})</option><option value="completed">Completos ({data.summary.completed})</option><option value="all">Todos ({data.summary.saved})</option></select></div>
         <div className="objective-list">{items.map(item => <article className={`objective-item ${item.completed ? "completed" : ""}`} key={item.creature_id}>
           <button className="creature-avatar-trigger" aria-label={`Ver detalhes de ${item.name}`} onClick={() => onPlan(item)}><CreatureAvatar item={item} /></button>

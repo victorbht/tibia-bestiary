@@ -290,6 +290,70 @@ def test_piercing_bolt_sprite_works_without_primary_catalogue(client: TestClient
     assert response.headers["location"] == "https://media.tibia.gg/client/images/items/7363.png"
 
 
+def test_weekly_targets_are_persistent_separate_and_include_completed_bestiaries(client: TestClient) -> None:
+    client.patch("/characters/1/bestiary/1", json={"kills": 1500})
+    saved = client.put("/characters/1/hunt-planner/weekly/targets", json={"creature_ids": [1, 3, 1]})
+    assert saved.status_code == 200 and saved.json()["creature_ids"] == [1, 3]
+    data = client.get("/characters/1/hunt-planner/weekly").json()
+    assert data["selected_ids"] == [1, 3]
+    assert data["summary"]["selected"] == 2
+    assert any(s["weekly_targets_count"] == 2 for s in data["spots"])
+    assert any(c["creature_id"] == 1 and c["is_weekly_target"] and c["completed"]
+               for s in data["spots"] for c in s["creatures"])
+    assert client.get("/characters/1/hunt-objectives/ids").json()["creature_ids"] == []
+    other = client.post("/characters", json={"name": "Other Weekly Char"}).json()["id"]
+    assert client.get(f"/characters/{other}/hunt-planner/weekly").json()["selected_ids"] == []
+    assert client.put("/characters/1/hunt-planner/weekly/targets", json={"creature_ids": [99999]}).status_code == 422
+    assert client.get("/characters/1/hunt-planner/weekly").json()["selected_ids"] == [1, 3]
+    assert client.put("/characters/1/hunt-planner/weekly/targets", json={"creature_ids": []}).status_code == 200
+    assert client.get("/characters/1/hunt-planner/weekly").json()["spots"] == []
+    client.put(f"/characters/{other}/hunt-planner/weekly/targets", json={"creature_ids": [1]})
+    assert client.delete(f"/characters/{other}").status_code == 200
+
+
+def test_weekly_ranking_filters_and_missing_spots(client: TestClient, monkeypatch) -> None:
+    from app.services import hunt_planner
+    from app.services.hunt_planner import HuntSpot, SpotCreature
+
+    def spot(slug, names, level="50+", tags=(), confidence="alta"):
+        return HuntSpot(slug, slug, "Test location", level, "Test access", tags, confidence, "Verified test fixture",
+                        tuple(SpotCreature(name, "alta") for name in names))
+    monkeypatch.setattr(hunt_planner, "HUNT_SPOTS", (
+        spot("combo", ["Dragon", "Dragon Lord"]),
+        spot("single", ["Dragon Lord"]),
+        spot("high", ["Dragon", "Dragon Lord"], "200+ em equipe", ("team",)),
+        spot("mage", ["Dragon", "Dragon Lord"], "80+", ("mage",)),
+        spot("unverified", ["Werehyaena"], confidence="baixa"),
+    ))
+    sessions = app.dependency_overrides[get_session]()
+    session = next(sessions)
+    try:
+        character = session.get(Character, 1)
+        character.level = 100
+        character.vocation = "Elite Knight"
+        session.add(character)
+        session.commit()
+    finally:
+        sessions.close()
+    client.put("/characters/1/hunt-planner/weekly/targets", json={"creature_ids": [1, 2, 3]})
+    data = client.get("/characters/1/hunt-planner/weekly").json()
+    assert data["summary"]["without_spots"] == 1
+    assert len(data["spots"]) == 4 and data["spots"][-1]["slug"] == "single"
+    assert data["spots"][0]["slug"] == "combo"
+    filtered = client.get("/characters/1/hunt-planner/weekly?within_level=true&vocation_only=true").json()
+    assert {s["slug"] for s in filtered["spots"]} == {"combo", "single"}
+    assert filtered["summary"]["available_spots"] == 4
+    assert filtered["summary"]["filtered_spots"] == 2
+    assert filtered["summary"]["without_spots"] == 1
+    assert all(c["is_weekly_target"] for s in filtered["spots"] for c in s["creatures"])
+
+
+def test_weekly_plan_rejects_missing_character_and_excess_targets(client: TestClient) -> None:
+    assert client.get("/characters/999/hunt-planner/weekly").status_code == 404
+    assert client.put("/characters/999/hunt-planner/weekly/targets", json={"creature_ids": [1]}).status_code == 404
+    assert client.put("/characters/1/hunt-planner/weekly/targets", json={"creature_ids": list(range(31))}).status_code == 422
+
+
 def test_hunt_analyser_import_is_incremental_and_duplicate_protected(client: TestClient) -> None:
     client.patch("/characters/1/bestiary/1", json={"kills": 900})
     text = "Killed Monsters:\n  50x dragon lord"

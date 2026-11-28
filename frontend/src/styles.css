@@ -1589,6 +1589,24 @@ button.creature-avatar-trigger:hover { outline: 2px solid #527e5a; outline-offse
 }
 
 .bazaar-overview { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.weekly-planner { display: grid; gap: 16px; }
+.weekly-profile, .weekly-controls, .weekly-actions, .weekly-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.weekly-profile { justify-content: space-between; padding: 12px 16px; background: #edf4f0; color: #254d3f; border-radius: 10px; }
+.weekly-controls > label { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 180px; }
+.weekly-controls input { min-width: 0; }
+.weekly-catalogue { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 290px; overflow: auto; gap: 8px; padding: 3px; }
+.weekly-choice { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #d5ded9; border-radius: 8px; cursor: pointer; background: #fff; color: #20382f; }
+.weekly-choice.selected { border-color: #28765b; background: #edf8f1; }
+.weekly-choice input, .weekly-filters input { width: 16px; height: 16px; flex: 0 0 auto; accent-color: #23624e; }
+.weekly-choice > span { min-width: 0; }
+.weekly-choice strong, .weekly-choice small { display: block; }
+.weekly-choice small { color: #52655a; font-size: 12px; margin-top: 4px; }
+.weekly-selected { display: flex; flex-wrap: wrap; gap: 6px; }
+.weekly-selected button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; font-size: 12px; background: #e5f2eb; color: #25543e; border-radius: 20px; }
+.weekly-filters label { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.weekly-reason, .weekly-success { display: flex; align-items: center; gap: 8px; color: #246447; }
+.weekly-reason { padding: 12px; background: #edf7f0; border-radius: 8px; font-weight: 600; }
+@media (max-width: 640px) { .weekly-catalogue { grid-template-columns: 1fr; } .weekly-actions > button { width: 100%; } }
 .bazaar-stat { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px; border-radius: 6px; }
 .bazaar-stat strong { font-size: 24px; }
 .bazaar-stat span { flex-basis: 100%; }

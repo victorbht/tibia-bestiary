@@ -1,11 +1,43 @@
 from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session
+from pydantic import BaseModel, Field
+from sqlalchemy import delete
+from sqlmodel import Session, select
 
-from app.database import get_session
-from app.models import Character, Creature
+from app.database import get_session, begin_character_write
+from app.models import Character, Creature, WeeklyHuntTarget
 from app.services.hunt_planner import suggest_hunt_spots
+from app.services.weekly_hunts import weekly_hunt_plan
 
 router = APIRouter(prefix="/characters/{character_id}/hunt-planner", tags=["hunt-planner"])
+
+
+class WeeklySelection(BaseModel):
+    creature_ids: list[int] = Field(max_length=30)
+
+
+@router.get("/weekly")
+def get_weekly_plan(character_id: int, within_level: bool = False, vocation_only: bool = False,
+                    session: Session = Depends(get_session)):
+    character = session.get(Character, character_id)
+    if character is None:
+        raise HTTPException(404, "Personagem não encontrado.")
+    return weekly_hunt_plan(session, character, within_level=within_level, vocation_only=vocation_only)
+
+
+@router.put("/weekly/targets")
+def save_weekly_targets(character_id: int, payload: WeeklySelection, session: Session = Depends(get_session)):
+    begin_character_write(session)
+    if session.get(Character, character_id) is None:
+        raise HTTPException(404, "Personagem não encontrado.")
+    ids = set(payload.creature_ids)
+    found = set(session.exec(select(Creature.id).where(Creature.id.in_(ids))).all()) if ids else set()
+    if ids != found:
+        raise HTTPException(422, "Uma das criaturas selecionadas não existe no catálogo.")
+    session.execute(delete(WeeklyHuntTarget).where(WeeklyHuntTarget.character_id == character_id))
+    for creature_id in sorted(ids):
+        session.add(WeeklyHuntTarget(character_id=character_id, creature_id=creature_id))
+    session.commit()
+    return {"creature_ids": sorted(ids)}
 
 
 @router.get("/{creature_id}")
