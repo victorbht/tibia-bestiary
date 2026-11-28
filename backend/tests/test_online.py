@@ -172,3 +172,26 @@ def test_suspended_members_cannot_access_public_profiles_or_own_data(online):
     assert online.get("/characters", headers=headers()).status_code == 403
     assert online.get("/online/profiles/2", headers=headers()).status_code == 403
     assert online.post("/online/invites", headers=headers("bob"), json={"email": "new@example.test"}).status_code == 403
+
+
+def test_community_profiles_group_only_visible_characters_without_exposing_identity(online):
+    public = online.post("/characters", headers=headers("bob"), json={"name": "Bob Public Alt", "world": "Yubra"}).json()
+    online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": True})
+    online.patch(f"/online/characters/{public['id']}/visibility", headers=headers("bob"), json={"public": True})
+    private = online.post("/characters", headers=headers("bob"), json={"name": "Secret Bob Main"}).json()
+    online.post(f"/characters/{private['id']}/main", headers=headers("bob"))
+    directory = online.get("/online/characters", headers=headers()).json()
+    bob = [row for row in directory if not row["owned"]]
+    assert len(bob) == 2
+    assert len({row["profile_key"] for row in bob}) == 1
+    assert bob[0]["profile_key"] != directory[0]["profile_key"]
+    assert {row["profile_name"] for row in bob} == {"Bob Char"}
+    assert "bob-id" not in str(directory)
+    assert "bob@example.test" not in str(directory)
+    assert "Secret Bob Main" not in str(directory)
+    assert online.get(f"/online/profiles/{private['id']}", headers=headers()).status_code == 404
+    online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": False})
+    remaining = [row for row in online.get("/online/characters", headers=headers()).json() if not row["owned"]]
+    assert len(remaining) == 1
+    assert remaining[0]["profile_key"] == bob[0]["profile_key"]
+    assert remaining[0]["profile_name"] == "Bob Public Alt"

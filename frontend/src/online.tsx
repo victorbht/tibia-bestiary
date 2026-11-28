@@ -2,12 +2,10 @@ import React, { createContext, useContext, useEffect, useRef, useState } from "r
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
-import type { CommunityComparisonData } from "./CommunityComparison";
-import { PublicBadges, type PublicBadgeSet } from "./PublicBadges";
 import VocationIcon from "./VocationIcon";
 import BadgeCelebration from "./BadgeCelebration";
+const CommunityDirectory = React.lazy(() => import("./CommunityDirectory"));
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
-const CommunityComparison = React.lazy(() => import("./CommunityComparison"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
 const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
 
@@ -171,117 +169,8 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
   </dialog>, document.body);
 }
 
-type GuildCharacter = { id: number; name: string; world: string | null; level: number; vocation: string | null; public: boolean; owned: boolean; badges_public?: boolean };
-type ProgressRow = { name: string; kills: number; kills_required: number; echo_warden_completed?: boolean };
-
 function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: number; initialProfileId?: number }) {
-  const profileHeading = useRef<HTMLDivElement>(null);
-  const [characters, setCharacters] = useState<GuildCharacter[]>([]);
-  const [profile, setProfile] = useState<{ character: GuildCharacter; bestiary: ProgressRow[]; bosstiary: ProgressRow[]; badges?: PublicBadgeSet } | null>(null);
-  const [comparison, setComparison] = useState<CommunityComparisonData | null>(null);
-  const [mine, setMine] = useState("");
-  const [tab, setTab] = useState<"bestiary" | "bosstiary">("bestiary");
-  const [filter, setFilter] = useState("progress");
-  const [busy, setBusy] = useState(false);
-  const [error, setError] = useState("");
-  const [search, setSearch] = useState("");
-  const [loaded, setLoaded] = useState(false);
-  const [sharingNotice, setSharingNotice] = useState("");
-  useEffect(() => { if (profile) profileHeading.current?.scrollIntoView({ block: "start" }); }, [profile?.character.id, comparison]);
-  useEffect(() => {
-    let stopped = false;
-    setBusy(true); setError(""); setProfile(null); setComparison(null);
-    void onlineApi("/online/characters").then(async (value: GuildCharacter[]) => {
-      if (stopped) return;
-      setCharacters(value); setLoaded(true);
-      if (initialProfileId) {
-        const result = await onlineApi(`/online/profiles/${initialProfileId}`);
-        if (stopped) return;
-        setProfile(result);
-        const own = value.filter(row => row.owned && row.id !== initialProfileId);
-        const isOwnProfile = value.some(row => row.id === initialProfileId && row.owned);
-        const selected = isOwnProfile ? undefined : own.find(row => row.id === preferredId) ?? (own.length === 1 ? own[0] : undefined);
-        setMine(selected ? String(selected.id) : "");
-        if (selected) {
-          const compared = await onlineApi(`/online/profiles/${initialProfileId}/compare?mine=${selected.id}`);
-          if (!stopped) setComparison(compared);
-        }
-      }
-    })
-      .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setBusy(false); });
-    return () => { stopped = true; };
-  }, [preferredId, initialProfileId]);
-  async function action(work: () => Promise<void>) {
-    if (busy) return;
-    setBusy(true); setError(""); setSharingNotice("");
-    try { await work(); } catch (err) { setError(err instanceof Error ? err.message : "Falha ao carregar perfil"); setProfile(null); setComparison(null); }
-    finally { setBusy(false); }
-  }
-  const owned = characters.filter(row => row.owned);
-  const rows = profile?.[tab].filter(row => filter === "all" || row.kills > 0) ?? [];
-  return <section className="guild-directory online-section">
-    <div className="online-section-heading"><div><h3>Compare sua próxima conquista</h3><p>Escolha um personagem para comparar Bestiary, Bosstiary e Echo Wardens.</p><p>{characters.length} personagens disponíveis · apenas perfis públicos e seus personagens</p></div>
-      <button className="online-icon" title="Atualizar personagens" aria-label="Atualizar personagens" disabled={busy} onClick={() => void action(async () => { setCharacters(await onlineApi("/online/characters")); setLoaded(true); setProfile(null); setComparison(null); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
-    </div>
-    <input className="online-search" type="search" value={search} onChange={event => setSearch(event.target.value)} aria-label="Buscar personagem da comunidade" placeholder="Buscar personagem ou mundo" />
-    {!!owned.length && <p className="comparison-note" id="badge-sharing-help">Ative Exibir badges para compartilhar as conquistas daquele personagem no perfil e nos comparativos. Ao torná-lo privado, a exibição é desativada.</p>}
-    {error && <p role="alert" className="form-error">{error}</p>}
-    {sharingNotice && <p role="status" className="online-alert success">{sharingNotice}</p>}
-    {!loaded && busy && <div className="online-empty"><LoaderCircle size={22} className="online-spinner" /><p>Carregando personagens…</p></div>}
-    {loaded && characters.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum personagem por aqui</h4><p>Crie seu personagem no tracker ou importe um progresso offline.</p></div>}
-    <div className="guild-character-list">{characters.filter(row => `${row.name} ${row.world ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR"))).map(row => <div className="guild-character-row" key={row.id}>
-      <VocationIcon vocation={row.vocation} size="md" />
-      <div className="guild-character-info"><strong>{row.name} {row.owned && <small className="online-badge">Seu personagem</small>}</strong><span>{row.world || "Mundo não informado"} · Nível {row.level || "—"} · {row.vocation || "Vocação não informada"} · {row.public ? "Público na comunidade" : "Privado"}</span></div>
-      <div className="guild-character-actions">
-        {!row.owned && <button disabled={busy || !owned.length} onClick={() => void action(async () => {
-          setComparison(null);
-          const own = owned.find(item => item.id === preferredId) ?? (owned.length === 1 ? owned[0] : undefined);
-          setMine(own ? String(own.id) : "");
-          setProfile(await onlineApi(`/online/profiles/${row.id}`));
-          if (own) setComparison(await onlineApi(`/online/profiles/${row.id}/compare?mine=${own.id}`));
-        })}>Comparar <ChevronRight size={15} /></button>}
-        {row.owned && <label className="online-checkbox"><input type="checkbox" disabled={busy} checked={row.public} onChange={event => {
-          const isPublic = event.target.checked;
-          void action(async () => {
-            await onlineApi(`/online/characters/${row.id}/visibility`, { method: "PATCH", body: JSON.stringify({ public: isPublic }) });
-            setCharacters(await onlineApi("/online/characters"));
-            setProfile(null); setComparison(null);
-          });
-        }} /> Público</label>}
-        {row.owned && <label className="online-checkbox"><input type="checkbox" aria-describedby="badge-sharing-help" disabled={busy || !row.public} checked={!!row.badges_public} onChange={event => {
-          const shared = event.target.checked;
-          void action(async () => {
-            await onlineApi(`/online/characters/${row.id}/badges-visibility`, { method: "PATCH", body: JSON.stringify({ public: shared }) });
-            setCharacters(await onlineApi("/online/characters")); setProfile(null); setComparison(null);
-            setSharingNotice(shared ? `Os badges de ${row.name} agora aparecem no perfil público e nos comparativos.` : `A exibição pública dos badges de ${row.name} foi desativada.`);
-          });
-        }} /> Exibir badges</label>}
-        <button className="online-secondary" disabled={busy} onClick={() => void action(async () => {
-          setComparison(null); setMine(""); setProfile(await onlineApi(`/online/profiles/${row.id}`));
-        })}>Ver progresso <ChevronRight size={15} /></button>
-      </div>
-    </div>)}</div>
-    {profile && <>
-      <div ref={profileHeading} className="online-profile-heading"><h4 className="character-heading"><VocationIcon vocation={profile.character.vocation} />{profile.character.name}</h4><button className="online-link" disabled={busy} onClick={() => { setProfile(null); setComparison(null); }}>Fechar progresso</button></div>
-      {!comparison && profile.badges && <PublicBadges key={profile.character.id} badges={profile.badges} name={profile.character.name} />}
-      <div className="online-segments" role="tablist" aria-label="Catálogo do personagem">
-        <button role="tab" aria-selected={tab === "bestiary"} onClick={() => setTab("bestiary")}>Bestiary</button>
-        <button role="tab" aria-selected={tab === "bosstiary"} onClick={() => setTab("bosstiary")}>Bosstiary</button>
-      </div>
-      <div className="dialog-actions">
-        <select aria-label="Meu personagem para comparar" disabled={busy} value={mine} onChange={event => { setMine(event.target.value); setComparison(null); }}>
-          <option value="">Comparar com meu personagem…</option>
-          {owned.filter(row => row.id !== profile.character.id).map(row => <option value={row.id} key={row.id}>{row.name}</option>)}
-        </select>
-        <button disabled={busy || !mine} onClick={() => void action(async () => setComparison(await onlineApi(`/online/profiles/${profile.character.id}/compare?mine=${mine}`)))}>Comparar</button>
-        {!comparison && <select aria-label="Filtrar progresso" value={filter} onChange={event => setFilter(event.target.value)}><option value="progress">Com progresso</option><option value="all">Todas as criaturas</option></select>}
-      </div>
-      {comparison ? <React.Suspense fallback={<p role="status">Carregando comparativo…</p>}><CommunityComparison key={`${mine}:${profile.character.id}:${tab}`} data={comparison} tab={tab} /></React.Suspense> : <div className="guild-progress-table"><table>
-        <thead><tr><th>Criatura</th><th>Kills / Meta</th>{tab === "bestiary" && <th>Echo Warden</th>}</tr></thead>
-        <tbody>{rows.map(row => <tr key={row.name}><td>{row.name}</td><td>{row.kills.toLocaleString("pt-BR")} / {row.kills_required}</td>{tab === "bestiary" && <td>{row.echo_warden_completed ? "Sim" : "Não"}</td>}</tr>)}</tbody>
-      </table></div>}
-    </>}
-  </section>;
+  return <React.Suspense fallback={<p role="status">Carregando comunidade…</p>}><CommunityDirectory api={onlineApi} preferredId={preferredId} initialProfileId={initialProfileId} /></React.Suspense>;
 }
 
 type ImportPreview = {
@@ -387,8 +276,8 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · BETA</span><h2>Desafios</h2><p>Cada criatura conta para uma nova conquista.</p></div><button className="online-icon" disabled={challengesBusy} aria-label="Fechar desafios" onClick={() => setChallengesOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando desafios…</p>}><CommunityChallenges api={onlineApi} preferredId={preferredId} onBusy={setChallengesBusy} /></React.Suspense></div>
     </AccountDialog>}
-    {open && <AccountDialog label={communityMode ? "Comparar personagens" : "Minha conta"} busy={busy} onClose={() => setOpen(false)}>
-      <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>{communityMode ? "Comparar personagens" : "Minha conta"}</h2><p>{communityMode ? "Sua evolução ganha uma nova perspectiva." : member.email}</p></div><button className="online-icon" disabled={busy} aria-label={communityMode ? "Fechar comparação" : "Fechar minha conta"} title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
+    {open && <AccountDialog label={communityMode ? "Perfis da comunidade" : "Minha conta"} busy={busy} onClose={() => setOpen(false)}>
+      <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>{communityMode ? "Perfis da comunidade" : "Minha conta"}</h2><p>{communityMode ? "Conheça os personagens e compare suas jornadas." : member.email}</p></div><button className="online-icon" disabled={busy} aria-label={communityMode ? "Fechar comunidade" : "Fechar minha conta"} title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
       {!communityMode && <nav className="account-tabs" aria-label="Gestão da conta">
         <button aria-pressed={tab === "guild"} disabled={busy} onClick={() => { setTab("guild"); setError(""); setNotice(""); }}><Users size={17} /> Comunidade</button>
         <button aria-pressed={tab === "import"} disabled={busy} onClick={() => { setTab("import"); setError(""); setNotice(""); }}><Upload size={17} /> Importar progresso</button>

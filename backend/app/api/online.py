@@ -59,10 +59,17 @@ def badge_visibility(character_id: int, payload: BadgeVisibilityInput, request: 
 def directory(request: Request, session: Session = Depends(get_session)):
     require_online()
     characters = session.exec(select(Character).where(Character.owner_id != None).order_by(Character.name)).all()
+    visible = [row for row in characters if row.guild_public or row.owner_id == request.state.owner_id]
+    representatives = {}
+    for row in visible:
+        if row.owner_id not in representatives or row.is_main:
+            representatives[row.owner_id] = row.name
     return [{"id": row.id, "name": row.name, "world": row.world, "level": row.level,
              "vocation": row.vocation, "public": row.guild_public, "badges_public": row.badges_public,
-             "owned": row.owner_id == request.state.owner_id}
-            for row in characters if row.guild_public or row.owner_id == request.state.owner_id]
+             "owned": row.owner_id == request.state.owner_id,
+             "profile_key": hashlib.sha256(f"community-profile:{row.owner_id}".encode()).hexdigest()[:24],
+             "profile_name": representatives[row.owner_id]}
+            for row in visible]
 
 
 def visible_character(public_id, request, session):
