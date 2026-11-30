@@ -5,6 +5,8 @@ import { createClient, type SupabaseClient, type Session } from "@supabase/supab
 import VocationIcon from "./VocationIcon";
 import { ThemeControl } from "./Theme";
 import BadgeCelebration from "./BadgeCelebration";
+import WeeklyTaskReminder from "./WeeklyTaskReminder";
+import { weeklyReminderLoginKey } from "./weeklyReminderSession";
 const CommunityDirectory = React.lazy(() => import("./CommunityDirectory"));
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
@@ -95,6 +97,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
   if (session && member && !passwordMode) return <OnlineContext.Provider value={true}><AdminContext.Provider value={member.is_admin}><div className="online-shell">
     <GuildAccount member={member} onImported={() => window.dispatchEvent(new Event("tracker:characters-changed"))} />
     <React.Fragment key={session.user.id}>{children}</React.Fragment>
+    <WeeklyTaskReminder key={weeklyReminderLoginKey(session.user.id, session.access_token, session.user.last_sign_in_at)} loginKey={weeklyReminderLoginKey(session.user.id, session.access_token, session.user.last_sign_in_at)} api={onlineApi} renderDialog={(content, close, saving) => <AccountDialog label="Atualização semanal das Weekly Tasks" onClose={close} busy={saving}>{content}</AccountDialog>} />
   </div></AdminContext.Provider></OnlineContext.Provider>;
   const waiting = !ready || (!!session && !member && !passwordMode);
   return <main className="auth-shell">

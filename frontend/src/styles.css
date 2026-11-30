@@ -2745,3 +2745,16 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .market-price-date { color:var(--theme-fg-neutral-muted,#637769); font-size:10px; }
 .market-price-editor .form-error { font-size:10px; line-height:1.4; margin:0; }
 @media(max-width:650px) { .loot-market-reference > label { min-width:0; width:100%; } .market-price-editor { min-width:0; width:100%; } }
+
+.account-dialog:has(.weekly-reminder) { max-width:560px; }
+.weekly-reminder { position:relative; display:grid; gap:16px; padding:36px; color:var(--theme-fg-neutral-strong,#213c2b); }
+.weekly-reminder-close { position:absolute; top:10px; right:10px; }
+.weekly-reminder-symbol { display:grid; place-items:center; width:72px; height:72px; border-radius:20px; background:var(--theme-bg-green-tint,#e3f0e6); color:var(--theme-fg-green-strong,#286141); }
+.weekly-reminder h2 { margin:0; font-size:27px; line-height:1.2; letter-spacing:-.03em; }
+.weekly-reminder > p { margin:0; font-size:13px; line-height:1.7; color:var(--theme-fg-neutral-muted,#536b5b); }
+.weekly-reminder .eyebrow { font-size:10px; letter-spacing:.1em; color:var(--theme-fg-green-muted,#487158); font-weight:800; }
+.weekly-reminder-note { display:flex; align-items:flex-start; gap:10px; padding:13px; border-radius:10px; background:var(--theme-bg-neutral-page,#f1f5f1); color:var(--theme-fg-neutral-muted,#526b59); font-size:12px; line-height:1.5; }
+.weekly-reminder-note svg { flex-shrink:0; margin-top:2px; }
+.weekly-reminder-actions { display:grid; gap:10px; margin-top:6px; }
+.weekly-reminder-actions button { min-height:42px; font-size:13px; }
+@media(max-width:600px) { .weekly-reminder { padding:30px 22px 22px; } .weekly-reminder h2 { font-size:23px; } }

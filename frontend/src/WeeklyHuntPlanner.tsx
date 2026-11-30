@@ -61,6 +61,7 @@ export default function WeeklyHuntPlanner({ characterId, request, onPlan, avatar
     try {
       await request(`/characters/${characterId}/hunt-planner/weekly/targets`, { method: "PUT", body: JSON.stringify({ creature_ids: ids }) });
       setData(previous => previous ? { ...previous, selected_ids: ids.sort((a, b) => a - b) } : previous);
+      window.dispatchEvent(new Event("tracker:weekly-updated"));
       setDraft(null); setMessage("Weekly salva para este personagem."); setRevision(value => value + 1);
     } catch (err) { setError(err instanceof Error ? err.message : "Falha ao salvar weekly"); }
     finally { setSaving(false); }
@@ -78,7 +79,7 @@ export default function WeeklyHuntPlanner({ characterId, request, onPlan, avatar
         <input type="checkbox" checked={selected.has(item.creature_id)} disabled={saving} onChange={() => toggle(item.creature_id)} />{avatar(item)}<span><strong>{item.name}</strong><small>{item.completed ? "Bestiário completo · ainda pode ser alvo da weekly" : `${count(item.remaining_kills)} kills para completar o bestiário`}</small></span>
       </label>)}</div>
       <p className="home-support">Mostrando {Math.min(matches.length, 60)} de {matches.length} criaturas. Use a busca para encontrar outras.</p>
-      <div className="weekly-actions"><button type="button" disabled={saving || loading || !dirty} onClick={() => void save()}>{saving ? "Salvando…" : "Salvar weekly e encontrar hunts"}</button><button type="button" className="small-button" disabled={saving || loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={14} /> Atualizar</button></div>
+      <div className="weekly-actions"><button type="button" disabled={saving || loading} onClick={() => void save()}>{saving ? "Salvando…" : dirty ? "Salvar weekly e encontrar hunts" : "Confirmar weekly desta semana"}</button><button type="button" className="small-button" disabled={saving || loading} onClick={() => setRevision(value => value + 1)}><RefreshCw size={14} /> Atualizar</button></div>
       {dirty ? <p className="objective-no-spots" role="status">Salve a seleção para atualizar as recomendações.</p> : !loading && <>
         <div className="weekly-filters"><label><input type="checkbox" checked={levelOnly} disabled={saving || !data.character.level} onChange={event => setLevelOnly(event.target.checked)} /> Ocultar acima do meu nível</label><label><input type="checkbox" checked={vocationOnly} disabled={saving || !data.character.vocation} onChange={event => setVocationOnly(event.target.checked)} /> Evitar especializações de outra vocação</label></div>
         <p className="home-support">{data.notice}</p>

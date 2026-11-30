@@ -1,7 +1,7 @@
 import hashlib
 import json
 import os
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -291,3 +291,23 @@ def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_
     session.commit()
     session.refresh(character)
     return {"character": character, "valid_kills": total, "baseline": True}
+
+
+class WeeklyReminderConfirmation(BaseModel):
+    cycle_start: date
+
+
+@router.get("/weekly-reminder")
+def get_weekly_reminder(request: Request, session: Session = Depends(get_session)):
+    require_online()
+    from app.services.weekly_reminder import reminder_status
+    return reminder_status(session, request.state.owner_id)
+
+
+@router.post("/weekly-reminder/acknowledge")
+def confirm_weekly_reminder(payload: WeeklyReminderConfirmation, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    from app.services.weekly_reminder import acknowledge_week
+    if not acknowledge_week(session, request.state.owner_id, payload.cycle_start):
+        raise HTTPException(409, "A semana mudou. Atualize a página para confirmar as Weekly Tasks da nova semana.")
+    return {"acknowledged": True, "cycle_start": payload.cycle_start}

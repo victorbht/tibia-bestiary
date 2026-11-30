@@ -26,6 +26,11 @@ with TestClient(app) as client:
     assert client.post(f"/characters/{character_id}/main", headers=headers).json()["is_main"] is True
     path = f"/characters/{character_id}"
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    weekly_notice = client.get("/online/weekly-reminder", headers=headers)
+    assert weekly_notice.status_code == 200 and weekly_notice.json()["due"] is True
+    assert client.post("/online/weekly-reminder/acknowledge", headers=headers,
+        json={"cycle_start": weekly_notice.json()["cycle_start"]}).status_code == 200
+    assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
     assert achievements.json()["total"] == 43
@@ -64,6 +69,7 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyreminder' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
 

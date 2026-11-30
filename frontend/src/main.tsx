@@ -711,6 +711,19 @@ function App() {
   const [historyOpen, setHistoryOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
+  const [objectiveInitialTab, setObjectiveInitialTab] = useState<"creatures" | "weekly">("creatures");
+  const [weeklyNavigationPending, setWeeklyNavigationPending] = useState(false);
+  useEffect(() => {
+    const openWeekly = () => setWeeklyNavigationPending(true);
+    window.addEventListener("tracker:open-weekly-tasks", openWeekly);
+    return () => window.removeEventListener("tracker:open-weekly-tasks", openWeekly);
+  }, []);
+  useEffect(() => {
+    if (weeklyNavigationPending && selectedCharacterId) {
+      setObjectiveInitialTab("weekly"); setObjectivesOpen(true); setWeeklyNavigationPending(false);
+    }
+  }, [weeklyNavigationPending, selectedCharacterId]);
+
   const [favoriteIds, setFavoriteIds] = useState<Set<number>>(new Set());
   const [favoritesReady, setFavoritesReady] = useState(false);
   const [favoriteBusy, setFavoriteBusy] = useState<number | null>(null);
@@ -1159,7 +1172,7 @@ function App() {
           {online && <SidebarAction icon={<BarChart3 size={19} />} label="Ranking da comunidade" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-leaderboard", { detail: { characterId: selectedCharacterId } }))} />}
           {online && <SidebarAction icon={<Trophy size={19} />} label="Desafios (beta)" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId: selectedCharacterId } }))} />}
           {online && <SidebarAction icon={<Star size={19} />} label="Minhas conquistas" onClick={() => window.dispatchEvent(new Event("tracker:open-achievements"))} />}
-          <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => setObjectivesOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => { setObjectiveInitialTab("creatures"); setObjectivesOpen(true); }} disabled={!selectedCharacterId} />
           {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
           <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<FileText size={19} />} label="Hunt Analyser" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId} />
@@ -1207,7 +1220,7 @@ function App() {
             onCompare={online ? () => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } })) : undefined}
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
             onChanges={() => setChangesOpen(true)}
-            onObjectives={() => setObjectivesOpen(true)} favoriteVersion={favoriteVersion}
+            onObjectives={() => { setObjectiveInitialTab("creatures"); setObjectivesOpen(true); }} favoriteVersion={favoriteVersion}
             onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
             onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
@@ -1359,7 +1372,7 @@ function App() {
         )}
       </section>
 
-      {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}
+      {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog key={objectiveInitialTab} initialTab={objectiveInitialTab} characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}
         revision={dashboard} version={favoriteVersion} busy={favoriteBusy !== null || !favoritesReady} onFavorite={toggleObjective} onPlan={openCreatureDetails}
         onCatalog={() => { setObjectivesOpen(false); setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); setStatus("all"); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); }}
         onClose={() => setObjectivesOpen(false)} />}
@@ -1889,12 +1902,12 @@ function HuntObjectivesPreview({ characterId, revision, version, onOpen, onCatal
   </section>;
 }
 
-function HuntObjectivesDialog({ characterId, characterName, revision, version, busy, onFavorite, onPlan, onCatalog, onClose }: {
-  characterId: number; characterName: string; revision: Dashboard | null; version: number; busy: boolean;
+function HuntObjectivesDialog({ characterId, characterName, revision, version, busy, onFavorite, onPlan, onCatalog, onClose, initialTab = "creatures" }: {
+  characterId: number; characterName: string; revision: Dashboard | null; version: number; busy: boolean; initialTab?: "creatures" | "weekly";
   onFavorite: (item: BestiaryItem) => void; onPlan: (item: BestiaryItem) => void; onCatalog: () => void; onClose: () => void;
 }) {
   const { data, loading, error, retry } = useHuntObjectives(characterId, revision, version);
-  const [tab, setTab] = useState<"creatures" | "spots" | "weekly">("creatures");
+  const [tab, setTab] = useState<"creatures" | "spots" | "weekly">(initialTab);
   const [status, setStatus] = useState("pending");
   const [query, setQuery] = useState("");
   const items = data?.items.filter(item => (status === "all" || (status === "completed" ? item.completed : !item.completed)) && item.name.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR")))

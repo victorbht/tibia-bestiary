@@ -12,6 +12,7 @@ from .progress_change import ProgressChange
 from .character_goal import CharacterGoal
 from .hunt_objective import HuntObjective
 from .weekly_hunt_target import WeeklyHuntTarget
+from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
@@ -31,6 +32,7 @@ __all__ = [
     "CharacterGoal",
     "HuntObjective",
     "WeeklyHuntTarget",
+    "WeeklyReminder",
     "CommunityChallenge",
     "ChallengeParticipant",
 ]
