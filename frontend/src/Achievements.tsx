@@ -7,7 +7,7 @@ type Data = { items: Badge[]; unlocked: number; total: number; secret_locked?: n
 type Api = (path: string) => Promise<any>;
 const number = (value: number) => value.toLocaleString("pt-BR");
 const families = { valid_kills: "Kills válidas", completed: "Bestiary", echo: "Echo Wardens", bosses: "Bosstiary", hunts: "Hunts",
-  explored: "Exploração", classes: "Classes", charm: "Charm Points", boss_points: "Boss Points", secret: "Conquistas secretas" };
+  explored: "Exploração", classes: "Classes", charm: "Charm Points", boss_points: "Boss Points", streak: "Sequência diária", secret: "Conquistas secretas" };
 
 function useAchievements(api: Api, revision?: unknown) {
   const [data, setData] = useState<Data | null>(null);

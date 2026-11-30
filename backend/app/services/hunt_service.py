@@ -291,6 +291,9 @@ def import_hunt_analyser(
     if paw_fur_imported is None:
         return {"duplicate": False, "error": "invalid_paw_fur_update"}
     session.flush()
+    if significant_kills > 0:
+        from app.services.streaks import start_streak_tracking
+        start_streak_tracking(session, character_id)
     record_change(session, character_id, before, "hunt_import", "Importação de hunt", hunt_id=hunt_record.id)
     if impact is not None:
         from app.services.hunt_impact import confirm_challenge_impact

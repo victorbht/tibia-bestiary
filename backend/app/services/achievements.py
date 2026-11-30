@@ -15,9 +15,11 @@ TRACKS = (
     ("classes", "Além das fronteiras", "Classes com espécies completas", (3, 8, 15)),
     ("charm", "Colecionador de charms", "Charm Points base de espécies únicas", (100, 1000, 5000, 10000)),
     ("boss_points", "Mestre do Bosstiary", "Boss Points de bosses únicos", (100, 500, 2000)),
+    ("streak", "Chama constante", "Dias consecutivos batendo a meta de kills válidas no mesmo personagem", (3, 7, 14, 30, 100)),
 )
 TIERS = ("Bronze", "Prata", "Ouro", "Platina", "Diamante")
 SECRET_BADGE_TOTAL = 8
+STREAK_TITLES = {3: "Primeira faísca", 7: "Chama da semana", 14: "Fogo persistente", 30: "Guardião da chama", 100: "Chama centenária"}
 
 
 def _secret_badges(completed_names: set[str], completed: set[int], echoes: set[int],
@@ -102,11 +104,14 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
     metrics = {"valid_kills": sum(best.values()), "completed": len(completed), "echo": len(echoes), "bosses": len(bosses), "hunts": len(hunts),
                "explored": sum(value > 0 for value in best.values()), "classes": len(completed_classes),
                "charm": sum(max(0, catalogue[key].charm_points) for key in completed), "boss_points": sum(boss_points.values())}
+    from app.services.streaks import streak_payload
+    ids = session.exec(select(Character.id).where(*scope)).all()
+    metrics["streak"] = max((streak_payload(session, cid, added_kills=(projection.get("hunt_valid_kills", 0) if projection and cid == projection["character_id"] else 0))["best"] for cid in ids), default=0)
     items = []
     for family, title, label, thresholds in TRACKS:
         for index, target in enumerate(thresholds):
             current = metrics[family]
-            items.append({"id": f"{family}_{target}", "family": family, "title": title,
+            items.append({"id": f"{family}_{target}", "family": family, "title": STREAK_TITLES[target] if family == "streak" else title,
                 "tier": TIERS[index], "level": index + 1, "label": label, "target": target, "current": current,
                 "unlocked": current >= target, "percent": round(min(current / target, 1) * 100, 2), "secret": False})
     secrets = _secret_badges({catalogue[key].name.strip().casefold() for key in completed}, completed, echoes, metrics, classes)

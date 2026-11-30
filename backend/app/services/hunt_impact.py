@@ -49,6 +49,7 @@ def hunt_impact(session: Session, character_id: int, text: str, adjustments: lis
         projection[kind][target.id] = after
     badges = []
     if character.owner_id and not duplicate:
+        projection["hunt_valid_kills"] = sum(c["valid_kills"] for c in changes if c["catalog"] == "bestiary")
         before = build_achievements(session, character.owner_id)
         after = build_achievements(session, character.owner_id, projection=projection, additional_hunt_hash=fingerprint)
         unlocked = {item["id"] for item in before["items"] if item["unlocked"]}

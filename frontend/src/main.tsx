@@ -53,6 +53,7 @@ import { ThemeProvider, ThemeControl } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
+import StreakCard from "./StreakCard";
 import MarketPriceEditor from "./MarketPriceEditor";
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -1734,6 +1735,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
     </section>
     <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
+    <StreakCard key={character.id} characterId={character.id} revision={dashboard} onGoals={onDaily} request={api} />
     <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />
     <div className="home-progress-grid">
       <section className="home-card">
@@ -2008,6 +2010,7 @@ function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClo
         finally { setSaving(false); }
       }}><Check size={16} />{saving ? "Salvando…" : "Salvar metas"}</button>
       {saved && <p className="form-success" role="status">Metas salvas para este personagem.</p>}
+      <p className="home-support">Sequência diária: a primeira meta inicia o registro de hoje. Alterações posteriores valem no dia seguinte, no horário de São Paulo, preservando as metas dos dias anteriores.</p>
       {data && <><strong>{formatNumber(total)} kills válidas hoje{validGoal ? ` / ${formatNumber(target)}` : ""}</strong>
         {validGoal && <><progress className="daily-goal-progress" value={Math.min(total, target)} max={target} aria-label="Progresso da meta diária" />
           <span>{Math.min(100, Math.round(total / target * 100))}% · {total >= target ? "Meta atingida" : `Faltam ${formatNumber(target - total)} kills`}</span></>}

@@ -10,6 +10,7 @@ from .item_market_price import ItemMarketPrice
 from .online import GuildMember, SnapshotImport
 from .progress_change import ProgressChange
 from .character_goal import CharacterGoal
+from .daily_goal_rule import DailyGoalRule
 from .hunt_objective import HuntObjective
 from .weekly_hunt_target import WeeklyHuntTarget
 from .weekly_reminder import WeeklyReminder
@@ -30,6 +31,7 @@ __all__ = [
     "SnapshotImport",
     "ProgressChange",
     "CharacterGoal",
+    "DailyGoalRule",
     "HuntObjective",
     "WeeklyHuntTarget",
     "WeeklyReminder",

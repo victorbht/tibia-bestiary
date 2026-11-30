@@ -33,7 +33,7 @@ with TestClient(app) as client:
     assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
-    assert achievements.json()["total"] == 43
+    assert achievements.json()["total"] == 48
     assert achievements.json()["secret_locked"] == 8
     assert not any(item["secret"] for item in achievements.json()["items"])
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
@@ -43,6 +43,10 @@ with TestClient(app) as client:
     assert client.get(path + "/hunt-objectives", headers=headers).json()["summary"]["saved"] == 1
     assert client.patch(path + "/goals", headers=headers, json={"daily_valid_kills": 50, "weekly_valid_kills": 300}).status_code == 200
     assert client.get(path + "/evolution?tz=UTC", headers=headers).json()["goals"]["weekly_valid_kills"] == 300
+    daily_streak = client.get(path + "/streak", headers=headers)
+    assert daily_streak.status_code == 200
+    assert daily_streak.json()["today_target"] == 50 and daily_streak.json()["current"] == 0
+
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
@@ -69,6 +73,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
+    assert session.execute(text("SELECT count(*) FROM tracker.dailygoalrule")).scalar() == 0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='dailygoalrule' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyreminder' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
