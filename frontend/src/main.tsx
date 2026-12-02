@@ -65,6 +65,7 @@ import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation"
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
 import { preferredNpcGroup, matchesNpcBuyer, djinnLabel } from "./npcGroups";
 import type { HuntImpactData } from "./HuntImpact";
+const ImbuementCalculator = React.lazy(() => import("./ImbuementCalculator"));
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
 
@@ -741,6 +742,7 @@ function App() {
   const [favoriteVersion, setFavoriteVersion] = useState(0);
   const [lootTrackerOpen, setLootTrackerOpen] = useState(false);
   const [pawFurOpen, setPawFurOpen] = useState(false);
+  const [imbuementsOpen, setImbuementsOpen] = useState(false);
   const [staminaOpen, setStaminaOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
 
@@ -759,7 +761,7 @@ function App() {
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
-    setChangesOpen(false);
+    setChangesOpen(false); setImbuementsOpen(false);
     setObjectivesOpen(false); setFavoriteIds(new Set()); setFavoritesReady(false); setFavoriteBusy(null);
   }
 
@@ -1210,6 +1212,7 @@ function App() {
           <SidebarAction icon={<RotateCcw size={19} />} label="Alterações e recuperação" onClick={() => setChangesOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<Archive size={19} />} label="Itens" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId} />
           <SidebarAction icon={<PawPrint size={19} />} label="Paw and Fur" onClick={() => setPawFurOpen(true)} disabled={!selectedCharacterId} />
+          <SidebarAction icon={<Sparkles size={19} />} label="Imbuements" onClick={() => setImbuementsOpen(true)} />
           <SidebarAction icon={<Clock size={19} />} label="Stamina" onClick={() => setStaminaOpen(true)} />
           <SidebarAction icon={<Download size={19} />} label="Exportar JSON" onClick={openExportDialog} disabled={!selectedCharacter} />
           <SidebarAction icon={<Database size={19} />} label={syncing ? "Sincronizando" : "Sincronizar"} onClick={syncCatalog} disabled={syncing} />
@@ -1252,7 +1255,7 @@ function App() {
             onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
             onChanges={() => setChangesOpen(true)}
             onObjectives={() => { setObjectiveInitialTab("creatures"); setObjectivesOpen(true); }} favoriteVersion={favoriteVersion}
-            onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
+            onImbuements={() => setImbuementsOpen(true)} onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
             onCatalog={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); }}
             onBosses={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}
             onClasses={() => { setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("classes"); }}
@@ -1483,6 +1486,7 @@ function App() {
         if (item) { setPriorityOpen(false); openCreatureDetails(item); }
       }} />}
 
+      {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<p role="status">Carregando calculadora…</p>}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
       {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
 
       {exportData && (
@@ -1726,7 +1730,7 @@ function BossObjectivesPanel({ rows, favoriteIds, onDetails, onCatalog }: { rows
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, bossRows, bossObjectiveIds, onBossDetails }: {
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1738,6 +1742,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onCompare?: () => void;
   onStatus: (status: string) => void; onClass: (name: string) => void;
   onChanges: () => void;
+  onImbuements: () => void;
   onObjectives: () => void; favoriteVersion: number;
   bossRows: BosstiaryItem[]; bossObjectiveIds: ReadonlySet<number>; onBossDetails: (item: BosstiaryItem) => void;
 }) {
@@ -1810,6 +1815,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
       </button>)}</div> : <div className="home-no-targets"><Swords size={24} /><p>Suas próximas conquistas aparecerão aqui quando houver criaturas em andamento.</p><button className="home-text-button" onClick={onHunt}>Registrar primeira hunt</button></div>}
     </section>
     <section className="home-shortcuts" aria-label="Atalhos">
+      <button onClick={onImbuements}><Sparkles size={21}/><span><strong>Comparar imbuements</strong><small>Materiais, scrolls ou Gold Tokens</small></span></button>
       <button onClick={onHistory}><History size={21} /><span><strong>Histórico de hunts</strong><small>Reveja criaturas e itens coletados</small></span></button>
       <button onClick={onStamina}><Clock size={21} /><span><strong>Planejar a próxima sessão</strong><small>Calcule a recuperação da stamina</small></span></button>
       <button onClick={onManage}><Users size={21} /><span><strong>Seus personagens</strong><small>Adicione ou atualize seus dados</small></span></button>
