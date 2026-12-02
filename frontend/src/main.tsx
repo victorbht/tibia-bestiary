@@ -57,6 +57,8 @@ import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
+import TrackerNavigation from "./TrackerNavigation";
+import { menuLocation } from "./navigation";
 import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
 const loadBossReference = (id: number) => api<BossReference>(`/bosses/${id}/details`);
@@ -67,7 +69,6 @@ import { preferredNpcGroup, matchesNpcBuyer, djinnLabel } from "./npcGroups";
 import type { HuntImpactData } from "./HuntImpact";
 const ImbuementCalculator = React.lazy(() => import("./ImbuementCalculator"));
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
-const AchievementsPreview = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPreview })));
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -688,6 +689,7 @@ function App() {
   const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
   const [homeOpen, setHomeOpen] = useState(true);
+  const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("tracker:sidebar-collapsed") === "true");
   const [query, setQuery] = useState("");
@@ -1174,6 +1176,31 @@ function App() {
     });
   }
 
+  const activeNavigation = homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  function navigateMenu(id: string) {
+    setMobileMenuOpen(false);
+    const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
+    if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
+    if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
+    else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
+    else if (id === "hunt-objectives") {setDashboardSection("objectives");setHomeOpen(true);}
+    else if (id === "boss-objectives") {setDashboardSection("bosses");setHomeOpen(true);}
+    else if (id === "bestiary" || id === "classes") {setHomeOpen(false);setTrackerMode("bestiary");setViewMode(id === "classes" ? "classes" : "catalog");}
+    else if (id === "bosstiary") {setHomeOpen(false);setTrackerMode("bosstiary");}
+    else if (id === "hunt-import") setHuntOpen(true);
+    else if (id === "hunt-history") setHistoryOpen(true);
+    else if (id === "weekly") {setObjectiveInitialTab("weekly");setObjectivesOpen(true);}
+    else if (id === "paw-fur") setPawFurOpen(true);
+    else if (id === "loot") setLootTrackerOpen(true);
+    else if (id === "imbuements") setImbuementsOpen(true);
+    else if (id === "stamina") setStaminaOpen(true);
+    else if (id === "bazaar") setBazaarOpen(true);
+    else if (id === "characters") setCharacterManagerOpen(true);
+    else if (id === "export") openExportDialog();
+    else if (id === "changes") setChangesOpen(true);
+    else if (id === "sync") void syncCatalog();
+  }
+
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
       <aside className="sidebar">
@@ -1197,32 +1224,17 @@ function App() {
 
 
         <ThemeControl />
-        <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Ferramentas <ChevronDown size={16} /></button>
+        <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Menu <ChevronDown size={16} /></button>
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
-          <SidebarAction icon={<LayoutDashboard size={19} />} label="Dashboard" onClick={() => setHomeOpen(true)} aria-current={homeOpen ? "page" : undefined} />
-          {online && <SidebarAction icon={<Users size={19} />} label="Perfis e comparação" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } }))} />}
-          {online && <SidebarAction icon={<BarChart3 size={19} />} label="Ranking da comunidade" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-leaderboard", { detail: { characterId: selectedCharacterId } }))} />}
-          {online && <SidebarAction icon={<Trophy size={19} />} label="Desafios (beta)" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId: selectedCharacterId } }))} />}
-          {online && <SidebarAction icon={<Star size={19} />} label="Minhas conquistas" onClick={() => window.dispatchEvent(new Event("tracker:open-achievements"))} />}
-          <SidebarAction icon={<Target size={19} />} label="Objetivos de hunt" onClick={() => { setObjectiveInitialTab("creatures"); setObjectivesOpen(true); }} disabled={!selectedCharacterId} />
-          {isAdmin && <SidebarAction icon={<UserPlus size={19} />} label="Convidar usuários" onClick={() => window.dispatchEvent(new Event("tracker:open-invites"))} />}
-          <SidebarAction icon={<Users size={19} />} label="Comparar Bazar (beta)" onClick={() => setBazaarOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<FileText size={19} />} label="Hunt Analyser" onClick={() => setHuntOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<History size={19} />} label="Histórico de hunts" onClick={() => setHistoryOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<RotateCcw size={19} />} label="Alterações e recuperação" onClick={() => setChangesOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<Archive size={19} />} label="Itens" onClick={() => setLootTrackerOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<PawPrint size={19} />} label="Paw and Fur" onClick={() => setPawFurOpen(true)} disabled={!selectedCharacterId} />
-          <SidebarAction icon={<Sparkles size={19} />} label="Imbuements" onClick={() => setImbuementsOpen(true)} />
-          <SidebarAction icon={<Clock size={19} />} label="Stamina" onClick={() => setStaminaOpen(true)} />
-          <SidebarAction icon={<Download size={19} />} label="Exportar JSON" onClick={openExportDialog} disabled={!selectedCharacter} />
-          <SidebarAction icon={<Database size={19} />} label={syncing ? "Sincronizando" : "Sincronizar"} onClick={syncCatalog} disabled={syncing} />
+          <TrackerNavigation online={!!online} admin={!!isAdmin} hasCharacter={!!selectedCharacterId} active={activeNavigation} onNavigate={navigateMenu} collapsed={sidebarCollapsed} onExpand={() => {setSidebarCollapsed(false);try{localStorage.setItem("tracker:sidebar-collapsed","false")}catch{}}} syncing={syncing}/>
+
         </section>
       </aside>
 
       <section className="workspace">
         <header className="topbar">
           <div>
-            <p className="eyebrow">{homeOpen ? "Dashboard" : "Seu progresso"}</p>
+            <nav className="workspace-breadcrumb" aria-label="Localização">{menuLocation(activeNavigation).map((label,index) => <React.Fragment key={label}>{index>0&&<ChevronRight size={12}/>}<span aria-current={index===menuLocation(activeNavigation).length-1?"page":undefined}>{label}</span></React.Fragment>)}</nav>
             <h2 className="character-heading">{selectedCharacter && <VocationIcon vocation={selectedCharacter.vocation} size="md" />}{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
           <div className="topbar-actions"><button type="button" className="character-switch-trigger" onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
@@ -1231,20 +1243,9 @@ function App() {
           </button></div>
         </header>
 
-        <nav className="subnav tracker-nav" aria-label="Trackers">
-          <button type="button" className={homeOpen ? "active" : ""} onClick={() => setHomeOpen(true)}><LayoutDashboard size={16} /> Dashboard</button>
-          <button type="button" className={!homeOpen && trackerMode === "bestiary" ? "active" : ""} onClick={() => { setHomeOpen(false); setTrackerMode("bestiary"); }}>
-            <ShieldCheck size={16} />
-            Bestiary
-          </button>
-          <button type="button" className={!homeOpen && trackerMode === "bosstiary" ? "active" : ""} onClick={() => { setHomeOpen(false); setTrackerMode("bosstiary"); }}>
-            <Trophy size={16} />
-            Bosstiary
-          </button>
-        </nav>
 
         {homeOpen ? (
-          <HomeDashboard character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
+          <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
             bossRows={bosstiary} bossObjectiveIds={bossObjectiveIds} onBossDetails={setBossDetailTarget}
             classes={classProgressRows}
@@ -1503,9 +1504,6 @@ function App() {
   );
 }
 
-function SidebarAction({ label, icon, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement> & { label: string; icon: React.ReactNode }) {
-  return <button type="button" {...props} title={props.title ?? label} aria-label={label} data-label={label}>{icon}<span className="sidebar-action-label">{label}</span></button>;
-}
 
 function AnimatedNumber({ value }: { value: number }) {
   const [display, setDisplay] = useState(value);
@@ -1730,7 +1728,9 @@ function BossObjectivesPanel({ rows, favoriteIds, onDetails, onCatalog }: { rows
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
+function HomeDashboard({ section, onSection, character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
+  section: "summary" | "progress" | "objectives" | "bosses";
+  onSection: (section: "summary" | "progress" | "objectives" | "bosses") => void;
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1772,26 +1772,28 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
   if (loading) return <section className="home-card home-loading" role="status"><RefreshCw className="spin" size={24} /><h3>Preparando seu resumo…</h3><p>Carregando o progresso do personagem.</p></section>;
   return <div className="home-dashboard">
-    <section className="home-hero">
+    {section !== "summary" && <div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
+    {section === "summary" && <><section className="home-hero">
       <div><span className="home-hero-label"><Sparkles size={15} /> CADA HUNT CONTA</span><h3>Qual é a próxima conquista?</h3>
         <p className="home-vocation-line">{character.world || "Mundo não informado"} · Nível {character.level || "—"} · <VocationIcon vocation={character.vocation} showLabel /></p>
         <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
-    {onCompare && <CommunityEntry onCompare={onCompare} characterId={character.id} />}
-    {onCompare && <React.Suspense fallback={<p role="status">Carregando conquistas…</p>}><AchievementsPreview api={api} revision={dashboard} onOpen={() => window.dispatchEvent(new Event("tracker:open-achievements"))} /></React.Suspense>}
+
     <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
       <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
       <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong><AnimatedNumber value={bossDashboard?.summary.boss_points_earned ?? 0} /></strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
     </section>
-    <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
+    </>}
+    {section === "progress" && <><DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
     <StreakCard key={character.id} characterId={character.id} revision={dashboard} onGoals={onDaily} request={api} />
-    <BossObjectivesPanel rows={bossRows} favoriteIds={bossObjectiveIds} onDetails={onBossDetails} onCatalog={onBosses}/>
-    <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />
-    <div className="home-progress-grid">
+    </>}
+    {section === "bosses" && <BossObjectivesPanel rows={bossRows} favoriteIds={bossObjectiveIds} onDetails={onBossDetails} onCatalog={onBosses}/>}
+    {section === "objectives" && <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />}
+    {(section === "summary" || section === "progress") && <div className="home-progress-grid">
       <section className="home-card">
         <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
         <div className="home-progress-value"><strong>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</strong><span>do catálogo concluído por kills</span></div>
@@ -1806,21 +1808,20 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
         {goal > 0 ? <><progress className="home-progress" max={100} value={goalPercent} aria-label="Progresso da meta diária" /><p className="home-support">{goalPercent >= 100 ? "Meta atingida!" : `Faltam ${formatNumber(Math.max(0, goal - (dailyKills ?? 0)))} para sua meta`} · meta de {formatNumber(goal)}</p></> : <p className="home-support">Defina uma meta diária e acompanhe seu ritmo.</p>}
         <span className="home-text-button">Ver detalhes e ajustar meta <ArrowUpDown size={14} /></span>
       </button>
-    </div>
-    <section className="home-card">
+    </div>}
+    {(section === "summary" || section === "objectives") && <section className="home-card">
       <div className="home-card-heading"><div><p className="eyebrow">Falta pouco</p><h3>Próximas conquistas</h3></div><button className="home-text-button" onClick={onCatalog}>Ver catálogo <Search size={15} /></button></div>
       {next.length ? <div className="home-targets">{next.map(row => <button className="home-target" key={row.creature_id} onClick={() => onPlan(row)}>
         <div className="home-target-top"><CreatureAvatar item={row} size="sm" /><div><strong>{row.name}</strong><span>{formatNumber(row.remaining_kills)} kills restantes · +{row.charm_points} CP</span></div></div>
         <ProgressBar value={row.progress_percent} stages={stagesFor(row)} /><small>Explorar locais de hunt</small>
       </button>)}</div> : <div className="home-no-targets"><Swords size={24} /><p>Suas próximas conquistas aparecerão aqui quando houver criaturas em andamento.</p><button className="home-text-button" onClick={onHunt}>Registrar primeira hunt</button></div>}
-    </section>
-    <section className="home-shortcuts" aria-label="Atalhos">
-      <button onClick={onImbuements}><Sparkles size={21}/><span><strong>Comparar imbuements</strong><small>Materiais, scrolls ou Gold Tokens</small></span></button>
-      <button onClick={onHistory}><History size={21} /><span><strong>Histórico de hunts</strong><small>Reveja criaturas e itens coletados</small></span></button>
-      <button onClick={onStamina}><Clock size={21} /><span><strong>Planejar a próxima sessão</strong><small>Calcule a recuperação da stamina</small></span></button>
-      <button onClick={onManage}><Users size={21} /><span><strong>Seus personagens</strong><small>Adicione ou atualize seus dados</small></span></button>
-      <button onClick={onChanges}><RotateCcw size={21} /><span><strong>Alterações e recuperação</strong><small>Consulte e desfaça ajustes recentes</small></span></button>
-    </section>
+    </section>}
+    {section === "summary" && <section className="home-shortcuts" aria-label="Explorar áreas">
+      <button onClick={() => onSection("progress")}><BarChart3 size={21}/><span><strong>Evolução e metas</strong><small>Gráficos e sequência de dias</small></span></button>
+      <button onClick={() => onSection("objectives")}><Target size={21}/><span><strong>Planejar próxima hunt</strong><small>Objetivos e locais sugeridos</small></span></button>
+      <button onClick={() => onSection("bosses")}><Trophy size={21}/><span><strong>Objetivos de bosses</strong><small>Favoritos e próximas recompensas</small></span></button>
+      {onCompare && <button onClick={onCompare}><Users size={21}/><span><strong>Comparar personagens</strong><small>Explore a comunidade</small></span></button>}
+    </section>}
   </div>;
 }
 

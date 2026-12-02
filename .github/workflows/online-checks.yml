@@ -35,4 +35,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/test_theme.mjs scripts/test_npc_groups.mjs scripts/test_loot_valuation.mjs scripts/test_weekly_reminder_session.mjs scripts/test_boss_objectives.mjs scripts/test_imbuement_costs.mjs
+      - run: node --test scripts/test_theme.mjs scripts/test_npc_groups.mjs scripts/test_loot_valuation.mjs scripts/test_weekly_reminder_session.mjs scripts/test_boss_objectives.mjs scripts/test_imbuement_costs.mjs scripts/test_navigation.mjs
