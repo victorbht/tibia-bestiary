@@ -57,6 +57,8 @@ import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
+import BossDetails, { type BossReference } from "./BossDetails";
+const loadBossReference = (id: number) => api<BossReference>(`/bosses/${id}/details`);
 import MarketPriceEditor from "./MarketPriceEditor";
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -2580,6 +2582,9 @@ function BossTable({
   onSortChange: (sort: SortState) => void;
   onManualUpdate: (item: BosstiaryItem) => void;
 }) {
+  const [layout, setLayout] = useState(() => { try { return localStorage.getItem("tracker:bosstiary-layout") === "icons" ? "icons" : "list"; } catch { return "list"; } });
+  const [detail, setDetail] = useState<BosstiaryItem | null>(null);
+  function changeLayout(value: string) { setLayout(value); try { localStorage.setItem("tracker:bosstiary-layout", value); } catch {} }
   function toggleSort(key: SortKey) {
     onSortChange({
       key,
@@ -2588,9 +2593,10 @@ function BossTable({
   }
 
   return (
-    <section className="table-wrap">
+    <section className="table-wrap bestiary-catalog">
       <div className="table-meta">
         <span>{formatNumber(totalRows)} bosses encontrados</span>
+        <div className="bestiary-layout-toggle" role="group" aria-label="Visualização do Bosstiary"><button type="button" className={layout === "icons" ? "active" : ""} aria-pressed={layout === "icons"} onClick={() => changeLayout("icons")}><LayoutGrid size={16}/> Ícones</button><button type="button" className={layout === "list" ? "active" : ""} aria-pressed={layout === "list"} onClick={() => changeLayout("list")}><List size={16}/> Lista</button></div>
         <div className="pager-controls">
           <label>
             Exibir
@@ -2617,7 +2623,10 @@ function BossTable({
           </button>
         </div>
       </div>
-      <table>
+      {layout === "icons" ? <div className="bestiary-icon-grid" role="list" aria-label="Bosses em ícones">{rows.map(item => <article role="listitem" key={item.boss_id} className={`bestiary-icon-card ${item.completed ? "complete" : item.kills > 0 ? "in-progress" : "not-started"}`}>
+        <button type="button" className="bestiary-icon-main" onClick={() => setDetail(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span><span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Estágio ${item.current_stage}/3 · faltam ${formatNumber(item.remaining_kills)}`}</span></button>
+        <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`}>Editar</button></div>
+      </article>)}</div> : <table>
         <thead>
           <tr>
             <SortableTh label="Boss" sortKey="name" sortState={sortState} onSort={toggleSort} />
@@ -2635,7 +2644,7 @@ function BossTable({
                 <div className="creature-name">
                   <BossAvatar item={item} />
                   <div>
-                    <strong>{item.name}</strong>
+                    <button type="button" className="boss-name-button" onClick={() => setDetail(item)} title="Ver informações do boss"><strong>{item.name}</strong></button>
                     <span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>
                   </div>
                 </div>
@@ -2664,7 +2673,7 @@ function BossTable({
                 </div>
               </td>
               <td>
-                <div className="row-actions">
+                <div className="row-actions"><button type="button" className="small-button" onClick={() => setDetail(item)}>Detalhes</button>
                   <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
                     Atualizar
                   </button>
@@ -2673,7 +2682,8 @@ function BossTable({
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
+      {detail && <Dialog title={detail.name} onClose={() => setDetail(null)} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {setDetail(null);onManualUpdate(detail)}}>Atualizar kills</button><BossDetails bossId={detail.boss_id} load={loadBossReference}/></div></Dialog>}
       {totalRows === 0 && (
         <p className="empty table-empty">Nenhum boss encontrado. Use sincronizar bosses para importar o catálogo inicial.</p>
       )}
@@ -2723,9 +2733,11 @@ function CreatureAvatar({
 }
 
 function BossAvatar({ item, size = "md" }: { item: Pick<BosstiaryItem, "name" | "image_url" | "category">; size?: "sm" | "md" }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [item.image_url]);
   return (
     <div className={`creature-avatar ${size} ${bossCategoryTone(item.category)}`}>
-      {item.image_url ? <img src={item.image_url} alt="" loading="lazy" /> : <Trophy size={size === "sm" ? 18 : 24} />}
+      {item.image_url && !failed ? <img src={item.image_url} alt="" loading="lazy" onError={() => setFailed(true)} /> : <Trophy size={size === "sm" ? 18 : 24} />}
     </div>
   );
 }

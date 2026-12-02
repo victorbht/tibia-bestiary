@@ -75,3 +75,17 @@ def set_manual_boss_progress(
     session.commit()
 
     return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value}
+
+
+@router.get("/bosses/{boss_id}/details")
+def boss_details(boss_id: int, session: Session = Depends(get_session)):
+    from app.services.boss_details import get_boss_details
+    from urllib.error import HTTPError, URLError
+    import json
+    boss = session.get(Boss, boss_id)
+    if not boss:
+        raise HTTPException(status_code=404, detail="Boss não encontrado")
+    try:
+        return get_boss_details(boss.name)
+    except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError):
+        raise HTTPException(status_code=502, detail="Referência do boss indisponível no momento. Tente novamente.")

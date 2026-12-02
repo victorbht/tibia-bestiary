@@ -1348,3 +1348,16 @@ def test_creature_sync_adds_supplemental_inkborn_creatures(monkeypatch: pytest.M
     assert biting_book.difficulty == "Hard"
     assert biting_book.kills_required == 2500
     assert biting_book.charm_points == 50
+
+
+def test_boss_reference_endpoint_handles_missing_source(client, monkeypatch):
+    from app.services import boss_details
+    monkeypatch.setattr(boss_details, "get_boss_details", lambda name: {"name": name, "location": "Reference location"})
+    response = client.get("/bosses/1/details")
+    assert response.status_code == 200
+    assert response.json()["location"] == "Reference location"
+    assert client.get("/bosses/999999/details").status_code == 404
+    def unavailable(name):
+        raise TimeoutError()
+    monkeypatch.setattr(boss_details, "get_boss_details", unavailable)
+    assert client.get("/bosses/1/details").status_code == 502
