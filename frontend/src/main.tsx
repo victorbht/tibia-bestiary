@@ -26,6 +26,8 @@ import {
   History,
   Leaf,
   LayoutDashboard,
+  LayoutGrid,
+  List,
   MapPin,
   Mountain,
   PawPrint,
@@ -54,6 +56,7 @@ import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import StreakCard from "./StreakCard";
+import BestiaryGrid from "./BestiaryGrid";
 import MarketPriceEditor from "./MarketPriceEditor";
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -2434,6 +2437,13 @@ function CreatureTable({
   onPlan: (item: BestiaryItem) => void;
   favoriteIds: ReadonlySet<number>; favoriteBusy: number | null; canFavorite: boolean; onFavorite: (item: BestiaryItem) => void;
 }) {
+  const [layout, setLayout] = useState<"icons" | "list">(() => {
+    try { return localStorage.getItem("tracker:bestiary-layout") === "icons" ? "icons" : "list"; } catch { return "list"; }
+  });
+  function chooseLayout(value: "icons" | "list") {
+    setLayout(value);
+    try { localStorage.setItem("tracker:bestiary-layout", value); } catch { /* Keep the in-session preference. */ }
+  }
   function toggleSort(key: SortKey) {
     onSortChange({
       key,
@@ -2442,9 +2452,9 @@ function CreatureTable({
   }
 
   return (
-    <section className="table-wrap">
+    <section className={`table-wrap bestiary-catalog layout-${layout}`}>
       <div className="table-meta">
-        <span>{formatNumber(totalRows)} criaturas encontradas</span>
+        <div className="bestiary-display-controls"><span>{formatNumber(totalRows)} criaturas encontradas</span><div className="bestiary-layout-toggle" role="group" aria-label="Visualização do Bestiary"><button type="button" aria-pressed={layout === "icons"} onClick={() => chooseLayout("icons")}><LayoutGrid size={15} /> Ícones</button><button type="button" aria-pressed={layout === "list"} onClick={() => chooseLayout("list")}><List size={16} /> Lista</button></div></div>
         <div className="pager-controls">
           <label>
             Exibir
@@ -2471,7 +2481,7 @@ function CreatureTable({
           </button>
         </div>
       </div>
-      <table>
+      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo: conquistado · Echo discreto: pendente. Clique na criatura para ver hunts ou no Echo para editar.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
         <thead>
           <tr>
             <SortableTh label="Criatura" sortKey="name" sortState={sortState} onSort={toggleSort} />
@@ -2526,7 +2536,7 @@ function CreatureTable({
               </td>
               <td>
                 <span className={`echo-pill ${item.echo_warden_completed ? "done" : ""}`}>
-                  {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? echoWardenPoints(item)} CP` : "Pendente"}
+                  <Ghost size={13} /> {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? echoWardenPoints(item)} CP` : "Pendente"}
                 </span>
               </td>
               <td>
@@ -2542,7 +2552,7 @@ function CreatureTable({
             </tr>
           ))}
         </tbody>
-      </table>
+      </table>}
     </section>
   );
 }
@@ -2703,9 +2713,11 @@ function CreatureAvatar({
   size?: "sm" | "md";
 }) {
   const className = item?.bestiary_class ?? "";
+  const [imageFailed, setImageFailed] = useState(false);
+  useEffect(() => setImageFailed(false), [item?.image_url]);
   return (
     <div className={`creature-avatar ${size} ${classTone(className)}`}>
-      {item?.image_url ? <img src={item.image_url} alt="" loading="lazy" /> : <ClassIcon value={className} size={size === "sm" ? 18 : 24} />}
+      {item?.image_url && !imageFailed ? <img src={item.image_url} alt="" loading="lazy" onError={() => setImageFailed(true)} /> : <ClassIcon value={className} size={size === "sm" ? 18 : 24} />}
     </div>
   );
 }
