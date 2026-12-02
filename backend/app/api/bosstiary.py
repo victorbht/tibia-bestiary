@@ -3,7 +3,7 @@ from sqlmodel import Session, select
 
 from app.database import get_session, begin_character_write
 from app.services.progress_history import capture_state, record_change
-from app.models import Boss, Character
+from app.models import Boss, Character, BossObjective
 from app.schemas.common import BossProgressUpdate
 from app.services.bosstiary_service import (
     BossSyncError,
@@ -89,3 +89,34 @@ def boss_details(boss_id: int, session: Session = Depends(get_session)):
         return get_boss_details(boss.name)
     except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError):
         raise HTTPException(status_code=502, detail="Referência do boss indisponível no momento. Tente novamente.")
+
+
+@router.get("/characters/{character_id}/boss-objectives")
+def boss_objectives(character_id: int, session: Session = Depends(get_session)):
+    if session.get(Character, character_id) is None:
+        raise HTTPException(404, "Personagem não encontrado")
+    ids = session.exec(select(BossObjective.boss_id).where(BossObjective.character_id == character_id).order_by(BossObjective.boss_id)).all()
+    return {"boss_ids": ids}
+
+
+@router.put("/characters/{character_id}/boss-objectives/{boss_id}")
+def save_boss_objective(character_id: int, boss_id: int, session: Session = Depends(get_session)):
+    begin_character_write(session)
+    if session.get(Character, character_id) is None or session.get(Boss, boss_id) is None:
+        raise HTTPException(404, "Personagem ou boss não encontrado")
+    if session.get(BossObjective, (character_id, boss_id)) is None:
+        session.add(BossObjective(character_id=character_id, boss_id=boss_id))
+    session.commit()
+    return {"boss_id": boss_id, "saved": True}
+
+
+@router.delete("/characters/{character_id}/boss-objectives/{boss_id}")
+def remove_boss_objective(character_id: int, boss_id: int, session: Session = Depends(get_session)):
+    begin_character_write(session)
+    if session.get(Character, character_id) is None:
+        raise HTTPException(404, "Personagem não encontrado")
+    row = session.get(BossObjective, (character_id, boss_id))
+    if row is not None:
+        session.delete(row)
+    session.commit()
+    return {"boss_id": boss_id, "saved": False}

@@ -1361,3 +1361,29 @@ def test_boss_reference_endpoint_handles_missing_source(client, monkeypatch):
         raise TimeoutError()
     monkeypatch.setattr(boss_details, "get_boss_details", unavailable)
     assert client.get("/bosses/1/details").status_code == 502
+
+
+def test_boss_objectives_persist_without_changing_progress(client):
+    path = "/characters/1/boss-objectives"
+    before = client.get("/characters/1/bosstiary").json()
+    assert client.get(path).json() == {"boss_ids": []}
+    assert client.put(path + "/1").status_code == 200
+    assert client.put(path + "/1").status_code == 200
+    assert client.get(path).json() == {"boss_ids": [1]}
+    assert client.get("/characters/1/bosstiary").json() == before
+    assert client.put(path + "/999999").status_code == 404
+    assert client.get("/characters/99999/boss-objectives").status_code == 404
+    assert client.delete(path + "/1").status_code == 200
+    assert client.delete(path + "/1").status_code == 200
+    assert client.get(path).json() == {"boss_ids": []}
+
+
+def test_deleting_character_removes_boss_objectives(client):
+    from app.models import BossObjective
+    new = client.post("/characters", json={"name": "Boss Favorites"}).json()["id"]
+    assert client.put(f"/characters/{new}/boss-objectives/1").status_code == 200
+    assert client.delete(f"/characters/{new}").status_code == 200
+    sessions = app.dependency_overrides[get_session]()
+    with next(sessions) as session:
+        assert session.get(BossObjective, (new, 1)) is None
+    sessions.close()

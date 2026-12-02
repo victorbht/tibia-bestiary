@@ -195,3 +195,15 @@ def test_community_profiles_group_only_visible_characters_without_exposing_ident
     assert len(remaining) == 1
     assert remaining[0]["profile_key"] == bob[0]["profile_key"]
     assert remaining[0]["profile_name"] == "Bob Public Alt"
+
+
+def test_boss_objectives_are_private_even_for_public_characters(online):
+    path = "/characters/1/boss-objectives"
+    assert online.get(path).status_code == 401
+    assert online.put(path + "/1", headers=headers()).status_code == 200
+    assert online.get(path, headers=headers()).json() == {"boss_ids": [1]}
+    assert online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True}).status_code == 200
+    for method, url in (("GET", path), ("PUT", path + "/1"), ("DELETE", path + "/1")):
+        assert online.request(method, url, headers=headers("bob")).status_code == 404
+    assert online.get("/characters/2/boss-objectives", headers=headers("bob")).json() == {"boss_ids": []}
+    assert online.get(path, headers=headers()).json() == {"boss_ids": [1]}

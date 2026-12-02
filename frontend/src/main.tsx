@@ -57,6 +57,7 @@ import VocationIcon from "./VocationIcon";
 import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
+import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
 const loadBossReference = (id: number) => api<BossReference>(`/bosses/${id}/details`);
 import MarketPriceEditor from "./MarketPriceEditor";
@@ -710,6 +711,10 @@ function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const [exportData, setExportData] = useState<{ text: string; fileName: string } | null>(null);
   const [manualTarget, setManualTarget] = useState<BestiaryItem | null>(null);
+  const [bossDetailTarget, setBossDetailTarget] = useState<BosstiaryItem | null>(null);
+  const [bossObjectiveIds, setBossObjectiveIds] = useState<Set<number>>(new Set());
+  const [bossObjectiveBusy, setBossObjectiveBusy] = useState<number | null>(null);
+  const bossObjectiveLock = useRef(false);
   const [bossManualTarget, setBossManualTarget] = useState<BosstiaryItem | null>(null);
   const [plannerTarget, setPlannerTarget] = useState<BestiaryItem | null>(null);
   const [huntOpen, setHuntOpen] = useState(false);
@@ -750,6 +755,7 @@ function App() {
     selectedCharacterRef.current = id;
     setSelectedCharacterId(id);
     setDashboard(null); setBestiary([]); setBossDashboard(null); setBosstiary([]);
+    setBossDetailTarget(null); setBossObjectiveIds(new Set()); setBossObjectiveBusy(null); bossObjectiveLock.current = false;
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
@@ -758,8 +764,12 @@ function App() {
   }
 
   async function loadFavoriteIds(characterId: number) {
-    const result = await api<{ creature_ids: number[] }>(`/characters/${characterId}/hunt-objectives/ids`);
+    const [result, bossResult] = await Promise.all([
+      api<{ creature_ids: number[] }>(`/characters/${characterId}/hunt-objectives/ids`),
+      api<{ boss_ids: number[] }>(`/characters/${characterId}/boss-objectives`),
+    ]);
     if (selectedCharacterRef.current !== characterId) return;
+    setBossObjectiveIds(new Set(bossResult.boss_ids));
     setFavoriteIds(new Set(result.creature_ids)); setFavoritesReady(true); setFavoriteVersion(value => value + 1);
   }
 
@@ -776,6 +786,20 @@ function App() {
       setToast({ tone: "ok", message: saved ? `${item.name} removido dos objetivos` : `${item.name} adicionado aos objetivos` });
     } catch (error) { if (selectedCharacterRef.current === id) setToast({ tone: "error", message: error instanceof Error ? error.message : "Não foi possível salvar o objetivo" }); }
     finally { if (selectedCharacterRef.current === id) setFavoriteBusy(null); }
+  }
+
+  async function toggleBossObjective(item: BosstiaryItem) {
+    const id = selectedCharacterRef.current;
+    if (!id || !favoritesReady || bossObjectiveLock.current) return;
+    const saved = bossObjectiveIds.has(item.boss_id);
+    bossObjectiveLock.current = true; setBossObjectiveBusy(item.boss_id);
+    try {
+      await api(`/characters/${id}/boss-objectives/${item.boss_id}`, { method: saved ? "DELETE" : "PUT" });
+      if (selectedCharacterRef.current !== id) return;
+      setBossObjectiveIds(current => { const next = new Set(current); if (saved) next.delete(item.boss_id); else next.add(item.boss_id); return next; });
+      setToast({ tone: "ok", message: saved ? `${item.name} removido dos objetivos` : `${item.name} adicionado aos objetivos` });
+    } catch (error) { if (selectedCharacterRef.current === id) setToast({ tone: "error", message: error instanceof Error ? error.message : "Não foi possível salvar o objetivo" }); }
+    finally { if (selectedCharacterRef.current === id) { bossObjectiveLock.current = false; setBossObjectiveBusy(null); } }
   }
 
   async function loadCharacters() {
@@ -1219,6 +1243,7 @@ function App() {
         {homeOpen ? (
           <HomeDashboard character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
+            bossRows={bosstiary} bossObjectiveIds={bossObjectiveIds} onBossDetails={setBossDetailTarget}
             classes={classProgressRows}
             dailyKills={dailyKills} dailyError={dailyKillsError}
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
@@ -1278,6 +1303,7 @@ function App() {
               </button>
             </section>
             <BossTable
+              onDetails={setBossDetailTarget} favoriteIds={bossObjectiveIds} onFavorite={toggleBossObjective} favoriteDisabled={!selectedCharacterId || !favoritesReady || bossObjectiveBusy !== null}
               rows={bossPageRows}
               totalRows={bosstiaryRows.length}
               currentPage={bossCurrentPage}
@@ -1395,6 +1421,7 @@ function App() {
         />
       )}
 
+      {bossDetailTarget && selectedCharacterId && <BossDetailDialog detail={bosstiary.find(row => row.boss_id === bossDetailTarget.boss_id) ?? bossDetailTarget} onClose={() => setBossDetailTarget(null)} onManualUpdate={setBossManualTarget} favorite={bossObjectiveIds.has(bossDetailTarget.boss_id)} favoriteDisabled={!favoritesReady || bossObjectiveBusy !== null} onFavorite={toggleBossObjective}/>}
       {bossManualTarget && selectedCharacterId && (
         <BossManualDialog
           characterId={selectedCharacterId}
@@ -1684,7 +1711,22 @@ function DashboardCharts({ overall, classes, onStatus, onClass }: { overall: Omi
   </section>;
 }
 
-function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion }: {
+function BossObjectivesPanel({ rows, favoriteIds, onDetails, onCatalog }: { rows: BosstiaryItem[]; favoriteIds: ReadonlySet<number>; onDetails: (item: BosstiaryItem) => void; onCatalog: () => void }) {
+  const [tab, setTab] = useState("objectives");
+  const [expanded, setExpanded] = useState(false);
+  const saved = rows.filter(item => favoriteIds.has(item.boss_id));
+  const nearest = closestBossStages(rows);
+  const active = tab === "objectives" ? saved.sort((a,b) => (nextBossStage(a)?.remaining ?? Infinity) - (nextBossStage(b)?.remaining ?? Infinity) || a.name.localeCompare(b.name)) : nearest;
+  const shown = expanded ? active : active.slice(0, 6);
+  return <section className="home-card boss-objectives-panel"><div className="home-card-heading"><div><p className="eyebrow">SEU PRÓXIMO BOSS POINT</p><h3><Trophy size={20}/> Objetivos de bosses</h3></div><button className="home-text-button" onClick={onCatalog}>Explorar Bosstiary <ChevronRight size={15}/></button></div>
+    <div className="bestiary-layout-toggle boss-objective-tabs" role="group" aria-label="Objetivos de bosses"><button type="button" aria-pressed={tab === "objectives"} onClick={() => {setTab("objectives");setExpanded(false)}}><Star size={15}/> Fixados ({saved.length})</button><button type="button" aria-pressed={tab === "next"} onClick={() => {setTab("next");setExpanded(false)}}><Target size={15}/> Próximos estágios ({nearest.length})</button></div>
+    <p className="home-support">{tab === "objectives" ? "Seus bosses favoritos, salvos para este personagem." : "Bosses em andamento, ordenados pelas kills que faltam até a próxima recompensa."}</p>
+    {shown.length ? <div className="home-targets">{shown.map(item => {const next = nextBossStage(item);return <button type="button" className="home-target" key={item.boss_id} onClick={() => onDetails(item)}><div className="home-target-top"><BossAvatar item={item} size="sm"/><div><strong>{item.name}</strong><span>{item.category}{favoriteIds.has(item.boss_id) && " · ★ Objetivo"}</span></div></div>{next ? <><span className="boss-next-reward">{next.remaining === 1 ? "Falta 1 kill" : `Faltam ${formatNumber(next.remaining)} kills`} · +{next.points} BP</span><ProgressBar value={next.percent}/><small>Estágio {next.stage}/3 · {formatNumber(item.kills)} / {formatNumber(next.goal)} kills</small></> : <><span className="boss-next-reward"><Check size={15}/> Bosstiary completo</span><small>{item.boss_points_earned} Boss Points conquistados</small></>}<small>Ver informações do boss</small></button>})}</div> : <div className="home-no-targets"><Star size={25}/><p>{tab === "objectives" ? "Fixe bosses pela estrela no Bosstiary para montar sua lista pessoal." : "Registre kills de bosses para acompanhar suas próximas recompensas."}</p><button className="home-text-button" onClick={onCatalog}>Abrir Bosstiary</button></div>}
+    {active.length > 6 && <button type="button" className="home-text-button" onClick={() => setExpanded(!expanded)}>{expanded ? "Mostrar menos" : `Ver todos (${active.length})`}</button>}
+  </section>;
+}
+
+function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, bossRows, bossObjectiveIds, onBossDetails }: {
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1697,6 +1739,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
   onStatus: (status: string) => void; onClass: (name: string) => void;
   onChanges: () => void;
   onObjectives: () => void; favoriteVersion: number;
+  bossRows: BosstiaryItem[]; bossObjectiveIds: ReadonlySet<number>; onBossDetails: (item: BosstiaryItem) => void;
 }) {
   const [goals, setGoals] = useState<CharacterGoals | null>(null);
   useEffect(() => {
@@ -1741,6 +1784,7 @@ function HomeDashboard({ character, loading, overall, dashboard, bossDashboard, 
     <DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
     <StreakCard key={character.id} characterId={character.id} revision={dashboard} onGoals={onDaily} request={api} />
+    <BossObjectivesPanel rows={bossRows} favoriteIds={bossObjectiveIds} onDetails={onBossDetails} onCatalog={onBosses}/>
     <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />
     <div className="home-progress-grid">
       <section className="home-card">
@@ -2559,6 +2603,10 @@ function CreatureTable({
   );
 }
 
+function BossDetailDialog({ detail, onClose, onManualUpdate, favorite, favoriteDisabled, onFavorite }: {detail: BosstiaryItem; onClose: () => void; onManualUpdate: (item: BosstiaryItem) => void; favorite: boolean; favoriteDisabled: boolean; onFavorite: (item: BosstiaryItem) => void}) {
+  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><BossDetails bossId={detail.boss_id} load={loadBossReference}/></div></Dialog>;
+}
+
 function BossTable({
   rows,
   totalRows,
@@ -2569,7 +2617,7 @@ function BossTable({
   onPageChange,
   onPageSizeChange,
   onSortChange,
-  onManualUpdate,
+  onManualUpdate, onDetails, favoriteIds, onFavorite, favoriteDisabled,
 }: {
   rows: BosstiaryItem[];
   totalRows: number;
@@ -2581,9 +2629,9 @@ function BossTable({
   onPageSizeChange: (pageSize: number) => void;
   onSortChange: (sort: SortState) => void;
   onManualUpdate: (item: BosstiaryItem) => void;
+  onDetails: (item: BosstiaryItem) => void; favoriteIds: ReadonlySet<number>; onFavorite: (item: BosstiaryItem) => void; favoriteDisabled: boolean;
 }) {
   const [layout, setLayout] = useState(() => { try { return localStorage.getItem("tracker:bosstiary-layout") === "icons" ? "icons" : "list"; } catch { return "list"; } });
-  const [detail, setDetail] = useState<BosstiaryItem | null>(null);
   function changeLayout(value: string) { setLayout(value); try { localStorage.setItem("tracker:bosstiary-layout", value); } catch {} }
   function toggleSort(key: SortKey) {
     onSortChange({
@@ -2624,7 +2672,7 @@ function BossTable({
         </div>
       </div>
       {layout === "icons" ? <div className="bestiary-icon-grid" role="list" aria-label="Bosses em ícones">{rows.map(item => <article role="listitem" key={item.boss_id} className={`bestiary-icon-card ${item.completed ? "complete" : item.kills > 0 ? "in-progress" : "not-started"}`}>
-        <button type="button" className="bestiary-icon-main" onClick={() => setDetail(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span><span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Estágio ${item.current_stage}/3 · faltam ${formatNumber(item.remaining_kills)}`}</span></button>
+        <div className="bestiary-icon-tools"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button></div><button type="button" className="bestiary-icon-main" onClick={() => onDetails(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span><span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Estágio ${item.current_stage}/3 · faltam ${formatNumber(item.remaining_kills)}`}</span></button>
         <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`}>Editar</button></div>
       </article>)}</div> : <table>
         <thead>
@@ -2641,10 +2689,10 @@ function BossTable({
           {rows.map((item) => (
             <tr key={item.boss_id}>
               <td>
-                <div className="creature-name">
+                <div className="creature-name"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button>
                   <BossAvatar item={item} />
                   <div>
-                    <button type="button" className="boss-name-button" onClick={() => setDetail(item)} title="Ver informações do boss"><strong>{item.name}</strong></button>
+                    <button type="button" className="boss-name-button" onClick={() => onDetails(item)} title="Ver informações do boss"><strong>{item.name}</strong></button>
                     <span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>
                   </div>
                 </div>
@@ -2673,7 +2721,7 @@ function BossTable({
                 </div>
               </td>
               <td>
-                <div className="row-actions"><button type="button" className="small-button" onClick={() => setDetail(item)}>Detalhes</button>
+                <div className="row-actions"><button type="button" className="small-button" onClick={() => onDetails(item)}>Detalhes</button>
                   <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
                     Atualizar
                   </button>
@@ -2683,7 +2731,7 @@ function BossTable({
           ))}
         </tbody>
       </table>}
-      {detail && <Dialog title={detail.name} onClose={() => setDetail(null)} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {setDetail(null);onManualUpdate(detail)}}>Atualizar kills</button><BossDetails bossId={detail.boss_id} load={loadBossReference}/></div></Dialog>}
+
       {totalRows === 0 && (
         <p className="empty table-empty">Nenhum boss encontrado. Use sincronizar bosses para importar o catálogo inicial.</p>
       )}
