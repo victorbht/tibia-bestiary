@@ -31,3 +31,11 @@ def test_failures_are_not_cached(monkeypatch):
         with pytest.raises(TimeoutError):
             _cached_details("Lloyd", 1)
     assert len(calls) == 2
+
+
+def test_media_markup_and_empty_map_parentheses_are_removed():
+    assert plain_wiki("Room ({{Mapper Coords|1|2}}). [[File:Boss.png|left|250px]]") == "Room."
+
+
+def test_bare_media_lines_are_removed_and_steps_are_readable():
+    assert plain_wiki("# First step.\n# Second step.\nFile:Boss (Example)|left|250px") == "1. First step.\n2. Second step."

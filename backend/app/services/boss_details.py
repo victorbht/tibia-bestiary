@@ -13,12 +13,22 @@ BASE = "https://tibiadata.bytewizards.de/api/v1/creatures/"
 def plain_wiki(value):
     if not isinstance(value, str) or value.strip() in ("", "?", "--"):
         return None
+    value = re.sub(r"\[\[(?:File|Image|Arquivo|Category):[^\]]*\]\]", "", value, flags=re.IGNORECASE)
     value = re.sub(r"\[\[([^\]|]+)\|([^\]]+)\]\]", r"\2", value)
     value = re.sub(r"\[\[([^\]]+)\]\]", r"\1", value)
     # Remove template syntax rather than displaying misleading template arguments.
     while re.search(r"\{\{[^{}]*\}\}", value):
         value = re.sub(r"\{\{[^{}]*\}\}", "", value)
     value = re.sub(r"<[^>]+>", "", value).replace("'''", "").replace("''", "")
+    value = re.sub(r"(?im)^\s*(?:File|Image|Arquivo):[^\n]*(?:\n|$)", "", value)
+    step = 0
+    def number_step(match):
+        nonlocal step
+        step += 1
+        return f"{step}. "
+    value = re.sub(r"(?m)^#\s*", number_step, value)
+    value = re.sub(r"\(\s*\)", "", value)
+    value = re.sub(r"[ \t]+([.,;:!?])", r"\1", value)
     return html.unescape(value).strip() or None
 
 
@@ -46,8 +56,13 @@ def _cached_details(name, hour):
     request = Request(BASE + quote(name, safe=""), headers={"User-Agent": "TibiaTracker/1.0", "Accept": "application/json"})
     with urlopen(request, timeout=12) as response:
         payload = json.load(response)
-    return normalize_details(payload, name)
+    from app.services.boss_translation import reference_terms
+    details = normalize_details(payload, name)
+    info = (payload.get("structuredData") or {}).get("infobox") or {}
+    return details, reference_terms(name, info)
 
 
 def get_boss_details(name):
-    return _cached_details(name, int(time.time() // 3600))
+    from app.services.boss_translation import localize_boss_details
+    details, terms = _cached_details(name, int(time.time() // 3600))
+    return localize_boss_details(details, terms)
