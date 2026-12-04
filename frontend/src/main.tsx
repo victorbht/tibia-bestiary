@@ -59,6 +59,7 @@ import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
+import QuickHuntButton from "./QuickHuntButton";
 import CreatureCombatDetails, { type CreatureCombatReference } from "./CreatureCombatDetails";
 const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatures/${id}/combat`);
 import { menuLocation } from "./navigation";
@@ -724,6 +725,7 @@ function App() {
   const [bossManualTarget, setBossManualTarget] = useState<BosstiaryItem | null>(null);
   const [plannerTarget, setPlannerTarget] = useState<BestiaryItem | null>(null);
   const [huntOpen, setHuntOpen] = useState(false);
+  const quickHuntEntry = useRef(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [changesOpen, setChangesOpen] = useState(false);
@@ -1205,7 +1207,7 @@ function App() {
   }
 
   return (
-    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""}`}>
+    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
       <aside className="sidebar">
         <div className="sidebar-header">
         <div className="brand">
@@ -1458,7 +1460,7 @@ function App() {
         <HuntDialog
           characterId={selectedCharacterId}
           characterName={selectedCharacter?.name ?? ""}
-          onClose={() => setHuntOpen(false)}
+          onClose={() => {setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
           onImported={async () => {
             await afterProgressChange();
             setToast({ tone: "ok", message: "Hunt importada" });
@@ -1498,6 +1500,8 @@ function App() {
       {exportData && (
         <ExportDialog text={exportData.text} fileName={exportData.fileName} onClose={() => setExportData(null)} />
       )}
+
+      {selectedCharacter && <QuickHuntButton characterName={selectedCharacter.name} disabled={loading} onClick={() => {quickHuntEntry.current=true;setMobileMenuOpen(false);setHuntOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')?.focus());}}/>}
 
       {toast && (
         <button type="button" className={`toast ${toast.tone}`} onClick={() => setToast(null)}>

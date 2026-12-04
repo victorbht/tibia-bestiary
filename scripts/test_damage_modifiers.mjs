@@ -10,3 +10,20 @@ test('unconfirmed values are marked instead of being presented as a certain weak
  assert.equal(damageState(undefined,true),'unknown');
  assert.equal(damageElements.length,7);assert.equal(new Set(damageElements.map(e=>e.key)).size,7);
 });
+
+test('the most efficient type is the highest confirmed received-damage percentage',async()=>{
+ const{bestReceivedDamage}=await import('../frontend/src/damageModifiers.ts');
+ assert.deepEqual(bestReceivedDamage({firePercent:120,icePercent:150,physicalPercent:100}).keys,['icePercent']);
+ assert.deepEqual(bestReceivedDamage({firePercent:80,icePercent:50}).keys,['firePercent']);
+});
+test('ties are preserved and unconfirmed values cannot become the recommendation',async()=>{
+ const{bestReceivedDamage}=await import('../frontend/src/damageModifiers.ts');
+ assert.deepEqual(bestReceivedDamage({firePercent:120,icePercent:120,energyPercent:200},['energyPercent']).keys,['firePercent','icePercent']);
+ assert.equal(bestReceivedDamage({firePercent:120}).partial,true);
+});
+test('unknown data and immunity never produce an effective-damage recommendation',async()=>{
+ const{bestReceivedDamage}=await import('../frontend/src/damageModifiers.ts');
+ assert.deepEqual(bestReceivedDamage({firePercent:0,icePercent:0}).keys,[]);
+ assert.equal(bestReceivedDamage({}).maximum,null);
+ assert.deepEqual(bestReceivedDamage({firePercent:150},['firePercent']).keys,[]);
+});
