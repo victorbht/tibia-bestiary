@@ -3407,12 +3407,12 @@ HUNT_SPOTS += tuple(
 )
 
 
-def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: int, *,
+def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: int | None, *,
                        creatures_data: list | None = None, progress_data: list | None = None) -> dict | None:
     if character_id is not None and session.get(Character, character_id) is None:
         return None
-    target = session.get(Creature, creature_id)
-    if target is None:
+    target = session.get(Creature, creature_id) if creature_id is not None else None
+    if creature_id is not None and target is None:
         return None
 
     creatures = creatures_data if creatures_data is not None else session.exec(select(Creature)).all()
@@ -3425,13 +3425,13 @@ def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: 
         progress_rows = session.exec(select(BestiaryProgress).where(
             BestiaryProgress.character_id == character_id)).all()
     progress_by_creature = {row.creature_id: row for row in progress_rows}
-    target_key = normalize_name(target.name)
+    target_key = normalize_name(target.name) if target else None
 
     suggestions = []
     for spot in HUNT_SPOTS:
         if spot.confidence == "baixa":
             continue
-        if target_key not in {normalize_name(creature.name) for creature in spot.creatures}:
+        if target_key is not None and target_key not in {normalize_name(creature.name) for creature in spot.creatures}:
             continue
 
         creatures_payload = []
@@ -3462,7 +3462,7 @@ def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: 
                 "charm_points": creature.charm_points,
                 "completed": metrics["completed"],
                 "useful": useful,
-                "is_target": creature.id == target.id,
+                "is_target": bool(target and creature.id == target.id),
             }
             creatures_payload.append(payload)
             if useful:
@@ -3512,6 +3512,6 @@ def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: 
             "bestiary_class": target.bestiary_class,
             "difficulty": target.difficulty,
             "image_url": target.image_url,
-        },
+        } if target else None,
         "suggestions": suggestions,
     }

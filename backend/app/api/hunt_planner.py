@@ -40,6 +40,17 @@ def save_weekly_targets(character_id: int, payload: WeeklySelection, session: Se
     return {"creature_ids": sorted(ids)}
 
 
+@router.get("/recommendations")
+def get_recommendations(character_id: int, within_level: bool = False, vocation_only: bool = False,
+                        include_seasonal: bool = False, session: Session = Depends(get_session)):
+    from app.services.personalized_hunts import personalized_hunt_plan
+    character = session.get(Character, character_id)
+    if character is None:
+        raise HTTPException(404, "Personagem não encontrado.")
+    return personalized_hunt_plan(session, character, within_level=within_level,
+                                  vocation_only=vocation_only, include_seasonal=include_seasonal)
+
+
 @router.get("/{creature_id}")
 def get_hunt_suggestions(character_id: int, creature_id: int, session: Session = Depends(get_session)):
     if session.get(Character, character_id) is None:

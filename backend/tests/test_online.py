@@ -207,3 +207,11 @@ def test_boss_objectives_are_private_even_for_public_characters(online):
         assert online.request(method, url, headers=headers("bob")).status_code == 404
     assert online.get("/characters/2/boss-objectives", headers=headers("bob")).json() == {"boss_ids": []}
     assert online.get(path, headers=headers()).json() == {"boss_ids": [1]}
+
+
+def test_personalized_hunts_require_character_ownership(online):
+    path='/characters/1/hunt-planner/recommendations'
+    assert online.get(path).status_code==401
+    assert online.get(path,headers=headers('bob')).status_code==404
+    assert online.get(path,headers=headers()).status_code==200
+    assert online.get('/characters/999/hunt-planner/recommendations',headers=headers()).status_code==404
