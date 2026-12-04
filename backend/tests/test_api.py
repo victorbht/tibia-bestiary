@@ -1401,3 +1401,101 @@ def test_creature_combat_endpoint_validates_catalogue_and_source_failures(client
         raise TimeoutError()
     monkeypatch.setattr(boss_details, "get_creature_combat", unavailable)
     assert client.get("/creatures/1/combat").status_code == 502
+
+
+def overlap_report(start, end, kills, coins=0):
+    return (f'Session data: From 2026-12-04, {start} to 2026-12-04, {end}\n'
+            f'Killed Monsters:\n  {kills}x dragon lord\nLooted Items:\n  {coins}x a gold coin\n')
+
+
+def test_accumulated_analyser_subtracts_all_three_imported_segments(client):
+    path='/characters/1/hunt-analyser/'
+    for end,kills,coins in [('10:30:00',10,100),('11:00:00',18,180),('11:30:00',25,250)]:
+        report=overlap_report('10:00:00',end,kills,coins)
+        assert client.post(path+'import',json={'text':report}).status_code==200
+    report=overlap_report('10:00:00','12:00:00',30,300)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert preview['differential']['previous_import_ids']==[1,2,3]
+    assert preview['summary']['total_kills']==5
+    assert preview['summary']['duration_seconds']==1800
+    assert preview['loot_items'][0]['amount']==50
+    assert client.post(path+'impact',json={'text':report}).json()['valid_kills']==5
+    assert client.post(path+'import',json={'text':report}).status_code==200
+    # Identical full range cannot be applied a second time, even after correction.
+    duplicate=client.post(path+'preview',json={'text':report}).json()
+    assert duplicate['duplicated'] and duplicate['differential']['fully_imported']
+    assert client.post(path+'import',json={'text':report}).status_code==409
+    assert client.post(path+'import',json={'text':report,'adjustments':[{'creature_id':1,'kills':50}]}).status_code in (400,409)
+    assert len(client.get(path+'imports').json())==4
+    assert next(row for row in client.get('/characters/1/bestiary').json()['items'] if row['creature_id']==1)['kills']==30
+
+
+def test_contained_hunts_with_gaps_use_only_uncovered_duration(client):
+    path='/characters/1/hunt-analyser/'
+    for start,end,kills in [('10:00:00','10:20:00',4),('10:40:00','11:00:00',6)]:
+        assert client.post(path+'import',json={'text':overlap_report(start,end,kills)}).status_code==200
+    report=overlap_report('10:00:00','11:20:00',18)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert preview['summary']['total_kills']==8
+    assert preview['summary']['duration_seconds']==2400
+    assert preview['summary']['kills_per_hour']==12
+    assert len(preview['differential']['uncovered_periods'])==2
+    assert client.post(path+'import',json={'text':report}).status_code==200
+    # Stored disjoint intervals remain usable for the next cumulative snapshot.
+    later=overlap_report('10:00:00','11:40:00',22)
+    later_preview=client.post(path+'preview',json={'text':later}).json()
+    assert later_preview['summary']['total_kills']==4
+    assert later_preview['summary']['duration_seconds']==1200
+    assert next(row for row in client.get(path+'imports').json() if row['id']==3)['summary']['duration_seconds']==2400
+
+
+def test_analyser_baseline_preserves_manual_bonus_adjustments(client):
+    path='/characters/1/hunt-analyser/'
+    first=overlap_report('10:00:00','10:30:00',10,100)
+    assert client.post(path+'import',json={'text':first,'adjustments':[{'creature_id':1,'kills':12}]}).status_code==200
+    report=overlap_report('10:00:00','11:00:00',18,180)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert preview['summary']['total_kills']==8  # analyser 18 minus original 10, not corrected 12
+    assert client.post(path+'import',json={'text':report}).status_code==200
+    assert next(row for row in client.get('/characters/1/bestiary').json()['items'] if row['creature_id']==1)['kills']==20
+
+
+def test_partial_overlap_and_decreasing_counters_block_without_writes(client):
+    path='/characters/1/hunt-analyser/'
+    first=overlap_report('10:00:00','11:00:00',10,100)
+    assert client.post(path+'import',json={'text':first}).status_code==200
+    for report in [overlap_report('10:30:00','11:30:00',20,200),
+                   overlap_report('10:00:00','11:30:00',9,100),
+                   overlap_report('10:00:00','11:00:00',11,100)]:
+        for action in ('preview','impact','import'):
+            assert client.post(path+action,json={'text':report}).status_code==409
+    assert len(client.get(path+'imports').json())==1
+    # Adjacent ranges do not overlap.
+    assert client.post(path+'import',json={'text':overlap_report('11:00:00','11:30:00',5)}).status_code==200
+
+
+def test_legacy_hunts_and_other_characters_are_handled_independently(client):
+    path='/characters/1/hunt-analyser/'
+    first=overlap_report('10:00:00','10:30:00',10,100)
+    assert client.post(path+'import',json={'text':first}).status_code==200
+    sessions=app.dependency_overrides[get_session]();session=next(sessions)
+    try:
+        hunt=session.exec(select(HuntImport)).first();hunt.analyser_data_json='';session.add(hunt);session.commit()
+    finally:
+        sessions.close()
+    report=overlap_report('10:00:00','11:00:00',18,180)
+    assert client.post(path+'preview',json={'text':report}).json()['summary']['total_kills']==8
+    other=client.post('/characters',json={'name':'Separate Timeline'}).json()['id']
+    preview=client.post(f'/characters/{other}/hunt-analyser/preview',json={'text':report}).json()
+    assert preview['differential'] is None and preview['summary']['total_kills']==18
+
+
+def test_extended_report_without_new_kills_never_reimports_old_counts(client):
+    path='/characters/1/hunt-analyser/'
+    assert client.post(path+'import',json={'text':overlap_report('10:00:00','10:30:00',10,100)}).status_code==200
+    report=overlap_report('10:00:00','11:00:00',10,100)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert preview['summary']['total_kills']==0 and preview['loot_items']==[]
+    assert client.post(path+'import',json={'text':report}).status_code==200
+    assert client.post(path+'import',json={'text':report}).status_code==409
+    assert next(row for row in client.get('/characters/1/bestiary').json()['items'] if row['creature_id']==1)['kills']==10

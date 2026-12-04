@@ -84,3 +84,16 @@ def test_postgres_startup_does_not_hide_persistent_errors(monkeypatch, sqlstate,
     with pytest.raises(OperationalError):
         database.init_db()
     assert len(attempts) == expected_attempts
+
+
+def test_existing_hunts_gain_analyser_baseline_without_data_loss(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'hunt-old.db'}")
+    SQLModel.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text('ALTER TABLE huntimport DROP COLUMN analyser_data_json'))
+        connection.execute(text("INSERT INTO huntimport (character_id,raw_text,content_hash,loot_items_json,duration_seconds,created_at) VALUES (1,'legacy report','legacy hash','[]',1800,'2026-12-04')"))
+    monkeypatch.setattr(database, 'engine', engine)
+    monkeypatch.setattr(database, 'IS_POSTGRES', False)
+    database.init_db(); database.init_db()
+    with engine.connect() as connection:
+        assert tuple(connection.execute(text('SELECT raw_text,duration_seconds,analyser_data_json FROM huntimport')).one()) == ('legacy report',1800,'')

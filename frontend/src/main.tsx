@@ -318,6 +318,10 @@ type PawFurHuntMatch = {
 type HuntDifferential = {
   detected: boolean;
   previous_import_id: number;
+  previous_import_count?: number;
+  previous_import_ids?: number[];
+  uncovered_periods?: string[];
+  fully_imported?: boolean;
   previous_session_data?: string | null;
   original_session_data?: string | null;
   applied_session_data: string;
@@ -3622,7 +3626,7 @@ function HuntDialog({
           <button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>
             Preview
           </button>
-          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues))}>
+          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>
             Confirmar importação
           </button>
         </div>
@@ -3635,8 +3639,8 @@ function HuntDialog({
           <>
             {preview.differential && (
               <p className="form-success">
-                Hunt acumulada detectada. Será importada apenas a diferença desde a hunt anterior:{" "}
-                {preview.differential.applied_session_data}.
+                Hunt acumulada detectada. {preview.differential.previous_import_count ?? 1} {(preview.differential.previous_import_count ?? 1) === 1 ? "hunt já registrada foi descontada" : "hunts já registradas foram descontadas"} das kills e do loot. {preview.differential.fully_imported ? "Todo o período já foi importado." : "Será aplicada somente a diferença do período:"}{" "}
+                {!preview.differential.fully_imported && (preview.differential.uncovered_periods ?? [preview.differential.applied_session_data]).join("; ")}.
               </p>
             )}
             <div className="hunt-summary-grid detail-grid">

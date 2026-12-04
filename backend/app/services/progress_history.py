@@ -12,7 +12,7 @@ MODELS = {
     "bestiary": (BestiaryProgress, "creature_id", ("kills", "echo_warden_completed")),
     "bosstiary": (BosstiaryProgress, "boss_id", ("kills",)),
     "paw_fur": (PawFurProgress, "task_slug", ("kills", "completed_runs", "boss_killed", "active")),
-    "hunt": (HuntImport, "id", ("raw_text", "content_hash", "loot_items_json", "duration_seconds", "created_at")),
+    "hunt": (HuntImport, "id", ("raw_text", "content_hash", "loot_items_json", "analyser_data_json", "duration_seconds", "created_at")),
 }
 
 

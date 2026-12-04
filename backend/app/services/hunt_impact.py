@@ -21,7 +21,7 @@ def hunt_impact(session: Session, character_id: int, text: str, adjustments: lis
         raise HTTPException(400, "Ajuste de kills inválido.")
     effective = adjusted
     fingerprint = content_hash(effective)
-    duplicate = is_duplicate_import(session, character_id, fingerprint)
+    duplicate = bool(differential and differential["metadata"]["fully_imported"]) or is_duplicate_import(session, character_id, fingerprint)
     creatures = {normalize_name(c.name):c for c in session.exec(select(Creature)).all()}
     bosses = {normalize_name(b.name):b for b in session.exec(select(Boss)).all()}
     current = {p.creature_id:p.kills for p in session.exec(select(BestiaryProgress).where(BestiaryProgress.character_id == character_id)).all()}

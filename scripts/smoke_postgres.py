@@ -67,10 +67,20 @@ with TestClient(app) as client:
     assert edited_loot.status_code == 200, edited_loot.text
     assert edited_loot.json()["loot_items"] == []
     assert client.get(path + "/hunt-analyser/loot-items", headers=headers).json()["items"] == []
+    for end, kills in (("10:30:00", 10), ("11:00:00", 18), ("11:30:00", 25)):
+        report = f"Session data: From 2026-12-04, 10:00:00 to 2026-12-04, {end}\nKilled Monsters:\n  {kills}x dragon"
+        result = client.post(path + "/hunt-analyser/import", headers=headers, json={"text": report})
+        assert result.status_code == 200, result.text
+    report = "Session data: From 2026-12-04, 10:00:00 to 2026-12-04, 12:00:00\nKilled Monsters:\n  30x dragon"
+    result = client.post(path + "/hunt-analyser/preview", headers=headers, json={"text": report})
+    assert result.status_code == 200, result.text
+    assert result.json()["summary"]["total_kills"] == 5
+    assert result.json()["differential"]["previous_import_count"] == 3
     assert client.patch(f"/online/characters/{character_id}/visibility", headers=headers, json={"public": True}).status_code == 200
     assert client.get(f"/online/profiles/{character_id}", headers=headers).status_code == 200
     assert client.delete(path, headers=headers).status_code == 200
 with Session(engine) as session:
+    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
@@ -88,8 +98,10 @@ print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles pas
 with engine.begin() as connection:
     connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
     connection.execute(text('DROP TABLE tracker.weeklyhunttarget'))
+    connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN analyser_data_json'))
 init_db()
 with Session(engine) as session:
+    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
 with engine.connect() as reader:
     reader.execute(text('SELECT id FROM tracker."character" LIMIT 1'))

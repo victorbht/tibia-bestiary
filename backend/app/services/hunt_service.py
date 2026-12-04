@@ -112,15 +112,15 @@ def is_duplicate_import(session: Session, character_id: int, hash_value: str) ->
     )
 
 
-def build_hunt_preview(session: Session, character_id: int, text: str) -> dict:
-    differential = build_differential_hunt_text(session, character_id, text)
+def build_hunt_preview(session: Session, character_id: int, text: str, *, check_overlap: bool = True) -> dict:
+    differential = build_differential_hunt_text(session, character_id, text) if check_overlap else None
     effective_text = differential["text"] if differential else text
     hash_value = content_hash(effective_text)
     creatures = _creature_map(session)
     bosses = _boss_map(session)
     items = []
     loot_items = _enrich_hunt_loot(session, character_id, _loot_items_payload(parse_looted_items(effective_text)))
-    duration_seconds = parse_hunt_duration_seconds(effective_text)
+    duration_seconds = differential["metadata"]["duration_seconds"] if differential else parse_hunt_duration_seconds(effective_text)
     killed_by_name: dict[str, int] = {}
 
     for row in parse_hunt_analyser(effective_text):
@@ -171,7 +171,7 @@ def build_hunt_preview(session: Session, character_id: int, text: str) -> dict:
         )
 
     return {
-        "duplicated": is_duplicate_import(session, character_id, hash_value),
+        "duplicated": bool(differential and differential["metadata"]["fully_imported"]) or is_duplicate_import(session, character_id, hash_value),
         "content_hash": hash_value,
         "summary": _preview_summary(items, effective_text, loot_items, duration_seconds),
         "items": items,
@@ -225,6 +225,10 @@ def import_hunt_analyser(
         impact = hunt_impact(session, character_id, text, adjustments or [], reveal_secrets=True)
     differential = build_differential_hunt_text(session, character_id, text)
     effective_text = differential["text"] if differential else text
+    if differential and differential["metadata"]["fully_imported"]:
+        return {"duplicate": True}
+    from app.services.hunt_overlap import source_snapshot
+    analyser_data = source_snapshot(effective_text, differential["intervals"] if differential else None)
     adjusted_text = apply_hunt_kill_adjustments(session, effective_text, adjustments or [])
     if adjusted_text is None:
         return {"duplicate": False, "error": "invalid_adjustment"}
@@ -284,7 +288,8 @@ def import_hunt_analyser(
             raw_text=text,
             content_hash=hash_value,
             loot_items_json=json.dumps({"items": corrected_loot, "edited": True}, ensure_ascii=False) if loot_adjustments else _dump_loot_items(parse_looted_items(text)),
-            duration_seconds=parse_hunt_duration_seconds(text),
+            analyser_data_json=analyser_data,
+            duration_seconds=differential["metadata"]["duration_seconds"] if differential else parse_hunt_duration_seconds(text),
         )
     session.add(hunt_record)
     paw_fur_imported = apply_paw_fur_hunt_updates(session, character_id, paw_fur_updates or [])
@@ -310,49 +315,41 @@ def import_hunt_analyser(
 
 
 def build_differential_hunt_text(session: Session, character_id: int, text: str) -> dict | None:
+    from fastapi import HTTPException
+    from app.services.hunt_overlap import overlap_segments, grouped_counts, aggregate_counts
+    overlap = overlap_segments(session, character_id, text)
+    if overlap is None:
+        return None
+    found, intervals = overlap
     current_range = parse_hunt_session_range(text)
-    if current_range is None:
-        return None
-
-    previous = _find_contained_previous_hunt(session, character_id, current_range)
-    if previous is None:
-        return None
-
-    previous_range = parse_hunt_session_range(previous.raw_text)
-    if previous_range is None:
-        return None
-
-    current_kills = _rows_by_name(parse_hunt_analyser(text), "kills")
-    previous_kills = _rows_by_name(parse_hunt_analyser(previous.raw_text), "kills")
-    current_loot = _rows_by_name(parse_looted_items(text), "amount")
-    previous_loot = _rows_by_name(parse_looted_items(previous.raw_text), "amount")
+    current_kills, current_loot = grouped_counts(text), grouped_counts(text, True)
+    previous_kills, previous_loot = aggregate_counts(found), aggregate_counts(found, True)
+    # Decreasing cumulative counters indicate a reset or conflicting report, not new kills.
+    for current, previous in ((current_kills, previous_kills), (current_loot, previous_loot)):
+        if any(current.get(key, ("", 0))[1] < amount for key, (_, amount) in previous.items()):
+            raise HTTPException(409, "As contagens deste analyser são menores que as hunts já registradas no período. Confira o intervalo e o histórico antes de importar.")
     diff_kills = _positive_difference(current_kills, previous_kills)
     diff_loot = _positive_difference(current_loot, previous_loot)
-
-    if not diff_kills and not diff_loot:
-        return None
-
-    start = previous_range[1]
-    end = current_range[1]
-    duration_seconds = max(int((end - start).total_seconds()), 0)
-    effective_text = _build_text_hunt_payload(
-        start=start,
-        end=end,
-        duration_seconds=duration_seconds,
-        kills=diff_kills,
-        loot=diff_loot,
-    )
-    return {
-        "text": effective_text,
-        "metadata": {
-            "detected": True,
-            "previous_import_id": previous.id,
-            "previous_session_data": parse_hunt_metadata(previous.raw_text).get("session_data"),
-            "original_session_data": parse_hunt_metadata(text).get("session_data"),
-            "applied_session_data": f"From {_format_session_datetime(start)} to {_format_session_datetime(end)}",
-            "duration_seconds": duration_seconds,
-        },
-    }
+    fully_imported = not intervals
+    if fully_imported and (diff_kills or diff_loot):
+        raise HTTPException(409, "Todo este período já está registrado, mas as contagens são diferentes. Edite a hunt no histórico em vez de importar novamente.")
+    start = intervals[0][0] if intervals else current_range[0]
+    end = intervals[-1][1] if intervals else current_range[1]
+    duration_seconds = sum(int((b-a).total_seconds()) for a,b in intervals)
+    previous = max((row for row, _, _ in found), key=lambda row: row.id)
+    effective_text = _build_text_hunt_payload(start=start, end=end, duration_seconds=duration_seconds,
+                                             kills=diff_kills, loot=diff_loot)
+    return {"text": effective_text, "intervals": intervals, "metadata": {
+        "detected": True, "fully_imported": fully_imported,
+        "previous_import_id": previous.id,
+        "previous_import_ids": sorted(row.id for row, _, _ in found),
+        "previous_import_count": len(found),
+        "previous_session_data": parse_hunt_metadata(previous.raw_text).get("session_data"),
+        "original_session_data": parse_hunt_metadata(text).get("session_data"),
+        "applied_session_data": f"From {_format_session_datetime(start)} to {_format_session_datetime(end)}",
+        "uncovered_periods": [f"From {_format_session_datetime(a)} to {_format_session_datetime(b)}" for a,b in intervals],
+        "duration_seconds": duration_seconds,
+    }}
 
 
 def apply_hunt_kill_adjustments(session: Session, text: str, adjustments: list[dict]) -> str | None:
@@ -398,7 +395,7 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
 
     for hunt_import in imports:
         loot_items = _stored_loot_items(hunt_import)
-        duration_seconds = parse_hunt_duration_seconds(hunt_import.raw_text) or hunt_import.duration_seconds
+        duration_seconds = hunt_import.duration_seconds if hunt_import.analyser_data_json else (parse_hunt_duration_seconds(hunt_import.raw_text) or hunt_import.duration_seconds)
         total_duration_seconds += duration_seconds
         if loot_items:
             hunts_with_loot += 1
@@ -656,7 +653,8 @@ def update_hunt_import_kill(
     hunt_import.content_hash = new_hash
     if not hunt_import.loot_items_json.lstrip().startswith("{"):
         hunt_import.loot_items_json = _dump_loot_items(parse_looted_items(new_text))
-    hunt_import.duration_seconds = parse_hunt_duration_seconds(new_text)
+    if not hunt_import.analyser_data_json:
+        hunt_import.duration_seconds = parse_hunt_duration_seconds(new_text)
     session.add(hunt_import)
     record_change(session, character_id, before, "hunt_edit", f"Edição de {current_row.name} na hunt #{import_id}", hunt_id=import_id)
     session.commit()
@@ -674,10 +672,10 @@ def update_hunt_import_kill(
 
 
 def _build_import_summary(session: Session, hunt_import: HuntImport, include_items: bool = False) -> dict:
-    preview = build_hunt_preview(session, hunt_import.character_id, hunt_import.raw_text)
+    preview = build_hunt_preview(session, hunt_import.character_id, hunt_import.raw_text, check_overlap=False)
     loot_items = _enrich_hunt_loot(session, hunt_import.character_id, _stored_loot_items(hunt_import))
     parsed_duration_seconds = parse_hunt_duration_seconds(hunt_import.raw_text)
-    duration_seconds = parsed_duration_seconds or hunt_import.duration_seconds or preview["summary"]["duration_seconds"]
+    duration_seconds = hunt_import.duration_seconds if hunt_import.analyser_data_json else (parsed_duration_seconds or hunt_import.duration_seconds or preview["summary"]["duration_seconds"])
     creatures = _creature_map(session)
     significant_kills = 0
     significant_creatures = []
@@ -716,7 +714,7 @@ def _build_import_summary(session: Session, hunt_import: HuntImport, include_ite
         "loot_items": loot_items,
     }
     if include_items:
-        payload["items"] = preview["items"]
+        payload["items"] = [{**item, "kills_per_hour": _per_hour(int(item.get("added_kills", item.get("kills", 0))), duration_seconds)} for item in preview["items"]]
         payload["raw_text"] = hunt_import.raw_text
     return payload
 
@@ -725,32 +723,6 @@ def _per_hour(value: int, duration_seconds: int) -> int | None:
     if duration_seconds <= 0:
         return None
     return round((value * 3600) / duration_seconds)
-
-
-def _find_contained_previous_hunt(
-    session: Session,
-    character_id: int,
-    current_range: tuple[datetime, datetime],
-) -> HuntImport | None:
-    current_start, current_end = current_range
-    candidates = session.exec(
-        select(HuntImport)
-        .where(HuntImport.character_id == character_id)
-        .order_by(HuntImport.created_at.desc())
-    ).all()
-    contained: list[tuple[datetime, HuntImport]] = []
-    for hunt_import in candidates:
-        previous_range = parse_hunt_session_range(hunt_import.raw_text)
-        if previous_range is None:
-            continue
-        previous_start, previous_end = previous_range
-        if current_start <= previous_start and previous_end < current_end:
-            contained.append((previous_end, hunt_import))
-
-    if not contained:
-        return None
-    contained.sort(key=lambda item: item[0], reverse=True)
-    return contained[0][1]
 
 
 def _rows_by_name(rows: list[Any], amount_attr: str) -> dict[str, tuple[str, int]]:
