@@ -58,6 +58,7 @@ import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
 import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
+import PageTransition from "./PageTransition";
 import { menuLocation } from "./navigation";
 import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
@@ -1244,6 +1245,7 @@ function App() {
         </header>
 
 
+        <PageTransition route={activeNavigation}>
         {homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
@@ -1406,6 +1408,7 @@ function App() {
             )}
           </>
         )}
+        </PageTransition>
       </section>
 
       {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog key={objectiveInitialTab} initialTab={objectiveInitialTab} characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}

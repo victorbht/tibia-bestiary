@@ -83,3 +83,13 @@
 :root[data-theme="dark"] .achievement-summary progress { --progress-accent:var(--chart-progress); }
 :root[data-theme="dark"] .daily-goal-dialog.goal-start progress { --progress-accent:#d98279; }
 :root[data-theme="dark"] .daily-goal-dialog.goal-midway progress { --progress-accent:var(--chart-progress); }
+
+/* The new theme grows from the control while the previous snapshot stays still. */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root){animation:none;mix-blend-mode:normal}
+html.theme-switching::view-transition-old(root){z-index:1}
+html.theme-switching::view-transition-new(root){z-index:2}
+html.theme-switching::view-transition-group(root){animation-duration:0s}
+@media(prefers-reduced-motion:reduce){
+ html::view-transition-old(root),html::view-transition-new(root){animation:none!important}
+}
