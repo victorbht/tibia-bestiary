@@ -1,7 +1,8 @@
-"""Read-only boss reference data, cached for one hour; never changes progress."""
+"""Read-only creature and boss reference data, cached for one hour; never changes progress."""
 from functools import lru_cache
 import html
 import json
+import math
 import re
 import time
 from urllib.parse import quote
@@ -32,11 +33,33 @@ def plain_wiki(value):
     return html.unescape(value).strip() or None
 
 
+ELEMENT_MODIFIERS = {"physicalPercent": "physicalDamageModifier", "earthPercent": "earthDamageModifier", "firePercent": "fireDamageModifier", "deathPercent": "deathDamageModifier", "energyPercent": "energyDamageModifier", "holyPercent": "holyDamageModifier", "icePercent": "iceDamageModifier"}
+
+
+def normalize_resistances(structured):
+    summary = structured.get("resistanceSummary") or {}
+    info = structured.get("infobox") or {}
+    if not isinstance(summary, dict) or not isinstance(info, dict):
+        raise ValueError("Invalid resistance reference")
+    values, uncertain = {}, []
+    for key, raw_key in ELEMENT_MODIFIERS.items():
+        value = summary.get(key)
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value < 0:
+            continue
+        values[key] = value
+        if "?" in str(info.get(raw_key) or ""):
+            uncertain.append(key)
+    return values, uncertain
+
+
 def normalize_details(payload, name):
     if not isinstance(payload, dict) or str(payload.get("name", "")).casefold() != name.casefold():
         raise ValueError("Boss reference does not match requested boss")
     structured = payload.get("structuredData") or {}
+    if not isinstance(structured, dict):
+        raise ValueError("Invalid creature reference")
     info = structured.get("infobox") or {}
+    resistances, uncertain = normalize_resistances(structured)
     return {
         "name": name,
         "hitpoints": payload.get("hitpoints"), "experience": payload.get("experience"),
@@ -44,8 +67,8 @@ def normalize_details(payload, name):
         "strategy": plain_wiki(info.get("strategy")),
         "notes": plain_wiki(info.get("notes")),
         "spawn_type": plain_wiki(info.get("spawnType")),
-        "resistances": {key: value for key, value in (structured.get("resistanceSummary") or {}).items()
-                        if key in ("physicalPercent", "earthPercent", "firePercent", "deathPercent", "energyPercent", "holyPercent", "icePercent") and isinstance(value, (int, float))},
+        "resistances": resistances,
+        "resistance_uncertain": uncertain,
         "source": "TibiaData / TibiaWiki", "source_url": "https://tibia.fandom.com/wiki/" + quote(name.replace(" ", "_"), safe=""),
         "updated_at": payload.get("lastUpdated"),
     }
@@ -66,3 +89,9 @@ def get_boss_details(name):
     from app.services.boss_translation import localize_boss_details
     details, terms = _cached_details(name, int(time.time() // 3600))
     return localize_boss_details(details, terms)
+
+
+def get_creature_combat(name):
+    # Reuse the public source cache; combat data does not need text translation.
+    details, _ = _cached_details(name, int(time.time() // 3600))
+    return {key: details[key] for key in ("name", "resistances", "resistance_uncertain", "source", "source_url", "updated_at")}

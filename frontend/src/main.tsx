@@ -59,6 +59,8 @@ import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
+import CreatureCombatDetails, { type CreatureCombatReference } from "./CreatureCombatDetails";
+const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatures/${id}/combat`);
 import { menuLocation } from "./navigation";
 import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
@@ -2909,6 +2911,8 @@ function HuntPlannerDialog({
   onClose: () => void;
   favorite: boolean; favoriteDisabled: boolean; onFavorite: () => void;
 }) {
+  const [detailTab, setDetailTab] = useState<"hunts" | "damage">("hunts");
+  useEffect(() => setDetailTab("hunts"), [item.creature_id]);
   const [planner, setPlanner] = useState<HuntPlannerResponse | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(true);
@@ -2936,6 +2940,9 @@ function HuntPlannerDialog({
         </p>
         {!characterId && <p className="online-note">Exibindo sugestões gerais, sem considerar o progresso de um personagem.</p>}
         <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
+        <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button></nav>
+        {detailTab === "damage" && <CreatureCombatDetails creatureId={item.creature_id} load={loadCreatureCombat}/>}
+        {detailTab === "hunts" && <>
         {busy && <p className="muted dark">Carregando sugestões...</p>}
         {error && <p className="form-error">{error}</p>}
         {!busy && planner && planner.suggestions.length === 0 && (
@@ -2995,6 +3002,7 @@ function HuntPlannerDialog({
             ))}
           </div>
         )}
+        </>}
       </div>
     </Dialog>
   );

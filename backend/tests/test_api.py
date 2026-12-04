@@ -1387,3 +1387,17 @@ def test_deleting_character_removes_boss_objectives(client):
     with next(sessions) as session:
         assert session.get(BossObjective, (new, 1)) is None
     sessions.close()
+
+
+def test_creature_combat_endpoint_validates_catalogue_and_source_failures(client, monkeypatch):
+    from app.services import boss_details
+    monkeypatch.setattr(boss_details, "get_creature_combat", lambda name: {"name": name, "resistances": {"firePercent": 0}, "resistance_uncertain": []})
+    result = client.get("/creatures/1/combat")
+    assert result.status_code == 200
+    assert result.json()["name"] == "Dragon Lord"
+    assert result.json()["resistances"]["firePercent"] == 0
+    assert client.get("/creatures/99999/combat").status_code == 404
+    def unavailable(name):
+        raise TimeoutError()
+    monkeypatch.setattr(boss_details, "get_creature_combat", unavailable)
+    assert client.get("/creatures/1/combat").status_code == 502

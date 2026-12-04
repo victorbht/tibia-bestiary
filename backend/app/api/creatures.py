@@ -31,3 +31,15 @@ def list_creatures(
     if difficulty:
         statement = statement.where(Creature.difficulty == difficulty)
     return session.exec(statement.order_by(Creature.name)).all()
+
+
+@router.get("/{creature_id}/combat")
+def creature_combat(creature_id: int, session: Session = Depends(get_session)):
+    from app.services.boss_details import get_creature_combat
+    creature = session.get(Creature, creature_id)
+    if creature is None:
+        raise HTTPException(404, "Criatura não encontrada.")
+    try:
+        return get_creature_combat(creature.name)
+    except (OSError, ValueError, TypeError):
+        raise HTTPException(502, "Dados de combate indisponíveis no momento. Tente novamente.")

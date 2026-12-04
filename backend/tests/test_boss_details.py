@@ -39,3 +39,19 @@ def test_media_markup_and_empty_map_parentheses_are_removed():
 
 def test_bare_media_lines_are_removed_and_steps_are_readable():
     assert plain_wiki("# First step.\n# Second step.\nFile:Boss (Example)|left|250px") == "1. First step.\n2. Second step."
+
+
+def test_uncertain_modifiers_are_flagged_and_invalid_values_are_omitted():
+    from app.services.boss_details import normalize_resistances
+    values, uncertain = normalize_resistances({"resistanceSummary": {"physicalPercent": 100, "firePercent": 0, "earthPercent": -10, "icePercent": float('nan'), "deathPercent": True, "energyPercent": 120}, "infobox": {"physicalDamageModifier": "100%?", "fireDamageModifier": "0%"}})
+    assert values == {"physicalPercent": 100, "firePercent": 0, "energyPercent": 120}
+    assert uncertain == ["physicalPercent"]
+
+
+def test_creature_combat_reuses_reference_without_translating_or_exposing_prose(monkeypatch):
+    import app.services.boss_details as module
+    details = {"name": "Dragon", "resistances": {"firePercent": 0}, "resistance_uncertain": [], "source": "Source", "source_url": "https://example.test", "updated_at": None, "notes": "Original text", "strategy": "Original strategy"}
+    monkeypatch.setattr(module, "_cached_details", lambda *args: (details, ()))
+    value = module.get_creature_combat("Dragon")
+    assert value["resistances"]["firePercent"] == 0
+    assert "notes" not in value and "strategy" not in value
