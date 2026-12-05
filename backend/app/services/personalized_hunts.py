@@ -10,7 +10,7 @@ from app.services.paw_fur_service import PAW_FUR_TASKS
 
 
 def personalized_hunt_plan(session: Session, character: Character, *, within_level=False,
-                           vocation_only=False, include_seasonal=False) -> dict:
+                           vocation_only=False, include_seasonal=False, goal="bestiary", history_filter="all") -> dict:
     weekly = set(session.exec(select(WeeklyHuntTarget.creature_id).where(
         WeeklyHuntTarget.character_id == character.id)).all())
     favorites = set(session.exec(select(HuntObjective.creature_id).where(
@@ -35,7 +35,7 @@ def personalized_hunt_plan(session: Session, character: Character, *, within_lev
         matched_tasks = [{k: v for k, v in task.items() if k != 'names'} for task in tasks if task['names'] & present_names]
         weekly_count = sum(row['creature_id'] in weekly for row in rows)
         favorite_count = sum(row['creature_id'] in favorites and row['useful'] for row in rows)
-        if not (spot['useful_creatures_count'] or weekly_count or matched_tasks):
+        if goal == "bestiary" and not (spot['useful_creatures_count'] or weekly_count or matched_tasks):
             continue
         seasonal = any(tag in spot['tags'] for tag in ('evento sazonal', 'lightbearer'))
         minimum_match = re.match(r'\s*(\d+)', spot['recommended_level'])
@@ -60,22 +60,40 @@ def personalized_hunt_plan(session: Session, character: Character, *, within_lev
         coverage.update(row['creature_id'] for row in rows)
         candidates.append({**spot, 'creatures': annotated, 'weekly_targets_count': weekly_count,
             'favorite_count': favorite_count, 'paw_tasks': matched_tasks,
-            'reason': 'Este local reúne ' + ', '.join(parts) + '.',
+            'reason': ('Este local reúne ' + ', '.join(parts) + '.') if parts else 'Bestiários completos neste local; disponível para comparar XP e profit.',
             'estimated_min_level': minimum, 'above_level': above, 'vocation_fit': fit,
             'team_recommended': team, 'seasonal': seasonal,
             'started_count': sum(row['useful'] and row['kills'] > 0 for row in rows),
             'nearest_remaining': min((row['remaining_kills'] for row in rows if row['useful']), default=0)})
+    from app.services.hunt_performance import personal_performance, MIN_RANKING_SESSIONS
+    performance = personal_performance(session, character.id, {
+        spot['slug']: {row['creature_id'] for row in spot['creatures'] if row['useful']} for spot in candidates})
+    metric_key = {'bestiary': 'pending_valid_kills', 'xp': 'raw_xp_gain', 'profit': 'profit'}[goal]
+    for spot in candidates:
+        observed = performance.get(spot['slug'])
+        metric = observed[metric_key] if observed else None
+        spot['performance'] = observed
+        spot['history_ranking_ready'] = bool(metric and metric['timed_sessions'] >= MIN_RANKING_SESSIONS and metric['per_hour'] is not None)
+        spot['ranking_metric'] = metric_key
     filtered = [spot for spot in candidates if (include_seasonal or not spot['seasonal'])
                 and not (within_level and spot['above_level'])
-                and not (vocation_only and spot['vocation_fit'] == 'different')]
-    # Suitability precedes combinations; unknown suitability never means confirmed safety.
+                and not (vocation_only and spot['vocation_fit'] == 'different')
+                and (history_filter == 'all' or bool(spot['performance']) == (history_filter == 'tested'))]
+    # Profile suitability still comes first. Unknown results never become zero rates.
+    # Three timed sessions are required to use an observation for ordering.
     filtered.sort(key=lambda spot: (spot['above_level'], spot['vocation_fit'] == 'different',
-        spot['seasonal'], -(spot['weekly_targets_count'] + len(spot['paw_tasks']) + spot['favorite_count']),
+        spot['seasonal'], not spot['history_ranking_ready'],
+        -(spot['performance'][metric_key]['per_hour'] if spot['history_ranking_ready'] else 0),
+        -(spot['weekly_targets_count'] + len(spot['paw_tasks']) + spot['favorite_count']),
         -spot['useful_creatures_count'], -spot['started_count'], spot['nearest_remaining'], spot['name']))
     return {'character': {'name': character.name, 'level': character.level, 'vocation': character.vocation},
+        'goal': goal, 'history_filter': history_filter,
         'spots': filtered[:40],
         'summary': {'available_spots': len(candidates), 'filtered_spots': len(filtered),
                     'shown_spots': min(len(filtered), 40), 'weekly_targets': len(weekly),
                     'active_paw_tasks': len(tasks), 'seasonal_spots': sum(s['seasonal'] for s in candidates),
+                    'tested_spots': sum(bool(spot['performance']) for spot in candidates),
+                    'untested_spots': sum(not spot['performance'] for spot in candidates),
                     'weekly_without_spots': len(weekly - coverage)},
-        'notice': 'Sugestões beta com dados deste personagem e respawns referenciados da base. Prioridade: referência de nível e vocação, objetivos ativos reunidos, bestiários pendentes e progresso já iniciado. Nível é uma estimativa; vocação só é avaliada quando há indicação explícita. Confira acesso, equipe e limitações. Densidade é relativa, sem estimativa de tempo ou kills/h. CP só são recebidos ao completar e podem se repetir entre locais alternativos.'}
+        'performance_notice': 'Até 10 últimas sessões importadas e associadas por você, somente deste personagem. Taxas ponderadas pela duração com dados disponíveis. A ordenação usa o indicador escolhido a partir de 3 sessões com duração válida. Para Bestiary, só contam as kills válidas históricas de espécies ainda pendentes e presentes na composição do spot. Resultados incluem percurso e pausas; não são previsão de rendimento nem prova de respawn. Equipamento e bônus podem variar entre sessões.',
+        'notice': 'Sugestões beta com dados deste personagem e respawns referenciados da base. Prioridade: referência de nível e vocação, resultado pessoal do objetivo escolhido quando houver amostra, objetivos ativos reunidos e bestiários pendentes. Nível é uma estimativa; vocação só é avaliada quando há indicação explícita. Confira acesso, equipe e limitações. Densidade é relativa; não estimamos tempo de conclusão nem kills/h futuros. CP só são recebidos ao completar e podem se repetir entre locais alternativos.'}

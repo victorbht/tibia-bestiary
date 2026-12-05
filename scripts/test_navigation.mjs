@@ -10,6 +10,7 @@ test('administration never appears to ordinary members and online tools stay hid
  for(const online of [true,false])assert.ok(!visibleNavigation(online,false).some(g=>g.id==='admin'));
  const offline=visibleNavigation(false,false).flatMap(g=>g.items.map(i=>i.id));
  for(const id of ['profiles','ranking','challenges','achievements','offline-import','invites'])assert.ok(!offline.includes(id));
+ assert.ok(offline.includes('preferences'));assert.deepEqual(menuLocation('preferences'),['Configurações','Aparência e privacidade']);
  assert.ok(offline.includes('imbuements'));assert.ok(offline.includes('bestiary'));assert.ok(offline.includes('sync'));
  assert.ok(!visibleNavigation(true,false).flatMap(g=>g.items).some(i=>i.id==='sync'));
  assert.ok(visibleNavigation(true,true).some(g=>g.items.some(i=>i.id==='invites')));

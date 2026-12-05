@@ -80,11 +80,18 @@ with TestClient(app) as client:
     assert result.status_code == 200, result.text
     assert result.json()["summary"]["total_kills"] == 5
     assert result.json()["differential"]["previous_import_count"] == 3
+    recommendations = client.get(path + "/hunt-planner/recommendations?goal=xp&history_filter=all", headers=headers)
+    assert recommendations.status_code == 200, recommendations.text
+    assert recommendations.json()["goal"] == "xp"
     options = client.get(path + "/hunt-analyser/spots", headers=headers).json()
     assert options
     spot = options[0]["slug"]
     associated = client.patch(path + f"/hunt-analyser/imports/{imported_hunt['id']}/spot", headers=headers, json={"spot_slug": spot})
     assert associated.status_code == 200, associated.text
+    observed = client.get(path + "/hunt-planner/recommendations?goal=xp&history_filter=tested", headers=headers)
+    assert observed.status_code == 200, observed.text
+    assert observed.json()["spots"][0]["performance"]["sessions"] == 1
+    assert observed.json()["spots"][0]["performance"]["samples"][0]["id"] == imported_hunt['id']
     comparison = client.get(path + "/hunt-analyser/history", headers=headers, params={"spot_slug": spot})
     assert comparison.status_code == 200, comparison.text
     assert comparison.json()["comparison"]["sessions"] == 1

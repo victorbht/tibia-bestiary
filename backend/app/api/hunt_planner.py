@@ -1,3 +1,4 @@
+from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import delete
@@ -42,13 +43,14 @@ def save_weekly_targets(character_id: int, payload: WeeklySelection, session: Se
 
 @router.get("/recommendations")
 def get_recommendations(character_id: int, within_level: bool = False, vocation_only: bool = False,
-                        include_seasonal: bool = False, session: Session = Depends(get_session)):
+                        include_seasonal: bool = False, goal: Literal["bestiary", "xp", "profit"] = "bestiary",
+                        history_filter: Literal["all", "tested", "untested"] = "all", session: Session = Depends(get_session)):
     from app.services.personalized_hunts import personalized_hunt_plan
     character = session.get(Character, character_id)
     if character is None:
         raise HTTPException(404, "Personagem não encontrado.")
     return personalized_hunt_plan(session, character, within_level=within_level,
-                                  vocation_only=vocation_only, include_seasonal=include_seasonal)
+                                  vocation_only=vocation_only, include_seasonal=include_seasonal, goal=goal, history_filter=history_filter)
 
 
 @router.get("/{creature_id}")

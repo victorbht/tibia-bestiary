@@ -1649,3 +1649,12 @@ def test_optional_spot_migration_keeps_older_hunt_journal_reversible(client):
     detail=client.get(f'/characters/1/changes/{event_id}').json()
     assert detail['can_undo'] is True
     assert client.post(f'/characters/1/changes/{event_id}/undo').status_code==200
+
+
+def test_personalized_hunt_goals_validate_and_allow_untested_exploration(client):
+    base='/characters/1/hunt-planner/recommendations'
+    assert client.get(base+'?goal=invalid').status_code==422
+    assert client.get(base+'?history_filter=invalid').status_code==422
+    data=client.get(base+'?goal=xp&history_filter=untested').json()
+    assert data['goal']=='xp' and data['history_filter']=='untested'
+    assert all(row['performance'] is None for row in data['spots'])

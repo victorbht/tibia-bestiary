@@ -34,6 +34,9 @@ export const navigation:NavGroup[]=[
   {id:'changes',label:'Alterações e recuperação',icon:'undo',needsCharacter:true,keywords:'desfazer restaurar'},
   {id:'sync',label:'Sincronizar catálogo',icon:'database',adminWhenOnline:true,keywords:'atualizar criaturas'},
  ]},
+ {id:'preferences',label:'Configurações',icon:'settings',items:[
+  {id:'preferences',label:'Aparência e privacidade',icon:'settings',keywords:'tema claro escuro sistema preferências visibilidade badges'},
+ ]},
  {id:'admin',label:'Administração',icon:'settings',adminOnly:true,items:[
   {id:'invites',label:'Convidar usuários',icon:'userplus',adminOnly:true},
  ]},

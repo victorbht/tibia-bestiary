@@ -29,6 +29,7 @@ import {
   LayoutGrid,
   List,
   MapPin,
+  Menu,
   Mountain,
   PawPrint,
   PanelLeftClose,
@@ -51,7 +52,7 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
-import { ThemeProvider, ThemeControl } from "./Theme";
+import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
 import PersonalizedHunts from "./PersonalizedHunts";
@@ -61,6 +62,7 @@ import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
+import Preferences from "./Preferences";
 import CreatureLoading from "./CreatureLoading";
 import HuntSpotSelector, {type SpotSuggestion, type SpotOption} from "./HuntSpotSelector";
 import HuntSpotComparison, {type SpotComparison} from "./HuntSpotComparison";
@@ -707,6 +709,30 @@ function App() {
   const [homeOpen, setHomeOpen] = useState(true);
   const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const media = window.matchMedia('(max-width:1050px)');
+    if (!media.matches) return;
+    const drawer = document.getElementById('tracker-sidebar');
+    const workspace = document.querySelector<HTMLElement>('.workspace');
+    const overflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    if (workspace) workspace.inert = true;
+    const frame = requestAnimationFrame(() => drawer?.querySelector<HTMLButtonElement>('.mobile-nav-close')?.focus());
+    const key = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') { event.preventDefault(); setMobileMenuOpen(false); }
+      if (event.key !== 'Tab') return;
+      const focusable = Array.from(drawer?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),select:not(:disabled),a[href]') ?? []).filter(node => node.getClientRects().length);
+      const first = focusable[0], last = focusable[focusable.length-1];
+      if (event.shiftKey && document.activeElement === first) {event.preventDefault();last?.focus();}
+      else if (!event.shiftKey && document.activeElement === last) {event.preventDefault();first?.focus();}
+    };
+    const resize = () => { if (!media.matches) setMobileMenuOpen(false); };
+    window.addEventListener('keydown',key); media.addEventListener('change',resize);
+    return () => {cancelAnimationFrame(frame);document.body.style.overflow=overflow;if(workspace)workspace.inert=false;window.removeEventListener('keydown',key);media.removeEventListener('change',resize);mobileMenuTrigger.current?.focus();};
+  }, [mobileMenuOpen]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem("tracker:sidebar-collapsed") === "true");
   const [query, setQuery] = useState("");
   const [bossQuery, setBossQuery] = useState("");
@@ -1194,20 +1220,21 @@ function App() {
     });
   }
 
-  const activeNavigation = historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setHistoryOpen(false);
+    if (["preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
-    if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
+    if (id === "preferences") {setPreferencesOpen(true);}
+    else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
     else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
     else if (id === "hunt-objectives") {setDashboardSection("objectives");setHomeOpen(true);}
     else if (id === "boss-objectives") {setDashboardSection("bosses");setHomeOpen(true);}
     else if (id === "bestiary" || id === "classes") {setHomeOpen(false);setTrackerMode("bestiary");setViewMode(id === "classes" ? "classes" : "catalog");}
     else if (id === "bosstiary") {setHomeOpen(false);setTrackerMode("bosstiary");}
     else if (id === "hunt-import") setHuntOpen(true);
-    else if (id === "hunt-history") setHistoryOpen(true);
+    else if (id === "hunt-history") {setPreferencesOpen(false);setHistoryOpen(true);}
     else if (id === "weekly") {setObjectiveInitialTab("weekly");setObjectivesOpen(true);}
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
@@ -1222,8 +1249,10 @@ function App() {
 
   return (
     <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
-      <aside className="sidebar">
+      {mobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Fechar navegação" onClick={() => setMobileMenuOpen(false)} />}
+      <aside id="tracker-sidebar" role={mobileMenuOpen ? "dialog" : undefined} aria-modal={mobileMenuOpen || undefined} aria-label={mobileMenuOpen ? "Menu de navegação" : undefined} className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-header">
+        <button type="button" className="icon-button mobile-nav-close" aria-label="Fechar menu de navegação" onClick={() => setMobileMenuOpen(false)}><X size={20}/></button>
         <div className="brand">
           <ShieldCheck size={28} />
           <div>
@@ -1237,26 +1266,28 @@ function App() {
         </button>
         </div>
 
-        {characterManagerOpen && (
-          <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
-        )}
 
 
-        <ThemeControl />
-        <button type="button" className="mobile-tools-toggle" aria-expanded={mobileMenuOpen} aria-controls="tracker-tools" onClick={() => setMobileMenuOpen(value => !value)}><FolderOpen size={16} /> Menu <ChevronDown size={16} /></button>
+
+
         <section id="tracker-tools" className={`panel action-panel ${mobileMenuOpen ? "mobile-tools-open" : ""}`}>
           <TrackerNavigation online={!!online} admin={!!isAdmin} hasCharacter={!!selectedCharacterId} active={activeNavigation} onNavigate={navigateMenu} collapsed={sidebarCollapsed} onExpand={() => {setSidebarCollapsed(false);try{localStorage.setItem("tracker:sidebar-collapsed","false")}catch{}}} syncing={syncing}/>
 
         </section>
       </aside>
 
+        {characterManagerOpen && (
+          <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
+        )}
+
       <section className="workspace">
         <header className="topbar">
-          <div>
+          <div className="topbar-leading"><button ref={mobileMenuTrigger} type="button" className="icon-button mobile-nav-toggle" aria-label="Abrir menu de navegação" aria-controls="tracker-tools" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)}><Menu size={22}/></button><div>
             <nav className="workspace-breadcrumb" aria-label="Localização">{menuLocation(activeNavigation).map((label,index) => <React.Fragment key={label}>{index>0&&<ChevronRight size={12}/>}<span aria-current={index===menuLocation(activeNavigation).length-1?"page":undefined}>{label}</span></React.Fragment>)}</nav>
             <h2 className="character-heading">{selectedCharacter && <VocationIcon vocation={selectedCharacter.vocation} size="md" />}{selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</h2>
           </div>
-          <div className="topbar-actions"><button type="button" className="character-switch-trigger" onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
+          </div>
+          <div className="topbar-actions"><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
           <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
           </button></div>
@@ -1265,7 +1296,7 @@ function App() {
 
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {historyOpen && selectedCharacterId ? (
+        {preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}

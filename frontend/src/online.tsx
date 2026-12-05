@@ -1,7 +1,7 @@
 import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X, Settings } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import VocationIcon from "./VocationIcon";
 import { ThemeControl } from "./Theme";
@@ -35,6 +35,7 @@ async function onlineApi(path: string, options: RequestInit = {}) {
 
 export function OnlineGate({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [passwordMode, setPasswordMode] = useState(/type=(invite|recovery)/.test(window.location.hash));
@@ -109,8 +110,9 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     <p className="auth-journal-foot">Planeje. Explore. Complete.</p>
     </aside>
     <div className="auth-access">
-    <div className="auth-access-intro"><span>TIBIA TRACKER</span><ThemeControl /></div>
+    <div className="auth-access-intro"><span>TIBIA TRACKER</span></div>
     <section className="auth-form-panel" aria-label="Acesso à conta">
+      <button type="button" className="icon-button auth-settings-trigger" aria-label="Configurações de aparência" onClick={() => setAppearanceOpen(true)}><Settings size={19}/></button>
       <div className="auth-heading"><span className="auth-symbol">{passwordMode ? <LockKeyhole size={22} /> : recovering ? <Mail size={22} /> : <Users size={22} />}</span>
         <h1>{waiting ? "Conectando à sua conta" : passwordMode ? "Defina sua senha" : recovering ? "Recuperar acesso" : "Entrar na sua conta"}</h1>
         <p>{passwordMode ? "Escolha uma senha com pelo menos 12 caracteres." : recovering ? "Informe o e-mail da sua conta." : "Acompanhe seus personagens, conquistas e hunts."}</p>
@@ -147,6 +149,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     </section>
     <p className="auth-footer"><LockKeyhole size={13} /> Acesso por convite durante a fase de testes.</p>
     </div>
+    {appearanceOpen && <AccountDialog label="Configurações de aparência" busy={false} onClose={() => setAppearanceOpen(false)}><div className="account-dialog-content"><h3>Aparência</h3><p>Preferência salva neste dispositivo.</p><ThemeControl/><button className="small-button" onClick={() => setAppearanceOpen(false)}>Concluir</button></div></AccountDialog>}
   </main>;
 }
 
