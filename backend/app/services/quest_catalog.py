@@ -159,6 +159,27 @@ QUESTS=(
   milestone('marapur','Viagem a Marapur','Concluir Of Feathers and Flowers com Tarun, reunir as três mãos e formar o Asuri Talisman para atravessar o portal.'),
   milestone('timira','Caminho de Timira','Avançar Coastal Concerns: preparar a cura dos castores e cumprir os 300 abates de Foam Stalkers e Two-headed Turtles, reportando a Nilavarna.',bosses=('Timira The Many-Headed',))],
   'Chegar à ilha não libera Timira. A missão inicial exige The Lost Brother; confira a referência. Equipamento de mergulho é necessário na etapa submersa. O checklist não conta os 300 abates automaticamente nem registra cooldown. Mountainous Matters e Star-Crossed Lovers não estão mapeadas aqui.',level_note='150 é a referência geral da quest, não uma indicação de segurança para enfrentar Timira solo.'),
+ quest('inquisition','The Inquisition',['bosses','qol'],None,150,'https://tibia.gg/en/wiki/the-inquisition',[
+  milestone('forge','Demon Forge · Ushuriel','Liberar a missão 7, atingir nível 100 e tocar ao menos um trono de Pits of Inferno.',bosses=('Ushuriel',)),
+  milestone('crystal','Crystal Caves · Zugurosh','Derrotar Ushuriel e usar a saída no prazo para liberar a próxima ala.',bosses=('Zugurosh',)),
+  milestone('blood','Blood Halls · Madareth','Derrotar Zugurosh e confirmar o desbloqueio pelo teleporte de saída.',bosses=('Madareth',)),
+  milestone('vats','The Vats · Latrivan e Golgordan','Derrotar Madareth e confirmar o desbloqueio pela saída.',bosses=('Latrivan','Golgordan')),
+  milestone('arcanum','The Arcanum · Annihilon','Derrotar Latrivan e Golgordan e confirmar a próxima ala pela saída.',bosses=('Annihilon',)),
+  milestone('hive','The Hive · Hellgorak','Derrotar Annihilon e confirmar o desbloqueio pela saída.',bosses=('Hellgorak',)),
+  milestone('blessings','Bênçãos com Henricus','Completar o Shadow Nexus e reportar a Henricus para liberar a compra conjunta das cinco bênçãos regulares.')],
+  'Use as saídas no prazo de dois minutos. Kills do analyser não confirmam os teleportes. Ungreez não recebe indicador permanente: reportar a missão fecha sua sala. Roshamuul não exige concluir Inquisition.',level_note='Não há mínimo nas missões 1–6; 100 é obrigatório na última. A etapa final exige equipe preparada.'),
+ quest('ferumbras-ascension',"Ferumbras’ Ascension",['bosses'],150,250,'https://tibia.gg/en/wiki/ferumbras-ascension-quest',[
+  milestone('entry','Entrada e Hell Hub','Entregar 30 Demonic Essences a Mazarius e obter a Teleportation Rod.'),
+  milestone('plagirath','Verminor · Plagirath','Confirmar a rota e os mecanismos do selo de Verminor.',bosses=('Plagirath',)),
+  milestone('zamulosh','Bazir · Zamulosh','Confirmar a rota e os mecanismos do selo de Bazir.',bosses=('Zamulosh',)),
+  milestone('mazoran','Infernatil · Mazoran','Confirmar a rota e os mecanismos do selo de Infernatil.',bosses=('Mazoran',)),
+  milestone('razzagorn','Apocalypse · Razzagorn','Confirmar a rota e os mecanismos do selo de Apocalypse.',bosses=('Razzagorn',)),
+  milestone('ragiaz','Ashfalor · Ragiaz','Confirmar a rota e os mecanismos do selo de Ashfalor.',bosses=('Ragiaz',)),
+  milestone('tarbaz','Pumin · Tarbaz','Confirmar a rota e os mecanismos do selo de Pumin.',bosses=('Tarbaz',)),
+  milestone('shulgrax','Tafariel · Shulgrax','Confirmar a rota e os mecanismos do selo de Tafariel.',bosses=('Shulgrax',)),
+  milestone('godbreaker','Sete peças enviadas','Usar a Teleportation Rod nas sete peças da Godbreaker; matar os bosses não basta.'),
+  milestone('ascension','Halls of Ascension · batalha final','Após enviar as peças, confirmar o novo portal e a progressão com o Demonic Messenger.',bosses=('Ferumbras Mortal Shell',))],
+  'Registra a progressão de acesso. Puzzles, condições de cada visita e cooldowns continuam valendo. O final usa equipe de até 15. Ferumbras Mortal Shell pertence a esta batalha; Ferumbras da invasão não recebe este requisito.',level_note='250 é referência geral, não garantia de segurança para os selos ou o boss final.'),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -201,3 +222,10 @@ BOSS_REQUIREMENTS['sister hetai'].append('kilmaresh:masks')
 # Regional entry and later boss progress remain separate.
 BOSS_REQUIREMENTS['mitmah vanguard'].extend(['galthen-city-gold:iksupan','galthen-city-gold:sacred-waters'])
 BOSS_REQUIREMENTS['timira the many-headed'].append('within-tides:marapur')
+
+# Initial access and the final Godbreaker delivery must be confirmed separately.
+for name in ('zugurosh','madareth','latrivan','golgordan','annihilon','hellgorak'):
+    BOSS_REQUIREMENTS[name].append('inquisition:forge')
+for name in ('plagirath','zamulosh','mazoran','razzagorn','ragiaz','tarbaz','shulgrax'):
+    BOSS_REQUIREMENTS[name].append('ferumbras-ascension:entry')
+BOSS_REQUIREMENTS['ferumbras mortal shell'].extend(['ferumbras-ascension:entry','ferumbras-ascension:godbreaker'])

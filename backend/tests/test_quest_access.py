@@ -302,3 +302,37 @@ def test_iksupan_regular_hunt_excludes_ritual_only_cursed_apes():
     spot=next(s for s in HUNT_SPOTS if s.slug=='iksupan')
     assert 'Cursed Ape' not in {c.name for c in spot.creatures}
     assert 'ritual' in spot.access_notes
+
+
+def test_inquisition_wings_and_blessings_remain_separate(online):
+    data=put(online,'inquisition',unlocked=['forge']).json()
+    assert data['boss_access']['ushuriel']['status']=='unlocked'
+    assert data['boss_access']['zugurosh']['status']=='pending'
+    assert data['boss_access']['hellgorak']['status']=='pending'
+    assert 'blessings' not in item(data,'inquisition')['unlocked']
+    data=put(online,'inquisition',unlocked=['forge','crystal']).json()
+    assert data['boss_access']['zugurosh']['status']=='unlocked'
+    assert data['boss_access']['madareth']['status']=='pending'
+    assert 'ungreez' not in data['boss_access']
+    assert 'lower-roshamuul-surface' not in data['spot_access']
+    assert data['summary']['completed']==0
+
+
+def test_ferumbras_seal_routes_do_not_imply_godbreaker_delivery(online):
+    seals=['plagirath','zamulosh','mazoran','razzagorn','ragiaz','tarbaz','shulgrax']
+    data=put(online,'ferumbras-ascension',unlocked=['entry']).json()
+    assert data['boss_access']['plagirath']['status']=='pending'
+    data=put(online,'ferumbras-ascension',unlocked=['entry',*seals,'ascension']).json()
+    for name in seals:
+        assert data['boss_access'][name]['status']=='unlocked'
+    assert data['boss_access']['ferumbras mortal shell']['status']=='pending'
+    assert 'godbreaker' not in item(data,'ferumbras-ascension')['unlocked']
+    data=put(online,'ferumbras-ascension',unlocked=['entry',*seals,'godbreaker','ascension']).json()
+    assert data['boss_access']['ferumbras mortal shell']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_ferumbras_raid_is_not_mortal_shell(online):
+    data=put(online,'ferumbras-ascension','completed').json()
+    assert data['boss_access']['ferumbras mortal shell']['status']=='unlocked'
+    assert 'ferumbras' not in data['boss_access']

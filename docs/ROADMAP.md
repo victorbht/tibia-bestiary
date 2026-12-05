@@ -90,3 +90,10 @@ Diretrizes para implementação:
 - Within the Tides: viagem a Marapur separada de Coastal Concerns/Timira; a tarefa de 300 criaturas continua manual e não é inferida de hunts.
 - Iksupan: Cursed Ape removido da fauna de respawn regular e explicado como criatura do ritual de Sacred Waters; nenhuma kill ou progresso de personagem é alterado.
 - Total: 32 quests/etapas e 85 marcos.
+
+### Inquisition e Ferumbras’ Ascension — 05/12/2026
+
+- Inquisition: entrada de Demon Forge e liberações sequenciais das alas; comprar bênçãos com Henricus é um marco separado. Kills não confirmam o uso dos teleportes de saída. Ungreez fica sem indicador permanente porque reportar a missão fecha a sala.
+- Ferumbras’ Ascension: entrada, sete rotas dos selos, entrega das sete peças da Godbreaker e Halls of Ascension separados. A Teleportation Rod, e não apenas o abate, confirma o envio das peças.
+- Ferumbras Mortal Shell integrado à batalha final; Ferumbras da invasão permanece sem esse requisito. Puzzles, cooldowns e condições de cada visita não são acompanhados em tempo real.
+- Total: 34 quests/etapas e 102 marcos.
