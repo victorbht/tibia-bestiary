@@ -468,3 +468,24 @@ SPOT_CONDITIONS['lake-equivocolao-dirty-bog-frogs']=['Esta composição correspo
 SPOT_CONDITIONS['lake-equivocolao-clean-filth-toads']=['Esta composição corresponde ao lago limpo em Twisted Waters. Não some a composição do lago sujo ao mesmo circuito; confira com Yawno ou um guia.']
 SPOT_CONDITIONS['fury-hell-gates']=['Confirme a cidade com Fury Gate ativo. Exige Premium, promotion e nível 60+. Postman serve à mailbox e não é requisito da hunt.']
 BOSS_CONDITIONS['furyosa']=['Exige acesso ao Fury Dungeon e a aparição rara de Furyosa. Um Fury Gate aberto não garante que o boss esteja presente.']
+
+# Remaining curated world-dependent hunts. Conditions describe what to check in game,
+# never a live world-state lookup or a permanent character achievement.
+SPOT_CONDITIONS.update({
+ 'hive-main-structure':[
+  'O estágio de War Against the Hive determina quais torres e setores estão abertos; confira com um guia.',
+  'As salas de recompensa atrás de Hive Gates exigem feromônio pessoal de Orockle: custa 50 favour e dura uma semana. Isso é separado da abertura global das torres.'],
+ 'poacher-lair':['Poacher Caves alterna entre animais, caçadores e lobos espectrais. Gloom Wolf e Ghost Wolf pertencem à fase dos lobos; Boar pertence à dos animais.'],
+ 'femor-hills-woodland-bestiary':['Overhunting pode retirar os White Deer da região. As outras espécies deste circuito não são todas exclusivas dessa mudança de mundo.'],
+ 'shadowthorn-thornfire-firestarters':['Confira se Shadowthorn está em chamas durante Thornfire. Libertar os prisioneiros só muda a vila após o server save; esta opção não representa os Firestarters presos.'],
+ 'ankrahmun-desert-honour-guards':['Honour Guards no deserto dependem da maldição espalhada após a derrota de Horestis. Confirme a fase com um guia; não é preciso participar da luta para caçá-los.'],
+ 'nightmare-isles-bestiary':['A entrada muda entre os pontos da Nightmare Isles Mini World Change. Confira a localização atual nas mensagens ou com um guia; não é um evento anual.'],
+ 'greenshore-insectoid-invasion':['Insectoid Scouts dependem da Insectoid Invasion em Greenshore. A atividade dos jogadores pode encerrar a invasão; confira a presença antes de viajar.'],
+ 'horestis-tomb-squidgy-slimes':['A composição da tumba varia com The Mummy’s Curse. Confirme a presença de Squidgy Slimes naturais; cópias invocadas por Slimes não são alternativa para o bestiário.'],
+ 'edron-demonwar-crypt':['Demon Wars altera a ocupação das torres. Lords e Princes dependem do avanço da facção; não conte com todas as variantes ao mesmo tempo. Confira com um guia.'],
+ 'chyllfroest-lost-world-deep':['Acesso sazonal de 1º de abril a 1º de maio para Premium. Fora da temporada, este circuito fica inacessível. Domar Ursagrodon não é requisito para a caça.'],
+ 'horestis-tomb-curse-active':['Esta composição corresponde à maldição da tumba. Confira o estágio com An Ancient Priest ou um guia; não some esta fauna à opção de Squidgy Slimes.'],
+})
+BOSS_CONDITIONS['horestis']=[
+ 'O mundo precisa ter quebrado os cinco Ornate Canopic Jars para abrir a câmara.',
+ 'É preciso uma chance pessoal obtida ao quebrar um jarro. Cada jarro quebrado concede uma entrada; o checklist não controla esse saldo nem garante o portal ativo.']

@@ -656,3 +656,32 @@ def test_horses_lake_and_fury_availability_does_not_require_a_quest_record(onlin
     data=put(online,'postman','completed').json()
     assert data['spot_access']['fury-hell-gates']['status']=='conditional'
     assert data['boss_access']['furyosa']['status']=='conditional'
+
+
+def test_world_hunt_coverage_never_adds_personal_progress(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    world_spots=[s.slug for s in HUNT_SPOTS if any(tag in s.tags for tag in ('world change','event'))]
+    assert set(world_spots)<=SPOT_CONDITIONS.keys()
+    for slug in ('hive-main-structure','poacher-lair','nightmare-isles-bestiary','chyllfroest-lost-world-deep','greenshore-insectoid-invasion','edron-demonwar-crypt','femor-hills-woodland-bestiary'):
+        access=data['spot_access'][slug]
+        assert access['status']=='conditional' and access['requirements']==[]
+        assert access['conditions']
+    assert data['summary']['unlocked']==0 and data['summary']['completed']==0
+    assert len(data['spot_access']['hive-main-structure']['conditions'])==2
+    data=put(online,'new-frontier','completed').json()
+    assert data['spot_access']['hive-main-structure']['status']=='conditional'
+    assert data['spot_access']['chyllfroest-lost-world-deep']['status']=='conditional'
+
+
+def test_horestis_jar_chances_are_not_a_permanent_quest_flag(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    for slug in ('ankrahmun-desert-honour-guards','horestis-tomb-squidgy-slimes','horestis-tomb-curse-active'):
+        assert data['spot_access'][slug]['status']=='conditional'
+        assert data['spot_access'][slug]['requirements']==[]
+    access=data['boss_access']['horestis']
+    assert access['status']=='conditional' and access['requirements']==[]
+    assert len(access['conditions'])==2
+    assert 'horestis' not in {q['slug'] for q in data['quests']}
+    data=put(online,'pits-inferno','completed').json()
+    assert data['boss_access']['horestis']['status']=='conditional'
+    assert data['spot_access']['horestis-tomb-squidgy-slimes']['conditions']!=data['spot_access']['horestis-tomb-curse-active']['conditions']

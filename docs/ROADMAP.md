@@ -167,3 +167,13 @@ Diretrizes para implementação:
 - Fury Gates indica portal ativo, Premium, promotion e nível 60+; Postman não é imposto à hunt. Furyosa permanece uma aparição rara, sem garantia pelo portal aberto.
 - Fontes: https://tibia.gg/en/wiki/the-mages-tower-world-change ; https://tibia.gg/en/wiki/horse-station-world-change ; https://www.tibiawiki.com.br/index.php?title=Lake_Equivocolao ; https://tibia.gg/en/wiki/twisted-waters-world-change ; https://tibia.fandom.com/wiki/Fury_Dungeon ; https://tibia.gg/en/wiki/furyosa .
 - Total: 48 quests/etapas, 202 marcos, 119 locais e 97 bosses com requisitos e/ou condições registrados. Progresso anterior em andamento preserva os marcos salvos.
+
+### Cobertura dos locais dependentes de eventos — 05/12/2026
+
+- Todos os spots atualmente marcados como `world change` ou `event` no catálogo passam a ter aviso de disponibilidade revisado. Isso não representa consulta ao estado atual do mundo.
+- Hive separa estágio global e feromônio pessoal das salas de recompensa. Poacher Caves distingue animais, caçadores e lobos; corrigido o nome da mudança nas notas da hunt.
+- Overhunting limita a presença de White Deer, sem apresentar toda a fauna de Femor Hills como exclusiva. Thornfire, Insectoid Invasion e Demon Wars explicitam as condições de composição.
+- Nightmare Isles informa entrada variável; Chyllfroest informa a temporada de 1º de abril a 1º de maio, confirmada na notícia oficial da CipSoft.
+- Horestis separa a composição da tumba, os Honour Guards no deserto e as entradas pessoais ganhas ao quebrar jarros. Nenhum saldo consumível é registrado como conclusão permanente.
+- Fontes: https://tibia.gg/en/wiki/war-against-the-hive ; https://tibia.gg/en/wiki/poacher-caves-mini-world-change ; https://tibia.gg/en/wiki/overhunting-world-change ; https://tibia.gg/en/wiki/thornfire-world-change ; https://tibia.gg/en/wiki/nightmare-isles-mini-world-change ; https://tibia.gg/en/wiki/insectoid-invasion-world-change ; https://tibia.gg/en/wiki/demon-wars-world-change ; https://www.tibia.com/news/?id=8723&subtopic=newsarchive ; https://tibia.gg/en/wiki/the-mummys-curse-world-change ; https://tibia.fandom.com/wiki/Horestis_Tomb .
+- Total: 48 quests/etapas, 202 marcos, 130 locais e 98 bosses com requisitos e/ou condições registrados. Mantida a ordenação crescente por nível recomendado e o progresso dos personagens.
