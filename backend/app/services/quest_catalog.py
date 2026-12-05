@@ -105,8 +105,15 @@ QUESTS=(
   milestone('misguided','Misguided Hideout','Atravessar o Water Vortex e pedir passagem a Noozer.',('outlaw-camp-misguided-hideout',)),
   milestone('minotaurs','Minotaur Cults','Pedir a missão a Jamesfrancis para entrar na área de caça.',('mintwallin-minotaur-cults',)),
   milestone('life','Caverna Exanima','Aceitar com Angelo a investigação dos trabalhadores desaparecidos.',('darashia-caverna-exanima',)),
-  milestone('false-god','The False God','Abater os 50 Minotaur Cults pedidos e reportar a Jamesfrancis para liberar o boss.',bosses=('The False God',))],
-  'Acesso à hunt não confirma as provas nem os bosses do culto. As etapas são independentes. Feyrist é necessário para visitar Gerimor; a maioria dos cultos pode ser iniciada diretamente no esconderijo. Nem todos os cultos estão mapeados aqui.',level_note='150 é a referência geral da quest; confira o nível específico de cada spot.'),
+  milestone('false-god','The False God','Abater os 50 Minotaur Cults pedidos e reportar a Jamesfrancis para liberar o boss.',bosses=('The False God',)),
+  milestone('hunger','Ravenous Hunger','Concluir as provas, purificação, dez símbolos e o Cult Object dos Barkless.',bosses=('Ravenous Hunger',)),
+  milestone('souldespoiler','The Souldespoiler','Completar os cinco exorcismos com o Rubbish Amulet para atravessar a barreira.',bosses=('The Souldespoiler',)),
+  milestone('arts','Patron of the Arts · Denominator','Concluir a investigação do museu, resolver as cinco perguntas e reportar a Gerimor. Não há boss nesta etapa.'),
+  milestone('voidborn','The Unarmored Voidborn','Atravessar as três barreiras dos orcs com as transformações correspondentes para liberar o caminho da alavanca.',bosses=('The Unarmored Voidborn',)),
+  milestone('sandking','The Sandking','Investigar o oásis com Angelo, analisar a água e aplicar o contragente.',bosses=('The Sandking',)),
+  milestone('malice','Essence of Malice','Coletar dez almas verdes e dez azuis no Forbidden Temple para liberar os pisos até a alavanca.',bosses=('Essence Of Malice',)),
+  milestone('source','The Source of Corruption','Derrotar os seis bosses dos cultos, reportar os resultados a Gerimor e confirmar a liberação do portal final.',bosses=('The Source Of Corruption',))],
+  'A hunt não confirma provas ou vitórias. Os cultos são independentes; a maioria pode começar no esconderijo. Gerimor fica em Feyrist. Patron of the Arts termina sem boss. O final depende dos cultos concluídos e reportados. Cooldowns e condições das salas continuam valendo.',level_note='150 é a referência geral da quest; confira o nível específico de cada spot.'),
  quest('forgotten-knowledge','Forgotten Knowledge',['hunts','bosses','qol'],0,200,'https://tibia.gg/en/wiki/forgotten-knowledge',[
   milestone('energy','Energy Portal','Entregar 50 Marsh Stalker Feathers a Albinius.',('cosmic-chamber-servant-replicas',)),
   milestone('death','Death Portal','Entregar 50 Pelvis Bones a Albinius.',('old-masonry-shapers',)),
@@ -241,3 +248,10 @@ BOSS_REQUIREMENTS['ferumbras mortal shell'].extend(['ferumbras-ascension:entry',
 BOSS_REQUIREMENTS['melting frozen horror'].append('forgotten-knowledge:ice')
 BOSS_REQUIREMENTS['soul of dragonking zyrtarch'].append('forgotten-knowledge:fire')
 BOSS_REQUIREMENTS['the time guardian'].append('forgotten-knowledge:holy')
+
+# The regular hunting grounds do not imply the later trial or boss access.
+BOSS_REQUIREMENTS['ravenous hunger'].append('cults-tibia:barkless')
+BOSS_REQUIREMENTS['the souldespoiler'].append('cults-tibia:misguided')
+BOSS_REQUIREMENTS['the sandking'].append('cults-tibia:life')
+BOSS_REQUIREMENTS['essence of malice'].append('cults-tibia:humans')
+BOSS_REQUIREMENTS['the source of corruption'].append('cults-tibia:arts')

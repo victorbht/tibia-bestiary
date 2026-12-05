@@ -105,3 +105,11 @@ Diretrizes para implementação:
 - The Last Lore Keeper requer a confirmação das seis vitórias, separada de abrir portais ou liberar os caminhos. Não há inferência por hunts nem marcação de vitórias a partir dos acessos.
 - Registros anteriores em andamento conservam seus marcos; uma quest declarada concluída cobre a expansão de seus marcos.
 - Total: 34 quests/etapas e 109 marcos.
+
+### Expansão de Cults of Tibia — 05/12/2026
+
+- Caminhos de Ravenous Hunger, The Souldespoiler, The Unarmored Voidborn, The Sandking e Essence of Malice separados das hunts regulares.
+- Patron of the Arts/Denominator registrado sem inventar uma luta de boss.
+- The Source of Corruption depende da confirmação das vitórias e relatos, além da etapa de Arts; liberar as salas não confirma vitórias.
+- Marcos anteriores em andamento preservados; conclusão explícita da quest cobre os novos marcos.
+- Total: 34 quests/etapas e 116 marcos.

@@ -382,3 +382,44 @@ def test_forgotten_existing_records_remain_compatible_with_expanded_catalog(onli
     data=online.get('/characters/1/quests',headers=headers()).json()
     assert len(item(data,'forgotten-knowledge')['unlocked'])==13
     assert data['boss_access']['the last lore keeper']['status']=='unlocked'
+
+
+def test_cult_regular_hunts_do_not_confirm_trials_or_six_boss_wins(online):
+    grounds=['humans','barkless','misguided','minotaurs','life']
+    data=put(online,'cults-tibia',unlocked=grounds).json()
+    for name in ('ravenous hunger','the souldespoiler','the sandking','essence of malice','the source of corruption'):
+        assert data['boss_access'][name]['status']=='pending'
+    assert item(data,'threatened-dreams')['status']=='unknown'
+    assert data['summary']['completed']==0
+
+
+def test_cult_bosses_use_their_own_trial_and_ground(online):
+    data=put(online,'cults-tibia',unlocked=['hunger','souldespoiler','sandking','malice','voidborn']).json()
+    assert data['boss_access']['the unarmored voidborn']['status']=='unlocked'
+    for name in ('ravenous hunger','the souldespoiler','the sandking','essence of malice'):
+        assert data['boss_access'][name]['status']=='pending'
+    data=put(online,'cults-tibia',unlocked=['hunger','barkless','souldespoiler','misguided','sandking','life','malice','humans']).json()
+    for name in ('ravenous hunger','the souldespoiler','the sandking','essence of malice'):
+        assert data['boss_access'][name]['status']=='unlocked'
+    assert data['boss_access']['the source of corruption']['status']=='pending'
+
+
+def test_cult_final_distinguishes_boss_access_arts_and_reported_wins(online):
+    routes=['humans','barkless','misguided','minotaurs','life','false-god','hunger','souldespoiler','voidborn','sandking','malice']
+    data=put(online,'cults-tibia',unlocked=[*routes,'arts']).json()
+    assert data['boss_access']['the source of corruption']['status']=='pending'
+    data=put(online,'cults-tibia',unlocked=[*routes,'source']).json()
+    assert data['boss_access']['the source of corruption']['status']=='pending'
+    data=put(online,'cults-tibia',unlocked=[*routes,'arts','source']).json()
+    assert data['boss_access']['the source of corruption']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_cult_old_progress_stays_partial_and_completed_quest_covers_expansion(online):
+    old=['humans','barkless','misguided','minotaurs','life','false-god']
+    data=put(online,'cults-tibia',unlocked=old).json()
+    assert set(item(data,'cults-tibia')['unlocked'])==set(old)
+    assert data['boss_access']['the source of corruption']['status']=='pending'
+    data=put(online,'cults-tibia','completed').json()
+    assert len(item(data,'cults-tibia')['unlocked'])==13
+    assert data['boss_access']['the source of corruption']['status']=='unlocked'
