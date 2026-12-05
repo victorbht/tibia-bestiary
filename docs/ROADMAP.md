@@ -177,3 +177,13 @@ Diretrizes para implementação:
 - Horestis separa a composição da tumba, os Honour Guards no deserto e as entradas pessoais ganhas ao quebrar jarros. Nenhum saldo consumível é registrado como conclusão permanente.
 - Fontes: https://tibia.gg/en/wiki/war-against-the-hive ; https://tibia.gg/en/wiki/poacher-caves-mini-world-change ; https://tibia.gg/en/wiki/overhunting-world-change ; https://tibia.gg/en/wiki/thornfire-world-change ; https://tibia.gg/en/wiki/nightmare-isles-mini-world-change ; https://tibia.gg/en/wiki/insectoid-invasion-world-change ; https://tibia.gg/en/wiki/demon-wars-world-change ; https://www.tibia.com/news/?id=8723&subtopic=newsarchive ; https://tibia.gg/en/wiki/the-mummys-curse-world-change ; https://tibia.fandom.com/wiki/Horestis_Tomb .
 - Total: 48 quests/etapas, 202 marcos, 130 locais e 98 bosses com requisitos e/ou condições registrados. Mantida a ordenação crescente por nível recomendado e o progresso dos personagens.
+
+### Threatened Dreams completa: Feyrist e Candia — 05/12/2026
+
+- A antiga entrada única de Feyrist foi expandida para 15 marcos: Troubled Animals, Fairy Treasure, Kroazur, fadas/recipientes, Three Lights, barreira, Swan Feather Cloak, receita, Candia, Candy Lipstick, Stolen Sweets, Sugar Daddy, minas/carnaval, Family Feud e encerramento com taffy bunny.
+- Acesso permanente a Candia registrado separadamente da receita e do conteúdo posterior. A Dream Come True precede a chave; os acessos de Katex e The Flaming Orchid são exigências da recuperação dos doces, não da viagem inicial.
+- Kroazur exige confirmar o acesso à ilha e a etapa dos 200 abates; Sugar Daddy exige Candia, A Dream Come True e a missão de Candis. Nenhuma kill é inferida e Sweet Dreams não é imposta ao acesso de bosses de outras quests.
+- Compatibilidade específica: registros antigos de Threatened Dreams com status completed e somente Feyrist marcado são apresentados como em andamento, conservando exatamente a entrada confirmada. Uma nova conclusão explícita salva os 15 marcos. Outras quests mantêm a política anterior.
+- Ordenação por nível mantida. A referência de nível distingue etapas iniciais, história paralela Free Account e combates posteriores.
+- Fontes: https://tibia.gg/en/wiki/threatened-dreams ; https://tibia-wiki.com/15.00/en/quests/Threatened_Dreams_Quest ; https://www.tibiawiki.com.br/wiki/Threatened_Dreams_Quest .
+- Total: 48 quests/etapas, 216 marcos, 130 locais e 100 bosses com requisitos e/ou condições cadastrados.

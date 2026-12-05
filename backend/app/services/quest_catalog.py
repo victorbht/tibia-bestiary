@@ -22,9 +22,24 @@ QUESTS=(
   milestone('inukaya','Inukaya e trenós','Concluir Cure the Dogs e confirmar a viagem de trenó.'),
   milestone('formorgar','Formorgar Mines','Iniciar Formorgar Mines 1: The Mission. Atalhos e portas internas podem ter requisitos adicionais.',tuple(f'formorgar-mines-floor-{n}' for n in (2,3,4,5,7,8)))],
   'O nível sugerido considera os combates finais da quest, não cada ilha. Buddel e as etapas liberadas devem ser conferidos separadamente.',('barbarian-test:buddel',)),
- quest('threatened-dreams','Threatened Dreams',['hunts'],None,100,'https://www.tibiawiki.com.br/wiki/Threatened_Dreams_Quest',[
-  milestone('feyrist','Feyrist','Concluir as etapas de Troubled Animals que liberam a viagem a Feyrist. Levar a gema adequada ao portal.',('feyrist-meadows-day','feyrist-meadows-night','feyrist-underground','feyrist-mountains','feyrist-nightmare'))],
-  'Confirma o acesso à ilha; áreas e missões posteriores podem ter outras condições.',level_note='O nível obrigatório varia por etapa; não foi consolidado para esta rota.'),
+ quest('threatened-dreams','Threatened Dreams · Feyrist e Candia',['hunts','bosses','qol'],None,100,'https://tibia.gg/en/wiki/threatened-dreams',[
+  milestone('feyrist','Troubled Animals · Feyrist','Concluir Troubled Animals; usar gema no santuário.',('feyrist-meadows-day','feyrist-meadows-night','feyrist-underground','feyrist-mountains','feyrist-nightmare')),
+  milestone('fairy-treasure','The Fairy Treasure','Reunir o mapa e recolher Butterfly Ring.'),
+  milestone('kroazur','A Dream Come True · Kroazur','Confirmar os 200 Enfeebled Silencers/Weakened Frazzlemaws da missão com Maelyrra e o portal.',bosses=('Kroazur',)),
+  milestone('fairies','Fadas e recipientes','Libertar cinco fadas; ajudar Aurita/Taegen e obter os recipientes.'),
+  milestone('three-lights','Three Lights','Carregar sol de dia; lua e estrelas à noite.'),
+  milestone('dream-true','A Dream Come True · barreira','Reparar os 15 pontos; reportar com recipientes vazios.'),
+  milestone('swan-cloak','Swan Feather Cloak','Entregar 100 penas; aguardar 20 horas.'),
+  milestone('key-recipe','Sweet Dreams · receita','Resgatar a Forest Fury invisível e obter a receita.'),
+  milestone('candia','Sweet Dreams · Candia','Após A Dream Come True, preparar a Gingerbread Key e atravessar o donut.'),
+  milestone('candy-language','Candy Lipstick','Cumprimentar Sugar Plum Fairy e usar Candy Lipstick.'),
+  milestone('stolen-sweets','Stolen Sweets','Entregar os doces de Kroazur, Katex, Flaming Orchid e Gorga.'),
+  milestone('sugar-daddy','Candis · sala de Sugar Daddy','Aceitar a primeira missão de Candis e confirmar o portal.',bosses=('Sugar Daddy',)),
+  milestone('chocolate-mines','Chocolate Mines e carnaval','Vencer Sugar Daddy, reparar três paredes e coletar cinco meles; reportar.'),
+  milestone('family-feud','Family Feud · Pegasus Feather','Completar a missão da Tooth Fairy e reportar a Dulcineo.'),
+  milestone('cherry','Put the Cherry in the Cage','Encontrar taffy bunny e reportar à Sugar Plum Fairy.')],
+  'A chave usa xaropes na ordem Moon Melon, Raspberry e Lemon. Stolen Sweets exige acessos próprios de Grimvale e Asura Palace; não são requisitos adicionais da viagem inicial a Candia. Three Lights respeita o ciclo dia/noite. Registros antigos que só confirmavam Feyrist preservam essa etapa; os novos marcos precisam de confirmação.',
+  level_note='30 é o mínimo da linha principal; Fairy Treasure é uma etapa paralela Free Account. 100 é referência das etapas originais, não garantia de segurança para todos os combates de Sweet Dreams.'),
  quest('blood-brothers','Blood Brothers',['hunts','bosses'],40,110,'https://www.tibiawiki.com.br/wiki/Blood_Brothers_Quest',[
   milestone('vengoth','Viagem a Vengoth','Chegar à missão 4 e confirmar a passagem com Harlow.',('vengoth-surface','vengoth-mountains')),
   milestone('castle','Rotas do castelo de Vengoth','Avançar nas missões internas e confirmar acesso à torre e ao andar desejados; a viagem à ilha não libera todas as portas.',('vengoth-southeast-tower','vengoth-southwest-tower','vengoth-northeast-tower','vengoth-northwest-tower','vengoth-north-tower'),('Boreth','Lersatio','Marziel','Arthei'))],
@@ -333,6 +348,8 @@ for slug,source,stages in (
 # The tower journey is permanent; the portal and Raging Mage eligibility are not.
 extend('new-frontier',[
  milestone('mage-tower','Mage’s Tower · missão 2','Concluir a missão 2 de The New Frontier e confirmar a rota até a torre de Zao.',('another-dimension-yielothax',),('Raging Mage',))])
+next(q for q in QUESTS if q['slug']=='threatened-dreams')['completion_uses_saved_milestones']=True
+
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
 SPOT_REQUIREMENTS={}
@@ -489,3 +506,7 @@ SPOT_CONDITIONS.update({
 BOSS_CONDITIONS['horestis']=[
  'O mundo precisa ter quebrado os cinco Ornate Canopic Jars para abrir a câmara.',
  'É preciso uma chance pessoal obtida ao quebrar um jarro. Cada jarro quebrado concede uma entrada; o checklist não controla esse saldo nem garante o portal ativo.']
+
+# Sweet Dreams uses other quests' bosses; never gate those bosses behind its delivery.
+BOSS_REQUIREMENTS['kroazur'].append('threatened-dreams:feyrist')
+BOSS_REQUIREMENTS['sugar daddy'].extend(['threatened-dreams:feyrist','threatened-dreams:dream-true','threatened-dreams:candia'])

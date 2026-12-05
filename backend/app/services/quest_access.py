@@ -17,9 +17,13 @@ def checklist(session,character_id):
         selected=set(json.loads(row.unlocked_json)) if row else set()
         valid={m['slug'] for m in definition['milestones']}
         selected &= valid
-        if row and row.status=='completed':selected=valid
+        status=row.status if row else 'unknown'
+        if status=='completed':
+            if definition.get('completion_uses_saved_milestones') and selected!=valid:
+                status='in_progress'
+            else:selected=valid
         unlocked.update(f"{definition['slug']}:{slug}" for slug in selected)
-        items.append({**definition,'status':row.status if row else 'unknown','unlocked':sorted(selected)})
+        items.append({**definition,'status':status,'unlocked':sorted(selected)})
     def access(keys,conditions=()):
         needed=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],'unlocked':key in unlocked} for key in keys]
         status='unlocked' if all(r['unlocked'] for r in needed) else 'unknown' if all(rows.get(r['quest_slug']) is None for r in needed if not r['unlocked']) else 'pending'

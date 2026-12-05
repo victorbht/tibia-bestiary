@@ -685,3 +685,46 @@ def test_horestis_jar_chances_are_not_a_permanent_quest_flag(online):
     data=put(online,'pits-inferno','completed').json()
     assert data['boss_access']['horestis']['status']=='conditional'
     assert data['spot_access']['horestis-tomb-squidgy-slimes']['conditions']!=data['spot_access']['horestis-tomb-curse-active']['conditions']
+
+
+def test_feyrist_entry_does_not_unlock_candia_or_later_bosses(online):
+    data=put(online,'threatened-dreams',unlocked=['feyrist']).json()
+    q=item(data,'threatened-dreams')
+    assert q['unlocked']==['feyrist'] and q['status']=='in_progress'
+    assert len(q['milestones'])==15
+    assert {'candia','dream-true','cherry','family-feud'}<={m['slug'] for m in q['milestones']}
+    assert data['spot_access']['feyrist-meadows-day']['status']=='unlocked'
+    assert data['boss_access']['kroazur']['status']=='pending'
+    assert data['boss_access']['sugar daddy']['status']=='pending'
+    data=put(online,'threatened-dreams',unlocked=['feyrist','kroazur']).json()
+    assert data['boss_access']['kroazur']['status']=='unlocked'
+    assert 'candia' not in item(data,'threatened-dreams')['unlocked']
+    data=put(online,'threatened-dreams',unlocked=['feyrist','candia','sugar-daddy']).json()
+    assert data['boss_access']['sugar daddy']['status']=='pending'
+    data=put(online,'threatened-dreams',unlocked=['feyrist','dream-true','candia','sugar-daddy']).json()
+    assert data['boss_access']['sugar daddy']['status']=='unlocked'
+    assert 'chocolate-mines' not in item(data,'threatened-dreams')['unlocked']
+    assert 'the flaming orchid' not in data['boss_access']
+    assert 'gorga' not in data['boss_access']
+    assert data['boss_access']['katex blood tongue']['status']=='unknown'
+
+
+def test_legacy_completed_feyrist_keeps_saved_entry_without_inventing_candia(online):
+    import json
+    with next(app.dependency_overrides[get_session]()) as session:
+        session.add(QuestProgress(character_id=1,quest_slug='threatened-dreams',status='completed',unlocked_json=json.dumps(['feyrist'])))
+        session.commit()
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    q=item(data,'threatened-dreams')
+    assert q['status']=='in_progress' and q['unlocked']==['feyrist']
+    assert data['summary']['completed']==0
+    assert data['spot_access']['feyrist-meadows-day']['status']=='unlocked'
+    assert data['boss_access']['sugar daddy']['status']=='pending'
+    # An explicit new completion stores and confirms every reviewed stage.
+    data=put(online,'threatened-dreams','completed').json()
+    assert item(data,'threatened-dreams')['status']=='completed'
+    assert len(item(data,'threatened-dreams')['unlocked'])==15
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    assert item(data,'threatened-dreams')['status']=='completed'
+    assert data['boss_access']['sugar daddy']['status']=='unlocked'
+    assert item(data,'grimvale')['status']=='unknown'
