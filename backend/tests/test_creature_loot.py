@@ -33,3 +33,22 @@ def test_drops_route_handles_unavailable_source_and_missing_creature(online,monk
     def fail(name):raise OSError('reference unavailable')
     monkeypatch.setattr(creature_loot,'get_creature_loot',fail)
     assert online.get('/creatures/1/drops',headers=headers()).status_code==502
+
+
+def test_boss_drops_are_resolved_by_boss_id_without_changing_progress(online,monkeypatch):
+    from app.services import creature_loot
+    seen=[]
+    def reference(name):
+        seen.append(name)
+        return normalize_loot({'name':name,'lootStatistics':[{'itemName':'Vampire Teeth'}]},name)
+    monkeypatch.setattr(creature_loot,'get_creature_loot',reference)
+    assert online.get('/bosses/1/drops').status_code==401
+    result=online.get('/bosses/1/drops',headers=headers())
+    assert result.status_code==200 and result.json()['name']=='Scarlett Etzel'
+    assert result.json()['relevant_count']==1
+    assert seen==['Scarlett Etzel']
+    assert online.get('/bosses/999/drops',headers=headers()).status_code==404
+    assert online.get('/characters/1/bosstiary',headers=headers()).json()['items'][0]['kills']==0
+    def fail(name):raise ValueError('malformed reference')
+    monkeypatch.setattr(creature_loot,'get_creature_loot',fail)
+    assert online.get('/bosses/1/drops',headers=headers()).status_code==502

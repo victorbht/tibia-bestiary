@@ -77,6 +77,18 @@ def set_manual_boss_progress(
     return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value}
 
 
+@router.get("/bosses/{boss_id}/drops")
+def boss_drops(boss_id: int, session: Session = Depends(get_session)):
+    from app.services.creature_loot import get_creature_loot
+    boss=session.get(Boss,boss_id)
+    if boss is None:
+        raise HTTPException(404, "Boss não encontrado.")
+    try:
+        return get_creature_loot(boss.name)
+    except (OSError, ValueError, TypeError):
+        raise HTTPException(502, "Drops do boss indisponíveis no momento. Tente novamente.")
+
+
 @router.get("/bosses/{boss_id}/details")
 def boss_details(boss_id: int, session: Session = Depends(get_session)):
     from app.services.boss_details import get_boss_details
