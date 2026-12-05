@@ -1,3 +1,4 @@
+from .quest_progress import QuestProgress
 from .reference_translation import ReferenceTranslation
 from .account_deletion import AccountDeletion
 from .creature import Creature
@@ -20,6 +21,7 @@ from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
+    "QuestProgress",
     "ReferenceTranslation",
     "AccountDeletion",
     "Creature",

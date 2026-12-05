@@ -17,7 +17,7 @@ Entregues nesta etapa: drops por criatura cruzados com as tags de uso existentes
 
 Próximas etapas propostas:
 
-- Checklist de quests e acessos por personagem, ligado aos spots do planejador.
+- Expandir o catálogo de quests e acessos por personagem para mais spots e bosses verificados.
 - PWA: instalação e definição explícita dos recursos disponíveis sem conexão.
 - Animus Mastery: validar regras e fontes antes de definir os campos de acompanhamento.
 - Mapa interativo, começando pelos spots verificados do catálogo.
@@ -39,3 +39,11 @@ Diretrizes para implementação:
 - Cada personagem mantém seu próprio checklist; não inferir acesso ou conclusão a partir de kills.
 - Priorizar quests relacionadas aos spots já cadastrados e necessidades do personagem. Filtrar hunts por acesso liberado, pendente ou ainda não informado.
 - Antes de cadastrar requisitos, conferir o destino e a missão exata: uma quest pode liberar diferentes áreas em etapas distintas.
+
+### Checklist inicial entregue — 05/12/2026
+
+- Página Hunts e tarefas → Quests e acessos: 13 quests e 23 marcos de acesso, organizados em hunts, bosses e qualidade de vida.
+- Progresso manual por personagem, distinguindo acesso liberado, quest concluída e dados ainda não informados; facções dos djinns mutuamente exclusivas.
+- Integrações com o resumo do Dashboard, Rashid e acessos mapeados do planejador e dos bosses. Filtro de acesso aplicado às opções retornadas pela consulta do planejador (até 40).
+- Referências por quest, nível obrigatório separado do recomendado e dependências para conferência. Destinos sem mapeamento permanecem identificados como não mapeados.
+- Requisitos de entrada não substituem custos, cooldowns ou condições específicas de cada rota.

@@ -28,6 +28,10 @@ with TestClient(app) as client:
     assert client.put(path + "/boss-objectives/1", headers=headers).status_code == 200
     assert client.get(path + "/boss-objectives", headers=headers).json() == {"boss_ids": [1]}
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    quests = client.put(path + "/quests/travelling-trader", headers=headers, json={"status": "in_progress", "unlocked": ["rashid"]})
+    assert quests.status_code == 200, quests.text
+    assert quests.json()["summary"]["unlocked"] == 1
+    assert client.get(path + "/quests", headers=headers).json()["summary"]["completed"] == 0
     weekly_notice = client.get("/online/weekly-reminder", headers=headers)
     assert weekly_notice.status_code == 200 and weekly_notice.json()["due"] is True
     assert client.post("/online/weekly-reminder/acknowledge", headers=headers,
@@ -105,6 +109,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.bossobjective")).scalar() == 0
+    assert session.execute(text("SELECT count(*) FROM tracker.questprogress")).scalar() == 0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='questprogress' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='bossobjective' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.dailygoalrule")).scalar() == 0
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='dailygoalrule' AND n.nspname='tracker'")).scalar() is True

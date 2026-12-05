@@ -64,6 +64,7 @@ import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import Preferences from "./Preferences";
 import Faq from "./Faq";
+import QuestChecklist,{QuestAccessProvider,QuestAccessBadge,QuestOverview,openQuestChecklist} from "./QuestAccess";
 import PartyShare from "./PartyShare";
 import StaminaCalculator from "./StaminaCalculator";
 import RashidDaily, {type RashidReference} from "./RashidDaily";
@@ -697,7 +698,9 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
-  useEffect(() => {const open=()=>{setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
+  const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
+  useEffect(() => {const open=()=>{setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -1209,14 +1212,16 @@ function App() {
     });
   }
 
-  const activeNavigation = faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
+    if (["quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
-    if (id === "faq") {setFaqOpen(true);}
+    if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
+    else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
     else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
     else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
@@ -1240,7 +1245,7 @@ function App() {
   }
 
   return (
-    <main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
+    <QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
       {mobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Fechar navegação" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="tracker-sidebar" role={mobileMenuOpen ? "dialog" : undefined} aria-modal={mobileMenuOpen || undefined} aria-label={mobileMenuOpen ? "Menu de navegação" : undefined} className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-header">
@@ -1288,7 +1293,7 @@ function App() {
 
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -1542,7 +1547,7 @@ function App() {
           {toast.message}
         </button>
       )}
-    </main>
+    </main></QuestAccessProvider>
   );
 }
 
@@ -1814,7 +1819,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     <div className="home-welcome-actions"><button onClick={onManage}><UserPlus size={17} /> Criar personagem</button>
     {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
     {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
-  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/></div>;
+  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/><QuestOverview/></div>;
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   return <div className="home-dashboard">
     {section !== "summary" && <div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
@@ -1825,7 +1830,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
 
-    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/>
+    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/><QuestOverview/>
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
       <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
@@ -2038,7 +2043,7 @@ function HuntObjectivesDialog({ characterId, characterName, revision, version, b
         {data.spots.length === 0 ? <div className="change-empty"><MapPin size={28} /><p>{data.summary.active > 0 ? "Ainda não há locais cadastrados para seus objetivos pendentes." : "Escolha novos objetivos pendentes para receber sugestões."}</p></div> : <div className="planner-list">{data.spots.map(spot => <article className="planner-card objective-spot" key={spot.slug}>
           <div className="planner-card-head"><div><p className="eyebrow">{spot.objective_creatures_count > 1 ? "Avance em conjunto" : "Local para seu objetivo"}</p><h3>{spot.name}</h3></div><span className={`confidence-pill ${spot.confidence}`}>Confiança {spot.confidence}</span></div>
           <div className="planner-meta"><span><MapPin size={14} /> {spot.location}</span><span>Nível {spot.recommended_level}</span><span><Target size={14} /> {spot.objective_creatures_count} objetivos</span><span>+{spot.objective_charm_points} CP dos objetivos</span></div>
-          <p className="planner-notes">{spot.access_notes}</p>
+          <QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
           <div className="objective-spot-creatures">{spot.creatures.map(creature => <button key={creature.creature_id} className={creature.is_objective ? "is-objective" : ""} onClick={() => onPlan(creature)}><CreatureAvatar item={creature} size="sm" /><span><strong>{creature.name}{creature.is_objective && <Star size={11} fill="currentColor" />}</strong><small>{creature.completed ? "Completo" : `Faltam ${formatNumber(creature.remaining_kills)}`} · respawn {creature.density}</small></span></button>)}</div>
           <p className="home-support">Incluindo as outras criaturas pendentes deste local: até {formatNumber(spot.useful_charm_points)} CP ao completar. Esses pontos podem se repetir entre os locais sugeridos.</p>
           <details className="evolution-method"><summary>Referência do local</summary><p className="home-support">{spot.source}</p>{spot.missing_from_catalog.length > 0 && <p className="home-support">Fora do catálogo: {spot.missing_from_catalog.join(", ")}.</p>}</details>
@@ -2519,7 +2524,7 @@ function CreatureTable({
 function BossDetailDialog({ detail, onClose, onManualUpdate, favorite, favoriteDisabled, onFavorite }: {detail: BosstiaryItem; onClose: () => void; onManualUpdate: (item: BosstiaryItem) => void; favorite: boolean; favoriteDisabled: boolean; onFavorite: (item: BosstiaryItem) => void}) {
   const [tab,setTab]=useState<"info"|"drops">("info");
   useEffect(()=>setTab("info"),[detail.boss_id]);
-  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><nav className="online-segments creature-detail-tabs" aria-label="Detalhes do boss"><button type="button" aria-pressed={tab==="info"} onClick={()=>setTab("info")}><CircleHelp size={15}/> Informações</button><button type="button" aria-pressed={tab==="drops"} onClick={()=>setTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>{tab==="info"?<BossDetails bossId={detail.boss_id} load={loadBossReference} translate={loadBossTranslation}/>:<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>}</div></Dialog>;
+  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><QuestAccessBadge bossName={detail.name}/><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><nav className="online-segments creature-detail-tabs" aria-label="Detalhes do boss"><button type="button" aria-pressed={tab==="info"} onClick={()=>setTab("info")}><CircleHelp size={15}/> Informações</button><button type="button" aria-pressed={tab==="drops"} onClick={()=>setTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>{tab==="info"?<BossDetails bossId={detail.boss_id} load={loadBossReference} translate={loadBossTranslation}/>:<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>}</div></Dialog>;
 }
 
 function BossTable({
@@ -2874,7 +2879,7 @@ function HuntPlannerDialog({
                   <span>{formatNumber(spot.useful_charm_points)} CP potenciais</span>
                 </div>
 
-                <p className="planner-notes">{spot.access_notes}</p>
+                <QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
 
                 <div className="planner-creatures">
                   {spot.creatures.map((creature) => (

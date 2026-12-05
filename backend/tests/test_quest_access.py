@@ -1,0 +1,93 @@
+import pytest
+from sqlmodel import select
+from app.database import get_session
+from app.main import app
+from app.models import QuestProgress
+from app.services.quest_catalog import QUESTS,MILESTONES,SPOT_REQUIREMENTS
+from app.services.hunt_planner import HUNT_SPOTS
+from test_online import online,headers
+
+
+def item(data,slug):return next(q for q in data['quests'] if q['slug']==slug)
+def put(client,slug,status='in_progress',unlocked=None,char=1,who='alice'):
+    return client.put(f'/characters/{char}/quests/{slug}',headers=headers(who),json={'status':status,'unlocked':unlocked or []})
+
+
+def test_initial_unknown_progress_is_owned_and_never_inferred_from_kills(online):
+    assert online.get('/characters/1/quests').status_code==401
+    assert online.get('/characters/1/quests',headers=headers('bob')).status_code==404
+    online.patch('/characters/1/bestiary/1',headers=headers(),json={'kills':1000})
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    assert data['summary']['completed']==0 and data['summary']['unlocked']==0
+    assert all(q['status']=='unknown' for q in data['quests'])
+    assert data['spot_access']['feyrist-meadows-day']['status']=='unknown'
+    assert 'not-a-real-spot' not in data['spot_access']
+
+
+def test_access_is_distinct_from_quest_completion_and_dependencies_remain_manual(online):
+    response=put(online,'ice-islands',unlocked=['helheim'])
+    assert response.status_code==200
+    data=response.json()
+    assert item(data,'ice-islands')['status']=='in_progress'
+    assert item(data,'barbarian-test')['status']=='unknown'
+    assert data['spot_access']['helheim-upper-floors']['status']=='unlocked'
+    assert data['spot_access']['formorgar-mines-floor-2']['status']=='pending'
+    assert data['summary']['completed']==0
+    completed=put(online,'ice-islands','completed').json()
+    assert set(item(completed,'ice-islands')['unlocked'])=={'tyrsung','helheim','inukaya','formorgar'}
+    assert completed['summary']['completed']==1
+    reset=put(online,'ice-islands','unknown').json()
+    assert item(reset,'ice-islands')['unlocked']==[] and reset['summary']['completed']==0
+    assert put(online,'ice-islands','not_started',['helheim']).status_code==422
+
+
+def test_deep_banuta_needs_both_recorded_checkpoints(online):
+    partial=put(online,'wrath-emperor',unlocked=['deep-banuta']).json()
+    assert partial['spot_access']['deeper-banuta']['status']=='unknown'
+    full=put(online,'ape-city',unlocked=['banuta']).json()
+    assert full['spot_access']['deeper-banuta']['status']=='unlocked'
+    assert item(full,'wrath-emperor')['status']=='in_progress'
+
+
+def test_djinn_factions_cannot_both_be_active(online):
+    assert put(online,'djinn-blue','completed').status_code==200
+    assert put(online,'djinn-green','in_progress').status_code==409
+    assert put(online,'djinn-green','completed').status_code==409
+    assert put(online,'djinn-blue','unknown').status_code==200
+    assert put(online,'djinn-green','completed').status_code==200
+    # Another owner has an independent faction choice.
+    assert put(online,'djinn-blue','completed',char=2,who='bob').status_code==200
+
+
+def test_unknown_or_foreign_checkpoints_and_foreign_characters_are_rejected(online):
+    assert put(online,'missing').status_code==404
+    assert put(online,'ice-islands',unlocked=['rashid']).status_code==422
+    assert put(online,'ice-islands',char=2).status_code==404
+    assert put(online,'ice-islands',status='unlocked').status_code==422
+    assert online.put('/characters/1/quests/postman',headers=headers(),json={'status':'completed','owner_id':'bob'}).status_code==422
+
+
+def test_delete_character_removes_checklist_without_affecting_others(online):
+    put(online,'postman','completed')
+    put(online,'postman','completed',char=2,who='bob')
+    assert online.delete('/characters/1',headers=headers()).status_code==200
+    with next(app.dependency_overrides[get_session]()) as session:
+        rows=session.exec(select(QuestProgress)).all()
+        assert len(rows)==1 and rows[0].character_id==2
+
+
+def test_catalog_only_maps_real_spots_and_known_dependencies():
+    spots={s.slug for s in HUNT_SPOTS}
+    assert set(SPOT_REQUIREMENTS)<=spots
+    assert len({q['slug'] for q in QUESTS})==len(QUESTS)
+    for q in QUESTS:
+        assert q['source_url'].startswith('https://') and q['reviewed_at']
+        assert set(q['dependencies'])<=set(MILESTONES)
+        assert len({m['slug'] for m in q['milestones']})==len(q['milestones'])
+
+
+def test_tyrsung_also_requires_the_ice_islands_stage(online):
+    partial=put(online,'barbarian-test','completed').json()
+    assert partial['spot_access']['tyrsung-jotunar']['status']=='unknown'
+    full=put(online,'ice-islands',unlocked=['tyrsung']).json()
+    assert full['spot_access']['tyrsung-jotunar']['status']=='unlocked'

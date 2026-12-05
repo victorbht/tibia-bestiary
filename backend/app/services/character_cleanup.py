@@ -1,9 +1,9 @@
 from sqlalchemy import delete
-from app.models import (BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget,
+from app.models import (QuestProgress,BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget,
                         HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress,
                         BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress)
 
-CHARACTER_DATA_MODELS=(BossObjective,DailyGoalRule,ItemMarketPrice,ChallengeParticipant,WeeklyHuntTarget,
+CHARACTER_DATA_MODELS=(QuestProgress,BossObjective,DailyGoalRule,ItemMarketPrice,ChallengeParticipant,WeeklyHuntTarget,
                       HuntObjective,CharacterGoal,ProgressChange,SnapshotImport,BestiaryProgress,
                       BestiaryUpdate,BosstiaryProgress,HuntImport,PawFurProgress)
 

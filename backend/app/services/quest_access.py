@@ -1,0 +1,54 @@
+import json
+from datetime import datetime,timezone
+from fastapi import HTTPException
+from sqlmodel import select
+from app.database import begin_character_write
+from app.models import Character,QuestProgress
+from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,COMMUNITY_SOURCE
+
+
+def checklist(session,character_id):
+    character=session.get(Character,character_id)
+    if character is None:raise HTTPException(404,'Personagem não encontrado.')
+    rows={row.quest_slug:row for row in session.exec(select(QuestProgress).where(QuestProgress.character_id==character_id)).all()}
+    items=[];unlocked=set()
+    for definition in QUESTS:
+        row=rows.get(definition['slug'])
+        selected=set(json.loads(row.unlocked_json)) if row else set()
+        valid={m['slug'] for m in definition['milestones']}
+        selected &= valid
+        if row and row.status=='completed':selected=valid
+        unlocked.update(f"{definition['slug']}:{slug}" for slug in selected)
+        items.append({**definition,'status':row.status if row else 'unknown','unlocked':sorted(selected)})
+    def access(keys):
+        needed=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],'unlocked':key in unlocked} for key in keys]
+        status='unlocked' if all(r['unlocked'] for r in needed) else 'unknown' if all(rows.get(r['quest_slug']) is None for r in needed if not r['unlocked']) else 'pending'
+        return {'status':status,'requirements':needed}
+    return {'character':{'id':character.id,'name':character.name,'level':character.level},'quests':items,
+            'summary':{'quests':len(items),'completed':sum(i['status']=='completed' for i in items),'unlocked':len(unlocked),'milestones':len(MILESTONES)},
+            'spot_access':{slug:access(keys) for slug,keys in SPOT_REQUIREMENTS.items()},
+            'boss_access':{name:access(keys) for name,keys in BOSS_REQUIREMENTS.items()},'community_source':COMMUNITY_SOURCE}
+
+
+def save_checklist(session,character_id,slug,status,unlocked):
+    begin_character_write(session)
+    if session.get(Character,character_id) is None:raise HTTPException(404,'Personagem não encontrado.')
+    definition=BY_SLUG.get(slug)
+    if not definition:raise HTTPException(404,'Quest fora do catálogo.')
+    valid={m['slug'] for m in definition['milestones']}
+    if not set(unlocked)<=valid:raise HTTPException(422,'Um dos acessos não pertence a esta quest.')
+    if status=='completed':unlocked=sorted(valid)
+    if status in ('unknown','not_started') and unlocked:raise HTTPException(422,'Uma quest não iniciada ou não informada não pode ter acessos marcados.')
+    if definition['exclusive_group'] and status not in ('unknown','not_started'):
+        others=[q['slug'] for q in QUESTS if q['slug']!=slug and q['exclusive_group']==definition['exclusive_group']]
+        conflict=session.exec(select(QuestProgress).where(QuestProgress.character_id==character_id,QuestProgress.quest_slug.in_(others),QuestProgress.status.in_(['in_progress','completed']))).first()
+        if conflict:raise HTTPException(409,'A outra facção dos djinns já está registrada neste personagem. Revise esse registro antes de escolher outra facção.')
+    row=session.get(QuestProgress,(character_id,slug))
+    if status=='unknown':
+        if row:session.delete(row)
+    else:
+        row=row or QuestProgress(character_id=character_id,quest_slug=slug)
+        row.status=status;row.unlocked_json=json.dumps(sorted(set(unlocked)));row.updated_at=datetime.now(timezone.utc)
+        session.add(row)
+    session.commit()
+    return checklist(session,character_id)

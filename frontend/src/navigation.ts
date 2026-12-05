@@ -11,6 +11,7 @@ export const navigation:NavGroup[]=[
  {id:'hunts',label:'Hunts e tarefas',icon:'swords',items:[
   {id:'hunt-import',label:'Registrar hunt',icon:'upload',needsCharacter:true,keywords:'analyser importar sessão'},
   {id:'hunt-history',label:'Histórico de hunts',icon:'history',needsCharacter:true},
+  {id:'quests',label:'Quests e acessos',icon:'book',needsCharacter:true,keywords:'quest checklist acesso missões rashid djinn postman feyrist vengoth banuta zao warzone'},
   {id:'hunt-objectives',label:'Objetivos e planejador',icon:'target',needsCharacter:true,keywords:'respawn locais spots favoritos'},
   {id:'boss-objectives',label:'Objetivos de bosses',icon:'trophy',needsCharacter:true,keywords:'favoritos próximos estágios'},
   {id:'weekly',label:'Weekly tasks',icon:'target',needsCharacter:true,keywords:'semanal tarefas'},
