@@ -231,3 +231,127 @@ def test_spot_associations_are_owned_and_do_not_expose_other_hunts(online):
     assert online.post(path+'import',headers=headers(),json={'text':'Killed Monsters:\n  5x dragon'}).status_code==200
     assert online.patch('/characters/2/hunt-analyser/imports/1/spot',headers=headers('bob'),json={'spot_slug':None}).status_code==404
     assert online.patch(path+'imports/1/spot',headers=headers(),json={'spot_slug':None}).status_code==200
+
+
+@pytest.mark.parametrize('payload', [{}, {'confirmation':'excluir','irreversible':True},
+    {'confirmation':'EXCLUIR MINHA CONTA','irreversible':False},
+    {'confirmation':'EXCLUIR MINHA CONTA','irreversible':1},
+    {'confirmation':'EXCLUIR MINHA CONTA','irreversible':True,'owner_id':'bob-id'}])
+def test_account_deletion_requires_explicit_confirmation(online, payload):
+    assert online.request('DELETE','/online/account',headers=headers(),json=payload).status_code == 422
+    assert online.get('/characters/1',headers=headers()).status_code == 200
+
+
+def test_account_deletion_only_removes_authenticated_owner(online, monkeypatch):
+    from app.models import AccountDeletion, CommunityChallenge, ChallengeParticipant
+    from app.models import BestiaryProgress, WeeklyReminder
+    with next(app.dependency_overrides[get_session]()) as session:
+        session.add_all([BestiaryProgress(character_id=1,creature_id=1,kills=30),
+            BestiaryProgress(character_id=2,creature_id=1,kills=40),
+            HuntImport(character_id=1,raw_text='personal hunt',content_hash='alice-hunt'),
+            HuntImport(character_id=2,raw_text='other hunt',content_hash='bob-hunt'),
+            WeeklyReminder(owner_id='alice-id'),WeeklyReminder(owner_id='bob-id')])
+        session.commit()
+    original = online_auth.provider_request
+    calls=[]
+    def provider(method,path,**kwargs):
+        if method=='DELETE':
+            calls.append((path,kwargs)); return {}
+        return original(method,path,**kwargs)
+    monkeypatch.setattr(online_auth,'provider_request',provider)
+    with next(app.dependency_overrides[get_session]()) as session:
+        session.add(CommunityChallenge(id=1,owner_id='alice-id',title='Private title',metric='valid_kills',target_kills=100,creatures_json='[]',ends_at=datetime(2027,1,1)))
+        session.commit()
+        session.add_all([ChallengeParticipant(challenge_id=1,owner_id='alice-id',character_id=1),ChallengeParticipant(challenge_id=1,owner_id='bob-id',character_id=2)])
+        session.commit()
+    response=online.request('DELETE','/online/account',headers=headers(),json={'confirmation':'EXCLUIR MINHA CONTA','irreversible':True})
+    assert response.status_code==200 and response.json()['status']=='deleted'
+    assert calls==[('admin/users/alice-id',{'admin':True,'payload':{'should_soft_delete':False},'allow_not_found':True})]
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.get(Character,1) is None
+        assert session.get(Character,2) is not None and session.get(Character,3) is not None
+        assert session.get(Creature,1) is not None
+        assert [row.character_id for row in session.exec(select(HuntImport)).all()]==[2]
+        assert [row.character_id for row in session.exec(select(BestiaryProgress)).all()]==[2]
+        assert session.get(WeeklyReminder,'alice-id') is None
+        assert session.get(WeeklyReminder,'bob-id') is not None
+        assert session.get(AccountDeletion,'alice-id') is None
+        assert session.exec(select(GuildMember).where(GuildMember.email=='alice@example.test')).first() is None
+        challenge=session.get(CommunityChallenge,1)
+        assert challenge.cancelled and challenge.owner_id=='deleted-account' and 'Private title' not in challenge.title
+        participants=session.exec(select(ChallengeParticipant)).all()
+        assert len(participants)==1 and participants[0].owner_id=='bob-id'
+    assert online.get('/characters',headers=headers()).status_code==403
+    assert online.get('/characters/2',headers=headers('bob')).status_code==200
+
+
+def test_account_deletion_is_queued_and_retried_without_exposing_profile(online,monkeypatch):
+    from fastapi import HTTPException
+    from app.models import AccountDeletion
+    from app.services.account_deletion import process_pending
+    original=online_auth.provider_request
+    failing=True
+    def provider(method,path,**kwargs):
+        if method=='DELETE':
+            if failing: raise HTTPException(503,'temporary outage')
+            return {}
+        return original(method,path,**kwargs)
+    monkeypatch.setattr(online_auth,'provider_request',provider)
+    online.patch('/online/characters/1/visibility',headers=headers(),json={'public':True})
+    response=online.request('DELETE','/online/account',headers=headers(),json={'confirmation':'EXCLUIR MINHA CONTA','irreversible':True})
+    assert response.status_code==202 and response.json()['status']=='pending'
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.get(AccountDeletion,'alice-id') is not None
+        assert session.get(Character,1).guild_public is False
+        engine=session.bind
+    assert online.get('/characters',headers=headers()).status_code==403
+    assert online.get('/online/profiles/1',headers=headers('bob')).status_code==404
+    failing=False
+    process_pending(engine)
+    with Session(engine) as session:
+        assert session.get(AccountDeletion,'alice-id') is None and session.get(Character,1) is None
+        assert session.get(Character,2) is not None
+
+
+def test_account_deletion_recovers_after_local_purge_failure(online,monkeypatch):
+    from app.models import AccountDeletion
+    from app.services import character_cleanup
+    from app.services.account_deletion import process_pending
+    original_provider=online_auth.provider_request
+    original_cleanup=character_cleanup.delete_character_records
+    deleted=[]
+    def provider(method,path,**kwargs):
+        if method=='DELETE':
+            deleted.append(path)
+            assert kwargs['allow_not_found'] is True
+            return {}
+        return original_provider(method,path,**kwargs)
+    def broken(*args): raise RuntimeError('temporary database failure')
+    monkeypatch.setattr(online_auth,'provider_request',provider)
+    monkeypatch.setattr(character_cleanup,'delete_character_records',broken)
+    response=online.request('DELETE','/online/account',headers=headers(),json={'confirmation':'EXCLUIR MINHA CONTA','irreversible':True})
+    assert response.status_code==202
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.get(AccountDeletion,'alice-id') and session.get(Character,1)
+        engine=session.bind
+    monkeypatch.setattr(character_cleanup,'delete_character_records',original_cleanup)
+    process_pending(engine)
+    with Session(engine) as session:
+        assert session.get(AccountDeletion,'alice-id') is None and session.get(Character,1) is None
+        assert session.get(Character,2) is not None
+    assert deleted==['admin/users/alice-id','admin/users/alice-id']
+
+
+def test_account_deletion_requires_login(online):
+    assert online.request('DELETE','/online/account',json={'confirmation':'EXCLUIR MINHA CONTA','irreversible':True}).status_code==401
+
+
+def test_admin_delete_accepts_only_expected_not_found(monkeypatch):
+    import httpx
+    from fastapi import HTTPException
+    monkeypatch.setenv('SUPABASE_URL','https://auth.example.test')
+    monkeypatch.setenv('SUPABASE_SERVICE_ROLE_KEY','fake-test-key')
+    monkeypatch.setattr(httpx,'request',lambda *args,**kwargs:httpx.Response(404,json={'message':'not found'}))
+    assert online_auth.provider_request('DELETE','admin/users/test-id',admin=True,allow_not_found=True)=={}
+    with pytest.raises(HTTPException):
+        online_auth.provider_request('GET','admin/users/test-id',admin=True,allow_not_found=True)

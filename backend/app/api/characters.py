@@ -94,8 +94,8 @@ def delete_character(character_id: int, session: Session = Depends(get_session))
     character = session.get(Character, character_id)
     if not character:
         raise HTTPException(404, "Personagem não encontrado.")
-    for model in (BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget, HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress, BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress):
-        session.execute(delete(model).where(model.character_id == character_id))
+    from app.services.character_cleanup import delete_character_records
+    delete_character_records(session,[character_id])
     if character.is_main:
         replacement = session.exec(select(Character).where(
             Character.owner_id == character.owner_id, Character.id != character_id

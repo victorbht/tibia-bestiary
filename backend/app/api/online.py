@@ -4,7 +4,7 @@ import os
 from datetime import date, datetime, timezone
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, Field, StrictBool, StrictInt, model_validator
 from sqlmodel import Session, select
 
@@ -18,6 +18,34 @@ from app.services.progress_history import record_change
 from app.services.achievements import public_badges
 
 router = APIRouter(prefix="/online", tags=["online"])
+
+
+class DeleteAccountInput(BaseModel):
+    model_config = {"extra": "forbid"}
+    confirmation: Literal["EXCLUIR MINHA CONTA"]
+    irreversible: StrictBool
+
+    @model_validator(mode="after")
+    def confirm_irreversible(self):
+        if self.irreversible is not True:
+            raise ValueError("Confirme a exclusão irreversível.")
+        return self
+
+
+@router.delete("/account")
+def delete_own_account(payload: DeleteAccountInput, request: Request, response: Response,
+                       session: Session = Depends(get_session)):
+    require_online()
+    owner_id = request.state.owner_id
+    if not owner_id:
+        raise HTTPException(401, "Entre na sua conta.")
+    from app.services.account_deletion import request_deletion, complete_deletion
+    request_deletion(session, owner_id, request.state.email)
+    completed = complete_deletion(session.bind, owner_id)
+    response.status_code = 200 if completed else 202
+    return {"status": "deleted" if completed else "pending",
+            "message": "Conta e dados excluídos definitivamente." if completed else
+            "A exclusão definitiva foi solicitada e o acesso foi bloqueado. A conclusão será tentada automaticamente."}
 
 
 class VisibilityInput(BaseModel):

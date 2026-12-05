@@ -51,7 +51,22 @@ async def lifespan(app: FastAPI):
                     if row["name"] not in names:
                         session.add(model(**row))
             session.commit()
-    yield
+    task = None
+    if online_enabled() and get_session not in app.dependency_overrides:
+        import asyncio
+        from app.services.account_deletion import deletion_worker
+        from app.database import engine
+        task = asyncio.create_task(deletion_worker(engine))
+    try:
+        yield
+    finally:
+        if task:
+            import asyncio
+            task.cancel()
+            try:
+                await task
+            except asyncio.CancelledError:
+                pass
 
 
 app = FastAPI(title="Tibia Tracker", version="0.1.0", lifespan=lifespan, dependencies=[Depends(authorize)])

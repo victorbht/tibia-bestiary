@@ -78,6 +78,18 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     return () => { stopped = true; };
   }, [session]);
 
+  useEffect(() => {
+    const deleted = (event: Event) => {
+      const detail = (event as CustomEvent<{status:string;message:string}>).detail;
+      identity.current = undefined;
+      setSession(null); setMember(null); setPasswordMode(false); setError("");
+      setNotice(detail?.message || "A exclusão definitiva da conta foi solicitada.");
+      void client?.auth.signOut({scope:"local"}).catch(() => {});
+    };
+    window.addEventListener("tracker:account-deleted", deleted);
+    return () => window.removeEventListener("tracker:account-deleted", deleted);
+  }, []);
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!client || busy) return;

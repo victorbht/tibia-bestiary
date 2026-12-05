@@ -1,3 +1,4 @@
+from .account_deletion import AccountDeletion
 from .creature import Creature
 from .character import Character
 from .progress import BestiaryProgress
@@ -18,6 +19,7 @@ from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
+    "AccountDeletion",
     "Creature",
     "Character",
     "BestiaryProgress",
