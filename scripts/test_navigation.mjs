@@ -4,13 +4,13 @@ test('every function has one destination and a category',()=>{
  const ids=navigation.flatMap(g=>g.items.map(i=>i.id));assert.equal(ids.length,new Set(ids).size);
  for(const id of ids)assert.equal(menuLocation(id).length,2);
  assert.deepEqual(menuLocation('dashboard'),['Dashboard']);
- for(const id of ['bestiary','bosstiary','classes','evolution','hunt-import','hunt-history','hunt-objectives','boss-objectives','weekly','paw-fur','loot','imbuements','stamina','profiles','ranking','challenges','achievements','bazaar','characters','offline-import','export','changes','sync','invites'])assert.ok(ids.includes(id),id);
+ for(const id of ['bestiary','bosstiary','classes','evolution','hunt-import','hunt-history','hunt-objectives','boss-objectives','weekly','paw-fur','loot','imbuements','stamina','profiles','ranking','challenges','achievements','bazaar','characters','offline-import','export','changes','sync','invites','faq'])assert.ok(ids.includes(id),id);
 });
 test('administration never appears to ordinary members and online tools stay hidden offline',()=>{
  for(const online of [true,false])assert.ok(!visibleNavigation(online,false).some(g=>g.id==='admin'));
  const offline=visibleNavigation(false,false).flatMap(g=>g.items.map(i=>i.id));
  for(const id of ['profiles','ranking','challenges','achievements','offline-import','invites'])assert.ok(!offline.includes(id));
- assert.ok(offline.includes('preferences'));assert.deepEqual(menuLocation('preferences'),['Configurações','Aparência e privacidade']);
+ assert.ok(offline.includes('faq'));assert.ok(offline.includes('preferences'));assert.deepEqual(menuLocation('preferences'),['Configurações','Aparência e privacidade']);
  assert.ok(offline.includes('imbuements'));assert.ok(offline.includes('bestiary'));assert.ok(offline.includes('sync'));
  assert.ok(!visibleNavigation(true,false).flatMap(g=>g.items).some(i=>i.id==='sync'));
  assert.ok(visibleNavigation(true,true).some(g=>g.items.some(i=>i.id==='invites')));

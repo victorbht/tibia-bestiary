@@ -94,6 +94,8 @@ def test_visibility_is_enforced_for_profiles_and_comparisons(online):
     assert online.patch("/online/characters/2/visibility", headers=headers(), json={"public": True}).status_code == 404
     assert online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": True}).status_code == 200
     assert online.get("/online/profiles/2", headers=headers()).status_code == 200
+    assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).status_code == 403
+    online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
     assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).status_code == 200
     assert online.get("/online/profiles/1/compare?mine=2", headers=headers()).status_code == 404
     online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": False})
@@ -138,7 +140,7 @@ def test_snapshot_is_owned_baseline_and_uses_server_catalog(online):
     assert result.status_code == 200
     character_id = result.json()["character"]["id"]
     assert result.json()["character"]["owner_id"] == "alice-id"
-    assert result.json()["character"]["guild_public"] is False
+    assert result.json()["character"]["guild_public"] is True
     evolution = online.get(f"/characters/{character_id}/evolution", headers=headers()).json()
     assert evolution["baseline_kind"] == "offline_import"
     assert evolution["baseline"]["charm_points"] == 35
@@ -178,7 +180,7 @@ def test_community_profiles_group_only_visible_characters_without_exposing_ident
     public = online.post("/characters", headers=headers("bob"), json={"name": "Bob Public Alt", "world": "Yubra"}).json()
     online.patch("/online/characters/2/visibility", headers=headers("bob"), json={"public": True})
     online.patch(f"/online/characters/{public['id']}/visibility", headers=headers("bob"), json={"public": True})
-    private = online.post("/characters", headers=headers("bob"), json={"name": "Secret Bob Main"}).json()
+    private = online.post("/characters", headers=headers("bob"), json={"name": "Secret Bob Main", "guild_public":False}).json()
     online.post(f"/characters/{private['id']}/main", headers=headers("bob"))
     directory = online.get("/online/characters", headers=headers()).json()
     bob = [row for row in directory if not row["owned"]]
@@ -355,3 +357,47 @@ def test_admin_delete_accepts_only_expected_not_found(monkeypatch):
     assert online_auth.provider_request('DELETE','admin/users/test-id',admin=True,allow_not_found=True)=={}
     with pytest.raises(HTTPException):
         online_auth.provider_request('GET','admin/users/test-id',admin=True,allow_not_found=True)
+
+
+def test_new_online_characters_are_public_but_privacy_is_optional(online):
+    created=online.post('/characters',headers=headers(),json={'name':'Public Newcomer'}).json()
+    private=online.post('/characters',headers=headers(),json={'name':'Private Newcomer','guild_public':False}).json()
+    assert created['guild_public'] is True and created['badges_public'] is False
+    assert private['guild_public'] is False
+    assert online.get(f"/online/profiles/{created['id']}",headers=headers('bob')).status_code==200
+    assert online.get(f"/online/profiles/{private['id']}",headers=headers('bob')).status_code==404
+    # Existing preferences are never rewritten by the new default.
+    assert online.get('/characters/1',headers=headers()).json()['guild_public'] is False
+    assert online.post('/characters',headers=headers(),json={'name':'Invalid visibility','guild_public':'false'}).status_code==422
+
+
+@pytest.mark.parametrize('public',[True,False])
+def test_import_visibility_is_explicit_and_does_not_change_snapshot_identity(online,public):
+    snapshot={'schema_version':1,'source':'tibia-bestiary-tracker','exported_at':datetime.now(timezone.utc).isoformat(),
+        'character':{'name':'Imported choice'},'bestiary':{'items':[{'name':'Dragon','kills':20}]}}
+    preview=online.post('/online/imports/preview',headers=headers(),json=snapshot).json()
+    result=online.post('/online/imports/confirm',headers=headers(),json={**snapshot,'guild_public':public})
+    assert result.status_code==200
+    char=result.json()['character']
+    assert char['guild_public'] is public and char['badges_public'] is False
+    assert online.get(f"/online/profiles/{char['id']}",headers=headers('bob')).status_code==(200 if public else 404)
+    with next(app.dependency_overrides[get_session]()) as session:
+        assert session.exec(select(SnapshotImport).where(SnapshotImport.character_id==char['id'])).one().fingerprint==preview['fingerprint']
+
+
+def test_community_comparison_requires_both_selected_characters_public(online):
+    online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':True})
+    assert online.get('/online/profiles/2',headers=headers()).status_code==200
+    assert online.get('/online/profiles/2/compare?mine=1',headers=headers()).status_code==403
+    other=online.post('/characters',headers=headers(),json={'name':'Public Alternate'}).json()['id']
+    assert online.get(f'/online/profiles/2/compare?mine={other}',headers=headers()).status_code==200
+    assert online.get('/online/profiles/2/compare?mine=1',headers=headers()).status_code==403
+    online.patch('/online/characters/1/visibility',headers=headers(),json={'public':True})
+    assert online.get('/online/profiles/2/compare?mine=1',headers=headers()).status_code==200
+    online.patch('/online/characters/1/visibility',headers=headers(),json={'public':False})
+    assert online.get('/online/profiles/2/compare?mine=1',headers=headers()).status_code==403
+    # Even another privately owned target cannot be compared; direct profile viewing still works.
+    assert online.get(f'/online/profiles/1/compare?mine={other}',headers=headers()).status_code==403
+    assert online.get('/online/profiles/1',headers=headers()).status_code==200
+    online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':False})
+    assert online.get(f'/online/profiles/2/compare?mine={other}',headers=headers()).status_code==404

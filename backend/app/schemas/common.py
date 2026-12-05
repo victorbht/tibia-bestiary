@@ -1,7 +1,8 @@
-from pydantic import BaseModel, Field, StrictInt
+from pydantic import BaseModel, Field, StrictInt, StrictBool
 
 
 class CharacterCreate(BaseModel):
+    guild_public: StrictBool = True
     name: str = Field(min_length=1)
     world: str | None = None
     level: int = Field(default=0, ge=0)

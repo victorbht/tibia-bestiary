@@ -59,7 +59,7 @@ def test_badge_sharing_is_opt_in_owned_and_revoked_with_private_profile(online):
 
 
 def test_public_badges_and_comparisons_never_use_other_characters(online):
-    private = online.post("/characters", headers=headers(), json={"name": "Secret Alice"}).json()["id"]
+    private = online.post("/characters", headers=headers(), json={"name": "Secret Alice", "guild_public":False}).json()["id"]
     online.patch(f"/characters/{private}/bestiary/1", headers=headers(), json={"kills": 1000, "echo_warden_completed": True})
     online.patch("/characters/2/bestiary/1", headers=headers("bob"), json={"kills": 1000, "echo_warden_completed": True})
     for char, who in ((1, "alice"), (2, "bob")):
@@ -122,7 +122,7 @@ def test_secret_reveals_only_after_hunt_confirmation_and_relocks_after_correctio
 
 
 def test_secret_account_collections_and_public_profiles_respect_character_scope(online):
-    private = online.post("/characters", headers=headers(), json={"name": "Private Collection"}).json()["id"]
+    private = online.post("/characters", headers=headers(), json={"name": "Private Collection", "guild_public":False}).json()["id"]
     seed_tiny_collection(online, split_character=private, final_kills=5)
     assert any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})

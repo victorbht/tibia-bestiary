@@ -24,6 +24,7 @@ def create_character(payload: CharacterCreate, request: Request, session: Sessio
     begin_character_write(session)
     character = Character(
         owner_id=request.state.owner_id,
+        guild_public=bool(request.state.owner_id) and payload.guild_public,
         is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None,
         name=_validate_name(session, payload.name),
         world=payload.world.strip() if payload.world else None,

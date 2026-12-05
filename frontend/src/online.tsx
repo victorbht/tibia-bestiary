@@ -210,6 +210,8 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [challengesBusy, setChallengesBusy] = useState(false);
   const [preferredId, setPreferredId] = useState<number>();
   const [snapshot, setSnapshot] = useState<unknown>(null);
+  const [importPublic, setImportPublic] = useState(true);
+  useEffect(()=>{const close=()=>setOpen(false);window.addEventListener('tracker:open-preferences',close);return()=>window.removeEventListener('tracker:open-preferences',close)},[]);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState("");
@@ -309,7 +311,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
-        const file = event.target.files?.[0]; setPreview(null); setPreviewOpen(false); setSnapshot(null);
+        const file = event.target.files?.[0]; setImportPublic(true); setPreview(null); setPreviewOpen(false); setSnapshot(null);
         event.target.value = "";
         setFilename(file?.name ?? "");
         if (file) void perform(async () => {
@@ -360,12 +362,13 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
         </div>
         <div className="import-valid-kills"><span>Kills válidas do Bestiary</span><strong>{preview.valid_kills.toLocaleString("pt-BR")}</strong><small>Excedentes ao total necessário de cada criatura são desconsiderados.</small></div>
         <p className="import-file-info"><FileJson size={16} /><span>{filename}<small>Exportado em {new Date(preview.exported_at).toLocaleString("pt-BR")}</small></span></p>
+        <label className="visibility-choice"><span><input type="checkbox" checked={importPublic} disabled={busy} onChange={event=>setImportPublic(event.target.checked)}/> Personagem público na comunidade</span><small>Outros usuários poderão ver seu progresso e compará-lo. Desmarque para importar como privado. Essa preferência pode ser alterada em Configurações.</small></label>
         <p className="online-note">Este progresso será seu ponto de partida. O histórico de hunts offline não será importado e não contará retroativamente para os desafios.</p>
         {preview.unknown.length > 0 && <p className="online-alert error" role="alert">Não é possível importar: {preview.unknown.length} registros fora do catálogo. Atualize o catálogo e tente novamente.<br />{preview.unknown.slice(0, 15).map(row => row.name).join(", ")}{preview.unknown.length > 15 ? "…" : ""}</p>}
       </div>
       <footer className="import-preview-footer"><button className="online-secondary" disabled={busy} onClick={() => { setPreviewOpen(false); setError(""); }}><ArrowLeft size={16} /> Voltar</button>
         <button disabled={busy || preview.unknown.length > 0} onClick={() => void perform(async () => {
-          await onlineApi("/online/imports/confirm", { method: "POST", body: JSON.stringify(snapshot) });
+          await onlineApi("/online/imports/confirm", { method: "POST", body: JSON.stringify({...snapshot as Record<string,unknown>,guild_public:importPublic}) });
           setPreviewOpen(false); setPreview(null); setSnapshot(null); setFilename(""); setNotice("Personagem importado. Acesse Seus personagens para selecioná-lo."); onImported();
         })}>{busy ? <LoaderCircle size={16} className="online-spinner" /> : <Check size={16} />}{busy ? "Importando…" : "Confirmar importação"}</button>
       </footer>

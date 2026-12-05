@@ -22,7 +22,7 @@ def test_leaderboard_is_public_only_and_cannot_expose_private_names(online):
     assert online.get("/online/leaderboard").status_code == 401
     assert get(online)["items"] == []
     seed(online)
-    private = online.post("/characters", headers=headers("bob"), json={"name":"Secret Bob", "world":"SecretWorld"}).json()["id"]
+    private = online.post("/characters", headers=headers("bob"), json={"name":"Secret Bob", "world":"SecretWorld", "guild_public":False}).json()["id"]
     online.patch(f"/characters/{private}/bestiary/1", headers=headers("bob"), json={"kills": 10000})
     data = get(online)
     assert len(data["items"]) == 2

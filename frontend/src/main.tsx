@@ -63,6 +63,7 @@ import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import Preferences from "./Preferences";
+import Faq from "./Faq";
 import CreatureLoading from "./CreatureLoading";
 import HuntSpotSelector, {type SpotSuggestion, type SpotOption} from "./HuntSpotSelector";
 import HuntSpotComparison, {type SpotComparison} from "./HuntSpotComparison";
@@ -710,6 +711,8 @@ function App() {
   const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
+  const [faqOpen, setFaqOpen] = useState(false);
+  useEffect(() => {const open=()=>{setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -1220,13 +1223,15 @@ function App() {
     });
   }
 
-  const activeNavigation = preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
-    if (id === "preferences") {setPreferencesOpen(true);}
+    if (id === "faq") {setFaqOpen(true);}
+    else if (id === "preferences") {setPreferencesOpen(true);}
     else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
     else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
     else if (id === "hunt-objectives") {setDashboardSection("objectives");setHomeOpen(true);}
@@ -1296,7 +1301,7 @@ function App() {
 
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -1581,6 +1586,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
   onChange: (character: Character | null, deletedId?: number) => void;
   onClose: () => void;
 }) {
+  const online = useOnline();
   const [editing, setEditing] = useState<Character | null>(null);
   const [creating, setCreating] = useState(false);
   const [deleting, setDeleting] = useState<Character | null>(null);
@@ -1609,6 +1615,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
         body: JSON.stringify({
           name, world: String(form.get("world") ?? "").trim() || null,
           level: Number(form.get("level")), vocation: form.get("vocation") || null,
+          ...(!editing && online ? {guild_public: form.get("guild_public") === "on"} : {}),
         }),
       });
       onChange(updated);
@@ -1652,6 +1659,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
           {editing?.vocation && !vocations.includes(editing.vocation) && <option>{editing.vocation}</option>}
           {vocations.map(vocation => <option key={vocation}>{vocation}</option>)}
         </select></label>
+        {!editing && online && <label className="visibility-choice"><span><input type="checkbox" name="guild_public" defaultChecked disabled={busy}/> Personagem público na comunidade</span><small>Outros usuários poderão ver seu progresso e compará-lo. Desmarque para criar um personagem privado. Você pode alterar isso em Configurações.</small></label>}
         <div className="dialog-actions">
           <button type="button" disabled={busy} onClick={() => { setEditing(null); setCreating(false); setError(""); }}>Cancelar</button>
           <button type="submit" disabled={busy}>{busy ? "Salvando…" : "Salvar"}</button>

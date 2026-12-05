@@ -126,6 +126,8 @@ def compare_profile(public_id: int, mine: int, request: Request, session: Sessio
     my_character = session.get(Character, mine)
     if my_character is None or my_character.owner_id != request.state.owner_id:
         raise HTTPException(404, "Seu personagem não foi encontrado.")
+    if not my_character.guild_public or not theirs.guild_public:
+        raise HTTPException(403, "Para comparar, os dois personagens precisam estar públicos. Altere a visibilidade em Configurações.")
     payload = {"mine": my_character.name, "theirs": theirs.name,
         "vocations": {"mine": my_character.vocation, "theirs": theirs.vocation}}
     summaries = {}
@@ -255,6 +257,10 @@ class Snapshot(BaseModel):
         return self
 
 
+class SnapshotConfirm(Snapshot):
+    guild_public: StrictBool = True
+
+
 def prepare_snapshot(payload, request, session):
     require_online()
     name = _validate_name(session, payload.character.name)
@@ -272,7 +278,7 @@ def prepare_snapshot(payload, request, session):
             matched.append((kind, row, target))
             if kind == "bestiary":
                 total += min(row.kills, target.kills_required)
-    fingerprint = hashlib.sha256(json.dumps(payload.model_dump(mode="json"), sort_keys=True).encode()).hexdigest()
+    fingerprint = hashlib.sha256(json.dumps(payload.model_dump(mode="json", exclude={"guild_public"}), sort_keys=True).encode()).hexdigest()
     return name, matched, unknown, total, fingerprint
 
 
@@ -295,7 +301,7 @@ def preview(payload: Snapshot, request: Request, session: Session = Depends(get_
 
 
 @router.post("/imports/confirm")
-def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_session)):
+def confirm(payload: SnapshotConfirm, request: Request, session: Session = Depends(get_session)):
     require_online()
     begin_character_write(session)
     name, matched, unknown, total, fingerprint = prepare_snapshot(payload, request, session)
@@ -303,7 +309,7 @@ def confirm(payload: Snapshot, request: Request, session: Session = Depends(get_
         raise HTTPException(422, "Há criaturas fora do catálogo. Atualize o catálogo antes de importar.")
     if session.exec(select(SnapshotImport).where(SnapshotImport.fingerprint == fingerprint)).first():
         raise HTTPException(409, "Esta exportação já foi importada.")
-    character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id,
+    character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id, guild_public=payload.guild_public,
         is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None)
     session.add(character)
     session.flush()

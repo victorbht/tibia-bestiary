@@ -37,6 +37,9 @@ export const navigation:NavGroup[]=[
  {id:'preferences',label:'Configurações',icon:'settings',items:[
   {id:'preferences',label:'Aparência e privacidade',icon:'settings',keywords:'tema claro escuro sistema preferências visibilidade badges'},
  ]},
+ {id:'help',label:'Ajuda',icon:'help',items:[
+  {id:'faq',label:'Perguntas frequentes',icon:'help',keywords:'faq dúvidas ajuda tutorial como funciona privacidade importar'},
+ ]},
  {id:'admin',label:'Administração',icon:'settings',adminOnly:true,items:[
   {id:'invites',label:'Convidar usuários',icon:'userplus',adminOnly:true},
  ]},
