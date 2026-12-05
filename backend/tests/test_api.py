@@ -1352,12 +1352,12 @@ def test_creature_sync_adds_supplemental_inkborn_creatures(monkeypatch: pytest.M
 
 def test_boss_reference_endpoint_handles_missing_source(client, monkeypatch):
     from app.services import boss_details
-    monkeypatch.setattr(boss_details, "get_boss_details", lambda name: {"name": name, "location": "Reference location"})
+    monkeypatch.setattr(boss_details, "get_boss_details", lambda name, **kwargs: {"name": name, "location": "Reference location"})
     response = client.get("/bosses/1/details")
     assert response.status_code == 200
     assert response.json()["location"] == "Reference location"
     assert client.get("/bosses/999999/details").status_code == 404
-    def unavailable(name):
+    def unavailable(name, **kwargs):
         raise TimeoutError()
     monkeypatch.setattr(boss_details, "get_boss_details", unavailable)
     assert client.get("/bosses/1/details").status_code == 502
@@ -1397,7 +1397,7 @@ def test_creature_combat_endpoint_validates_catalogue_and_source_failures(client
     assert result.json()["name"] == "Dragon Lord"
     assert result.json()["resistances"]["firePercent"] == 0
     assert client.get("/creatures/99999/combat").status_code == 404
-    def unavailable(name):
+    def unavailable(name, **kwargs):
         raise TimeoutError()
     monkeypatch.setattr(boss_details, "get_creature_combat", unavailable)
     assert client.get("/creatures/1/combat").status_code == 502

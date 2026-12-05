@@ -89,6 +89,20 @@ def boss_drops(boss_id: int, session: Session = Depends(get_session)):
         raise HTTPException(502, "Drops do boss indisponíveis no momento. Tente novamente.")
 
 
+@router.get("/bosses/{boss_id}/reference")
+def boss_reference(boss_id: int, session: Session = Depends(get_session)):
+    from app.services.boss_details import get_boss_reference
+    boss=session.get(Boss,boss_id)
+    if boss is None:
+        raise HTTPException(404,"Boss não encontrado")
+    name=boss.name
+    session.rollback()  # Release the read connection before external reference/translation requests.
+    try:
+        return get_boss_reference(name)
+    except (OSError,ValueError,TypeError):
+        raise HTTPException(502,"Referência do boss indisponível no momento. Tente novamente.")
+
+
 @router.get("/bosses/{boss_id}/details")
 def boss_details(boss_id: int, session: Session = Depends(get_session)):
     from app.services.boss_details import get_boss_details
@@ -97,8 +111,10 @@ def boss_details(boss_id: int, session: Session = Depends(get_session)):
     boss = session.get(Boss, boss_id)
     if not boss:
         raise HTTPException(status_code=404, detail="Boss não encontrado")
+    name=boss.name
+    session.rollback()
     try:
-        return get_boss_details(boss.name)
+        return get_boss_details(name, session=session)
     except (HTTPError, URLError, TimeoutError, OSError, ValueError, json.JSONDecodeError):
         raise HTTPException(status_code=502, detail="Referência do boss indisponível no momento. Tente novamente.")
 

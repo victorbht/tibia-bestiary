@@ -19,7 +19,7 @@ export const navigation:NavGroup[]=[
  {id:'tools',label:'Itens e ferramentas',icon:'archive',items:[
   {id:'loot',label:'Itens coletados',icon:'archive',needsCharacter:true,keywords:'loot npc market djinn rashid'},
   {id:'imbuements',label:'Comparar imbuements',icon:'sparkles',keywords:'scroll gold token calculadora custo'},
-  {id:'party-share',label:'Calcular share de XP',icon:'users',keywords:'party grupo experiência exp níveis compartilhar'},
+  {id:'party-share',label:'Exp share',icon:'calculator',keywords:'party grupo experiência exp níveis compartilhar calculadora share xp'},
   {id:'stamina',label:'Calcular stamina',icon:'clock',keywords:'tempo recuperação calculadora'},
  ]},
  {id:'community',label:'Comunidade',icon:'users',items:[

@@ -64,7 +64,7 @@ def test_failure_keeps_original_and_can_retry(monkeypatch):
     assert result["original_texts"]["spawn_type"] == "Triggered"
     assert result["text_language"] == "mixed"
     module.localize_boss_details(original)
-    assert len(count) == 2
+    assert len(count) == 4  # One bounded retry per request; failures remain retryable.
     assert original["spawn_type"] == "Triggered"
 
 
@@ -97,3 +97,61 @@ def test_capitalized_instructions_do_not_become_untranslated_game_names():
     assert "Lure Scarlett" not in terms
     assert "Rotate The Mirrors" not in terms
     assert "Galthen's Chestplate" in terms
+
+
+def test_long_text_is_split_into_bounded_requests_without_losing_numbers(monkeypatch):
+    from urllib.parse import urlparse,parse_qs
+    seen=[]
+    def respond(request,timeout):
+        value=parse_qs(urlparse(request.full_url).query)['q'][0]
+        seen.append(value)
+        assert len(value.encode())<=1200
+        return io.BytesIO(json.dumps([[[value.replace('Attack','Ataque').replace('damage','dano')]]]).encode())
+    monkeypatch.setattr(module,'urlopen',respond)
+    text=('Attack Lloyd for 123 damage. '*100)
+    translated=module.translate_reference(text,('Lloyd',))
+    assert len(seen)>1 and translated.count('Lloyd')==100
+    assert module.numbers(translated)==module.numbers(text)
+
+
+def test_spacing_in_protected_tokens_is_recoverable_but_duplicates_are_rejected(monkeypatch):
+    mocked_translation(monkeypatch,'Ataque zxq term 0 qxz.')
+    assert module.translate_reference('Attack Lloyd.',('Lloyd',))=='Ataque Lloyd.'
+    module.translate_reference.cache_clear()
+    mocked_translation(monkeypatch,'Ataque ZXQTERM0QXZ e ZXQTERM0QXZ.')
+    with pytest.raises(module.TranslationUnavailable):module.translate_reference('Attack Lloyd.',('Lloyd',))
+
+
+def test_transient_failure_retries_once_but_rate_limit_does_not(monkeypatch):
+    from urllib.error import HTTPError
+    calls=[]
+    def temporary(request,timeout):
+        calls.append(1)
+        if len(calls)==1:raise TimeoutError()
+        return io.BytesIO(json.dumps([[['Ataque uma vez.']]]).encode())
+    monkeypatch.setattr(module,'urlopen',temporary)
+    assert module.translate_reference('Attack once.')=='Ataque uma vez.'
+    assert len(calls)==2
+    module.translate_reference.cache_clear();calls.clear()
+    def limited(request,timeout):
+        calls.append(1);raise HTTPError(request.full_url,429,'limited',{},None)
+    monkeypatch.setattr(module,'urlopen',limited)
+    with pytest.raises(HTTPError):module.translate_reference('Attack once.')
+    assert len(calls)==1
+
+
+def test_unchanged_prose_is_not_reported_as_translated(monkeypatch):
+    mocked_translation(monkeypatch,'Attack once.')
+    with pytest.raises(module.TranslationUnavailable):module.translate_reference('Attack once.')
+
+
+def test_composite_spawn_types_are_local_and_need_no_network(monkeypatch):
+    monkeypatch.setattr(module,'urlopen',lambda *args,**kwargs:pytest.fail('Unnecessary request'))
+    result=module.localize_boss_details({'spawn_type':'Regular, Raid'})
+    assert result['spawn_type']=='Regular, Invasão'
+
+
+@pytest.mark.parametrize('payload',[['provider error'],{'error':'unavailable'},[[['texto'],7]],[[[123]]]])
+def test_provider_error_shapes_never_become_a_successful_translation(monkeypatch,payload):
+    monkeypatch.setattr(module,'urlopen',lambda *args,**kwargs:io.BytesIO(json.dumps(payload).encode()))
+    with pytest.raises(module.TranslationUnavailable):module.translate_reference('Attack once.')

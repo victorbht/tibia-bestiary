@@ -85,10 +85,23 @@ def _cached_details(name, hour):
     return details, reference_terms(name, info)
 
 
-def get_boss_details(name):
+def get_boss_reference(name):
+    details, _ = _cached_details(name, int(time.time() // 3600))
+    from app.services.boss_translation import TEXT_FIELDS
+    return {**details,"original_texts":{key:details.get(key) for key in TEXT_FIELDS},
+            "translated_fields":[],"untranslated_fields":[],"text_language":"en"}
+
+
+def get_boss_details(name, session=None):
     from app.services.boss_translation import localize_boss_details
     details, terms = _cached_details(name, int(time.time() // 3600))
-    return localize_boss_details(details, terms)
+    if session is None:
+        return localize_boss_details(details, terms)
+    from app.services.translation_cache import cached_translations, save_translations
+    cached = cached_translations(session, details, terms)
+    result = localize_boss_details(details, terms, cached=cached)
+    save_translations(session, result, terms)
+    return result
 
 
 def get_creature_combat(name):

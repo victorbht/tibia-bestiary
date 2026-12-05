@@ -130,3 +130,15 @@ with engine.connect() as reader:
     init_db()
     assert reader.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='spot_slug'")).scalar() == 1
 print("PostgreSQL: legacy challenge goals migrated; repeat startup allowed concurrent readers")
+
+# Public reference translations survive new sessions and concurrent duplicate saves.
+from app.services.translation_cache import cached_translations, save_translations
+from app.services.boss_translation import translation_key
+with Session(engine) as session:
+    source={'strategy':'Attack once.'}
+    translated={'strategy':'Ataque uma vez.','original_texts':source,'translated_fields':['strategy']}
+    save_translations(session,translated,())
+    save_translations(session,translated,())
+    assert cached_translations(session,source,())[translation_key(source['strategy'],())]=='Ataque uma vez.'
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='referencetranslation' AND n.nspname='tracker'")).scalar() is True
+print('PostgreSQL: persistent public translation cache, idempotent saves and RLS passed')

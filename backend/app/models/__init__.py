@@ -1,3 +1,4 @@
+from .reference_translation import ReferenceTranslation
 from .account_deletion import AccountDeletion
 from .creature import Creature
 from .character import Character
@@ -19,6 +20,7 @@ from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
+    "ReferenceTranslation",
     "AccountDeletion",
     "Creature",
     "Character",

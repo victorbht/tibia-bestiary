@@ -65,6 +65,7 @@ import QuickHuntButton from "./QuickHuntButton";
 import Preferences from "./Preferences";
 import Faq from "./Faq";
 import PartyShare from "./PartyShare";
+import StaminaCalculator from "./StaminaCalculator";
 import RashidDaily, {type RashidReference} from "./RashidDaily";
 import CreatureDrops, {type DropsReference} from "./CreatureDrops";
 const loadDailyRashid = () => api<RashidReference>("/daily-rashid");
@@ -78,7 +79,8 @@ const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatu
 import { menuLocation } from "./navigation";
 import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
-const loadBossReference = (id: number) => api<BossReference>(`/bosses/${id}/details`);
+const loadBossReference = (id: number) => api<BossReference>(`/bosses/${id}/reference`);
+const loadBossTranslation = (id:number) => api<BossReference>(`/bosses/${id}/details`);
 import MarketPriceEditor from "./MarketPriceEditor";
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -554,22 +556,6 @@ function formatDuration(seconds: number): string {
   return `${hours}:${paddedMinutes}h`;
 }
 
-function formatMinutesDuration(totalMinutes: number): string {
-  if (!Number.isFinite(totalMinutes) || totalMinutes <= 0) {
-    return "0min";
-  }
-  const rounded = Math.ceil(totalMinutes);
-  const hours = Math.floor(rounded / 60);
-  const minutes = rounded % 60;
-  if (hours <= 0) {
-    return `${minutes}min`;
-  }
-  if (minutes === 0) {
-    return `${hours}h`;
-  }
-  return `${hours}h ${minutes}min`;
-}
-
 function exportFileName(characterName: string, exportedAt: string): string {
   const safeCharacter = characterName
     .normalize("NFD")
@@ -579,13 +565,6 @@ function exportFileName(characterName: string, exportedAt: string): string {
     .toLowerCase();
   const safeTimestamp = exportedAt.replace(/[:.]/g, "-");
   return `${safeCharacter || "personagem"}-bestiary-${safeTimestamp}.json`;
-}
-
-function clampNumber(value: number, min: number, max: number): number {
-  if (!Number.isFinite(value)) {
-    return min;
-  }
-  return Math.min(Math.max(value, min), max);
 }
 
 function killsPerHour(value: number, durationSeconds: number): number | null {
@@ -1548,7 +1527,7 @@ function App() {
       }} />}
 
       {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
-      {partyShareOpen && <Dialog title="Calculadora de share de XP" onClose={()=>setPartyShareOpen(false)}><PartyShare level={selectedCharacter?.level}/></Dialog>}
+      {partyShareOpen && <Dialog title="Exp share" onClose={()=>setPartyShareOpen(false)}><PartyShare level={selectedCharacter?.level}/></Dialog>}
       {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
 
       {exportData && (
@@ -2246,148 +2225,8 @@ function ExportDialog({ text, fileName, onClose }: { text: string; fileName: str
   );
 }
 
-function StaminaDialog({ onClose }: { onClose: () => void }) {
-  const [currentHours, setCurrentHours] = useState(39);
-  const [currentMinutes, setCurrentMinutes] = useState(45);
-  const [targetHours, setTargetHours] = useState(42);
-  const [targetMinutes, setTargetMinutes] = useState(0);
-  const [initialDelayMinutes, setInitialDelayMinutes] = useState(10);
-
-  const calculation = useMemo(() => {
-    const current = clampNumber(currentHours, 0, 42) * 60 + clampNumber(currentMinutes, 0, 59);
-    const target = clampNumber(targetHours, 0, 42) * 60 + clampNumber(targetMinutes, 0, 59);
-    const regularLimit = 39 * 60;
-    const missing = Math.max(target - current, 0);
-    const initialDelay = Math.max(initialDelayMinutes, 0);
-    const regularMissing = Math.max(Math.min(target, regularLimit) - Math.min(current, regularLimit), 0);
-    const bonusMissing = Math.max(target - Math.max(current, regularLimit), 0);
-    const recoveryMinutes = regularMissing * 3 + bonusMissing * 6;
-    const offlineMinutes = missing > 0 ? recoveryMinutes + initialDelay : 0;
-    const readyAt = new Date(Date.now() + offlineMinutes * 60 * 1000);
-
-    return {
-      current,
-      target,
-      missing,
-      regularMissing,
-      bonusMissing,
-      recoveryMinutes,
-      offlineMinutes,
-      readyAt: new Intl.DateTimeFormat("pt-BR", {
-        dateStyle: "short",
-        timeStyle: "short",
-      }).format(readyAt),
-    };
-  }, [currentHours, currentMinutes, targetHours, targetMinutes, initialDelayMinutes]);
-
-  return (
-    <Dialog title="Calcular stamina" onClose={onClose}>
-      <div className="dialog-stack">
-        <p className="muted compact-empty">
-          Estimativa local considerando recuperação normal até 39:00 e recuperação mais lenta na faixa bônus entre
-          39:00 e 42:00. A recuperação começa após 10 minutos offline.
-        </p>
-
-        <div className="stamina-form-grid">
-          <fieldset className="stamina-fieldset">
-            <legend>Stamina atual</legend>
-            <label>
-              Horas
-              <input
-                type="number"
-                min="0"
-                max="42"
-                value={currentHours}
-                onChange={(event) => setCurrentHours(Number(event.target.value))}
-              />
-            </label>
-            <label>
-              Minutos
-              <input
-                type="number"
-                min="0"
-                max="59"
-                value={currentMinutes}
-                onChange={(event) => setCurrentMinutes(Number(event.target.value))}
-              />
-            </label>
-          </fieldset>
-
-          <fieldset className="stamina-fieldset">
-            <legend>Meta</legend>
-            <label>
-              Horas
-              <input
-                type="number"
-                min="0"
-                max="42"
-                value={targetHours}
-                onChange={(event) => setTargetHours(Number(event.target.value))}
-              />
-            </label>
-            <label>
-              Minutos
-              <input
-                type="number"
-                min="0"
-                max="59"
-                value={targetMinutes}
-                onChange={(event) => setTargetMinutes(Number(event.target.value))}
-              />
-            </label>
-          </fieldset>
-
-          <fieldset className="stamina-fieldset">
-            <legend>Regra de recuperação</legend>
-            <div className="stamina-rule">
-              <span>0:00 até 39:00</span>
-              <strong>3min offline = 1min stamina</strong>
-            </div>
-            <div className="stamina-rule">
-              <span>39:00 até 42:00</span>
-              <strong>6min offline = 1min stamina</strong>
-            </div>
-            <label>
-              Atraso inicial offline
-              <input
-                type="number"
-                min="0"
-                value={initialDelayMinutes}
-                onChange={(event) => setInitialDelayMinutes(Number(event.target.value))}
-              />
-            </label>
-          </fieldset>
-        </div>
-
-        <div className="stamina-results" aria-label="Resultado do cálculo de stamina">
-          <div>
-            <span>Stamina faltante</span>
-            <strong>{formatMinutesDuration(calculation.missing)}</strong>
-          </div>
-          <div>
-            <span>Tempo offline</span>
-            <strong>{formatMinutesDuration(calculation.offlineMinutes)}</strong>
-          </div>
-          <div>
-            <span>Previsão</span>
-            <strong>{calculation.offlineMinutes > 0 ? calculation.readyAt : "Meta atingida"}</strong>
-          </div>
-        </div>
-
-        {calculation.missing > 0 && (
-          <div className="stamina-breakdown">
-            <span>Até 39:00: {formatMinutesDuration(calculation.regularMissing)} de stamina</span>
-            <span>Faixa bônus: {formatMinutesDuration(calculation.bonusMissing)} de stamina</span>
-            <span>Recuperação efetiva: {formatMinutesDuration(calculation.recoveryMinutes)}</span>
-          </div>
-        )}
-
-        {calculation.current > calculation.target && (
-          <p className="form-error">A stamina atual está acima da meta informada. Ajuste a meta se necessário.</p>
-        )}
-      </div>
-    </Dialog>
-  );
+function StaminaDialog({onClose}:{onClose:()=>void}){
+ return <Dialog title="Stamina" onClose={onClose}><StaminaCalculator/></Dialog>;
 }
 
 function PriorityList({
@@ -2680,7 +2519,7 @@ function CreatureTable({
 function BossDetailDialog({ detail, onClose, onManualUpdate, favorite, favoriteDisabled, onFavorite }: {detail: BosstiaryItem; onClose: () => void; onManualUpdate: (item: BosstiaryItem) => void; favorite: boolean; favoriteDisabled: boolean; onFavorite: (item: BosstiaryItem) => void}) {
   const [tab,setTab]=useState<"info"|"drops">("info");
   useEffect(()=>setTab("info"),[detail.boss_id]);
-  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><nav className="online-segments creature-detail-tabs" aria-label="Detalhes do boss"><button type="button" aria-pressed={tab==="info"} onClick={()=>setTab("info")}><CircleHelp size={15}/> Informações</button><button type="button" aria-pressed={tab==="drops"} onClick={()=>setTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>{tab==="info"?<BossDetails bossId={detail.boss_id} load={loadBossReference}/>:<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>}</div></Dialog>;
+  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><nav className="online-segments creature-detail-tabs" aria-label="Detalhes do boss"><button type="button" aria-pressed={tab==="info"} onClick={()=>setTab("info")}><CircleHelp size={15}/> Informações</button><button type="button" aria-pressed={tab==="drops"} onClick={()=>setTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>{tab==="info"?<BossDetails bossId={detail.boss_id} load={loadBossReference} translate={loadBossTranslation}/>:<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>}</div></Dialog>;
 }
 
 function BossTable({
