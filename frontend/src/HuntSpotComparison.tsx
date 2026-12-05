@@ -1,0 +1,7 @@
+export type SpotComparison={sessions:number;duration_seconds:number;raw_xp_gain:Metric;xp_gain:Metric;balance:Metric};
+type Metric={total:number|null;per_hour:number|null;known_sessions:number};
+const number=(value:number|null)=>value===null?'Indisponível':value.toLocaleString('pt-BR');
+const sessions=(value:number)=>`${value} ${value===1?'sessão':'sessões'} com dados`;
+export default function HuntSpotComparison({data}:{data:SpotComparison}){
+ return <section className="hunt-spot-comparison" aria-label="Resumo comparativo do spot"><div className="objective-summary"><div><strong>{data.sessions}</strong><span>Sessões associadas</span></div><div><strong>{number(data.raw_xp_gain.per_hour)}</strong><span>Raw XP/h · {sessions(data.raw_xp_gain.known_sessions)}</span></div><div><strong>{number(data.xp_gain.total)}</strong><span>XP total · {sessions(data.xp_gain.known_sessions)}</span></div><div><strong>{number(data.balance.per_hour)}</strong><span>Profit/h (gps) · {sessions(data.balance.known_sessions)}</span></div></div><p className="home-support">Profit total do analyser: {number(data.balance.total)} gps. Taxas calculadas sobre a duração das sessões com cada indicador disponível; dados ausentes ficam fora da conta. Usa a sessão inteira importada, incluindo percurso e pausas. Não utiliza estimativa de venda dos itens. XP total reflete os bônus de cada sessão; Raw XP/h é calculado a partir do Raw XP Gain.</p></section>;
+}

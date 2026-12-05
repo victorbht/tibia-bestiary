@@ -62,6 +62,8 @@ import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import CreatureLoading from "./CreatureLoading";
+import HuntSpotSelector, {type SpotSuggestion, type SpotOption} from "./HuntSpotSelector";
+import HuntSpotComparison, {type SpotComparison} from "./HuntSpotComparison";
 import CreatureCombatDetails, { type CreatureCombatReference } from "./CreatureCombatDetails";
 const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatures/${id}/combat`);
 import { menuLocation } from "./navigation";
@@ -229,6 +231,8 @@ type HuntSummary = {
   session_data?: string | null;
   session?: string | null;
   raw_xp_gain?: number | null;
+  raw_xp_per_hour?: number | null;
+  profit_per_hour?: number | null;
   xp_gain?: number | null;
   loot?: number | null;
   supplies?: number | null;
@@ -330,6 +334,8 @@ type HuntDifferential = {
 };
 
 type HuntImport = {
+  spot_slug?: string | null;
+  spot?: SpotOption | null;
   id: number;
   character_id: number;
   content_hash: string;
@@ -734,6 +740,7 @@ function App() {
   const quickHuntEntry = useRef(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyRevision, setHistoryRevision] = useState(0);
   const [changesOpen, setChangesOpen] = useState(false);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
   const [objectiveInitialTab, setObjectiveInitialTab] = useState<"recommendations" | "creatures" | "weekly">("recommendations");
@@ -1259,7 +1266,7 @@ function App() {
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
         {historyOpen && selectedCharacterId ? (
-          <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} onChanged={afterProgressChange} />
+          <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
@@ -1472,6 +1479,7 @@ function App() {
           characterName={selectedCharacter?.name ?? ""}
           onClose={() => {setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
           onImported={async () => {
+            setHistoryRevision(value => value + 1);
             await afterProgressChange();
             setToast({ tone: "ok", message: "Hunt importada" });
           }}
@@ -3483,6 +3491,7 @@ function HuntDialog({
 }) {
   const [text, setText] = useState("");
   const [preview, setPreview] = useState<{
+    spot_suggestions?: SpotSuggestion[];
     duplicated: boolean;
     summary: HuntSummary;
     items: HuntPreviewItem[];
@@ -3490,6 +3499,7 @@ function HuntDialog({
     paw_fur_matches: PawFurHuntMatch[];
     differential?: HuntDifferential | null;
   } | null>(null);
+  const [spotSlug, setSpotSlug] = useState<string | null>(null);
   const [lootValues, setLootValues] = useState<Record<string,string>>({});
   const [previewEditValues, setPreviewEditValues] = useState<Record<string, string>>({});
   const [pawFurConfirm, setPawFurConfirm] = useState<Record<string, boolean>>({});
@@ -3528,7 +3538,8 @@ function HuntDialog({
     setError("");
     try {
       const payload = await api<{
-        duplicated: boolean;
+        spot_suggestions?: SpotSuggestion[];
+    duplicated: boolean;
         summary: HuntSummary;
         items: HuntPreviewItem[];
         loot_items: HuntLootItem[];
@@ -3538,6 +3549,7 @@ function HuntDialog({
         `/characters/${characterId}/hunt-analyser/preview`,
         { method: "POST", body: JSON.stringify({ text }) },
       );
+      setSpotSlug(null);
       setLootValues({});
       setPreview(payload);
       setPreviewEditValues(editValuesFromHuntItems(payload.items));
@@ -3570,7 +3582,7 @@ function HuntDialog({
     try {
       const result = await api<{ impact: HuntImpactData }>(`/characters/${characterId}/hunt-analyser/import`, {
         method: "POST",
-        body: JSON.stringify({ text, adjustments, paw_fur_updates, loot_adjustments }),
+        body: JSON.stringify({ text, adjustments, paw_fur_updates, loot_adjustments, spot_slug: spotSlug }),
       });
       setApplied(result.impact);
       try { await onImported(); }
@@ -3626,6 +3638,7 @@ function HuntDialog({
             Confirmar importação
           </button>
         </div>
+        {preview && <HuntSpotSelector characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
         {busy && <CreatureLoading compact label="Processando a hunt…" />}
         {error && <p className="form-error">{error}</p>}
         {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<CreatureLoading label="Preparando o impacto…" />}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <>{pendingAdjustments === null ? <p role="status">Corrija as quantidades para calcular o impacto.</p> : <CreatureLoading label="Calculando o impacto antes de aplicar…" />}</>}</>}
@@ -3647,6 +3660,9 @@ function HuntDialog({
               <span>{editedKillsPerHour == null ? "-" : `${formatNumber(editedKillsPerHour)} kills/h`}</span>
               <span>{preview.summary.matched_creatures} criaturas</span>
               <span>{formatNumber(preview.summary.looted_item_quantity)} itens</span>
+              <span>Raw XP/h: {preview.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(preview.summary.raw_xp_per_hour)}</span>
+              <span>XP total: {preview.summary.xp_gain == null ? "Indisponível" : formatNumber(preview.summary.xp_gain)}</span>
+              <span>Profit do analyser: {preview.summary.balance == null ? "Indisponível" : `${formatNumber(preview.summary.balance)} gps`}</span>
               <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>
             </div>
             <div className="preview-list">
@@ -3806,9 +3822,11 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
 
 function HuntHistoryPage({
   characterId,
+  revision,
   onChanged,
 }: {
   characterId: number;
+  revision: number;
   onChanged: () => Promise<void>;
 }) {
   const [imports, setImports] = useState<HuntImport[]>([]);
@@ -3823,6 +3841,12 @@ function HuntHistoryPage({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [total, setTotal] = useState(0);
+  const [spotFilter, setSpotFilter] = useState("");
+  const [spotOptions, setSpotOptions] = useState<SpotOption[]>([]);
+  const [spotOptionsError, setSpotOptionsError] = useState("");
+  const [spotOptionsRevision, setSpotOptionsRevision] = useState(0);
+  const [comparison, setComparison] = useState<SpotComparison | null>(null);
+  const [spotDraft, setSpotDraft] = useState<string | null>(null);
   const listRequest = useRef(0);
   const detailRequest = useRef(0);
   const pages = Math.max(1, Math.ceil(total / pageSize));
@@ -3833,11 +3857,11 @@ function HuntHistoryPage({
     const id = ++listRequest.current;
     setListLoading(true); setError("");
     try {
-      const payload = await api<{items: HuntImport[]; total: number}>(`/characters/${characterId}/hunt-analyser/history?page=${page}&page_size=${pageSize}`);
+      const payload = await api<{items: HuntImport[]; total: number; comparison: SpotComparison | null}>(`/characters/${characterId}/hunt-analyser/history?page=${page}&page_size=${pageSize}&spot_slug=${encodeURIComponent(spotFilter)}`);
       if (id !== listRequest.current) return;
       const lastPage = Math.max(1, Math.ceil(payload.total / pageSize));
       if (page > lastPage) { setPage(lastPage); return; }
-      setImports(payload.items); setTotal(payload.total);
+      setImports(payload.items); setTotal(payload.total); setComparison(payload.comparison);
     } catch (err) {
       if (id === listRequest.current) setError(err instanceof Error ? err.message : "Falha ao carregar histórico");
     } finally { if (id === listRequest.current) setListLoading(false); }
@@ -3852,6 +3876,7 @@ function HuntHistoryPage({
     try {
       const payload = await api<HuntImportDetail>(`/characters/${characterId}/hunt-analyser/imports/${importId}`);
       if (id !== detailRequest.current) return;
+      setSpotDraft(payload.spot_slug ?? null);
       setDetail(payload);
       setDetailTab("creatures");
       setSelectedImportId(importId);
@@ -3922,7 +3947,13 @@ function HuntHistoryPage({
   useEffect(() => {
     void loadImports();
     return () => { listRequest.current++; };
-  }, [characterId, page, pageSize]);
+  }, [characterId, page, pageSize, spotFilter, revision]);
+  useEffect(() => {
+    let stopped = false;
+    setSpotOptionsError("");
+    void api<SpotOption[]>(`/characters/${characterId}/hunt-analyser/spots`).then(rows => {if (!stopped) setSpotOptions(rows)}).catch(err => {if (!stopped) setSpotOptionsError(err instanceof Error ? err.message : "Não foi possível carregar os locais.")});
+    return () => { stopped = true; };
+  }, [characterId, total, spotOptionsRevision]);
   useEffect(() => () => { detailRequest.current++; }, []);
   useEffect(() => { if (selectedImportId !== null) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Detalhes da Hunt"] button')?.focus()); }, [selectedImportId]);
 
@@ -3931,6 +3962,10 @@ function HuntHistoryPage({
   return (
     <section className="hunt-history-page" aria-label="Histórico de hunts">
       <div className="home-card-heading"><div><p className="eyebrow">Suas sessões</p><h3><History size={21} /> Histórico de hunts</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
+      <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name} ({spot.hunt_count})</option>)}</select></label>
+      <p className="home-support">Selecione um local associado para comparar suas sessões. Para associar uma hunt antiga ou corrigir o local, abra os detalhes dela.</p>
+      {spotOptionsError && <p className="form-error" role="alert">{spotOptionsError}<button className="small-button" onClick={() => setSpotOptionsRevision(v => v+1)}>Recarregar locais</button></p>}
+      {!listLoading && comparison && <HuntSpotComparison data={comparison} />}
       <div className="dialog-stack">
         {error && <p role="alert" className="form-error">{error} {!selectedImportId && <button className="small-button" onClick={() => void loadImports()}>Tentar novamente</button>}</p>}
         {notice && <p className="form-success">{notice}</p>}
@@ -3942,6 +3977,17 @@ function HuntHistoryPage({
           {!detail && busy && <CreatureLoading label="Abrindo a sessão…" />}
           {detail && <>
           <section className="hunt-detail dialog-stack wide">
+            <HuntSpotSelector characterId={characterId} request={api} value={spotDraft} onChange={setSpotDraft} disabled={busy} />
+            <button type="button" className="small-button" disabled={busy || spotDraft === (detail.spot_slug ?? null)} onClick={async () => {
+              setBusy(true); setError("");
+              try {
+                const saved = await api<{spot_slug:string|null;spot:SpotOption|null}>(`/characters/${characterId}/hunt-analyser/imports/${detail.id}/spot`, {method:"PATCH",body:JSON.stringify({spot_slug:spotDraft})});
+                setDetail(current => current ? {...current,...saved} : current); await loadImports();
+                setSpotOptions(await api<SpotOption[]>(`/characters/${characterId}/hunt-analyser/spots`));
+                setNotice("Local da hunt atualizado.");
+              } catch (err) {setError(err instanceof Error ? err.message : "Não foi possível associar o local.");}
+              finally {setBusy(false);}
+            }}>Salvar local</button>
             <div className="section-heading">
               <FileText size={18} />
               <h3>Detalhe da Hunt</h3>
@@ -3950,6 +3996,8 @@ function HuntHistoryPage({
               <span>Sessão {detail.summary.session || "-"}</span>
               <span>{formatDuration(detail.summary.duration_seconds)}</span>
               <span>{detail.summary.kills_per_hour == null ? "-" : `${formatNumber(detail.summary.kills_per_hour)} kills/h`}</span>
+              <span>Raw XP/h {detail.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(detail.summary.raw_xp_per_hour)}</span>
+              <span>Profit {detail.summary.balance == null ? "Indisponível" : formatNumber(detail.summary.balance)}</span>
               <span>XP {detail.summary.xp_gain == null ? "-" : formatNumber(detail.summary.xp_gain)}</span>
               <span>Loot {detail.summary.loot == null ? "-" : formatNumber(detail.summary.loot)}</span>
               <span>Supplies {detail.summary.supplies == null ? "-" : formatNumber(detail.summary.supplies)}</span>
@@ -4009,12 +4057,13 @@ function HuntHistoryPage({
           </Dialog>
         )}
         {!listLoading && total > 0 && pagination}
-        {!listLoading && imports.length > 0 && (
+        {!listLoading && comparison && imports.length > 0 && <div className="table-card history-comparison-table"><table><thead><tr><th>Sessão</th><th>Duração</th><th>Raw XP/h</th><th>XP total</th><th>Profit</th><th>Kills válidas/h</th><th>Detalhes</th></tr></thead><tbody>{imports.map(item => <tr key={item.id}><td>{item.summary.session_data ?? formatDateTime(item.created_at)}</td><td>{formatDuration(item.summary.duration_seconds)}</td><td>{item.summary.raw_xp_per_hour == null ? "—" : formatNumber(item.summary.raw_xp_per_hour)}</td><td>{item.summary.xp_gain == null ? "—" : formatNumber(item.summary.xp_gain)}</td><td>{item.summary.balance == null ? "—" : `${formatNumber(item.summary.balance)} gps`}</td><td>{item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600/item.summary.duration_seconds)) : "—"}</td><td><button className="small-button" disabled={busy} data-hunt-detail={item.id} onClick={() => void loadDetail(item.id)}>Abrir</button></td></tr>)}</tbody></table></div>}
+        {!listLoading && !comparison && imports.length > 0 && (
           <div className="hunt-history-list">
             {imports.map((item) => (
               <article className={`hunt-history-item ${selectedImportId === item.id ? "selected" : ""}`} key={item.id}>
                 <div>
-                  <strong>{formatDateTime(item.created_at)}</strong>
+                  <strong>{item.spot?.name ?? "Sem local definido"} · {formatDateTime(item.created_at)}</strong>
                   <span>{item.summary.session_data || item.summary.session || "Sessão sem horário informado"}</span>
                 </div>
                 <div className="hunt-summary-grid">
@@ -4028,6 +4077,9 @@ function HuntHistoryPage({
                   </span>
                   <span>{formatNumber(item.summary.looted_item_quantity)} itens</span>
                   <span>Moedas coletadas: {formatNumber(item.summary.collected_gold)} gps</span>
+                  <span>Raw XP/h {item.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(item.summary.raw_xp_per_hour)}</span>
+                  <span>XP total {item.summary.xp_gain == null ? "Indisponível" : formatNumber(item.summary.xp_gain)}</span>
+                  <span>Kills válidas/h {item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600 / item.summary.duration_seconds)) : "Indisponível"}</span>
                   <span>Profit {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
                 </div>
                 <div className="dialog-actions">

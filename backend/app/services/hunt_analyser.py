@@ -344,7 +344,7 @@ def _parse_int(value: Any) -> int | None:
     if not isinstance(value, str):
         return None
     normalized = value.replace(",", "").replace(".", "").strip()
-    return int(normalized) if normalized.isdigit() else None
+    return int(normalized) if normalized.lstrip("-").isdigit() and normalized.count("-") <= 1 and ("-" not in normalized or normalized.startswith("-")) else None
 
 
 def _parse_duration_value(value: Any) -> int | None:

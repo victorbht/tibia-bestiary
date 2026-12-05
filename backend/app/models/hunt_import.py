@@ -15,5 +15,6 @@ class HuntImport(SQLModel, table=True):
     content_hash: str = Field(index=True)
     loot_items_json: str = "[]"
     analyser_data_json: str = ""
+    spot_slug: Optional[str] = None
     duration_seconds: int = 0
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc), index=True)

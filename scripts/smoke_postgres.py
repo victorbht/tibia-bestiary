@@ -80,6 +80,14 @@ with TestClient(app) as client:
     assert result.status_code == 200, result.text
     assert result.json()["summary"]["total_kills"] == 5
     assert result.json()["differential"]["previous_import_count"] == 3
+    options = client.get(path + "/hunt-analyser/spots", headers=headers).json()
+    assert options
+    spot = options[0]["slug"]
+    associated = client.patch(path + f"/hunt-analyser/imports/{imported_hunt['id']}/spot", headers=headers, json={"spot_slug": spot})
+    assert associated.status_code == 200, associated.text
+    comparison = client.get(path + "/hunt-analyser/history", headers=headers, params={"spot_slug": spot})
+    assert comparison.status_code == 200, comparison.text
+    assert comparison.json()["comparison"]["sessions"] == 1
     assert client.patch(f"/online/characters/{character_id}/visibility", headers=headers, json={"public": True}).status_code == 200
     assert client.get(f"/online/profiles/{character_id}", headers=headers).status_code == 200
     assert client.delete(path, headers=headers).status_code == 200
@@ -103,6 +111,7 @@ with engine.begin() as connection:
     connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
     connection.execute(text('DROP TABLE tracker.weeklyhunttarget'))
     connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN analyser_data_json'))
+    connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN spot_slug'))
 init_db()
 with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
@@ -112,4 +121,5 @@ with engine.connect() as reader:
     reader.execute(text('SELECT id FROM tracker.creature LIMIT 1'))
     reader.execute(text('SELECT target_kills FROM tracker.communitychallenge LIMIT 1'))
     init_db()
+    assert reader.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='spot_slug'")).scalar() == 1
 print("PostgreSQL: legacy challenge goals migrated; repeat startup allowed concurrent readers")

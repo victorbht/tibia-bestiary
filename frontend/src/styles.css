@@ -2892,3 +2892,16 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .creature-loading.compact .creature-loading-fallback{width:23px;height:23px}
 .creature-loading.compact .creature-loading-shadow{width:24px;height:4px}
 .creature-loading.compact .creature-loading-dots{display:none}
+
+.hunt-spot-selector{display:grid;gap:12px;padding:16px;border:1px solid var(--theme-border-neutral-border,#dce4df);border-radius:12px;background:var(--theme-bg-neutral-surface,#fff)}
+.hunt-spot-selector h4,.hunt-spot-suggestions strong{display:flex;align-items:center;gap:7px;margin:0}
+.hunt-spot-suggestions{display:grid;gap:8px}
+.hunt-spot-suggestions button{display:grid;gap:6px;text-align:left;white-space:normal;padding:12px;background:var(--theme-bg-neutral-tint,#eef4ef);color:var(--theme-fg-neutral-strong,#1c2922);border:1px solid var(--theme-border-neutral-border,#dce4df)}
+.hunt-spot-suggestions button.selected{border-color:var(--theme-fg-green-strong,#28775c);box-shadow:inset 3px 0 var(--theme-fg-green-strong,#28775c)}
+.hunt-spot-suggestions small{font-weight:400;line-height:1.5}
+.history-spot-filter{display:grid;gap:7px;max-width:600px;font-weight:600}
+.history-comparison-table{overflow-x:auto}
+.history-comparison-table table{min-width:780px}
+.hunt-spot-comparison .objective-summary{grid-template-columns:repeat(4,minmax(0,1fr))}
+.hunt-spot-comparison .objective-summary strong{font-size:1.4rem}
+@media(max-width:700px){.hunt-spot-comparison .objective-summary{grid-template-columns:repeat(2,minmax(0,1fr))}}

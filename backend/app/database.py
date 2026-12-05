@@ -50,6 +50,8 @@ def _init_postgres() -> None:
             connection.execute(text('ALTER TABLE tracker.communitychallenge ADD COLUMN target_kills INTEGER NOT NULL DEFAULT 0'))
         if "analyser_data_json" not in {column["name"] for column in inspect(connection).get_columns("huntimport", schema="tracker")}:
             connection.execute(text("ALTER TABLE tracker.huntimport ADD COLUMN analyser_data_json TEXT NOT NULL DEFAULT ''"))
+        if "spot_slug" not in {column["name"] for column in inspect(connection).get_columns("huntimport", schema="tracker")}:
+            connection.execute(text("ALTER TABLE tracker.huntimport ADD COLUMN spot_slug VARCHAR"))
         unprotected = set(connection.execute(text("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity")).scalars())
         for table in SQLModel.metadata.sorted_tables:
             if table.name in unprotected:
@@ -112,6 +114,9 @@ def ensure_schema_updates() -> None:
         if "analyser_data_json" not in hunt_import_columns:
             with engine.begin() as connection:
                 connection.execute(text("ALTER TABLE huntimport ADD COLUMN analyser_data_json TEXT NOT NULL DEFAULT ''"))
+        if "spot_slug" not in hunt_import_columns:
+            with engine.begin() as connection:
+                connection.execute(text("ALTER TABLE huntimport ADD COLUMN spot_slug VARCHAR"))
         if "duration_seconds" not in hunt_import_columns:
             with engine.begin() as connection:
                 connection.execute(text("ALTER TABLE huntimport ADD COLUMN duration_seconds INTEGER NOT NULL DEFAULT 0"))

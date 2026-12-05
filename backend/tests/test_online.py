@@ -222,3 +222,12 @@ def test_paginated_hunt_history_requires_ownership(online):
     assert online.get(path).status_code==401
     assert online.get(path,headers=headers('bob')).status_code==404
     assert online.get(path,headers=headers()).status_code==200
+
+
+def test_spot_associations_are_owned_and_do_not_expose_other_hunts(online):
+    path='/characters/1/hunt-analyser/'
+    assert online.get(path+'spots',headers=headers('bob')).status_code==404
+    assert online.get(path+'spots').status_code==401
+    assert online.post(path+'import',headers=headers(),json={'text':'Killed Monsters:\n  5x dragon'}).status_code==200
+    assert online.patch('/characters/2/hunt-analyser/imports/1/spot',headers=headers('bob'),json={'spot_slug':None}).status_code==404
+    assert online.patch(path+'imports/1/spot',headers=headers(),json={'spot_slug':None}).status_code==200

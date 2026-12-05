@@ -1538,3 +1538,93 @@ def test_hunt_history_is_paginated_lightweight_and_matches_stored_summary(client
     assert client.get(path+'history?page=0').status_code==422
     other=client.post('/characters',json={'name':'Empty History'}).json()['id']
     assert client.get(f'/characters/{other}/hunt-analyser/history').json()['total']==0
+
+
+@pytest.fixture
+def spot_catalog(monkeypatch):
+    from app.services import hunt_planner
+    from app.services.hunt_planner import HuntSpot, SpotCreature
+    monkeypatch.setattr(hunt_planner,'HUNT_SPOTS',(
+        HuntSpot('verified-test','Dragon Cave','Edron','50+','Check access',(), 'alta','TibiaWiki: test reference',
+                 (SpotCreature('Dragon Lord','principal'),SpotCreature('Dragon','média'))),
+        HuntSpot('incidental','Path','Road','8+','Road',(), 'alta','TibiaWiki: test reference',
+                 (SpotCreature('Dragon Lord','baixa'),)),
+    ))
+    return 'verified-test'
+
+
+def metrics_report(end, kills, raw, xp, loot, supplies):
+    return (f'Session data: From 2026-12-04, 10:00:00 to 2026-12-04, {end}\n'
+            f'Raw XP Gain: {raw}\nXP Gain: {xp}\nLoot: {loot}\nSupplies: {supplies}\nBalance: {loot-supplies}\n'
+            f'Killed Monsters:\n  {kills}x dragon lord\nLooted Items:\n  {kills}x a gold coin')
+
+
+def test_spot_suggestion_requires_confirmation_and_rejects_unknown_spots(client,spot_catalog):
+    path='/characters/1/hunt-analyser/'
+    report=metrics_report('10:30:00',10,1000,1500,100,200)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert [row['slug'] for row in preview['spot_suggestions']]==[spot_catalog]
+    assert preview['summary']['raw_xp_per_hour']==2000
+    assert preview['summary']['balance']==-100
+    assert client.post(path+'import',json={'text':report,'spot_slug':'missing'}).status_code==422
+    assert client.post(path+'import',json={'text':report}).status_code==200
+    assert client.get(path+'history').json()['items'][0]['spot_slug'] is None
+    assert client.patch(path+'imports/1/spot',json={'spot_slug':spot_catalog}).status_code==200
+    detail=client.get(path+'imports/1').json()
+    assert detail['spot']['name']=='Dragon Cave' and detail['spot_slug']==spot_catalog
+    assert client.get(path+'spots').json()[0]['hunt_count']==1
+    assert client.patch(path+'imports/1/spot',json={'spot_slug':None}).status_code==200
+    assert client.get(path+'history?spot_slug=none').json()['total']==1
+
+
+def test_spot_comparison_uses_differential_metrics_and_weighted_rates(client,spot_catalog):
+    path='/characters/1/hunt-analyser/'
+    for end,kills,raw,xp,loot,supplies in [('10:30:00',10,1000,1500,100,200),('11:00:00',18,5000,7500,500,300),('11:30:00',25,6000,9000,700,400)]:
+        report=metrics_report(end,kills,raw,xp,loot,supplies)
+        assert client.post(path+'import',json={'text':report,'spot_slug':spot_catalog}).status_code==200
+    history=client.get(path+f'history?spot_slug={spot_catalog}&page_size=1').json()
+    assert history['total']==3 and len(history['items'])==1
+    last=history['items'][0]['summary']
+    assert last['raw_xp_gain']==1000 and last['xp_gain']==1500
+    assert last['loot']==200 and last['supplies']==100 and last['balance']==100
+    assert last['raw_xp_per_hour']==2000
+    aggregate=history['comparison']
+    assert aggregate['sessions']==3 and aggregate['raw_xp_gain']['total']==6000
+    assert aggregate['raw_xp_gain']['per_hour']==4000
+    assert aggregate['xp_gain']['total']==9000
+    assert aggregate['balance']['total']==300 and aggregate['balance']['per_hour']==200
+    # A different character cannot see these associated sessions.
+    other=client.post('/characters',json={'name':'Other Spot Owner'}).json()['id']
+    assert client.get(f'/characters/{other}/hunt-analyser/history?spot_slug={spot_catalog}').json()['comparison']['sessions']==0
+
+
+def test_missing_legacy_metrics_are_unavailable_not_zero(client,spot_catalog):
+    path='/characters/1/hunt-analyser/'
+    assert client.post(path+'import',json={'text':overlap_report('10:00:00','10:30:00',10)}).status_code==200
+    report=metrics_report('11:00:00',18,5000,7500,500,300)
+    preview=client.post(path+'preview',json={'text':report}).json()
+    assert preview['summary']['raw_xp_gain'] is None and preview['summary']['raw_xp_per_hour'] is None
+    assert preview['summary']['balance'] is None
+    assert client.post(path+'import',json={'text':report,'spot_slug':spot_catalog}).status_code==200
+    comparison=client.get(path+f'history?spot_slug={spot_catalog}').json()['comparison']
+    assert comparison['raw_xp_gain']['total'] is None and comparison['raw_xp_gain']['known_sessions']==0
+
+
+def test_spot_rates_weight_durations_and_keep_json_statistics(client,spot_catalog):
+    import json
+    path='/characters/1/hunt-analyser/'
+    payload={'Session start':'2026-12-05, 10:00:00','Session end':'2026-12-05, 11:30:00',
+             'Session length':'01:30h','Raw XP Gain':6000,'XP Gain':9000,'Loot':100,'Supplies':200,'Balance':-100,
+             'Killed Monsters':{'dragon lord':10}}
+    assert client.post(path+'import',json={'text':json.dumps(payload),'spot_slug':spot_catalog}).status_code==200
+    second=metrics_report('10:30:00',10,6000,9000,300,100).replace('2026-12-04','2026-12-06')
+    assert client.post(path+'import',json={'text':second,'spot_slug':spot_catalog}).status_code==200
+    data=client.get(path+f'history?spot_slug={spot_catalog}').json()
+    assert data['comparison']['raw_xp_gain']['per_hour']==6000  # (6000+6000)/2 hours, not mean(4000,12000)
+    assert data['comparison']['xp_gain']['total']==18000
+    assert data['comparison']['balance']['total']==100
+    # The association can be undone independently of the kill counts.
+    assert client.patch(path+'imports/1/spot',json={'spot_slug':None}).status_code==200
+    event=next(row for row in client.get('/characters/1/changes').json()['items'] if row['kind']=='hunt_spot')
+    assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code==200
+    assert client.get(path+'imports/1').json()['spot_slug']==spot_catalog

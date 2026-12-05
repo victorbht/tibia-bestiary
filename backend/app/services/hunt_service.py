@@ -170,7 +170,9 @@ def build_hunt_preview(session: Session, character_id: int, text: str, *, check_
             }
         )
 
+    from app.services.hunt_spots import suggest_spots
     return {
+        "spot_suggestions": suggest_spots(effective_text) if check_overlap else [],
         "duplicated": bool(differential and differential["metadata"]["fully_imported"]) or is_duplicate_import(session, character_id, hash_value),
         "content_hash": hash_value,
         "summary": _preview_summary(items, effective_text, loot_items, duration_seconds),
@@ -190,12 +192,13 @@ def _collected_gold(loot_items: list[dict]) -> int:
 
 
 def _preview_summary(items: list[dict], text: str, loot_items: list[dict], duration_seconds: int) -> dict:
+    from app.services.hunt_spots import session_metrics
     matched = [item for item in items if item.get("matched")]
     unmatched = [item for item in items if not item.get("matched")]
     total_kills = sum(int(item.get("added_kills", item.get("kills", 0))) for item in items)
     significant_kills = sum(int(item.get("significant_kills", 0)) for item in matched)
     return {
-        **parse_hunt_metadata(text),
+        **session_metrics(text, duration_seconds),
         "duration_seconds": duration_seconds,
         "kills_per_hour": _per_hour(total_kills, duration_seconds),
         "total_kills": total_kills,
@@ -216,7 +219,10 @@ def import_hunt_analyser(
     paw_fur_updates: list[dict] | None = None,
     include_impact: bool = False,
     loot_adjustments: list[dict] | None = None,
+    spot_slug: str | None = None,
 ) -> dict:
+    from app.services.hunt_spots import validate_spot
+    validate_spot(spot_slug)
     begin_character_write(session)
     before = capture_state(session, character_id)
     impact = None
@@ -288,6 +294,7 @@ def import_hunt_analyser(
             raw_text=text,
             content_hash=hash_value,
             loot_items_json=json.dumps({"items": corrected_loot, "edited": True}, ensure_ascii=False) if loot_adjustments else _dump_loot_items(parse_looted_items(text)),
+            spot_slug=spot_slug,
             analyser_data_json=analyser_data,
             duration_seconds=differential["metadata"]["duration_seconds"] if differential else parse_hunt_duration_seconds(text),
         )
@@ -339,6 +346,9 @@ def build_differential_hunt_text(session: Session, character_id: int, text: str)
     previous = max((row for row, _, _ in found), key=lambda row: row.id)
     effective_text = _build_text_hunt_payload(start=start, end=end, duration_seconds=duration_seconds,
                                              kills=diff_kills, loot=diff_loot)
+    from app.services.hunt_spots import differential_metrics
+    metrics_text = differential_metrics(text, found)
+    effective_text = effective_text.replace("Killed Monsters:", metrics_text + "\nKilled Monsters:", 1)
     return {"text": effective_text, "intervals": intervals, "metadata": {
         "detected": True, "fully_imported": fully_imported,
         "previous_import_id": previous.id,
@@ -696,13 +706,17 @@ def _build_import_summary(session: Session, hunt_import: HuntImport, include_ite
             significant_kills += valid
             if valid:
                 significant_creatures.append({"creature_id": creature.id, "name": creature.name, "kills": valid})
+    from app.services.hunt_spots import spot_info, session_metrics
     payload = {
+        "spot_slug": hunt_import.spot_slug,
+        "spot": spot_info(hunt_import.spot_slug),
         "id": hunt_import.id,
         "character_id": hunt_import.character_id,
         "content_hash": hunt_import.content_hash,
         "created_at": hunt_import.created_at,
         "summary": {
             **preview["summary"],
+            **session_metrics(hunt_import.raw_text, duration_seconds),
             "significant_kills": significant_kills,
             "significant_creatures": significant_creatures,
             "duration_seconds": duration_seconds,

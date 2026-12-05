@@ -24,7 +24,12 @@ class BossProgressUpdate(BaseModel):
     kills: int = Field(ge=0)
 
 
+class HuntSpotInput(BaseModel):
+    spot_slug: str | None = Field(default=None, max_length=160)
+
+
 class HuntAnalyserInput(BaseModel):
+    spot_slug: str | None = Field(default=None, max_length=160)
     text: str = Field(min_length=1)
     adjustments: list["HuntKillUpdate"] = Field(default_factory=list)
     paw_fur_updates: list["HuntPawFurUpdate"] = Field(default_factory=list)

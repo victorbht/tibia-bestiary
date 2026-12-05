@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from app.database import get_session
 from app.models import Character, HuntImport
-from app.schemas.common import HuntAnalyserInput, HuntKillUpdate, HuntLootEdits, MarketPriceInput
+from app.schemas.common import HuntAnalyserInput, HuntSpotInput, HuntKillUpdate, HuntLootEdits, MarketPriceInput
 from app.services.hunt_impact import hunt_impact
 from app.services.market_prices import save_market_price
 from app.services.hunt_service import (
@@ -71,6 +71,7 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
         [update.model_dump() for update in payload.paw_fur_updates],
         include_impact=True,
         loot_adjustments=[row.model_dump() for row in payload.loot_adjustments],
+        spot_slug=payload.spot_slug,
     )
     if result.get("error") == "invalid_loot_adjustment":
         raise HTTPException(400, "Ajuste de loot inválido. Confira os itens e quantidades.")
@@ -94,13 +95,39 @@ def preview_impact(character_id: int, payload: HuntAnalyserInput, session: Sessi
     return hunt_impact(session, character_id, payload.text, [row.model_dump() for row in payload.adjustments])
 
 
+@router.get("/spots")
+def get_spot_options(character_id: int, session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(404, "Personagem não encontrado.")
+    from app.services.hunt_spots import spot_options
+    return spot_options(session, character_id)
+
+
+@router.patch("/imports/{import_id}/spot")
+def associate_spot(character_id: int, import_id: int, payload: HuntSpotInput, session: Session = Depends(get_session)):
+    from app.database import begin_character_write
+    from app.services.hunt_spots import validate_spot, spot_info
+    from app.services.progress_history import capture_state, record_change
+    validate_spot(payload.spot_slug)
+    begin_character_write(session)
+    hunt = session.get(HuntImport, import_id)
+    if hunt is None or hunt.character_id != character_id:
+        raise HTTPException(404, "Hunt não encontrada.")
+    before = capture_state(session, character_id, hunt_id=import_id)
+    hunt.spot_slug = payload.spot_slug
+    session.add(hunt)
+    record_change(session, character_id, before, "hunt_spot", "Associação da hunt a um spot", hunt_id=import_id)
+    session.commit()
+    return {"spot_slug": hunt.spot_slug, "spot": spot_info(hunt.spot_slug)}
+
+
 @router.get("/history")
 def paginated_history(character_id: int, page: int = Query(1, ge=1),
-                      page_size: int = Query(25, ge=1, le=50), session: Session = Depends(get_session)):
+                      page_size: int = Query(25, ge=1, le=50), spot_slug: str | None = Query(None, max_length=160), session: Session = Depends(get_session)):
     if not session.get(Character, character_id):
         raise HTTPException(404, "Personagem não encontrado.")
     from app.services.hunt_history import history_page
-    return history_page(session, character_id, page, page_size)
+    return history_page(session, character_id, page, page_size, spot_slug)
 
 
 @router.get("/imports")
