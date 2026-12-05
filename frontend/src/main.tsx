@@ -23,6 +23,7 @@ import {
   Flame,
   FolderOpen,
   Ghost,
+  Gem,
   History,
   Leaf,
   LayoutDashboard,
@@ -131,6 +132,8 @@ type BestiaryItem = {
   progress_percent: number;
   charm_points: number;
   base_charm_points_earned?: number;
+  animus_mastery?: boolean;
+  animus_xp_bonus?: number;
   echo_warden_completed?: boolean;
   echo_warden_charm_points?: number;
   echo_warden_charm_points_earned?: number;
@@ -147,6 +150,8 @@ type Dashboard = {
     not_started: number;
     base_charm_points_earned?: number;
     charm_points_earned: number;
+    animus_masteries?: number;
+    animus_xp_bonus?: number;
     echo_warden_completed?: number;
     echo_warden_charm_points_earned?: number;
   };
@@ -734,6 +739,7 @@ function App() {
   const [bossCategoryFilter, setBossCategoryFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [echoOnly, setEchoOnly] = useState(false);
+  const [animusFilter, setAnimusFilter] = useState("all");
   const [sortState, setSortState] = useState<SortState>({ key: "remaining", direction: "asc" });
   const [bossSortState, setBossSortState] = useState<SortState>({ key: "remaining", direction: "asc" });
   const [page, setPage] = useState(1);
@@ -1039,10 +1045,11 @@ function App() {
         const matchesClass = classFilter === "all" || row.bestiary_class === classFilter;
         const matchesDifficulty = difficultyFilter === "all" || row.difficulty === difficultyFilter;
         const matchesEcho = !echoOnly || Boolean(row.echo_warden_completed);
-        return matchesQuery && matchesStatus && matchesClass && matchesDifficulty && matchesEcho;
+        const matchesAnimus = animusFilter === "all" || (animusFilter === "done" ? Boolean(row.animus_mastery) : !row.animus_mastery);
+        return matchesQuery && matchesStatus && matchesClass && matchesDifficulty && matchesEcho && matchesAnimus;
       })
       .sort((a, b) => compareRows(a, b, sortState));
-  }, [allBestiaryRows, classFilter, difficultyFilter, echoOnly, query, sortState, status]);
+  }, [allBestiaryRows, classFilter, difficultyFilter, echoOnly, animusFilter, query, sortState, status]);
 
   const allBosstiaryRows = useMemo(() => {
     if (bosstiary.length > 0) {
@@ -1087,7 +1094,7 @@ function App() {
 
   useEffect(() => {
     setPage(1);
-  }, [classFilter, difficultyFilter, echoOnly, query, sortState, status, pageSize]);
+  }, [classFilter, difficultyFilter, echoOnly, animusFilter, query, sortState, status, pageSize]);
 
   useEffect(() => {
     setBossPage(1);
@@ -1315,11 +1322,11 @@ function App() {
             onBoostCreature={name => {
               const target = allBestiaryRows.find(row => row.name.toLocaleLowerCase("pt-BR") === name.toLocaleLowerCase("pt-BR"));
               if (target) { openCreatureDetails(target); return; }
-              setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false);
+              setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false);
             }}
             onBoostBoss={name => { setBossQuery(name); setBossStatus("all"); setBossCategoryFilter("all"); setBossPage(1); setTrackerMode("bosstiary"); setHomeOpen(false); }}
-            onStatus={value => { setStatus(value); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
-            onClass={name => { setClassFilter(name); setStatus("all"); setQuery(""); setDifficultyFilter("all"); setEchoOnly(false); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
+            onStatus={value => { setStatus(value); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
+            onClass={name => { setClassFilter(name); setStatus("all"); setQuery(""); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
           />
         ) : trackerMode === "bosstiary" ? (
           <>
@@ -1425,6 +1432,9 @@ function App() {
                     <input type="checkbox" checked={echoOnly} onChange={(event) => setEchoOnly(event.target.checked)} />
                     <span>Echo Warden</span>
                   </label>
+                  <select aria-label="Filtrar Animus Mastery" value={animusFilter} onChange={event => setAnimusFilter(event.target.value)}>
+                    <option value="all">Animus: todos</option><option value="done">Animus conquistado</option><option value="pending">Animus pendente</option>
+                  </select>
                   <button type="button" className="priority-trigger" onClick={() => setPriorityOpen(true)}>
                     <Swords size={16} />
                     Próximos
@@ -1463,7 +1473,7 @@ function App() {
 
       {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog key={objectiveInitialTab} initialTab={objectiveInitialTab} characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}
         revision={dashboard} version={favoriteVersion} busy={favoriteBusy !== null || !favoritesReady} onFavorite={toggleObjective} onPlan={openCreatureDetails}
-        onCatalog={() => { setObjectivesOpen(false); setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); setStatus("all"); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); }}
+        onCatalog={() => { setObjectivesOpen(false); setHomeOpen(false); setTrackerMode("bestiary"); setViewMode("catalog"); setStatus("all"); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); }}
         onClose={() => setObjectivesOpen(false)} />}
       {manualTarget && selectedCharacterId && (
         <ManualDialog
@@ -1473,7 +1483,7 @@ function App() {
           onSaved={async () => {
             setManualTarget(null);
             await afterProgressChange();
-            setToast({ tone: "ok", message: "Kills atualizadas" });
+            setToast({ tone: "ok", message: "Progresso atualizado" });
           }}
         />
       )}
@@ -1835,6 +1845,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
       <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
+      <button className="home-metric animus-metric" onClick={onCatalog}><span><Gem size={17} /> Animus Mastery</span><strong><AnimatedNumber value={dashboard?.summary.animus_masteries ?? 0} /></strong><small>+{formatNumber(dashboard?.summary.animus_xp_bonus ?? 0)}% XP nas criaturas dominadas</small><progress max={200} value={Math.min(dashboard?.summary.animus_masteries ?? 0, 200)} aria-label="Animus Mastery até o bônus máximo de 4%"/><small>{!(dashboard?.summary.animus_masteries ?? 0) ? "Desbloqueie a primeira para +2% XP" : (dashboard?.summary.animus_masteries ?? 0) >= 200 ? "Bônus máximo atingido" : `${Math.floor((dashboard?.summary.animus_masteries ?? 0) / 10) * 10 + 10 - (dashboard?.summary.animus_masteries ?? 0)} para o próximo bônus · máximo com 200`}</small></button>
       <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong><AnimatedNumber value={bossDashboard?.summary.boss_points_earned ?? 0} /></strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
     </section>
     </>}
@@ -2446,7 +2457,7 @@ function CreatureTable({
           </button>
         </div>
       </div>
-      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo: conquistado · Echo discreto: pendente. Clique na criatura para ver hunts ou no Echo para editar.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
+      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo e cristal Animus azul: conquistados. Ícones discretos: pendentes. Clique na criatura para ver hunts; use os indicadores para editar.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
         <thead>
           <tr>
             <SortableTh label="Criatura" sortKey="name" sortState={sortState} onSort={toggleSort} />
@@ -2455,6 +2466,7 @@ function CreatureTable({
             <SortableTh label="Restante" sortKey="remaining" sortState={sortState} onSort={toggleSort} />
             <SortableTh label="Charm" sortKey="charm" sortState={sortState} onSort={toggleSort} />
             <th>Echo</th>
+            <th>Animus</th>
             <th></th>
           </tr>
         </thead>
@@ -2504,6 +2516,7 @@ function CreatureTable({
                   <Ghost size={13} /> {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? echoWardenPoints(item)} CP` : "Pendente"}
                 </span>
               </td>
+              <td><button type="button" className={`animus-pill ${item.animus_mastery ? "done" : ""}`} onClick={() => onManualUpdate(item)} title="Editar Animus Mastery"><Gem size={14}/>{item.animus_mastery ? `+${formatNumber(item.animus_xp_bonus ?? 2)}% XP` : "Pendente"}</button></td>
               <td>
                 <div className="row-actions">
                   <button type="button" className="small-button" onClick={() => onPlan(item)}>
@@ -2931,6 +2944,7 @@ function ManualDialog({
 }) {
   const [kills, setKills] = useState(String(item.kills));
   const [echoWardenCompleted, setEchoWardenCompleted] = useState(Boolean(item.echo_warden_completed));
+  const [animusMastery, setAnimusMastery] = useState(Boolean(item.animus_mastery));
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -2940,7 +2954,7 @@ function ManualDialog({
     try {
       await api(`/characters/${characterId}/bestiary/${item.creature_id}`, {
         method: "PATCH",
-        body: JSON.stringify({ kills: Number(kills), echo_warden_completed: echoWardenCompleted }),
+        body: JSON.stringify({ kills: Number(kills), echo_warden_completed: echoWardenCompleted, animus_mastery: animusMastery }),
       });
       await onSaved();
     } catch (err) {
@@ -2977,6 +2991,8 @@ function ManualDialog({
           />
           Echo Warden concluído (+{item.echo_warden_charm_points ?? echoWardenPoints(item)} Charm Points)
         </label>
+        <label className="checkbox-row"><input type="checkbox" checked={animusMastery} onChange={event => setAnimusMastery(event.target.checked)}/><Gem size={17}/> Animus Mastery conquistado</label>
+        <p className="animus-help">Marque após desbloquear no jogo. O bônus de XP vale para esta criatura, independentemente dos kills. Não concede Charm Points.</p>
         {error && <p className="form-error">{error}</p>}
         <button type="button" onClick={save} disabled={saving}>
           {saving ? "Salvando" : "Salvar valor absoluto"}
@@ -3271,7 +3287,7 @@ function PawFurDialog({
 type BazaarComparison = {
   name: string; url: string; notice: string; unmapped: number; mine: number; theirs: number;
   rows: Array<{ name: string; class: string; mine: number; theirs: number; required: number; difference: number;
-    image_url?: string; my_echo: boolean; their_echo: boolean | null; their_mastery: boolean | null }>;
+    image_url?: string; my_echo: boolean; their_echo: boolean | null; my_mastery?: boolean; their_mastery: boolean | null }>;
 };
 type BazaarImportRequired = { status: "requires_html"; url: string; notice: string };
 
@@ -3350,7 +3366,7 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
         <table className="bazaar-totals"><thead><tr><th>Indicador</th><th>Meu personagem</th><th>{data.name}</th></tr></thead><tbody>
           <tr><td>Completos</td><td>{data.rows.filter(r => r.mine >= r.required).length}</td><td>{data.rows.filter(r => r.theirs >= r.required).length}</td></tr>
           <tr><td>Echo Wardens</td><td>{data.rows.filter(r => r.my_echo).length}</td><td>{data.rows.some(r => r.their_echo !== null) ? data.rows.filter(r => r.their_echo).length : "Não informado"}</td></tr>
-          <tr><td>Mastery</td><td>Não registrado</td><td>{data.rows.some(r => r.their_mastery !== null) ? data.rows.filter(r => r.their_mastery).length : "Não informado"}</td></tr>
+          <tr><td>Animus Mastery</td><td>{data.rows.filter(r => r.my_mastery).length}</td><td>{data.rows.some(r => r.their_mastery !== null) ? data.rows.filter(r => r.their_mastery).length : "Não informado"}</td></tr>
         </tbody></table>
         <div className="hunt-summary-grid"><span>Suas kills válidas: {formatNumber(data.mine)}</span><span>Bazar: {formatNumber(data.theirs)}</span></div>
         <p>{data.notice}</p>
@@ -3672,7 +3688,7 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
     } finally { setBusy(false); }
   }
   const kinds: Record<string, string> = { manual_bestiary: "Bestiary", manual_bosstiary: "Bosstiary", paw_fur: "Paw and Fur", hunt_import: "Importação", hunt_edit: "Edição de hunt", hunt_rollback: "Remoção de hunt", baseline: "Progresso inicial", undo: "Reversão" };
-  const fields: Record<string, string> = { kills: "Kills", echo_warden_completed: "Echo Warden", completed_runs: "Tasks concluídas", boss_killed: "Boss da task", active: "Task ativa", present: "Registro da hunt" };
+  const fields: Record<string, string> = { kills: "Kills", echo_warden_completed: "Echo Warden", animus_mastery: "Animus Mastery", completed_runs: "Tasks concluídas", boss_killed: "Boss da task", active: "Task ativa", present: "Registro da hunt" };
   const display = (value: number | boolean, key: string) => typeof value === "boolean" ? key === "present" ? value ? "Existe" : "Não existe" : value ? "Sim" : "Não" : formatNumber(value);
   return <Dialog title={`Alterações e recuperação · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
     <div className="dialog-stack">

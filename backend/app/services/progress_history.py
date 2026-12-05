@@ -9,7 +9,7 @@ from app.database import begin_character_write
 from app.models import BestiaryProgress, BestiaryUpdate, Boss, BosstiaryProgress, Creature, HuntImport, PawFurProgress, ProgressChange
 
 MODELS = {
-    "bestiary": (BestiaryProgress, "creature_id", ("kills", "echo_warden_completed")),
+    "bestiary": (BestiaryProgress, "creature_id", ("kills", "echo_warden_completed", "animus_mastery")),
     "bosstiary": (BosstiaryProgress, "boss_id", ("kills",)),
     "paw_fur": (PawFurProgress, "task_slug", ("kills", "completed_runs", "boss_killed", "active")),
     "hunt": (HuntImport, "id", ("raw_text", "content_hash", "loot_items_json", "analyser_data_json", "spot_slug", "duration_seconds", "created_at")),
@@ -100,6 +100,8 @@ def undo_block_reason(session: Session, event: ProgressChange, current: dict | N
             # Older journal entries predate these optional metadata columns.
             # Only migration defaults are compatible; new associations still block undo.
             expected = {"analyser_data_json": "", "spot_slug": None, **expected}
+        if row["kind"] == "bestiary" and isinstance(expected, dict):
+            expected = {"animus_mastery": False, **expected}
         if (actual["state"] if actual else None) != expected:
             return "Os dados foram alterados depois deste registro. A reversão foi bloqueada para preservar o progresso atual."
     return None

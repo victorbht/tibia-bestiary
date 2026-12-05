@@ -52,6 +52,8 @@ def _init_postgres() -> None:
             connection.execute(text("ALTER TABLE tracker.huntimport ADD COLUMN analyser_data_json TEXT NOT NULL DEFAULT ''"))
         if "spot_slug" not in {column["name"] for column in inspect(connection).get_columns("huntimport", schema="tracker")}:
             connection.execute(text("ALTER TABLE tracker.huntimport ADD COLUMN spot_slug VARCHAR"))
+        if "animus_mastery" not in {column["name"] for column in inspect(connection).get_columns("bestiaryprogress", schema="tracker")}:
+            connection.execute(text("ALTER TABLE tracker.bestiaryprogress ADD COLUMN animus_mastery BOOLEAN NOT NULL DEFAULT FALSE"))
         unprotected = set(connection.execute(text("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity")).scalars())
         for table in SQLModel.metadata.sorted_tables:
             if table.name in unprotected:
@@ -91,6 +93,10 @@ def ensure_schema_updates() -> None:
             connection.execute(
                 text("ALTER TABLE bestiaryprogress ADD COLUMN echo_warden_completed BOOLEAN NOT NULL DEFAULT 0")
             )
+
+    if "animus_mastery" not in progress_columns:
+        with engine.begin() as connection:
+            connection.execute(text("ALTER TABLE bestiaryprogress ADD COLUMN animus_mastery BOOLEAN NOT NULL DEFAULT 0"))
 
     character_columns = {column["name"] for column in inspector.get_columns("character")}
     character_required_columns = {

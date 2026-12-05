@@ -59,6 +59,7 @@ def set_manual_progress(
         kills=payload.kills,
         source="manual",
         echo_warden_completed=payload.echo_warden_completed,
+        animus_mastery=payload.animus_mastery,
     )
     record_change(session, character_id, before, "manual_bestiary", f"Ajuste de {creature.name}")
     session.commit()

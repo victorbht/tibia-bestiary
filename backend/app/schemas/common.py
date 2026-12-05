@@ -19,6 +19,7 @@ class CharacterUpdate(BaseModel):
 class ManualProgressUpdate(BaseModel):
     kills: int = Field(ge=0)
     echo_warden_completed: bool | None = None
+    animus_mastery: StrictBool | None = None
 
 
 class BossProgressUpdate(BaseModel):

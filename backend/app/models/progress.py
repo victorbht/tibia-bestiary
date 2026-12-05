@@ -9,4 +9,5 @@ class BestiaryProgress(SQLModel, table=True):
     creature_id: int = Field(foreign_key="creature.id", index=True)
     kills: int = 0
     echo_warden_completed: bool = False
+    animus_mastery: bool = False
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))

@@ -811,6 +811,8 @@ def test_bestiary_completion_charm_points_and_dashboard(client: TestClient) -> N
         "charm_points_earned": 25,
         "echo_warden_completed": 0,
         "echo_warden_charm_points_earned": 0,
+        "animus_masteries": 0,
+        "animus_xp_bonus": 0.0,
     }
     assert payload["priority"][0]["name"] == "Werehyaena"
 
@@ -947,7 +949,7 @@ def test_progress_history_undo_restores_echo_and_blocks_replay(client: TestClien
     assert events["total"] == 1 and events["items"][0]["can_undo"]
     event = events["items"][0]
     details = client.get(f"/characters/1/changes/{event['id']}").json()
-    assert details["changes"][0]["after"] == {"kills": 25, "echo_warden_completed": True}
+    assert details["changes"][0]["after"] == {"kills": 25, "echo_warden_completed": True, "animus_mastery": False}
     assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code == 200
     assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code == 409
     row = next(row for row in client.get("/characters/1/bestiary").json()["items"] if row["creature_id"] == 1)

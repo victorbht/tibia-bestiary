@@ -53,6 +53,9 @@ with TestClient(app) as client:
     assert daily_streak.status_code == 200
     assert daily_streak.json()["today_target"] == 50 and daily_streak.json()["current"] == 0
 
+    assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 0, "animus_mastery": True}).status_code == 200
+    animus = client.get(path + "/bestiary/dashboard", headers=headers).json()["summary"]
+    assert animus["animus_masteries"] == 1 and animus["animus_xp_bonus"] == 2
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
@@ -103,6 +106,7 @@ with TestClient(app) as client:
     assert client.get(f"/online/profiles/{character_id}", headers=headers).status_code == 200
     assert client.delete(path, headers=headers).status_code == 200
 with Session(engine) as session:
+    assert session.execute(text("SELECT count(*) FROM tracker.bestiaryprogress WHERE animus_mastery IS NULL")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
@@ -123,10 +127,12 @@ print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles pas
 with engine.begin() as connection:
     connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
     connection.execute(text('DROP TABLE tracker.weeklyhunttarget'))
+    connection.execute(text('ALTER TABLE tracker.bestiaryprogress DROP COLUMN animus_mastery'))
     connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN analyser_data_json'))
     connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN spot_slug'))
 init_db()
 with Session(engine) as session:
+    assert session.execute(text("SELECT count(*) FROM tracker.bestiaryprogress WHERE animus_mastery IS NULL")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
 with engine.connect() as reader:

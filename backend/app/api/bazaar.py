@@ -104,7 +104,7 @@ def compare(character_id: int, payload: ComparisonInput, session: Session = Depe
         rows.append({"name": local["name"], "class": local["bestiary_class"], "mine": mine,
                      "theirs": theirs, "required": local["kills_required"], "difference": mine - theirs,
                      "image_url": local["image_url"], "my_echo": local["echo_warden_completed"],
-                     "their_echo": remote["echo"], "their_mastery": remote["mastery"]})
+                     "their_echo": remote["echo"], "my_mastery": local["animus_mastery"], "their_mastery": remote["mastery"]})
     rows.sort(key=lambda row: (row["difference"], row["name"]))
     name = soup.select_one(".AuctionCharacterName")
     return {"name": name.get_text(strip=True) if name else f"Leilão {auction}", "url": url,

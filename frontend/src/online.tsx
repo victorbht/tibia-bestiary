@@ -1,7 +1,7 @@
 import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X, Settings } from "lucide-react";
+import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Gem, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X, Settings } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import VocationIcon from "./VocationIcon";
 import { ThemeControl } from "./Theme";
@@ -196,7 +196,7 @@ function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: numbe
 type ImportPreview = {
   name: string; entries: number; valid_kills: number; exported_at: string;
   character: { name: string; world: string | null; level: number; vocation: string | null };
-  summary: { creatures: number; creatures_started: number; completed: number; echo_wardens: number; charm_points: number; bosses: number; boss_points: number };
+  summary: { creatures: number; creatures_started: number; completed: number; animus_masteries?: number; echo_wardens: number; charm_points: number; bosses: number; boss_points: number };
   unknown: { name: string }[];
 };
 
@@ -358,6 +358,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
           <div><ShieldCheck size={19} /><strong>{preview.summary.creatures_started.toLocaleString("pt-BR")}</strong><span>Criaturas com kills</span><small>{preview.summary.completed.toLocaleString("pt-BR")} completas</small></div>
           <div><Sparkles size={19} /><strong>{preview.summary.charm_points.toLocaleString("pt-BR")}</strong><span>Charm Points</span><small>Incluindo Echo Warden</small></div>
           <div><Ghost size={19} /><strong>{preview.summary.echo_wardens.toLocaleString("pt-BR")}</strong><span>Echo Wardens</span><small>Marcados no arquivo</small></div>
+          <div><Gem size={19} /><strong>{(preview.summary.animus_masteries ?? 0).toLocaleString("pt-BR")}</strong><span>Animus Mastery</span><small>Marcados no arquivo</small></div>
           <div><Trophy size={19} /><strong>{preview.summary.boss_points.toLocaleString("pt-BR")}</strong><span>Boss Points</span><small>{preview.summary.bosses.toLocaleString("pt-BR")} bosses no arquivo</small></div>
         </div>
         <div className="import-valid-kills"><span>Kills válidas do Bestiary</span><strong>{preview.valid_kills.toLocaleString("pt-BR")}</strong><small>Excedentes ao total necessário de cada criatura são desconsiderados.</small></div>

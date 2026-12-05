@@ -149,6 +149,7 @@ def compare_profile(public_id: int, mine: int, request: Request, session: Sessio
             rows.append({"name": row["name"], "image_url": row.get("image_url"),
                 "mine": my_kills, "theirs": their_kills, "required": row["kills_required"],
                 "difference": my_kills - their_kills,
+                "my_animus": own.get("animus_mastery"), "their_animus": row.get("animus_mastery"),
                 "my_echo": own.get("echo_warden_completed"), "their_echo": row.get("echo_warden_completed")})
         payload[key] = rows
     payload["summaries"] = summaries
@@ -232,6 +233,7 @@ class SnapshotEntry(BaseModel):
     name: str = Field(min_length=1, max_length=150)
     kills: StrictInt = Field(ge=0, le=2_000_000_000)
     echo_warden_completed: StrictBool = False
+    animus_mastery: StrictBool = False
 
 
 class SnapshotSection(BaseModel):
@@ -295,6 +297,7 @@ def preview(payload: Snapshot, request: Request, session: Session = Depends(get_
             "summary": {
                 "creatures": len(creatures), "creatures_started": sum(row.kills > 0 for row, _ in creatures),
                 "completed": completed, "echo_wardens": echoes,
+                "animus_masteries": sum(row.animus_mastery for row, _ in creatures),
                 "charm_points": sum(target.charm_points for row, target in creatures if row.kills >= target.kills_required) + sum(echo_warden_points(target) for row, target in creatures if row.echo_warden_completed),
                 "bosses": len(bosses), "boss_points": sum(boss_points_earned(row.kills, target) for row, target in bosses),
             }}
@@ -316,7 +319,7 @@ def confirm(payload: SnapshotConfirm, request: Request, session: Session = Depen
     for kind, row, target in matched:
         if kind == "bestiary":
             session.add(BestiaryProgress(character_id=character.id, creature_id=target.id,
-                kills=row.kills, echo_warden_completed=row.echo_warden_completed))
+                kills=row.kills, echo_warden_completed=row.echo_warden_completed, animus_mastery=row.animus_mastery))
         else:
             session.add(BosstiaryProgress(character_id=character.id, boss_id=target.id, kills=row.kills))
     session.add(SnapshotImport(owner_id=request.state.owner_id, character_id=character.id,

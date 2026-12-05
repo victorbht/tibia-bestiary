@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { ArrowDown, ArrowUp, Equal, Ghost, ShieldCheck, Swords, Trophy } from "lucide-react";
+import { ArrowDown, ArrowUp, Equal, Gem, Ghost, ShieldCheck, Swords, Trophy } from "lucide-react";
 import { BadgeComparison, type PublicBadgeSet } from "./PublicBadges";
 import VocationIcon from "./VocationIcon";
 
-export type ComparisonRow = { name: string; image_url?: string | null; mine: number; theirs: number; required: number; difference: number; my_echo: boolean | null; their_echo: boolean | null };
+export type ComparisonRow = { name: string; image_url?: string | null; mine: number; theirs: number; required: number; difference: number; my_animus?: boolean | null; their_animus?: boolean | null; my_echo: boolean | null; their_echo: boolean | null };
 export type CommunityComparisonData = { mine: string; theirs: string; bestiary: ComparisonRow[]; bosstiary: ComparisonRow[];
   vocations?: { mine: string | null; theirs: string | null };
   badges?: { mine: PublicBadgeSet; theirs: PublicBadgeSet };
@@ -26,9 +26,9 @@ export default function CommunityComparison({ data, tab }: { data: CommunityComp
   const theirKills = rows.reduce((sum, row) => sum + row.theirs, 0);
   const total = rows.reduce((sum, row) => sum + row.required, 0);
   const filtered = rows.filter(row => row.name.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")) && (
-    filter === "all" || filter === "progress" && (row.mine > 0 || row.theirs > 0 || row.my_echo || row.their_echo) ||
+    filter === "all" || filter === "progress" && (row.mine > 0 || row.theirs > 0 || row.my_echo || row.their_echo || row.my_animus || row.their_animus) ||
     filter === "ahead" && row.difference > 0 || filter === "behind" && row.difference < 0 ||
-    filter === "equal" && row.difference === 0 || filter === "echo" && row.my_echo !== row.their_echo
+    filter === "equal" && row.difference === 0 || filter === "echo" && row.my_echo !== row.their_echo || filter === "animus" && Boolean(row.my_animus) !== Boolean(row.their_animus)
   )).sort((a, b) => (sort === "gap" ? Math.abs(b.difference) - Math.abs(a.difference) : sort === "behind" ? a.difference - b.difference : sort === "ahead" ? b.difference - a.difference : 0) || a.name.localeCompare(b.name, "pt-BR"));
   const pages = Math.max(1, Math.ceil(filtered.length / 25));
   const current = Math.min(page, pages);
@@ -36,7 +36,7 @@ export default function CommunityComparison({ data, tab }: { data: CommunityComp
     { label: tab === "bestiary" ? "Charm Points · com Echo" : "Boss Points", mine: summary.my_points, theirs: summary.their_points, icon: <Trophy size={18} /> },
     { label: "Completos", mine: summary.my_completed, theirs: summary.their_completed, icon: <ShieldCheck size={18} /> },
     { label: "Kills válidas", mine: myKills, theirs: theirKills, icon: <Swords size={18} /> },
-    ...(tab === "bestiary" ? [{ label: "Echo Wardens", mine: echoMine, theirs: echoTheirs, icon: <Ghost size={18} /> }] : []),
+    ...(tab === "bestiary" ? [{ label: "Echo Wardens", mine: echoMine, theirs: echoTheirs, icon: <Ghost size={18} /> }, { label: "Animus Mastery", mine: rows.filter(row => row.my_animus).length, theirs: rows.filter(row => row.their_animus).length, icon: <Gem size={18} /> }] : []),
   ];
   return <section className="community-comparison" aria-label="Comparativo entre personagens">
     <div className="community-versus"><strong><span className="character-heading"><VocationIcon vocation={data.vocations?.mine} /><span>{data.mine}</span></span><small>Seu personagem</small></strong><span>×</span><strong><span className="character-heading"><VocationIcon vocation={data.vocations?.theirs} /><span>{data.theirs}</span></span><small>Personagem comparado</small></strong></div>
@@ -57,15 +57,16 @@ export default function CommunityComparison({ data, tab }: { data: CommunityComp
     <div className="comparison-kills-total"><span>Progresso por kills válidas no catálogo</span><strong>Você: {total ? (myKills / total * 100).toFixed(1) : "0"}% · {data.theirs}: {total ? (theirKills / total * 100).toFixed(1) : "0"}%</strong></div>
     <div className="comparison-controls">
       <label>Buscar criatura<input aria-label="Buscar criatura no comparativo" type="search" value={search} placeholder="Nome da criatura" onChange={event => { setSearch(event.target.value); setPage(1); }} /></label>
-      <label>Exibir<select aria-label="Exibir no comparativo" value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}><option value="progress">Com progresso</option><option value="all">Todo o catálogo</option><option value="ahead">Estou à frente</option><option value="behind">Estou atrás</option><option value="equal">Empatados</option>{tab === "bestiary" && <option value="echo">Echo Warden diferente</option>}</select></label>
+      <label>Exibir<select aria-label="Exibir no comparativo" value={filter} onChange={event => { setFilter(event.target.value); setPage(1); }}><option value="progress">Com progresso</option><option value="all">Todo o catálogo</option><option value="ahead">Estou à frente</option><option value="behind">Estou atrás</option><option value="equal">Empatados</option>{tab === "bestiary" && <><option value="echo">Echo Warden diferente</option><option value="animus">Animus Mastery diferente</option></>}</select></label>
       <label>Ordenar<select aria-label="Ordenar comparativo" value={sort} onChange={event => { setSort(event.target.value); setPage(1); }}><option value="gap">Maior diferença</option><option value="behind">Maior desvantagem</option><option value="ahead">Maior vantagem</option><option value="name">Nome A–Z</option></select></label>
     </div>
-    <div className="guild-progress-table"><table className="community-comparison-table"><caption className="comparison-note">{number(filtered.length)} {tab === "bestiary" ? "criaturas" : "bosses"} encontrados</caption><thead><tr><th scope="col">{tab === "bestiary" ? "Criatura" : "Boss"}</th><th scope="col">Kills válidas / meta</th><th scope="col">Sua diferença</th>{tab === "bestiary" && <th scope="col">Echo Warden</th>}</tr></thead><tbody>
+    <div className="guild-progress-table"><table className="community-comparison-table"><caption className="comparison-note">{number(filtered.length)} {tab === "bestiary" ? "criaturas" : "bosses"} encontrados</caption><thead><tr><th scope="col">{tab === "bestiary" ? "Criatura" : "Boss"}</th><th scope="col">Kills válidas / meta</th><th scope="col">Sua diferença</th>{tab === "bestiary" && <><th scope="col">Echo Warden</th><th scope="col">Animus Mastery</th></>}</tr></thead><tbody>
       {filtered.slice((current - 1) * 25, current * 25).map(row => <tr key={row.name} className={row.difference > 0 ? "ahead" : row.difference < 0 ? "behind" : "equal"}>
         <th scope="row"><div className="comparison-creature">{row.image_url && <img src={row.image_url} alt="" loading="lazy" onError={event => { event.currentTarget.style.display = "none"; }} />}<span>{row.name}</span></div></th>
         <td><div className="comparison-pair"><span>Você <b>{number(row.mine)} / {number(row.required)}</b></span><div className="comparison-track"><i className="mine" style={{ width: `${row.required ? row.mine / row.required * 100 : 0}%` }} /></div><span>{data.theirs} <b>{number(row.theirs)} / {number(row.required)}</b></span><div className="comparison-track"><i className="theirs" style={{ width: `${row.required ? row.theirs / row.required * 100 : 0}%` }} /></div></div></td>
         <td><span className={`comparison-difference ${row.difference > 0 ? "ahead" : row.difference < 0 ? "behind" : "equal"}`}>{row.difference > 0 ? <ArrowUp size={14} /> : row.difference < 0 ? <ArrowDown size={14} /> : <Equal size={14} />}{row.difference > 0 ? "+" : ""}{number(row.difference)}</span></td>
         {tab === "bestiary" && <td><div className="comparison-echo"><span>Você: <b>{row.my_echo ? "Feito" : "Pendente"}</b></span><span>{data.theirs}: <b>{row.their_echo ? "Feito" : "Pendente"}</b></span></div></td>}
+        {tab === "bestiary" && <td><div className="comparison-echo"><span>Você: <b>{row.my_animus ? "Conquistado" : "Pendente"}</b></span><span>{data.theirs}: <b>{row.their_animus ? "Conquistado" : "Pendente"}</b></span></div></td>}
       </tr>)}
     </tbody></table></div>
     {!filtered.length && <p className="online-empty">Nenhum resultado para esses filtros.</p>}

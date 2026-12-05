@@ -19,7 +19,7 @@ Próximas etapas propostas:
 
 - Expandir o catálogo de quests e acessos por personagem para mais spots e bosses verificados.
 - PWA entregue: instalação pelo navegador, instruções no FAQ, Exp share e stamina offline; dados da conta e hunts continuam online. Atualizações aplicadas após confirmação do usuário.
-- Animus Mastery: validar regras e fontes antes de definir os campos de acompanhamento.
+- Animus Mastery entregue: registro manual por personagem/criatura, indicadores e filtros no Bestiary, resumo no Dashboard, JSON e comparação pública. Bônus independente dos kills: 2% + 0,1 ponto percentual por 10 criaturas, limitado a 4% com 200; somente nas dominadas. Fonte: https://www.tibia.com/news/?id=7944&subtopic=newsarchive.
 - Mapa interativo, começando pelos spots verificados do catálogo.
 - Desafios a partir do comparativo, resumo semanal, personagens favoritos e compartilhamento de conquistas.
 
