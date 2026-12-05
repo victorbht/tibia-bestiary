@@ -5,7 +5,7 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==22 and len({p['id'] for p in points})==22
+    assert len(points)==31 and len({p['id'] for p in points})==31
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
@@ -14,7 +14,7 @@ def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==13
+    assert data['mapped_spots']==24
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 
@@ -41,3 +41,29 @@ def test_planner_and_quest_checklist_share_verified_coordinates(online):
     assert any(p['spot_slug']=='formorgar-mines-floor-2' for p in points)
     assert all(map_point_for_spot(p['spot_slug'])['id']==p['id'] for p in points)
     assert online.get('/characters/1/quests',headers=headers('bob')).status_code==404
+
+
+def test_personal_map_targets_are_owned_and_never_mix_characters(online):
+    assert online.get('/characters/1/world-map').status_code==401
+    assert online.get('/characters/1/world-map',headers=headers('bob')).status_code==404
+    online.put('/characters/1/hunt-planner/weekly/targets',headers=headers(),json={'creature_ids':[1]})
+    online.put('/characters/2/hunt-objectives/1',headers=headers('bob'))
+    own=online.get('/characters/1/world-map',headers=headers()).json()
+    theirs=online.get('/characters/2/world-map',headers=headers('bob')).json()
+    assert own=={'character_id':1,'weekly_ids':[1],'objective_ids':[]}
+    assert theirs=={'character_id':2,'weekly_ids':[],'objective_ids':[1]}
+    online.put('/characters/1/hunt-objectives/1',headers=headers())
+    assert online.get('/characters/1/world-map',headers=headers()).json()['objective_ids']==[1]
+    online.put('/characters/1/hunt-planner/weekly/targets',headers=headers(),json={'creature_ids':[]})
+    assert online.get('/characters/1/world-map',headers=headers()).json()['weekly_ids']==[]
+    assert online.get('/characters/999/world-map',headers=headers()).status_code==404
+
+
+def test_new_verified_markers_and_source_paths():
+    assert map_point_for_spot('kazordoon-mini-otherworld-instables')['x']==32541
+    assert map_point_for_spot('outlaw-camp-misguided-hideout')['y']==32266
+    assert map_point_for_spot('yalahar-factory-war-golems')['z']==7
+    assert map_point_for_spot('lower-spike-bestiary')['z']==11
+    assert map_point_for_spot('banuta-floor-8-souleaters')['z']==7
+    for point in CATALOG['points']:
+        if point['kind']=='hunt':assert point['source'].endswith('/data/markers.json')

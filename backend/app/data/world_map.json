@@ -11,7 +11,7 @@
       "spot_slugs": [
         "edron-vampire-crypt"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Vampire Crypts",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -25,7 +25,7 @@
       "spot_slugs": [
         "glooth-tower"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Glooth Tower",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -39,7 +39,7 @@
       "spot_slugs": [
         "warzone-1"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Warzone 1",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -53,7 +53,7 @@
       "spot_slugs": [
         "warzone-2"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Warzone 2",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -67,7 +67,7 @@
       "spot_slugs": [
         "warzone-3"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Warzone 3",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -81,7 +81,7 @@
       "spot_slugs": [
         "asura-palace"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Asura Palace",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -95,7 +95,7 @@
       "spot_slugs": [
         "forbidden-lands-tiquanda"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Passage to the Forbidden Lands",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -114,7 +114,7 @@
         "formorgar-mines-floor-7",
         "formorgar-mines-floor-8"
       ],
-      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "To the Formorgar Mines",
       "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
     },
@@ -285,6 +285,134 @@
       "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
       "reference_label": "Yalahar Centre",
       "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "edron-werecreatures-access",
+      "name": "Edron · poço dos werecreatures",
+      "x": 33186,
+      "y": 31916,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "edron-lycanthrope-grounds"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Lycantrophe Grounds (were-creatures)",
+      "note": "Poço de acesso identificado pela fonte. O percurso externo usa o túnel escondido em Edron indicado na referência da hunt; não representa o circuito interno."
+    },
+    {
+      "id": "cormaya-werecreatures-access",
+      "name": "Cormaya · acesso aos werecreatures",
+      "x": 33351,
+      "y": 32004,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "cormaya-lycanthrope-grounds"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Lycantrophe Grounds (were-creatures)",
+      "note": "Marcador da fonte junto à entrada da caverna, podendo estar deslocado alguns sqm. Não representa o circuito nem todos os andares."
+    },
+    {
+      "id": "dark-cathedral-access",
+      "name": "Dark Cathedral · entrada",
+      "x": 32660,
+      "y": 32342,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "dark-cathedral"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Dark Cathedral",
+      "note": "Entrada ou passagem de acesso identificada pela fonte. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "kazordoon-mini-otherworld-access",
+      "name": "Mini Otherworld de Kazordoon · entrada",
+      "x": 32541,
+      "y": 32021,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "kazordoon-mini-otherworld-instables"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "To glowing vortex: instable breach broods & instable sparkions",
+      "note": "Entrada para a caverna dos Instable. A passagem pode depender da aparição do buraco; não é o destino final além do Glowing Vortex."
+    },
+    {
+      "id": "misguided-hideout-access",
+      "name": "Misguided Hideout · casa de acesso",
+      "x": 32637,
+      "y": 32266,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "outlaw-camp-misguided-hideout"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "To misguided thieves & misguided bullies",
+      "note": "Casa de acesso ao percurso dos Misguided. Depois da descida ainda há passagem pelo Water Vortex e Noozer; não é o circuito interno."
+    },
+    {
+      "id": "yalahar-war-golems-access",
+      "name": "Yalahar · entrada de Worker e War Golems",
+      "x": 32908,
+      "y": 31317,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "yalahar-factory-war-golems"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Worker golems / war golems",
+      "note": "Entrada ou passagem de acesso identificada pela fonte. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "meriana-gargoyle-access",
+      "name": "Meriana Gargoyle Cave · entrada",
+      "x": 32389,
+      "y": 32604,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "meriana-gargoyle-sanctuary"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Meriana Gargoyle Cave",
+      "note": "Entrada ou passagem de acesso identificada pela fonte. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "spike-access",
+      "name": "The Spike · portal de acesso",
+      "x": 32624,
+      "y": 31854,
+      "z": 11,
+      "kind": "hunt",
+      "spot_slugs": [
+        "middle-spike",
+        "lower-spike-bestiary"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "The Spike",
+      "note": "Portal de acesso a The Spike. As faixas Middle e Lower usam setores e condições próprias; este ponto não representa os andares de caça."
+    },
+    {
+      "id": "banuta-shortcut-access",
+      "name": "Deeper Banuta · atalho",
+      "x": 32853,
+      "y": 32669,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "banuta-floor-6-guardians",
+        "banuta-floor-8-souleaters"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Shortcut to Deeper Banuta",
+      "note": "Atalho de acesso a Deeper Banuta, sujeito ao progresso da The Ape City Quest. Depois da entrada ainda é preciso alcançar o andar da hunt."
     }
   ]
 }

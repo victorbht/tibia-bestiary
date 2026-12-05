@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as temp:
         def get(path):
             with urlopen(address + path, timeout=10) as response:
                 return json.load(response)
-        assert get("/world-map")["mapped_spots"] >= 13
+        assert get("/world-map")["mapped_spots"] >= 24
         assert get("/characters") == []
         assert len(get("/creatures")) > 800
         assert len(get("/bosses")) > 300
@@ -58,6 +58,7 @@ with tempfile.TemporaryDirectory() as temp:
         payload = json.dumps({"name": "Windows Smoke Test"}).encode()
         with urlopen(Request(address + "/characters", data=payload, headers={"Content-Type": "application/json"}), timeout=10) as response:
             character_id = json.load(response)["id"]
+        assert get(f"/characters/{character_id}/world-map")["weekly_ids"] == []
         assert get(f"/characters/{character_id}/hunt-analyser/daily-kills?day=2026-11-19&tz=America%2FSao_Paulo")["significant_kills"] == 0
         print("Packaged Windows executable: frontend, API, clean catalog, character creation and timezone checks passed")
     finally:

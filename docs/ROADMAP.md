@@ -206,3 +206,12 @@ Diretrizes para implementação:
 - Conta deduplica espécies, quests e marcos entre personagens; badges públicos usam somente o personagem escolhido e respeitam a visibilidade existente.
 - Normalização compartilhada com o checklist preserva os registros parciais antigos de Feyrist sem concluir Candia automaticamente.
 - Salvamentos atualizam as badges e a comemoração existente; correções podem bloquear novamente uma conquista.
+
+### Camadas pessoais e expansão do mapa
+
+- Camadas por personagem: weekly tasks, objetivos salvos e até dez criaturas iniciadas com menos kills restantes.
+- Camadas se somam; filtros adicionais de busca e Bestiary continuam valendo. Weekly não depende de Bestiary incompleto.
+- Cobertura exibida por alvo único; alvos sem entrada mapeada são listados explicitamente.
+- Nove novos pontos verificados no arquivo de marcadores TibiaMaps (commit bceedc3): Edron/Cormaya werecreatures, Dark Cathedral, Mini Otherworld de Kazordoon, Misguided Hideout, Factory Quarter, Meriana, The Spike e atalho de Banuta.
+- Cobertura total: 31 pontos, vinculados a 24 hunts. Marcadores de acesso não representam o circuito interno.
+- Corrigidos os links de proveniência dos pontos antigos para data/markers.json.

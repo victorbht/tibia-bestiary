@@ -29,7 +29,7 @@ with TestClient(app) as client:
     assert client.get(path + "/boss-objectives", headers=headers).json() == {"boss_ids": [1]}
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
     world_map = client.get("/world-map", headers=headers)
-    assert world_map.status_code == 200 and world_map.json()["mapped_spots"] >= 13
+    assert world_map.status_code == 200 and world_map.json()["mapped_spots"] >= 24
     quests = client.put(path + "/quests/travelling-trader", headers=headers, json={"status": "in_progress", "unlocked": ["rashid"]})
     assert quests.status_code == 200, quests.text
     assert quests.json()["summary"]["unlocked"] == 1
@@ -46,6 +46,7 @@ with TestClient(app) as client:
     assert not any(item["secret"] for item in achievements.json()["items"])
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
     assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
+    assert client.get(path + "/world-map", headers=headers).json()["weekly_ids"] == [1]
     assert client.put(path + "/hunt-objectives/1", headers=headers).status_code == 200
     assert client.get(path + "/hunt-objectives/ids", headers=headers).json()["creature_ids"] == [1]
     assert client.get(path + "/hunt-objectives", headers=headers).json()["summary"]["saved"] == 1
