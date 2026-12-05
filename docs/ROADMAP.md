@@ -97,3 +97,11 @@ Diretrizes para implementação:
 - Ferumbras’ Ascension: entrada, sete rotas dos selos, entrega das sete peças da Godbreaker e Halls of Ascension separados. A Teleportation Rod, e não apenas o abate, confirma o envio das peças.
 - Ferumbras Mortal Shell integrado à batalha final; Ferumbras da invasão permanece sem esse requisito. Puzzles, cooldowns e condições de cada visita não são acompanhados em tempo real.
 - Total: 34 quests/etapas e 102 marcos.
+
+### Expansão de Forgotten Knowledge — 05/12/2026
+
+- Ice e Fire Portals separados dos caminhos de Melting Frozen Horror e Soul of Dragonking Zyrtarch. Fire explicita o requisito de The New Frontier e a missão de Ivalisse.
+- The Enraged Thorn Knight pode ser acessado por Outlaw Camp sem impor Earth Portal; The Time Guardian confere Holy Portal e a rota da Time Machine.
+- The Last Lore Keeper requer a confirmação das seis vitórias, separada de abrir portais ou liberar os caminhos. Não há inferência por hunts nem marcação de vitórias a partir dos acessos.
+- Registros anteriores em andamento conservam seus marcos; uma quest declarada concluída cobre a expansão de seus marcos.
+- Total: 34 quests/etapas e 109 marcos.

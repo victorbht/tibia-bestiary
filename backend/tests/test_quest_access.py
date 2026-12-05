@@ -336,3 +336,49 @@ def test_ferumbras_raid_is_not_mortal_shell(online):
     data=put(online,'ferumbras-ascension','completed').json()
     assert data['boss_access']['ferumbras mortal shell']['status']=='unlocked'
     assert 'ferumbras' not in data['boss_access']
+
+
+def test_forgotten_all_portals_do_not_unlock_all_bosses_or_final_fight(online):
+    portals=['energy','death','holy','earth','ice','fire']
+    data=put(online,'forgotten-knowledge',unlocked=portals).json()
+    for name in ('melting frozen horror','the enraged thorn knight','soul of dragonking zyrtarch','the time guardian','the last lore keeper'):
+        assert data['boss_access'][name]['status']=='pending'
+    assert data['summary']['completed']==0
+
+
+def test_forgotten_boss_routes_check_the_correct_portal_and_optional_earth(online):
+    data=put(online,'forgotten-knowledge',unlocked=['thorn','frozen','zyrtarch','time']).json()
+    assert data['boss_access']['the enraged thorn knight']['status']=='unlocked'
+    assert data['boss_access']['melting frozen horror']['status']=='pending'
+    assert data['boss_access']['soul of dragonking zyrtarch']['status']=='pending'
+    assert data['boss_access']['the time guardian']['status']=='pending'
+    data=put(online,'forgotten-knowledge',unlocked=['thorn','frozen','zyrtarch','time','ice','fire','holy']).json()
+    for name in ('melting frozen horror','the enraged thorn knight','soul of dragonking zyrtarch','the time guardian'):
+        assert data['boss_access'][name]['status']=='unlocked'
+    assert 'earth' not in item(data,'forgotten-knowledge')['unlocked']
+
+
+def test_forgotten_final_needs_confirmed_wins_not_only_boss_routes(online):
+    routes=['energy','death','holy','earth','ice','fire','tenebris','lloyd','frozen','thorn','zyrtarch','time']
+    data=put(online,'forgotten-knowledge',unlocked=routes).json()
+    assert data['boss_access']['the last lore keeper']['status']=='pending'
+    data=put(online,'forgotten-knowledge',unlocked=[*routes,'lore-keeper']).json()
+    assert data['boss_access']['the last lore keeper']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_forgotten_existing_records_remain_compatible_with_expanded_catalog(online):
+    # Simulate a saved record from the original six-checkpoint catalog.
+    old=['energy','death','holy','earth','tenebris','lloyd']
+    import json
+    with next(app.dependency_overrides[get_session]()) as session:
+        session.add(QuestProgress(character_id=1,quest_slug='forgotten-knowledge',status='in_progress',unlocked_json=json.dumps(old)))
+        session.commit()
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    assert set(item(data,'forgotten-knowledge')['unlocked'])==set(old)
+    assert data['boss_access']['the last lore keeper']['status']=='pending'
+    with next(app.dependency_overrides[get_session]()) as session:
+        record=session.get(QuestProgress,(1,'forgotten-knowledge'));record.status='completed';session.add(record);session.commit()
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    assert len(item(data,'forgotten-knowledge')['unlocked'])==13
+    assert data['boss_access']['the last lore keeper']['status']=='unlocked'

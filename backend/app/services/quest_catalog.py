@@ -113,8 +113,15 @@ QUESTS=(
   milestone('holy','Holy Portal','Entregar 50 Incantation Notes a Albinius.',('astral-shaper-dungeon',)),
   milestone('earth','Earth Portal · atalho','Entregar 50 Acorns a Albinius. Desecrated Glade também tem entrada por Outlaw Camp.'),
   milestone('tenebris','Caminho de Lady Tenebris','Resolver a investigação do retrato e da chave; levar a Ghostsilver Lantern acesa para atravessar a passagem.',bosses=('Lady Tenebris',)),
-  milestone('lloyd','Caminho de Lloyd','Conhecer e concluir o mecanismo das alavancas e dos cinco Golden e cinco Diamond Servant Replicas.',bosses=('Lloyd',))],
-  'Abrir o portal não libera o boss. Para Lloyd, os abates e a ativação do Energy Gate precisam ser repetidos conforme as condições de cada visita. Outros portais e boss final ainda não estão mapeados. Cooldowns continuam valendo.'),
+  milestone('lloyd','Caminho de Lloyd','Conhecer e concluir o mecanismo das alavancas e dos cinco Golden e cinco Diamond Servant Replicas.',bosses=('Lloyd',)),
+  milestone('ice','Ice Portal','Entregar 50 Fish a Albinius.'),
+  milestone('fire','Fire Portal','Concluir The New Frontier e aceitar a investigação de Ivalisse.'),
+  milestone('frozen','Melting Frozen Horror','Aceitar a missão do ovo com A Dragon Mother.',bosses=('Melting Frozen Horror',)),
+  milestone('thorn','The Enraged Thorn Knight','Libertar três papagaios, cultivar cinco árvores e curar a árvore gigante.',bosses=('The Enraged Thorn Knight',)),
+  milestone('zyrtarch','Soul of Dragonking Zyrtarch','Encontrar Silus como Strange Chalice e aprender a senha do teleporte.',bosses=('Soul Of Dragonking Zyrtarch',)),
+  milestone('time','The Time Guardian','Usar a Time Machine e confirmar a rota pela Old Machine até a alavanca.',bosses=('The Time Guardian',)),
+  milestone('lore-keeper','The Last Lore Keeper','Derrotar os seis bosses dos portais elementais e confirmar a passagem pelo Energy Gate dos Halls of Hope.',bosses=('The Last Lore Keeper',))],
+  'Abrir os portais não confirma vitórias. Lloyd exige repetir o mecanismo em cada visita. Thorn Knight também pode ser alcançado por Outlaw Camp; Earth Portal é opcional. O portal final exige seis vitórias, não apenas seis caminhos liberados. Cooldowns e condições das salas continuam valendo.'),
  quest('heart-destruction','Heart of Destruction',['bosses'],150,250,'https://tibia.gg/en/wiki/heart-of-destruction',[
   milestone('ankrahmun','Vortex de Ankrahmun · Anomaly','Iniciar com Messenger of Heaven e cumprir os dez abates para liberar o vortex de Ankrahmun.',bosses=('Anomaly',)),
   milestone('zao','Vortex de Zao · Rupture','Cumprir os dez abates para liberar o vortex de Zao.',bosses=('Rupture',)),
@@ -229,3 +236,8 @@ for name in ('zugurosh','madareth','latrivan','golgordan','annihilon','hellgorak
 for name in ('plagirath','zamulosh','mazoran','razzagorn','ragiaz','tarbaz','shulgrax'):
     BOSS_REQUIREMENTS[name].append('ferumbras-ascension:entry')
 BOSS_REQUIREMENTS['ferumbras mortal shell'].extend(['ferumbras-ascension:entry','ferumbras-ascension:godbreaker'])
+
+# Optional Earth Portal is not a prerequisite of the walking route to Thorn Knight.
+BOSS_REQUIREMENTS['melting frozen horror'].append('forgotten-knowledge:ice')
+BOSS_REQUIREMENTS['soul of dragonking zyrtarch'].append('forgotten-knowledge:fire')
+BOSS_REQUIREMENTS['the time guardian'].append('forgotten-knowledge:holy')
