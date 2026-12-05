@@ -119,6 +119,24 @@ QUESTS=(
   milestone('svargrond','Vortex de Svargrond · Realityquake','Cumprir os dez abates para liberar o vortex de Svargrond.',bosses=('Realityquake',)),
   milestone('hub','Progressão de Eradicator e Outburst','Derrotar Anomaly, Rupture e Realityquake para liberar a sequência no Vortex Hub.',bosses=('Eradicator','Outburst'))],
   'Só um vortex de entrada fica ativo por vez. O checklist registra a progressão de acesso, não a abertura atual nem os puzzles de cada luta. World Devourer exige cinco cargas: esse requisito temporário não é tratado como acesso permanente. A fauna regular de Otherworld não exige concluir a quest.'),
+ quest('explorer-society','The Explorer Society',['qol','hunts'],0,110,'https://tibia.gg/en/wiki/the-explorer-society',[
+  milestone('novice','Rank Novice','Entregar uma Dwarven Pickaxe a Angus ou Mortimer para entrar na sociedade.'),
+  milestone('calassa','Expedição a Calassa','Alcançar Relic Hunter e aceitar The Undersea Kingdom com Berenice; confirmar a viagem com Captain Max.'),
+  milestone('bridge-northport','Ponte astral Port Hope–Northport','Concluir The Astral Portals e confirmar a ativação da ponte.'),
+  milestone('bridge-svargrond','Ponte astral Liberty Bay–Svargrond','Cumprir as missões de Lurik até The Ice Music para ativar a ponte.')],
+  'Cada ponte consome uma Orichalcum Pearl por viagem. Calassa exige equipamento de mergulho; concluir a expedição confirma o acesso permanente. As missões extras de Lurik também dependem da progressão nas Ice Islands. Não estão mapeadas todas as missões da sociedade.',level_note='110 é referência para as missões mais perigosas, não para entrar como Novice.'),
+ quest('grimvale','Grimvale',['hunts','bosses','qol'],0,100,'https://tibia.gg/en/wiki/grimvale',[
+  milestone('sanctum','Last Sanctum','Avançar The Curse Spreads com Yoem e realizar o ritual de Grimvale.'),
+  milestone('leaders','Líderes de Edron e Cormaya','Remover a maldição dos três totens e receber de Daniel Steelsoul a missão dos líderes.',bosses=('Bloodback','Darkfang','Sharpclaw','Black Vixen','Shadowpelt')),
+  milestone('shortcut','Atalho Edron–Cormaya','Derrotar os cinco líderes e reportar a Daniel para liberar os Death Portals.'),
+  milestone('lion-ring','Lion Sanctum · segundo nível','Avançar An Ancient Feud com Domizian e obter o Lion Ring; equipá-lo na Lion Column.',('darashia-lion-sanctum',)),
+  milestone('oskayaat','Viagem a Oskayaat','Avançar Paradise Lost com Domizian e devolver a Ocarina a Tonar.',('oskayaat-murky-caverns',)),
+  milestone('mosaics','Fog Portal de Oskayaat','Ativar os seis mosaicos nas cavernas para liberar o portal.')],
+  'Atalho não é a entrada convencional das cavernas de caça. A viagem à ilha não libera portas internas. O spot de Weretigers continua sem mapeamento completo. Outros bosses e rituais não estão mapeados.',level_note='100 é a referência geral; Lion Sanctum e Oskayaat exigem preparo maior.'),
+ quest('rathleton','Rathleton',['hunts','qol'],0,150,'https://tibia.gg/en/wiki/rathleton-quest',[
+  milestone('commoner','Rank Commoner','Gastar 50 pontos em votos válidos com Marvin e pedir a promoção.',('rathleton-catacombs-wrath','rathleton-catacombs-golems','rathleton-catacombs-minotaurs')),
+  milestone('citizen','Rank Citizen','Gastar 300 pontos em votos válidos no total e confirmar a promoção com Marvin.',('oramond-glooth-bandits','lower-glooth-factory-south-war-golems'))],
+  'Pontos acumulados não equivalem a votos gastos nem a uma promoção recebida. Confirme o rank no jogo. Nas Catacombs, o rank não confirma a composição atual: Wrath, Golem e Minotaur são rotações do mesmo local, determinadas pela votação. Outros ranks e missões não estão mapeados.',level_note='150 é uma referência geral; confira o nível de cada hunt. Oramond West não recebe uma exigência de rank por este checklist.'),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}

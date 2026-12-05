@@ -68,3 +68,10 @@ Diretrizes para implementação:
 - Forgotten Knowledge: portais Energy, Death e Holy ligados a três spots existentes; caminho de Lady Tenebris e mecanismo de Lloyd separados. Earth Portal é apenas um atalho opcional e não bloqueia a rota de Outlaw Camp para Desecrated Glade.
 - Heart of Destruction: três vortices e progressão do hub registrados; fauna regular de Otherworld sem exigência de conclusão. World Devourer permanece sem indicador de acesso permanente, pois depende das cinco cargas. Abertura do vortex, puzzles repetíveis e cooldowns não são medidos pelo checklist.
 - Catálogo com 24 quests/etapas e 61 marcos; registros anteriores preservados.
+
+### Exploração, Grimvale e Rathleton — 05/12/2026
+
+- Explorer Society: Novice, expedição de Calassa e duas pontes astrais separados. Entrar na sociedade não marca as expedições nem a viagem a Yalahar.
+- Grimvale: Last Sanctum, cinco líderes, atalho Edron–Cormaya, Lion Ring, viagem a Oskayaat e Fog Portal separados. Nenhum atalho é imposto às cavernas convencionais; Weretigers permanece sem mapeamento completo.
+- Rathleton: Commoner para Catacombs e Citizen para Glooth Bandits/Lower Glooth Factory South. O rank não confirma rotação atual, e votos gastos não são tratados como saldo de pontos. Oramond West não recebe requisito de rank.
+- Catálogo com 27 quests/etapas e 73 marcos; registros anteriores preservados.

@@ -200,3 +200,41 @@ def test_heart_hub_requires_all_three_routes_and_does_not_gate_regular_hunt(onli
     assert 'otherworld-main-regular-creatures' not in data['spot_access']
     assert 'world devourer' not in data['boss_access']  # charges are not permanent access
     assert data['summary']['completed']==0
+
+
+def test_rathleton_ranks_do_not_promise_a_rotation_or_gate_oramond_west(online):
+    data=put(online,'rathleton',unlocked=['commoner']).json()
+    for slug in ('rathleton-catacombs-wrath','rathleton-catacombs-golems','rathleton-catacombs-minotaurs'):
+        assert data['spot_access'][slug]['status']=='unlocked'
+    assert data['spot_access']['oramond-glooth-bandits']['status']=='pending'
+    assert data['spot_access']['lower-glooth-factory-south-war-golems']['status']=='pending'
+    assert 'oramond-west' not in data['spot_access']
+    assert 'votação' in item(data,'rathleton')['notes']
+    data=put(online,'rathleton',unlocked=['commoner','citizen']).json()
+    assert data['spot_access']['oramond-glooth-bandits']['status']=='unlocked'
+    assert data['spot_access']['lower-glooth-factory-south-war-golems']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_grimvale_shortcut_does_not_replace_boss_or_island_access(online):
+    data=put(online,'grimvale',unlocked=['shortcut']).json()
+    assert data['boss_access']['black vixen']['status']=='pending'
+    assert 'edron-lycanthrope-grounds' not in data['spot_access']
+    assert 'cormaya-lycanthrope-grounds' not in data['spot_access']
+    assert data['spot_access']['darashia-lion-sanctum']['status']=='pending'
+    assert data['spot_access']['oskayaat-murky-caverns']['status']=='pending'
+    assert 'oskayaat-undercity-weretigers' not in data['spot_access']
+    data=put(online,'grimvale',unlocked=['leaders','oskayaat']).json()
+    for name in ('black vixen','bloodback','darkfang','sharpclaw','shadowpelt'):
+        assert data['boss_access'][name]['status']=='unlocked'
+    assert data['spot_access']['oskayaat-murky-caverns']['status']=='unlocked'
+    assert 'mosaics' not in item(data,'grimvale')['unlocked']
+    assert data['summary']['completed']==0
+
+
+def test_explorer_novice_does_not_infer_expeditions_or_bridges(online):
+    data=put(online,'explorer-society',unlocked=['novice']).json()
+    assert item(data,'explorer-society')['unlocked']==['novice']
+    assert item(data,'way-yalahar')['status']=='unknown'
+    assert item(data,'ice-islands')['status']=='unknown'
+    assert data['summary']['completed']==0
