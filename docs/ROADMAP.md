@@ -61,3 +61,10 @@ Diretrizes para implementação:
 - A Pirate’s Tail: Rascacoon/Exotic Cave, Tentugly e The Wreckoning separados; integração com Tentugly’s Head e Ratmiral Blackwhiskers. Pontos das raids e Trust Points são requisitos distintos.
 - Yalahar: viagem inicial e rotas marítimas opcionais registradas separadamente; mínimo 80 da fase final não é aplicado à viagem. Setores com portas internas ainda não verificadas permanecem sem mapeamento.
 - Total: 21 registros de quests/etapas e 45 marcos, preservando o preenchimento anterior.
+
+### Cultos, portais e Heart of Destruction — 05/12/2026
+
+- Cults of Tibia: entradas de Carlin, Barkless, Misguided, Minotaur Cults e Caverna Exanima, com The False God separado da hunt. Feyrist não é imposto como requisito de entrada de todos os cultos.
+- Forgotten Knowledge: portais Energy, Death e Holy ligados a três spots existentes; caminho de Lady Tenebris e mecanismo de Lloyd separados. Earth Portal é apenas um atalho opcional e não bloqueia a rota de Outlaw Camp para Desecrated Glade.
+- Heart of Destruction: três vortices e progressão do hub registrados; fauna regular de Otherworld sem exigência de conclusão. World Devourer permanece sem indicador de acesso permanente, pois depende das cinco cargas. Abertura do vortex, puzzles repetíveis e cooldowns não são medidos pelo checklist.
+- Catálogo com 24 quests/etapas e 61 marcos; registros anteriores preservados.

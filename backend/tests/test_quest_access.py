@@ -162,3 +162,41 @@ def test_yalahar_city_access_does_not_require_final_quest_or_optional_boats(onli
     assert 'yalahar-factory-golems' not in data['spot_access']
     data=put(online,'way-yalahar','completed').json()
     assert item(data,'yalahar-searoutes')['unlocked']==[]
+
+
+def test_cult_hunt_entries_do_not_unlock_their_bosses_or_other_cults(online):
+    data=put(online,'cults-tibia',unlocked=['minotaurs']).json()
+    assert data['spot_access']['mintwallin-minotaur-cults']['status']=='unlocked'
+    assert data['boss_access']['the false god']['status']=='pending'
+    assert data['spot_access']['carlin-cults-of-tibia']['status']=='pending'
+    assert item(data,'threatened-dreams')['status']=='unknown'
+    data=put(online,'cults-tibia',unlocked=['minotaurs','false-god']).json()
+    assert data['boss_access']['the false god']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_forgotten_portals_and_boss_routes_are_separate(online):
+    data=put(online,'forgotten-knowledge',unlocked=['energy','death','holy']).json()
+    for slug in ('cosmic-chamber-servant-replicas','old-masonry-shapers','astral-shaper-dungeon'):
+        assert data['spot_access'][slug]['status']=='unlocked'
+    assert data['boss_access']['lloyd']['status']=='pending'
+    assert data['boss_access']['lady tenebris']['status']=='pending'
+    # Earth Portal is an optional shortcut, not a mandatory gate on the walking route.
+    assert 'desecrated-glade-orclops' not in data['spot_access']
+    data=put(online,'forgotten-knowledge',unlocked=['energy','death','tenebris']).json()
+    assert data['boss_access']['lady tenebris']['status']=='unlocked'
+    assert data['boss_access']['lloyd']['status']=='pending'
+    assert data['summary']['completed']==0
+
+
+def test_heart_hub_requires_all_three_routes_and_does_not_gate_regular_hunt(online):
+    data=put(online,'heart-destruction',unlocked=['ankrahmun']).json()
+    assert data['boss_access']['anomaly']['status']=='unlocked'
+    assert data['boss_access']['rupture']['status']=='pending'
+    assert data['boss_access']['eradicator']['status']=='pending'
+    data=put(online,'heart-destruction',unlocked=['ankrahmun','zao','svargrond','hub']).json()
+    assert data['boss_access']['eradicator']['status']=='unlocked'
+    assert data['boss_access']['outburst']['status']=='unlocked'
+    assert 'otherworld-main-regular-creatures' not in data['spot_access']
+    assert 'world devourer' not in data['boss_access']  # charges are not permanent access
+    assert data['summary']['completed']==0

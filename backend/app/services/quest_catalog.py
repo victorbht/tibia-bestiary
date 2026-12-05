@@ -97,6 +97,28 @@ QUESTS=(
  quest('yalahar-searoutes','Searoutes around Yalahar',['qol'],0,None,'https://tibia.gg/en/wiki/in-service-of-yalahar',[
   milestone('karith','Rotas marítimas de Karith','Entregar a Karith os produtos de cinco cidades para liberar as rotas marítimas regulares.')],
   'Esta missão é opcional. Viajar pela Explorer Society ou concluir In Service of Yalahar não confirma que as rotas de Karith estejam liberadas.',('way-yalahar:city',)),
+ quest('cults-tibia','Cults of Tibia',['hunts','bosses'],8,150,'https://tibia.gg/en/wiki/cults-of-tibia',[
+  milestone('humans','Carlin Cults','Confirmar a passagem pelo cemitério e pelas portas com a Key 3520.',('carlin-cults-of-tibia',)),
+  milestone('barkless','Barkless Trial Zone','Pedir a missão a Tigo e liberar a entrada.',('ab-barkless-trial-zone',)),
+  milestone('misguided','Misguided Hideout','Atravessar o Water Vortex e pedir passagem a Noozer.',('outlaw-camp-misguided-hideout',)),
+  milestone('minotaurs','Minotaur Cults','Pedir a missão a Jamesfrancis para entrar na área de caça.',('mintwallin-minotaur-cults',)),
+  milestone('life','Caverna Exanima','Aceitar com Angelo a investigação dos trabalhadores desaparecidos.',('darashia-caverna-exanima',)),
+  milestone('false-god','The False God','Abater os 50 Minotaur Cults pedidos e reportar a Jamesfrancis para liberar o boss.',bosses=('The False God',))],
+  'Acesso à hunt não confirma as provas nem os bosses do culto. As etapas são independentes. Feyrist é necessário para visitar Gerimor; a maioria dos cultos pode ser iniciada diretamente no esconderijo. Nem todos os cultos estão mapeados aqui.',level_note='150 é a referência geral da quest; confira o nível específico de cada spot.'),
+ quest('forgotten-knowledge','Forgotten Knowledge',['hunts','bosses','qol'],0,200,'https://tibia.gg/en/wiki/forgotten-knowledge',[
+  milestone('energy','Energy Portal','Entregar 50 Marsh Stalker Feathers a Albinius.',('cosmic-chamber-servant-replicas',)),
+  milestone('death','Death Portal','Entregar 50 Pelvis Bones a Albinius.',('old-masonry-shapers',)),
+  milestone('holy','Holy Portal','Entregar 50 Incantation Notes a Albinius.',('astral-shaper-dungeon',)),
+  milestone('earth','Earth Portal · atalho','Entregar 50 Acorns a Albinius. Desecrated Glade também tem entrada por Outlaw Camp.'),
+  milestone('tenebris','Caminho de Lady Tenebris','Resolver a investigação do retrato e da chave; levar a Ghostsilver Lantern acesa para atravessar a passagem.',bosses=('Lady Tenebris',)),
+  milestone('lloyd','Caminho de Lloyd','Conhecer e concluir o mecanismo das alavancas e dos cinco Golden e cinco Diamond Servant Replicas.',bosses=('Lloyd',))],
+  'Abrir o portal não libera o boss. Para Lloyd, os abates e a ativação do Energy Gate precisam ser repetidos conforme as condições de cada visita. Outros portais e boss final ainda não estão mapeados. Cooldowns continuam valendo.'),
+ quest('heart-destruction','Heart of Destruction',['bosses'],150,250,'https://tibia.gg/en/wiki/heart-of-destruction',[
+  milestone('ankrahmun','Vortex de Ankrahmun · Anomaly','Iniciar com Messenger of Heaven e cumprir os dez abates para liberar o vortex de Ankrahmun.',bosses=('Anomaly',)),
+  milestone('zao','Vortex de Zao · Rupture','Cumprir os dez abates para liberar o vortex de Zao.',bosses=('Rupture',)),
+  milestone('svargrond','Vortex de Svargrond · Realityquake','Cumprir os dez abates para liberar o vortex de Svargrond.',bosses=('Realityquake',)),
+  milestone('hub','Progressão de Eradicator e Outburst','Derrotar Anomaly, Rupture e Realityquake para liberar a sequência no Vortex Hub.',bosses=('Eradicator','Outburst'))],
+  'Só um vortex de entrada fica ativo por vez. O checklist registra a progressão de acesso, não a abertura atual nem os puzzles de cada luta. World Devourer exige cinco cargas: esse requisito temporário não é tratado como acesso permanente. A fauna regular de Otherworld não exige concluir a quest.'),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -125,3 +147,10 @@ for slug in ('goroma-cults','goroma-hellgorge-fire-devils'):
 SPOT_REQUIREMENTS['the-wreckoning-pirats'].extend(['pirates-tail:rascacoon','pirates-tail:tentugly'])
 BOSS_REQUIREMENTS["tentugly's head"].append('pirates-tail:rascacoon')
 BOSS_REQUIREMENTS['ratmiral blackwhiskers'].extend(['pirates-tail:rascacoon','pirates-tail:tentugly'])
+
+# Hunt entry is distinct from its boss progression.
+BOSS_REQUIREMENTS['the false god'].append('cults-tibia:minotaurs')
+BOSS_REQUIREMENTS['lady tenebris'].append('forgotten-knowledge:death')
+BOSS_REQUIREMENTS['lloyd'].append('forgotten-knowledge:energy')
+for name in ('eradicator','outburst'):
+    BOSS_REQUIREMENTS[name].extend(['heart-destruction:ankrahmun','heart-destruction:zao','heart-destruction:svargrond'])
