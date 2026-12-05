@@ -5,7 +5,7 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==31 and len({p['id'] for p in points})==31
+    assert len(points)==41 and len({p['id'] for p in points})==41
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
@@ -14,7 +14,7 @@ def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==24
+    assert data['mapped_spots']==35
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 
@@ -67,3 +67,18 @@ def test_new_verified_markers_and_source_paths():
     assert map_point_for_spot('banuta-floor-8-souleaters')['z']==7
     for point in CATALOG['points']:
         if point['kind']=='hunt':assert point['source'].endswith('/data/markers.json')
+
+
+def test_travel_points_are_explicit_and_keep_distinct_hunting_accesses():
+    p=map_point_for_spot('drowned-library')
+    assert (p['x'],p['y'],p['z'])==(33478,31312,7)
+    assert 'Gray Beach' in p['name'] and 'teleport' in p['name']
+    assert 'Depois da chegada' in p['note'] and 'world change' in p['note']
+    boat=map_point_for_spot('isle-of-the-kings-catacombs')
+    assert 'embarque' in boat['name'] and 'não a entrada' in boat['note']
+    assert map_point_for_spot('lions-rock')['z']==7
+    assert map_point_for_spot('darashia-lion-sanctum')['z']==5
+    assert map_point_for_spot('tiquanda-water-elementals-west')['x']==32560
+    assert map_point_for_spot('tiquanda-water-elementals-south')['x']==32679
+    assert map_point_for_spot('hidden-lizard-temple')['x']==31936
+    assert map_point_for_spot('gnomegate-crystal-grounds')['z']==10

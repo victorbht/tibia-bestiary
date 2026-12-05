@@ -215,3 +215,11 @@ Diretrizes para implementação:
 - Nove novos pontos verificados no arquivo de marcadores TibiaMaps (commit bceedc3): Edron/Cormaya werecreatures, Dark Cathedral, Mini Otherworld de Kazordoon, Misguided Hideout, Factory Quarter, Meriana, The Spike e atalho de Banuta.
 - Cobertura total: 31 pontos, vinculados a 24 hunts. Marcadores de acesso não representam o circuito interno.
 - Corrigidos os links de proveniência dos pontos antigos para data/markers.json.
+
+### Expansão de acessos e viagens no mapa
+
+- Dez pontos verificados adicionais, chegando a 41 pontos e 35 hunts vinculadas.
+- Lion’s Rock, Lion Sanctum, Forgotten Tomb, Crystal Grounds, Hidden Lizard Temple, passagem ao Alchemist Quarter e entradas oeste/sul de Water Elementals.
+- Teleport de Gray Beach para Fiehonja, vinculado a Drowned Library e Deepling Outpost, e embarque com Dalbrect para Isle of the Kings.
+- Nomes e notas distinguem embarque, teleport, passagem e entrada. Não há promessa de rota automática nem de chegada direta ao circuito da hunt.
+- Fonte de cada coordenada: marcadores do TibiaMaps, commit bceedc3da9c1de0afaed6d356d7a79ef8b876864.

@@ -413,6 +413,147 @@
       "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Shortcut to Deeper Banuta",
       "note": "Atalho de acesso a Deeper Banuta, sujeito ao progresso da The Ape City Quest. Depois da entrada ainda é preciso alcançar o andar da hunt."
+    },
+    {
+      "id": "lions-rock-access",
+      "name": "Lion’s Rock · acesso ao rochedo",
+      "x": 33137,
+      "y": 32352,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "lions-rock"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Lion’s Rock",
+      "note": "Ponto de acesso a Lion’s Rock. O santuário interno depende do ritual da quest; não representa todos os pisos da hunt."
+    },
+    {
+      "id": "lion-sanctum-access",
+      "name": "Lion Sanctum · passagem",
+      "x": 33137,
+      "y": 32352,
+      "z": 5,
+      "kind": "hunt",
+      "spot_slugs": [
+        "darashia-lion-sanctum"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "To Lion Sanctum",
+      "note": "Passagem para Lion Sanctum indicada pela fonte, em um andar acima da superfície. Requer chegar a Lion’s Rock e cumprir os acessos da Grimvale Quest; não é o circuito dos werelions."
+    },
+    {
+      "id": "forgotten-tomb-access",
+      "name": "Edron Forgotten Tomb · entrada",
+      "x": 33314,
+      "y": 31720,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "edron-forgotten-tomb-blue-djinns"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Forgotten Tomb",
+      "note": "Entrada da tumba. Blue Djinn aparece nos andares inferiores; não neste ponto da superfície."
+    },
+    {
+      "id": "crystal-grounds-access",
+      "name": "Crystal Grounds · teleport de acesso",
+      "x": 32795,
+      "y": 31761,
+      "z": 10,
+      "kind": "hunt",
+      "spot_slugs": [
+        "gnomegate-crystal-grounds"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Teleport to Crystal Grounds",
+      "note": "Teleport de Crystal Grounds em Gnomegate. Confirme a liberação dos teleportes de caça da Bigfoot’s Burden Quest; não é uma Warzone."
+    },
+    {
+      "id": "hidden-lizard-temple-access",
+      "name": "Hidden Lizard Temple · acesso",
+      "x": 31936,
+      "y": 31862,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "hidden-lizard-temple"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Lizard Temple",
+      "note": "Marcador do templo ao norte de Targuna. A hunt acontece no interior; este ponto é a referência de acesso na superfície."
+    },
+    {
+      "id": "alchemist-quarter-access",
+      "name": "Yalahar · passagem ao Alchemist Quarter",
+      "x": 32752,
+      "y": 31169,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "yalahar-alchemist-blobs"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "To the Alchemist Quarter",
+      "note": "Passagem para o Alchemist Quarter. A partir dela, ainda é preciso chegar aos setores de blobs e mutantes; não representa o circuito nem todos os setores do quarter."
+    },
+    {
+      "id": "water-elementals-west-access",
+      "name": "Water Elementals · entrada oeste",
+      "x": 32560,
+      "y": 32860,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "tiquanda-water-elementals-west"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Water elementals (level 50+)",
+      "note": "Entrada oeste das cavernas em Trapwood, ao sul de Port Hope. Há restrições de nível e setores submersos conforme a referência da hunt."
+    },
+    {
+      "id": "water-elementals-south-access",
+      "name": "Water Elementals · entrada sul",
+      "x": 32679,
+      "y": 32964,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "tiquanda-water-elementals-south"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Water elementals & quaras",
+      "note": "Acesso sul em Trapwood, na península de Tiquanda. Water Elementals, scouts e Massive Water Elementals ocupam pisos diferentes; o marcador indica a entrada da superfície."
+    },
+    {
+      "id": "fiehonja-travel-access",
+      "name": "Gray Beach · teleport para Fiehonja",
+      "x": 33478,
+      "y": 31312,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "drowned-library",
+        "deepling-outpost-aquatic-bestiary"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Teleport to Fiehonja",
+      "note": "Teleport de viagem em Gray Beach. Depois da chegada a Fiehonja ainda é preciso alcançar o setor da hunt. Drowned Library só abre durante a condição de world change indicada na referência."
+    },
+    {
+      "id": "isle-kings-boat-access",
+      "name": "Dalbrect · embarque para Isle of the Kings",
+      "x": 32211,
+      "y": 31756,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "isle-of-the-kings-catacombs"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Boat to Isle of Kings",
+      "note": "Ponto de embarque com Dalbrect, não a entrada das catacumbas. Depois da viagem, confirme o acesso com Costello e siga ao subsolo do White Raven Monastery."
     }
   ]
 }

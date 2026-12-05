@@ -49,7 +49,7 @@ with tempfile.TemporaryDirectory() as temp:
         def get(path):
             with urlopen(address + path, timeout=10) as response:
                 return json.load(response)
-        assert get("/world-map")["mapped_spots"] >= 24
+        assert get("/world-map")["mapped_spots"] >= 35
         assert get("/characters") == []
         assert len(get("/creatures")) > 800
         assert len(get("/bosses")) > 300
