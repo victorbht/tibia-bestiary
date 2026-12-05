@@ -75,3 +75,11 @@ Diretrizes para implementação:
 - Grimvale: Last Sanctum, cinco líderes, atalho Edron–Cormaya, Lion Ring, viagem a Oskayaat e Fog Portal separados. Nenhum atalho é imposto às cavernas convencionais; Weretigers permanece sem mapeamento completo.
 - Rathleton: Commoner para Catacombs e Citizen para Glooth Bandits/Lower Glooth Factory South. O rank não confirma rotação atual, e votos gastos não são tratados como saldo de pontos. Oramond West não recebe requisito de rank.
 - Catálogo com 27 quests/etapas e 73 marcos; registros anteriores preservados.
+
+### Zao, Krailos e Kilmaresh — 05/12/2026
+
+- The New Frontier: marco específico de Muggy Plains/Zalamon separado da viagem à superfície de Zao.
+- Children of the Revolution: Phantom Army libera as tasks posteriores; conclusão não marca tarefas repetíveis. Wrath of the Emperor recebe o marco da primeira entrega de Zzuppliezz e a referência de dependência de Children. Registros existentes permanecem intactos.
+- Hungry New World: depot/banco/treinadores de Krailos sem impor a missão às hunts da região; o registro não representa a coleção inteira de quests de Krailos.
+- Kilmaresh: máscaras, Wanted e barcos separados; Sister Hetai confere também o caminho das portas seladas. Nenhum requisito da quest é aplicado às hunts de superfície.
+- Total: 30 quests/etapas e 80 marcos.

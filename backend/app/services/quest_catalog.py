@@ -33,12 +33,14 @@ QUESTS=(
   milestone('forbidden','Forbidden Lands','Avançar até a etapa que autoriza a entrada nas Forbidden Lands.',('forbidden-lands-hydras','forbidden-lands-tiquanda')),
   milestone('banuta','Entrada de Deeper Banuta','Liberar o acesso nas etapas finais de The Ape City. Não confirma os pisos de Wrath of the Emperor.')]),
  quest('new-frontier','The New Frontier',['hunts'],None,110,'https://www.tibiawiki.com.br/wiki/The_New_Frontier_Quest',[
+  milestone('muggy-plains','Muggy Plains e Zalamon','Avançar The New Frontier até a missão 8 e confirmar a porta de Zalamon e o teleport para Muggy Plains.'),
   milestone('zao','Rota de Farmine para Zao','Liberar a viagem de Farmine à superfície de Zao; cidades, muralhas e áreas internas têm progressão própria.',('zao-steppe-surface','zao-steppe-killer-caiman-cave','zao-orc-fortress-marauders'))],
   'Este marco não confirma o acesso a Razachai ou a todas as áreas de Zao.',level_note='As últimas missões têm barreiras de nível; confira a etapa específica na fonte.'),
  quest('wrath-emperor','Wrath of the Emperor',['hunts'],80,130,'https://tibia.gg/pt-br/wiki/wrath-of-the-emperor',[
+  milestone('zzupplies','Primeira entrega de Zzuppliezz','Concluir a task de suprimentos exigida na progressão inicial de Wrath of the Emperor. A tarefa repetível não é contada automaticamente.'),
   milestone('deep-banuta','Pisos profundos de Banuta','Liberar o percurso da missão Sacrament of the Snake; a entrada inicial de Banuta não confirma estes pisos.',('deeper-banuta','banuta-floor-6-guardians','banuta-floor-8-souleaters')),
   milestone('razachai','Razachai','Liberar as etapas de infiltração e o percurso correspondente em Razachai.',('zao-lizard-city','razachai-inner-sanctum-drakens'))],
-  'Exige também Children of the Revolution e sua progressão de tasks. O mínimo 80 se aplica a uma porta de missão, não a todas as etapas iniciais.',('ape-city:banuta','new-frontier:zao')),
+  'Exige também Children of the Revolution e sua progressão de tasks. O mínimo 80 se aplica a uma porta de missão, não a todas as etapas iniciais.',('ape-city:banuta','new-frontier:zao','children-revolution:phantom-army')),
  quest('bigfoots-burden',"Bigfoot's Burden",['hunts','bosses'],80,120,'https://www.tibiawiki.com.br/wiki/Bigfoot%27s_Burden_Quest',[
   milestone('warzone-1','Warzone 1','Liberar a entrada da Warzone 1 com a reputação e os itens exigidos.',('warzone-1',),('Deathstrike',)),
   milestone('warzone-2','Warzone 2','Liberar a entrada da Warzone 2 e conferir as condições de entrada e da sequência.',('warzone-2',),('Gnomevil',)),
@@ -137,6 +139,17 @@ QUESTS=(
   milestone('commoner','Rank Commoner','Gastar 50 pontos em votos válidos com Marvin e pedir a promoção.',('rathleton-catacombs-wrath','rathleton-catacombs-golems','rathleton-catacombs-minotaurs')),
   milestone('citizen','Rank Citizen','Gastar 300 pontos em votos válidos no total e confirmar a promoção com Marvin.',('oramond-glooth-bandits','lower-glooth-factory-south-war-golems'))],
   'Pontos acumulados não equivalem a votos gastos nem a uma promoção recebida. Confirme o rank no jogo. Nas Catacombs, o rank não confirma a composição atual: Wrath, Golem e Minotaur são rotações do mesmo local, determinadas pela votação. Outros ranks e missões não estão mapeados.',level_note='150 é uma referência geral; confira o nível de cada hunt. Oramond West não recebe uma exigência de rank por este checklist.'),
+ quest('children-revolution','Children of the Revolution',['hunts','qol'],0,70,'https://tibia.gg/en/wiki/children-of-the-revolution',[
+  milestone('phantom-army','Phantom Army e tasks posteriores','Completar as cinco missões com Zalamon, incluindo Phantom Army, para liberar as tasks posteriores e a continuação da linha de Zao.')],
+  'A missão final usa equipe de quatro jogadores. A conclusão não marca as tasks repetíveis como cumpridas. Após Wrath of the Emperor, Chartan passa a oferecer essas tasks. Este registro não confirma toda a cidade de Razachai.',('new-frontier:muggy-plains',),level_note='70 é a referência geral; a fonte indica 100+ para maior segurança na missão final.'),
+ quest('krailos-hungry','Hungry New World · Krailos',['qol'],0,100,'https://tibia.gg/en/wiki/krailos-quest',[
+  milestone('depot','Depot, banco e treinadores de Krailos','Entregar a Larek a Skull Orchid, o Ancient Map e o Ancient Amulet para liberar a grade da tenda.')],
+  'Este registro cobre somente Hungry New World, não todas as missões de Krailos. A etapa do mapa usa equipamento de mergulho. O depot não é requisito de entrada das hunts de superfície, ruínas ou Spider Lair.',level_note='100 é a referência da coleção de quests de Krailos, não um mínimo obrigatório para o depot.'),
+ quest('kilmaresh','Kilmaresh',['bosses','qol'],0,250,'https://www.tibiawiki.com.br/wiki/Kilmaresh_Quest',[
+  milestone('masks','Máscaras de Fafnar’s Wrath','Avançar a investigação de Eshaya e obter as quatro máscaras que permitem atravessar as portas seladas correspondentes das catacumbas.'),
+  milestone('wanted','Bosses de Wanted','Aceitar Wanted com Eshaya, consultar Kallimae, cumprir o ritual do espelho com a Ivory Mask e reportar a identificação de Petaris.',bosses=('Neferi The Spy','Sister Hetai','Amenef The Burning')),
+  milestone('boats','Atalhos fluviais de Kilmaresh','Concluir as seis missões principais e confirmar os barcos entre Nykri Delta e Ruins of Nuur e entre sul de Issavi e Salt Caves.')],
+  'Máscaras, Wanted e barcos são liberações distintas. Sister Hetai exige também o caminho pelas portas das catacumbas. As hunts de superfície não exigem concluir a quest. Outros bosses e setores ainda não estão mapeados. Confira cooldowns e condições de cada entrada.'),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -172,3 +185,6 @@ BOSS_REQUIREMENTS['lady tenebris'].append('forgotten-knowledge:death')
 BOSS_REQUIREMENTS['lloyd'].append('forgotten-knowledge:energy')
 for name in ('eradicator','outburst'):
     BOSS_REQUIREMENTS[name].extend(['heart-destruction:ankrahmun','heart-destruction:zao','heart-destruction:svargrond'])
+
+# Sister Hetai needs the sealed-door route in addition to the Wanted ritual.
+BOSS_REQUIREMENTS['sister hetai'].append('kilmaresh:masks')

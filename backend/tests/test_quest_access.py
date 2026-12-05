@@ -238,3 +238,41 @@ def test_explorer_novice_does_not_infer_expeditions_or_bridges(online):
     assert item(data,'way-yalahar')['status']=='unknown'
     assert item(data,'ice-islands')['status']=='unknown'
     assert data['summary']['completed']==0
+
+
+def test_zao_stages_keep_muggy_plains_and_revolution_distinct(online):
+    data=put(online,'new-frontier',unlocked=['zao']).json()
+    assert item(data,'new-frontier')['unlocked']==['zao']
+    assert item(data,'children-revolution')['status']=='unknown'
+    data=put(online,'new-frontier','completed').json()
+    assert 'muggy-plains' in item(data,'new-frontier')['unlocked']
+    assert item(data,'children-revolution')['status']=='unknown'
+    data=put(online,'children-revolution','completed').json()
+    assert item(data,'children-revolution')['unlocked']==['phantom-army']
+    assert item(data,'wrath-emperor')['status']=='unknown'
+    data=put(online,'wrath-emperor',unlocked=['zzupplies']).json()
+    assert data['spot_access']['deeper-banuta']['status']=='pending'
+    assert data['spot_access']['zao-lizard-city']['status']=='pending'
+
+
+def test_krailos_depot_is_not_a_hunt_requirement(online):
+    data=put(online,'krailos-hungry',unlocked=['depot']).json()
+    for slug in ('krailos-nightmares','krailos-steppe','krailos-spider-lair'):
+        assert slug not in data['spot_access']
+    assert item(data,'krailos-hungry')['status']=='in_progress'
+    assert data['summary']['completed']==0
+
+
+def test_kilmaresh_boats_do_not_unlock_wanted_and_sister_needs_masks(online):
+    data=put(online,'kilmaresh',unlocked=['boats']).json()
+    assert data['boss_access']['neferi the spy']['status']=='pending'
+    for slug in ('issavi-nykri-delta','kilmaresh-central-steppe','kilmaresh-southern-steppe','kilmaresh-green-belt'):
+        assert slug not in data['spot_access']
+    data=put(online,'kilmaresh',unlocked=['wanted']).json()
+    assert data['boss_access']['neferi the spy']['status']=='unlocked'
+    assert data['boss_access']['amenef the burning']['status']=='unlocked'
+    assert data['boss_access']['sister hetai']['status']=='pending'
+    data=put(online,'kilmaresh',unlocked=['wanted','masks']).json()
+    assert data['boss_access']['sister hetai']['status']=='unlocked'
+    assert 'boats' not in item(data,'kilmaresh')['unlocked']
+    assert data['summary']['completed']==0
