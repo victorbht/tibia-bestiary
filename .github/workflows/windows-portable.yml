@@ -30,7 +30,7 @@ jobs:
         run: >-
           python -m PyInstaller --noconfirm --clean --onedir --name TibiaBestiary
           --paths backend --collect-submodules app
-          --add-data "frontend/dist:frontend" --add-data "backend/catalog.json:."
+          --add-data "backend/app/data:app/data" --add-data "frontend/dist:frontend" --add-data "backend/catalog.json:."
           backend/desktop.py
       - name: Bundle instructions
         run: Copy-Item WINDOWS.md dist/TibiaBestiary/LEIA-ME.md
