@@ -95,7 +95,12 @@ def undo_block_reason(session: Session, event: ProgressChange, current: dict | N
     state = current if current is not None else capture_state(session, event.character_id, hunt_id)
     for row in changes:
         actual = state.get(row["identity"])
-        if (actual["state"] if actual else None) != row["after"]:
+        expected = row["after"]
+        if row["kind"] == "hunt" and isinstance(expected, dict):
+            # Older journal entries predate these optional metadata columns.
+            # Only migration defaults are compatible; new associations still block undo.
+            expected = {"analyser_data_json": "", "spot_slug": None, **expected}
+        if (actual["state"] if actual else None) != expected:
             return "Os dados foram alterados depois deste registro. A reversão foi bloqueada para preservar o progresso atual."
     return None
 

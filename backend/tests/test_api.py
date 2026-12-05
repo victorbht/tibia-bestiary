@@ -1628,3 +1628,24 @@ def test_spot_rates_weight_durations_and_keep_json_statistics(client,spot_catalo
     event=next(row for row in client.get('/characters/1/changes').json()['items'] if row['kind']=='hunt_spot')
     assert client.post(f"/characters/1/changes/{event['id']}/undo").status_code==200
     assert client.get(path+'imports/1').json()['spot_slug']==spot_catalog
+
+
+
+def test_optional_spot_migration_keeps_older_hunt_journal_reversible(client):
+    import json
+    from app.models import ProgressChange
+    assert client.post('/characters/1/hunt-analyser/import',json={'text':'Killed Monsters:\n  5x dragon lord'}).status_code==200
+    sessions=app.dependency_overrides[get_session]();session=next(sessions)
+    try:
+        event=session.exec(select(ProgressChange).where(ProgressChange.kind=='hunt_import')).first()
+        changes=json.loads(event.changes_json)
+        for change in changes:
+            if change['kind']=='hunt' and change['after']:
+                change['after'].pop('spot_slug',None)
+        event.changes_json=json.dumps(changes);session.add(event);session.commit()
+        event_id=event.id
+    finally:
+        sessions.close()
+    detail=client.get(f'/characters/1/changes/{event_id}').json()
+    assert detail['can_undo'] is True
+    assert client.post(f'/characters/1/changes/{event_id}/undo').status_code==200
