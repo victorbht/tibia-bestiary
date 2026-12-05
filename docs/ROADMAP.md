@@ -158,3 +158,12 @@ Diretrizes para implementação:
 - Corrigida a rolagem lateral do modal de hunts em telas estreitas: colunas, avatar, metadados e referências respeitam a largura disponível.
 - Fontes: https://tibia.gg/en/wiki/grimvale ; https://www.tibiawiki.com.br/wiki/Hatchery ; https://tibia.gg/en/wiki/nomads-mini-world-change ; https://tibia.gg/en/wiki/the-lightbearer .
 - Mantidas 48 quests/etapas e 201 marcos; agora 114 locais com requisitos e/ou condições cadastradas, além de 95 bosses.
+
+### Mage’s Tower, cavalos e mudanças de mundo — 05/12/2026
+
+- Novo marco de missão 2 de The New Frontier para Mage’s Tower, distinto de Muggy Plains e da rota geral de Zao. Yielothax permanece condicionado ao portal; os 250 abates são condição separada e consumível de Raging Mage, sem inferência pelo bestiário.
+- Horse Station indica o estado de cavalos soltos, sem garantir Wild Horse.
+- Lake Equivocolao distingue explicitamente Bog Frogs no lago sujo e Filth Toads no lago limpo. A condição do mundo deve ser conferida com Yawno ou guia.
+- Fury Gates indica portal ativo, Premium, promotion e nível 60+; Postman não é imposto à hunt. Furyosa permanece uma aparição rara, sem garantia pelo portal aberto.
+- Fontes: https://tibia.gg/en/wiki/the-mages-tower-world-change ; https://tibia.gg/en/wiki/horse-station-world-change ; https://www.tibiawiki.com.br/index.php?title=Lake_Equivocolao ; https://tibia.gg/en/wiki/twisted-waters-world-change ; https://tibia.fandom.com/wiki/Fury_Dungeon ; https://tibia.gg/en/wiki/furyosa .
+- Total: 48 quests/etapas, 202 marcos, 119 locais e 97 bosses com requisitos e/ou condições registrados. Progresso anterior em andamento preserva os marcos salvos.

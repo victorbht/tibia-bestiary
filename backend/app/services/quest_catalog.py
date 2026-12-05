@@ -329,6 +329,10 @@ for slug,source,stages in (
  entry['categories']=['hunts','qol'];entry['source_url']=source
  entry['notes']+=' Caça na fortaleza inimiga, passagem de Yalahar e comércio são confirmações separadas. A facção aliada não é a fauna da caça. A task repetível e seu boss não são liberados por estes marcos.'
 
+
+# The tower journey is permanent; the portal and Raging Mage eligibility are not.
+extend('new-frontier',[
+ milestone('mage-tower','Mage’s Tower · missão 2','Concluir a missão 2 de The New Frontier e confirmar a rota até a torre de Zao.',('another-dimension-yielothax',),('Raging Mage',))])
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
 SPOT_REQUIREMENTS={}
@@ -450,3 +454,17 @@ for suffix in ('drefia','formorgar','dwacatra','tarpit-tomb','magician-quarter',
     SPOT_CONDITIONS[f'lightbearer-{suffix}']=['Exclusivo de The Lightbearer, de 11 a 15 de novembro. Confira o evento e os basins; acender a tocha não garante invasão.']
 SPOT_CONDITIONS['lightbearer-dwacatra'].append('Leve a Key 3802 para a entrada convencional da prisão.')
 SPOT_REQUIREMENTS['lightbearer-magician-quarter']=['way-yalahar:city']
+
+# Reviewed world-state conditions; none of these claims the world is currently active.
+# Sources: https://tibia.gg/en/wiki/the-mages-tower-world-change
+# https://tibia.gg/en/wiki/horse-station-world-change
+# https://www.tibiawiki.com.br/index.php?title=Lake_Equivocolao
+# https://tibia.gg/en/wiki/fury-gates-mini-world-change
+# https://tibia.gg/en/wiki/furyosa
+SPOT_CONDITIONS['another-dimension-yielothax']=['Confirme o portal de Mage’s Tower. Após a morte de Raging Mage, ele se fecha em cinco minutos; acesso à região não garante a entrada.']
+BOSS_CONDITIONS['raging mage']=['Exige a fase de Raging Mage e 250 Yielothaxes pessoais válidos para essa participação. Acertar o boss reinicia essa contagem; o checklist não acompanha esse saldo nem o estado do mundo.']
+SPOT_CONDITIONS['thais-horse-station-loose-horses']=['Disponível quando os cavalos de Horse Station estão soltos. Wild Horse é uma aparição separada e não é garantido pelos cavalos comuns.']
+SPOT_CONDITIONS['lake-equivocolao-dirty-bog-frogs']=['Esta composição corresponde ao lago sujo em Twisted Waters. Confira o estado atual com Yawno ou um guia antes de ir.']
+SPOT_CONDITIONS['lake-equivocolao-clean-filth-toads']=['Esta composição corresponde ao lago limpo em Twisted Waters. Não some a composição do lago sujo ao mesmo circuito; confira com Yawno ou um guia.']
+SPOT_CONDITIONS['fury-hell-gates']=['Confirme a cidade com Fury Gate ativo. Exige Premium, promotion e nível 60+. Postman serve à mailbox e não é requisito da hunt.']
+BOSS_CONDITIONS['furyosa']=['Exige acesso ao Fury Dungeon e a aparição rara de Furyosa. Um Fury Gate aberto não garante que o boss esteja presente.']

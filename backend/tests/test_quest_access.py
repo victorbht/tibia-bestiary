@@ -624,3 +624,35 @@ def test_initial_weretiger_hunt_does_not_require_later_fog_portal(online):
     assert data['spot_access']['lightbearer-magician-quarter']['status']=='unknown'
     data=put(online,'way-yalahar',unlocked=['city']).json()
     assert data['spot_access']['lightbearer-magician-quarter']['status']=='conditional'
+
+
+def test_mage_tower_route_never_implies_portal_or_consumable_boss_eligibility(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    assert data['spot_access']['another-dimension-yielothax']['status']=='unknown'
+    data=put(online,'new-frontier',unlocked=['zao']).json()
+    assert data['spot_access']['another-dimension-yielothax']['status']=='pending'
+    assert item(data,'new-frontier')['unlocked']==['zao']
+    data=put(online,'new-frontier',unlocked=['mage-tower']).json()
+    for access in (data['spot_access']['another-dimension-yielothax'],data['boss_access']['raging mage']):
+        assert access['status']=='conditional' and access['conditions']
+        assert [r['key'] for r in access['requirements']]==['new-frontier:mage-tower']
+    assert item(data,'new-frontier')['status']=='in_progress'
+    data=put(online,'new-frontier','completed').json()
+    assert data['boss_access']['raging mage']['status']=='conditional'
+    data=put(online,'new-frontier','unknown').json()
+    assert data['spot_access']['another-dimension-yielothax']['status']=='unknown'
+
+
+def test_horses_lake_and_fury_availability_does_not_require_a_quest_record(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    for slug in ('thais-horse-station-loose-horses','lake-equivocolao-dirty-bog-frogs','lake-equivocolao-clean-filth-toads','fury-hell-gates'):
+        access=data['spot_access'][slug]
+        assert access['status']=='conditional' and access['requirements']==[]
+        assert access['conditions']
+    assert data['spot_access']['lake-equivocolao-dirty-bog-frogs']['conditions']!=data['spot_access']['lake-equivocolao-clean-filth-toads']['conditions']
+    assert data['boss_access']['furyosa']['status']=='conditional'
+    assert data['boss_access']['furyosa']['requirements']==[]
+    assert data['summary']['completed']==0 and data['summary']['unlocked']==0
+    data=put(online,'postman','completed').json()
+    assert data['spot_access']['fury-hell-gates']['status']=='conditional'
+    assert data['boss_access']['furyosa']['status']=='conditional'
