@@ -10,3 +10,32 @@ Solicitado e implementado em 28/11/2026.
 - Adequar todas as telas, modais, tabelas, formulários, gráficos, badges e animações.
 - Revisar cores das fontes, ícones, bordas e fundos, garantindo contraste e legibilidade nos dois temas.
 - Evitar flashes do tema incorreto ao carregar a página.
+
+## Ferramentas e comunidade — dezembro de 2026
+
+Entregues nesta etapa: drops por criatura cruzados com as tags de uso existentes, Rashid do dia no Dashboard (troca no server save), calculadora de compatibilidade de níveis para share de XP.
+
+Próximas etapas propostas:
+
+- Checklist de quests e acessos por personagem, ligado aos spots do planejador.
+- PWA: instalação e definição explícita dos recursos disponíveis sem conexão.
+- Animus Mastery: validar regras e fontes antes de definir os campos de acompanhamento.
+- Mapa interativo, começando pelos spots verificados do catálogo.
+- Desafios a partir do comparativo, resumo semanal, personagens favoritos e compartilhamento de conquistas.
+
+### Referência comunitária para quests e acessos
+
+Referência fornecida pelo usuário, consultada em 05/12/2026:
+[Most Important Quests: Access, Quality of Life (QoL) and Bosses — Megalist, por ProfMozz](https://www.reddit.com/r/TibiaMMO/comments/1ncwctm/most_important_quests_access_quality_of_life_qol/).
+O autor informa atualização em 13/07/2026. A lista comunitária ajuda a selecionar e priorizar quests; não substitui a verificação dos requisitos e missões nas fontes específicas de cada quest.
+
+Diretrizes para implementação:
+
+- Categorias: acesso a hunts, qualidade de vida e bosses; permitir mais de uma categoria.
+- Separar nível obrigatório de nível recomendado; uma estimativa não deve bloquear o personagem como se fosse uma porta de level.
+- Acompanhar o marco que libera o acesso separadamente da conclusão da quest inteira.
+- Representar dependências entre missões e escolhas de caminhos (por exemplo, facções dos djinns), sem marcar os dois caminhos automaticamente.
+- Registrar a fonte e a data da revisão de cada requisito. Dado ainda não verificado deve aparecer como tal.
+- Cada personagem mantém seu próprio checklist; não inferir acesso ou conclusão a partir de kills.
+- Priorizar quests relacionadas aos spots já cadastrados e necessidades do personagem. Filtrar hunts por acesso liberado, pendente ou ainda não informado.
+- Antes de cadastrar requisitos, conferir o destino e a missão exata: uma quest pode liberar diferentes áreas em etapas distintas.

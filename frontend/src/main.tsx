@@ -64,6 +64,11 @@ import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import Preferences from "./Preferences";
 import Faq from "./Faq";
+import PartyShare from "./PartyShare";
+import RashidDaily, {type RashidReference} from "./RashidDaily";
+import CreatureDrops, {type DropsReference} from "./CreatureDrops";
+const loadDailyRashid = () => api<RashidReference>("/daily-rashid");
+const loadCreatureDrops = (id:number) => api<DropsReference>(`/creatures/${id}/drops`);
 import CreatureLoading from "./CreatureLoading";
 import HuntSpotSelector, {type SpotSuggestion, type SpotOption} from "./HuntSpotSelector";
 import HuntSpotComparison, {type SpotComparison} from "./HuntSpotComparison";
@@ -793,6 +798,7 @@ function App() {
   const [pawFurOpen, setPawFurOpen] = useState(false);
   const [imbuementsOpen, setImbuementsOpen] = useState(false);
   const [staminaOpen, setStaminaOpen] = useState(false);
+  const [partyShareOpen, setPartyShareOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
@@ -810,7 +816,7 @@ function App() {
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
-    setChangesOpen(false); setImbuementsOpen(false);
+    setChangesOpen(false); setImbuementsOpen(false); setPartyShareOpen(false);
     setObjectivesOpen(false); setFavoriteIds(new Set()); setFavoritesReady(false); setFavoriteBusy(null);
   }
 
@@ -1245,6 +1251,7 @@ function App() {
     else if (id === "loot") setLootTrackerOpen(true);
     else if (id === "imbuements") setImbuementsOpen(true);
     else if (id === "stamina") setStaminaOpen(true);
+    else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
     else if (id === "characters") setCharacterManagerOpen(true);
     else if (id === "export") openExportDialog();
@@ -1540,6 +1547,7 @@ function App() {
       }} />}
 
       {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
+      {partyShareOpen && <Dialog title="Calculadora de share de XP" onClose={()=>setPartyShareOpen(false)}><PartyShare level={selectedCharacter?.level}/></Dialog>}
       {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
 
       {exportData && (
@@ -1826,7 +1834,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     <div className="home-welcome-actions"><button onClick={onManage}><UserPlus size={17} /> Criar personagem</button>
     {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
     {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
-  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
+  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/></div>;
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   return <div className="home-dashboard">
     {section !== "summary" && <div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
@@ -1837,7 +1845,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
       </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
     </section>
 
-    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} />
+    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/>
     <section className="home-metrics" aria-label="Resumo do personagem">
       <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
       <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
@@ -2964,7 +2972,7 @@ function HuntPlannerDialog({
   onClose: () => void;
   favorite: boolean; favoriteDisabled: boolean; onFavorite: () => void;
 }) {
-  const [detailTab, setDetailTab] = useState<"hunts" | "damage">("hunts");
+  const [detailTab, setDetailTab] = useState<"hunts" | "damage" | "drops">("hunts");
   useEffect(() => setDetailTab("hunts"), [item.creature_id]);
   const [planner, setPlanner] = useState<HuntPlannerResponse | null>(null);
   const [error, setError] = useState("");
@@ -2993,7 +3001,8 @@ function HuntPlannerDialog({
         </p>
         {!characterId && <p className="online-note">Exibindo sugestões gerais, sem considerar o progresso de um personagem.</p>}
         <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
-        <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button></nav>
+        <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button><button type="button" aria-pressed={detailTab === "drops"} onClick={()=>setDetailTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>
+        {detailTab === "drops" && <CreatureDrops creatureId={item.creature_id} load={loadCreatureDrops} base={API_BASE}/>}
         {detailTab === "damage" && <CreatureCombatDetails creatureId={item.creature_id} load={loadCreatureCombat}/>}
         {detailTab === "hunts" && <>
         {busy && <CreatureLoading label="Carregando sugestões..." />}

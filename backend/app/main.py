@@ -96,6 +96,13 @@ def health():
     return {"status": "ok"}
 
 
+@app.get("/daily-rashid")
+def rashid_today(response: Response):
+    from app.services.daily_rashid import daily_rashid
+    response.headers["Cache-Control"] = "no-store"
+    return daily_rashid()
+
+
 @app.get("/daily-boosts")
 async def daily_boosts(response: Response, refresh: bool = False):
     response.headers["Cache-Control"] = "no-store"
