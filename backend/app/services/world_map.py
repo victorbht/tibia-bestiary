@@ -2,7 +2,7 @@
 import json
 from pathlib import Path
 
-CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'data/world_map.json').read_text())
+CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'data/world_map.json').read_text(encoding='utf-8'))
 POINTS_BY_SPOT = {slug: point for point in CATALOG['points'] for slug in point['spot_slugs']}
 
 
