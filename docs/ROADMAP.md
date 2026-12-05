@@ -47,3 +47,10 @@ Diretrizes para implementação:
 - Integrações com o resumo do Dashboard, Rashid e acessos mapeados do planejador e dos bosses. Filtro de acesso aplicado às opções retornadas pela consulta do planejador (até 40).
 - Referências por quest, nível obrigatório separado do recomendado e dependências para conferência. Destinos sem mapeamento permanecem identificados como não mapeados.
 - Requisitos de entrada não substituem custos, cooldowns ou condições específicas de cada rota.
+
+### Expansão de acessos — 05/12/2026
+
+- Dream Courts: portais das Courts, Carnivora’s Rocks, passagem da Cellar, Buried Cathedral, Faceless Bane e Dream Labyrinth. Os spots das Courts abrangem setores do labirinto, portanto a liberação dos portais não confirma toda a rota.
+- Order of the Falcon (somente a investigação de The Secret Library) e Order of the Cobra (somente a etapa de Grave Danger): acesso aos bosses separado da conclusão da investigação.
+- Order of the Lion: castelo e Drume separados; o acesso registrado a Drume também confere as investigações dos Falcons e Cobras.
+- Catálogo com 17 registros de quests/etapas e 35 marcos; nenhuma alteração automática no preenchimento anterior dos personagens.

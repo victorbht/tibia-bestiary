@@ -59,6 +59,26 @@ QUESTS=(
   'A escolha de facção é exclusiva no jogo. Corrija a outra facção no checklist antes de trocar este registro.',exclusive='djinn'),
  quest('postman','The Postman Missions',['qol'],0,25,'https://tibia.fandom.com/wiki/The_Postman_Missions_Quest',[
   milestone('mailboxes','Mailboxes e benefícios de carteiro','Concluir as missões que liberam as mailboxes lacradas e os benefícios da quest.')]),
+ quest('dream-courts','The Dream Courts',['hunts','bosses'],250,350,'https://tibia.gg/en/wiki/the-dream-courts',[
+  milestone('courts','Portais das Summer e Winter Courts','Pedir a Myzzi a liberação dos portais.',('dream-courts-summer','dream-courts-winter')),
+  milestone('carnivors',"Carnivora’s Rocks",'Pedir a Andrew Lyze a abertura da caverna na etapa Unsafe Release.',('tiquanda-carnivoras-rocks',)),
+  milestone('cellar','Passagem selada da Haunted Cellar','Iniciar com Stricken Soul e usar o balde de ectoplasma para atravessar a porta.',('poh-haunted-nexus-rippers',)),
+  milestone('cathedral','Buried Cathedral','Restaurar os três portais das Haunted Houses e atravessar a passagem da Cellar.',('buried-cathedral-spectres',)),
+  milestone('faceless','Sala de Faceless Bane','Obter as quatro palavras e resolver os livros da catedral.',bosses=('Faceless Bane',)),
+  milestone('labyrinth','Dream Labyrinth','Carregar as oito ward stones e reportar a Vanys ou Undal.',('dream-courts-summer','dream-courts-winter'))],
+  'Portais, catedral e labirinto são etapas distintas. Os spots das Courts incluem setores do labirinto. As portas internas têm puzzles próprios. Arena e boss final não estão mapeados aqui.',('threatened-dreams:feyrist','ice-islands:tyrsung'),level_note='350+ é a referência para arena e boss final; não é uma recomendação solo para cada acesso.'),
+ quest('order-falcon','The Order of the Falcon',['bosses'],250,350,'https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest',[
+  milestone('oberon','Sala de Grand Master Oberon','Avançar na investigação da Ordem do Falcão com Dedoras e vencer os cinco mini-bosses que liberam as barreiras até a sala de Oberon.',bosses=('Grand Master Oberon',)),
+  milestone('investigation','Investigação dos Falcons concluída','Recolher os nove documentos e derrotar Grand Master Oberon; conferir a conclusão desta investigação no Quest Log.')],
+  'Este registro acompanha somente a etapa Order of the Falcon de The Secret Library. Concluí-lo não significa concluir a biblioteca inteira. O atalho por Zao tem condições próprias.',level_note='O recomendado vem da quest principal; a segurança de cada combate depende da equipe e do equipamento.'),
+ quest('order-cobra','The Order of the Cobra',['bosses'],250,300,'https://www.tibiawiki.com.br/index.php?stableid=289270&title=The_Order_of_the_Cobra_Quest',[
+  milestone('scarlett','Sala de Scarlett Etzel','Avançar por Gaffir, Custodian e Guard Captain Quaid, cumprir a etapa da carroça e resolver o xadrez para liberar a sala.',bosses=('Scarlett Etzel',)),
+  milestone('investigation','Investigação dos Cobras concluída','Derrotar Scarlett Etzel e conferir a conclusão da etapa Order of the Cobra no Quest Log de Grave Danger.')],
+  'Este registro acompanha a etapa dos Cobras, não a conclusão de Grave Danger inteira. A primeira visita à fortaleza não libera automaticamente Scarlett. Portão, chave e salas internas têm condições próprias.'),
+ quest('order-lion','The Order of the Lion',['bosses','qol'],250,250,'https://tibia.gg/en/wiki/the-order-of-the-lion',[
+  milestone('castle','Castelo de Bounac','Ajudar Evrard e os cinco moradores para obter a passagem com Bounac Guard.'),
+  milestone('drume','Batalha de Drume','Avançar com Kesar, enfrentar Fugue e concluir a negociação; confirmar a liberação do campo de batalha.',bosses=('Drume',))],
+  'A progressão respeita o dia e a noite de Tibia. Kesar exige as investigações dos Falcons e Cobras concluídas antes de liberar a sequência de Drume. O nível recomendado não garante uma luta solo segura.',('order-falcon:investigation','order-cobra:investigation')),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -73,3 +93,8 @@ SPOT_REQUIREMENTS['tyrsung-jotunar'].append('barbarian-test:buddel')
 # Deep Banuta requires the initial Ape City entrance in addition to the later route.
 for slug in ('deeper-banuta','banuta-floor-6-guardians','banuta-floor-8-souleaters'):
     SPOT_REQUIREMENTS[slug].append('ape-city:banuta')
+
+# These routes include separately gated locations and the completed Order investigations.
+SPOT_REQUIREMENTS['dream-courts-summer'].append('threatened-dreams:feyrist')
+SPOT_REQUIREMENTS['dream-courts-winter'].extend(['ice-islands:tyrsung','barbarian-test:buddel'])
+BOSS_REQUIREMENTS['drume'].extend(['order-falcon:investigation','order-cobra:investigation'])

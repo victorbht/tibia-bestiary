@@ -91,3 +91,34 @@ def test_tyrsung_also_requires_the_ice_islands_stage(online):
     assert partial['spot_access']['tyrsung-jotunar']['status']=='unknown'
     full=put(online,'ice-islands',unlocked=['tyrsung']).json()
     assert full['spot_access']['tyrsung-jotunar']['status']=='unlocked'
+
+
+def test_dream_courts_portals_do_not_unlock_labyrinth_or_other_stages(online):
+    data=put(online,'dream-courts',unlocked=['courts']).json()
+    assert item(data,'dream-courts')['status']=='in_progress'
+    assert data['spot_access']['dream-courts-summer']['status']=='pending'
+    assert data['spot_access']['buried-cathedral-spectres']['status']=='pending'
+    assert data['boss_access']['faceless bane']['status']=='pending'
+    data=put(online,'dream-courts',unlocked=['courts','labyrinth']).json()
+    assert data['spot_access']['dream-courts-summer']['status']=='unknown'
+    data=put(online,'threatened-dreams',unlocked=['feyrist']).json()
+    assert data['spot_access']['dream-courts-summer']['status']=='unlocked'
+    assert data['spot_access']['dream-courts-winter']['status']=='unknown'
+    assert item(data,'threatened-dreams')['status']=='in_progress'
+
+
+def test_drume_requires_completed_investigations_not_just_boss_rooms(online):
+    put(online,'order-lion',unlocked=['drume'])
+    put(online,'order-falcon',unlocked=['oberon'])
+    data=put(online,'order-cobra',unlocked=['scarlett']).json()
+    assert data['boss_access']['grand master oberon']['status']=='unlocked'
+    assert data['boss_access']['scarlett etzel']['status']=='unlocked'
+    assert data['boss_access']['drume']['status']=='pending'
+    put(online,'order-falcon',unlocked=['oberon','investigation'])
+    data=put(online,'order-cobra',unlocked=['scarlett','investigation']).json()
+    assert data['boss_access']['drume']['status']=='unlocked'
+    assert item(data,'order-cobra')['status']=='in_progress'
+    assert item(data,'order-falcon')['status']=='in_progress'
+    assert data['summary']['completed']==0
+    data=put(online,'order-cobra','not_started').json()
+    assert data['boss_access']['drume']['status']=='pending'
