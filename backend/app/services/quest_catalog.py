@@ -150,6 +150,15 @@ QUESTS=(
   milestone('wanted','Bosses de Wanted','Aceitar Wanted com Eshaya, consultar Kallimae, cumprir o ritual do espelho com a Ivory Mask e reportar a identificação de Petaris.',bosses=('Neferi The Spy','Sister Hetai','Amenef The Burning')),
   milestone('boats','Atalhos fluviais de Kilmaresh','Concluir as seis missões principais e confirmar os barcos entre Nykri Delta e Ruins of Nuur e entre sul de Issavi e Salt Caves.')],
   'Máscaras, Wanted e barcos são liberações distintas. Sister Hetai exige também o caminho pelas portas das catacumbas. As hunts de superfície não exigem concluir a quest. Outros bosses e setores ainda não estão mapeados. Confira cooldowns e condições de cada entrada.'),
+ quest('galthen-city-gold','Galthen and the City of Gold',['hunts','bosses'],0,250,'https://tibia.gg/en/wiki/adventures-of-galthen',[
+  milestone('iksupan','Iksupan e caminho de Ahau','Investigar a inscrição, falar com Sandomo e reunir as três partes da Key Intihuatac para entrar na cidade.',('iksupan',),('Ahau',)),
+  milestone('sacred-waters','Ritual de Sacred Waters','Na parte II, usar o Ancient Iks Ritual Chalice e conduzir o Ritualwater até uma das bacias no prazo do ritual.'),
+  milestone('mitmah','Monumental Gate e Mitmah Vanguard','Concluir as etapas das quatro Mitmah Keys, incluindo tubulações, ritual e portas consagradas, para atravessar o Monumental Gate.',bosses=('Mitmah Vanguard',))],
+  'Registra as partes I e II de City of Gold, não Lost Queen nem Adventures of Galthen inteira. Ahau não exige concluir a parte II. Cursed Apes aparecem no ritual; não são tratados como fauna regular da hunt. Custos, itens e condições das etapas continuam valendo.',level_note='250 é a referência geral de Adventures of Galthen; não é uma barreira de nível para Iksupan nem garantia de segurança para Mitmah Vanguard.'),
+ quest('within-tides','Within the Tides',['hunts','bosses','qol'],0,150,'https://tibia.gg/en/wiki/within-the-tides',[
+  milestone('marapur','Viagem a Marapur','Concluir Of Feathers and Flowers com Tarun, reunir as três mãos e formar o Asuri Talisman para atravessar o portal.'),
+  milestone('timira','Caminho de Timira','Avançar Coastal Concerns: preparar a cura dos castores e cumprir os 300 abates de Foam Stalkers e Two-headed Turtles, reportando a Nilavarna.',bosses=('Timira The Many-Headed',))],
+  'Chegar à ilha não libera Timira. A missão inicial exige The Lost Brother; confira a referência. Equipamento de mergulho é necessário na etapa submersa. O checklist não conta os 300 abates automaticamente nem registra cooldown. Mountainous Matters e Star-Crossed Lovers não estão mapeadas aqui.',level_note='150 é a referência geral da quest, não uma indicação de segurança para enfrentar Timira solo.'),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -188,3 +197,7 @@ for name in ('eradicator','outburst'):
 
 # Sister Hetai needs the sealed-door route in addition to the Wanted ritual.
 BOSS_REQUIREMENTS['sister hetai'].append('kilmaresh:masks')
+
+# Regional entry and later boss progress remain separate.
+BOSS_REQUIREMENTS['mitmah vanguard'].extend(['galthen-city-gold:iksupan','galthen-city-gold:sacred-waters'])
+BOSS_REQUIREMENTS['timira the many-headed'].append('within-tides:marapur')

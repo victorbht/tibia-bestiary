@@ -1589,10 +1589,10 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
         name="Iksupan",
         location="Ruínas subterrâneas acessadas por Port Hope",
         recommended_level="250+",
-        access_notes="Exige concluir o acesso de Iksupan. A distribuição das castas Iks muda entre os setores das ruínas.",
+        access_notes="Exige liberar Iksupan na etapa Galthen and the City of Gold, reunindo a Key Intihuatac. Ahau e a progressão da parte II são separados da fauna regular. Cursed Apes aparecem durante o ritual de Sacred Waters e não fazem parte deste circuito de respawns regulares. A distribuição das castas Iks muda entre os setores das ruínas.",
         tags=("bestiary", "iks", "underground", "access", "verified"),
         confidence="alta",
-        source="TibiaWiki: Iksupan",
+        source="TibiaWiki: Iksupan; Adventures of Galthen, entrada e ritual | https://www.tibiawiki.com.br/wiki/Iksupan | https://tibia.gg/en/wiki/adventures-of-galthen",
         creatures=(
             SpotCreature("Iks Aucar", "alta"),
             SpotCreature("Iks Chuka", "alta"),
@@ -1600,7 +1600,6 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
             SpotCreature("Iks Pututu", "alta"),
             SpotCreature("Iks Yapunac", "média"),
             SpotCreature("Iks Ahpututu", "baixa"),
-            SpotCreature("Cursed Ape", "média"),
         ),
     ),
     HuntSpot(

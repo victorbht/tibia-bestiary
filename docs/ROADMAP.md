@@ -83,3 +83,10 @@ Diretrizes para implementação:
 - Hungry New World: depot/banco/treinadores de Krailos sem impor a missão às hunts da região; o registro não representa a coleção inteira de quests de Krailos.
 - Kilmaresh: máscaras, Wanted e barcos separados; Sister Hetai confere também o caminho das portas seladas. Nenhum requisito da quest é aplicado às hunts de superfície.
 - Total: 30 quests/etapas e 80 marcos.
+
+### Iksupan e Marapur — 05/12/2026
+
+- Galthen and the City of Gold: entrada de Iksupan/Ahau separada do ritual e do Monumental Gate/Mitmah Vanguard. Registro limitado às partes I e II, sem impor Lost Queen/Order of the Lion ao acesso inicial.
+- Within the Tides: viagem a Marapur separada de Coastal Concerns/Timira; a tarefa de 300 criaturas continua manual e não é inferida de hunts.
+- Iksupan: Cursed Ape removido da fauna de respawn regular e explicado como criatura do ritual de Sacred Waters; nenhuma kill ou progresso de personagem é alterado.
+- Total: 32 quests/etapas e 85 marcos.

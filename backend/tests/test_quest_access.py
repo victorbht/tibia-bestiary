@@ -276,3 +276,29 @@ def test_kilmaresh_boats_do_not_unlock_wanted_and_sister_needs_masks(online):
     assert data['boss_access']['sister hetai']['status']=='unlocked'
     assert 'boats' not in item(data,'kilmaresh')['unlocked']
     assert data['summary']['completed']==0
+
+
+def test_iksupan_entry_unlocks_ahau_but_not_the_second_part(online):
+    data=put(online,'galthen-city-gold',unlocked=['iksupan']).json()
+    assert data['spot_access']['iksupan']['status']=='unlocked'
+    assert data['boss_access']['ahau']['status']=='unlocked'
+    assert data['boss_access']['mitmah vanguard']['status']=='pending'
+    assert item(data,'order-lion')['status']=='unknown'
+    data=put(online,'galthen-city-gold',unlocked=['iksupan','sacred-waters','mitmah']).json()
+    assert data['boss_access']['mitmah vanguard']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_marapur_travel_does_not_unlock_timiras_later_access(online):
+    data=put(online,'within-tides',unlocked=['marapur']).json()
+    assert data['boss_access']['timira the many-headed']['status']=='pending'
+    data=put(online,'within-tides',unlocked=['marapur','timira']).json()
+    assert data['boss_access']['timira the many-headed']['status']=='unlocked'
+    assert item(data,'within-tides')['status']=='in_progress'
+    assert data['summary']['completed']==0
+
+
+def test_iksupan_regular_hunt_excludes_ritual_only_cursed_apes():
+    spot=next(s for s in HUNT_SPOTS if s.slug=='iksupan')
+    assert 'Cursed Ape' not in {c.name for c in spot.creatures}
+    assert 'ritual' in spot.access_notes
