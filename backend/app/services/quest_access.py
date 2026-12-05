@@ -7,6 +7,19 @@ from app.models import Character,QuestProgress
 from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,SPOT_CONDITIONS,BOSS_CONDITIONS,COMMUNITY_SOURCE
 
 
+def effective_progress(definition,row):
+    """Shared checklist semantics, including catalogs expanded after an old completion."""
+    selected=set(json.loads(row.unlocked_json)) if row else set()
+    valid={m['slug'] for m in definition['milestones']}
+    selected &= valid
+    status=row.status if row else 'unknown'
+    if status=='completed':
+        if definition.get('completion_uses_saved_milestones') and selected!=valid:
+            status='in_progress'
+        else:selected=valid
+    return status,selected
+
+
 def checklist(session,character_id):
     character=session.get(Character,character_id)
     if character is None:raise HTTPException(404,'Personagem não encontrado.')
@@ -14,14 +27,7 @@ def checklist(session,character_id):
     items=[];unlocked=set()
     for definition in QUESTS:
         row=rows.get(definition['slug'])
-        selected=set(json.loads(row.unlocked_json)) if row else set()
-        valid={m['slug'] for m in definition['milestones']}
-        selected &= valid
-        status=row.status if row else 'unknown'
-        if status=='completed':
-            if definition.get('completion_uses_saved_milestones') and selected!=valid:
-                status='in_progress'
-            else:selected=valid
+        status,selected=effective_progress(definition,row)
         unlocked.update(f"{definition['slug']}:{slug}" for slug in selected)
         items.append({**definition,'status':status,'unlocked':sorted(selected)})
     def access(keys,conditions=()):

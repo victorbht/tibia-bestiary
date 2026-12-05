@@ -16,7 +16,7 @@ def test_achievements_are_private_and_exclude_overkills(online):
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 5000, "echo_warden_completed": True})
     own = get(online)
     assert own["metrics"] == {"valid_kills": 1000, "completed": 1, "echo": 1, "bosses": 0, "hunts": 0,
-                              "explored": 1, "classes": 0, "charm": 25, "boss_points": 0, "streak": 0}
+                              "explored": 1, "classes": 0, "charm": 25, "boss_points": 0, "streak": 0, "animus": 0, "quests": 0, "accesses": 0}
     assert own["unlocked"] == 3
     assert get(online, "bob")["unlocked"] == 0
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 900, "echo_warden_completed": False})
@@ -33,10 +33,10 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
         session.commit()
     data = get(online)
     assert data["metrics"] == {"valid_kills": 800, "completed": 0, "echo": 1, "bosses": 1, "hunts": 1,
-                               "explored": 1, "classes": 0, "charm": 0, "boss_points": 100, "streak": 0}
-    assert data["total"] == 48
-    assert len({item["id"] for item in data["items"]}) == 40
-    assert data["secret_locked"] == 8
+                               "explored": 1, "classes": 0, "charm": 0, "boss_points": 100, "streak": 0, "animus": 0, "quests": 0, "accesses": 0}
+    assert data["total"] == 67
+    assert len({item["id"] for item in data["items"]}) == 55
+    assert data["secret_locked"] == 12
     assert all(0 <= item["percent"] <= 100 for item in data["items"])
     assert all(item["unlocked"] == (item["current"] >= item["target"]) for item in data["items"])
     online.delete(f"/characters/{second}", headers=headers())
@@ -89,7 +89,7 @@ def seed_tiny_collection(online, *, split_character=None, final_kills=4):
 
 def test_locked_secrets_never_include_identity_requirements_or_progress(online):
     data = get(online)
-    assert data["total"] == 48 and data["secret_locked"] == 8
+    assert data["total"] == 67 and data["secret_locked"] == 12
     assert data["secret_unlocked"] == 0
     assert not any(item["secret"] for item in data["items"])
     import json
@@ -113,7 +113,7 @@ def test_secret_reveals_only_after_hunt_confirmation_and_relocks_after_correctio
     assert {item["id"] for item in secrets} == {"secret_tiny_army"}
     badge = next(item for item in get(online)["items"] if item["id"] == "secret_tiny_army")
     assert badge["unlocked"] and badge["title"] == "Pequenos gigantes" and "Poison Spider" in badge["label"]
-    assert get(online)["secret_locked"] == 7
+    assert get(online)["secret_locked"] == 11
     assert get(online, "bob")["secret_unlocked"] == 0
     duplicate = online.post("/characters/1/hunt-analyser/impact", headers=headers(), json=payload).json()
     assert duplicate["badges"] == []
@@ -158,7 +158,7 @@ def test_new_metrics_use_unique_species_classes_and_best_boss_progress(online):
     assert "secret_closed_chapter" not in unlocked  # one-entry fixture classes are not full-class achievements
 
 
-def test_all_eight_secrets_can_be_revealed_and_incomplete_requirements_stay_absent():
+def test_all_secrets_can_be_revealed_and_incomplete_requirements_stay_absent():
     from app.services.achievements import _secret_badges, SECRET_BADGE_TOTAL
     names = {"rat", "cave rat", "bug", "spider", "poison spider",
         "dragon", "dragon hatchling", "dragon lord", "dragon lord hatchling", "frost dragon", "frost dragon hatchling",
@@ -167,8 +167,8 @@ def test_all_eight_secrets_can_be_revealed_and_incomplete_requirements_stay_abse
         "acolyte of darkness", "bane of light", "bride of night", "doomsday cultist", "duskbringer", "herald of gloom", "midnight spawn", "midnight warrior", "nightslayer", "shadow hound"}
     completed = set(range(30))
     metrics = {"completed": 30, "bosses": 5, "echo": 10}
-    revealed = _secret_badges(names, completed, set(range(10)), metrics, {"test class": set(range(5))})
-    assert len(revealed) == SECRET_BADGE_TOTAL == 8
-    assert len({item["id"] for item in revealed}) == 8
+    revealed = _secret_badges(names, completed, set(range(10)), metrics, {"test class": set(range(5)), **{f"class {i}": {i+5} for i in range(7)}}, set(range(30)), {"travelling-trader", "postman", "djinn-blue", "threatened-dreams"})
+    assert len(revealed) == SECRET_BADGE_TOTAL == 12
+    assert len({item["id"] for item in revealed}) == 12
     assert all(item["secret"] and item["unlocked"] for item in revealed)
-    assert _secret_badges(set(), set(), set(), {"completed": 0, "bosses": 0, "echo": 0}, {}) == []
+    assert _secret_badges(set(), set(), set(), {"completed": 0, "bosses": 0, "echo": 0}, {}, set(), set()) == []

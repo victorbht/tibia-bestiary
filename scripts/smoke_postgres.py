@@ -39,8 +39,8 @@ with TestClient(app) as client:
     assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
-    assert achievements.json()["total"] == 48
-    assert achievements.json()["secret_locked"] == 8
+    assert achievements.json()["total"] == 67
+    assert achievements.json()["secret_locked"] == 12
     assert not any(item["secret"] for item in achievements.json()["items"])
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
     assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
@@ -56,6 +56,8 @@ with TestClient(app) as client:
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 0, "animus_mastery": True}).status_code == 200
     animus = client.get(path + "/bestiary/dashboard", headers=headers).json()["summary"]
     assert animus["animus_masteries"] == 1 and animus["animus_xp_bonus"] == 2
+    badge_metrics = client.get("/online/achievements", headers=headers).json()["metrics"]
+    assert badge_metrics["animus"] == 1 and badge_metrics["accesses"] == 1 and badge_metrics["quests"] == 0
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200

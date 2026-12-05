@@ -1,8 +1,10 @@
 """Private account achievements derived from current progress, deduplicated by species."""
 from sqlmodel import Session, select
 
-from app.models import BestiaryProgress, BosstiaryProgress, Character, Creature, Boss, HuntImport
+from app.models import BestiaryProgress, BosstiaryProgress, Character, Creature, Boss, HuntImport, QuestProgress
 from app.services.bosstiary_service import boss_points_earned
+from app.services.quest_access import effective_progress
+from app.services.quest_catalog import BY_SLUG
 
 
 TRACKS = (
@@ -15,15 +17,18 @@ TRACKS = (
     ("classes", "Além das fronteiras", "Classes com espécies completas", (3, 8, 15)),
     ("charm", "Colecionador de charms", "Charm Points base de espécies únicas", (100, 1000, 5000, 10000)),
     ("boss_points", "Mestre do Bosstiary", "Boss Points de bosses únicos", (100, 500, 2000)),
+    ("animus", "Domínio das almas", "Espécies únicas com Animus Mastery", (1, 10, 50, 100, 200)),
+    ("accesses", "Chaveiro de Tibia", "Marcos únicos do checklist liberados", (1, 10, 25, 75, 150)),
+    ("quests", "Cronista de aventuras", "Quests únicas concluídas no checklist", (1, 5, 10, 25, 40)),
     ("streak", "Chama constante", "Dias consecutivos batendo a meta de kills válidas no mesmo personagem", (3, 7, 14, 30, 100)),
 )
 TIERS = ("Bronze", "Prata", "Ouro", "Platina", "Diamante")
-SECRET_BADGE_TOTAL = 8
+SECRET_BADGE_TOTAL = 12
 STREAK_TITLES = {3: "Primeira faísca", 7: "Chama da semana", 14: "Fogo persistente", 30: "Guardião da chama", 100: "Chama centenária"}
 
 
 def _secret_badges(completed_names: set[str], completed: set[int], echoes: set[int],
-                   metrics: dict, classes: dict[str, set[int]]) -> list[dict]:
+                   metrics: dict, classes: dict[str, set[int]], animus: set[int], quests: set[str]) -> list[dict]:
     # Definitions remain server-side. Locked secrets are never serialized.
     collections = (
         ("tiny_army", "Pequenos gigantes", "Complete Rat, Cave Rat, Bug, Spider e Poison Spider.",
@@ -39,6 +44,10 @@ def _secret_badges(completed_names: set[str], completed: set[int], echoes: set[i
     )
     rules = [(key, title, label, species <= completed_names, level) for key, title, label, species, level in collections]
     rules += [
+        ("souls_and_echoes", "Ressonância perfeita", "Complete o Bestiary, registre Echo Warden e Animus Mastery de dez espécies distintas.", len(completed & echoes & animus) >= 10, 5),
+        ("soul_frontiers", "Almas sem fronteiras", "Registre Animus Mastery em pelo menos oito classes distintas do Bestiary.", sum(bool(ids & animus) for ids in classes.values()) >= 8, 4),
+        ("trading_passport", "Passaporte do mercador", "Conclua The Travelling Trader, The Postman Missions e uma das facções de The Djinn War no checklist.", {"travelling-trader", "postman"} <= quests and bool(quests & {"djinn-blue", "djinn-green"}), 4),
+        ("dream_doors", "Portas de um sonho", "Conclua todos os marcos cadastrados de Threatened Dreams, incluindo Feyrist e Candia, e confirme a quest como concluída.", "threatened-dreams" in quests, 5),
         ("beyond_the_record", "Além do registro", "Complete o bestiário e registre o Echo Warden de dez espécies distintas.", len(completed & echoes) >= 10, 4),
         ("three_paths", "Três caminhos, uma jornada", "Complete 25 espécies, cinco bosses e registre cinco Echo Wardens únicos.", metrics["completed"] >= 25 and metrics["bosses"] >= 5 and metrics["echo"] >= 5, 5),
         ("closed_chapter", "Uma página encerrada", "Complete todas as espécies de uma classe do catálogo que tenha pelo menos cinco criaturas.", any(len(ids) >= 5 and ids <= completed for ids in classes.values()), 5),
@@ -57,9 +66,10 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
     best = {}
     completed = set()
     echoes = set()
+    animus = set()
     rows = session.exec(select(BestiaryProgress, Creature).join(Creature, Creature.id == BestiaryProgress.creature_id)
         .join(Character, Character.id == BestiaryProgress.character_id).where(*scope)).all()
-    states = {(p.character_id, p.creature_id): (p.kills, p.echo_warden_completed, c) for p, c in rows}
+    states = {(p.character_id, p.creature_id): (p.kills, p.echo_warden_completed, p.animus_mastery, c) for p, c in rows}
     if projection:
         allowed = set(session.exec(select(Character.id).where(*scope)).all())
         catalogs = {c.id:c for c in session.exec(select(Creature).where(Creature.id.in_(projection.get("bestiary", {})))).all()}
@@ -68,14 +78,16 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
             for key, kills in projection.get("bestiary", {}).items():
                 if key in catalogs:
                     old = states.get((cid, key))
-                    states[(cid, key)] = (kills, old[1] if old else False, catalogs[key])
-    for kills, echo, creature in states.values():
+                    states[(cid, key)] = (kills, old[1] if old else False, old[2] if old else False, catalogs[key])
+    for kills, echo, mastery, creature in states.values():
         cap = max(0, creature.kills_required)
         best[creature.id] = max(best.get(creature.id, 0), min(max(0, kills), cap))
         if cap and kills >= cap:
             completed.add(creature.id)
         if echo:
             echoes.add(creature.id)
+        if mastery:
+            animus.add(creature.id)
     bosses = set()
     boss_points = {}
     rows = session.exec(select(BosstiaryProgress, Boss).join(Boss, Boss.id == BosstiaryProgress.boss_id)
@@ -101,7 +113,18 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
             classes.setdefault(creature.bestiary_class.strip().casefold(), set()).add(creature.id)
     completed_classes = {catalogue[key].bestiary_class.strip().casefold() for key in completed
                          if catalogue[key].bestiary_class and catalogue[key].bestiary_class.strip()}
-    metrics = {"valid_kills": sum(best.values()), "completed": len(completed), "echo": len(echoes), "bosses": len(bosses), "hunts": len(hunts),
+    completed_quests = set()
+    accesses = set()
+    quest_rows = session.exec(select(QuestProgress).join(Character, Character.id == QuestProgress.character_id).where(*scope)).all()
+    for progress in quest_rows:
+        definition = BY_SLUG.get(progress.quest_slug)
+        if definition is None:
+            continue
+        status, unlocked = effective_progress(definition, progress)
+        accesses.update((progress.quest_slug, milestone) for milestone in unlocked)
+        if status == "completed":
+            completed_quests.add(progress.quest_slug)
+    metrics = {"animus": len(animus), "quests": len(completed_quests), "accesses": len(accesses), "valid_kills": sum(best.values()), "completed": len(completed), "echo": len(echoes), "bosses": len(bosses), "hunts": len(hunts),
                "explored": sum(value > 0 for value in best.values()), "classes": len(completed_classes),
                "charm": sum(max(0, catalogue[key].charm_points) for key in completed), "boss_points": sum(boss_points.values())}
     from app.services.streaks import streak_payload
@@ -114,7 +137,7 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
             items.append({"id": f"{family}_{target}", "family": family, "title": STREAK_TITLES[target] if family == "streak" else title,
                 "tier": TIERS[index], "level": index + 1, "label": label, "target": target, "current": current,
                 "unlocked": current >= target, "percent": round(min(current / target, 1) * 100, 2), "secret": False})
-    secrets = _secret_badges({catalogue[key].name.strip().casefold() for key in completed}, completed, echoes, metrics, classes)
+    secrets = _secret_badges({catalogue[key].name.strip().casefold() for key in completed}, completed, echoes, metrics, classes, animus, completed_quests)
     visible_total = len(items)
     items.extend(secrets)
     return {"items": items, "metrics": metrics, "unlocked": sum(item["unlocked"] for item in items),

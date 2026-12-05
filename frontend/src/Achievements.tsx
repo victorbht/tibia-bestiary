@@ -8,7 +8,7 @@ type Data = { items: Badge[]; unlocked: number; total: number; secret_locked?: n
 type Api = (path: string) => Promise<any>;
 const number = (value: number) => value.toLocaleString("pt-BR");
 const families = { valid_kills: "Kills válidas", completed: "Bestiary", echo: "Echo Wardens", bosses: "Bosstiary", hunts: "Hunts",
-  explored: "Exploração", classes: "Classes", charm: "Charm Points", boss_points: "Boss Points", streak: "Sequência diária", secret: "Conquistas secretas" };
+  explored: "Exploração", classes: "Classes", charm: "Charm Points", boss_points: "Boss Points", streak: "Sequência diária", animus: "Animus Mastery", accesses: "Acessos", quests: "Quests", secret: "Conquistas secretas" };
 
 function useAchievements(api: Api, revision?: unknown) {
   const [data, setData] = useState<Data | null>(null);
@@ -20,6 +20,11 @@ function useAchievements(api: Api, revision?: unknown) {
     void api("/online/achievements").then(value => { if (!stopped) setData(value); }).catch(() => { if (!stopped) setError(true); });
     return () => { stopped = true; };
   }, [api, revision, retry]);
+  useEffect(() => {
+    const saved = () => setRetry(value => value + 1);
+    window.addEventListener("tracker:progress-saved", saved);
+    return () => window.removeEventListener("tracker:progress-saved", saved);
+  }, []);
   return { data, error, reload: () => setRetry(value => value + 1) };
 }
 
@@ -42,17 +47,17 @@ export function AchievementsPanel({ api }: { api: Api }) {
   const items = data?.items.filter(item => (family === "all" || item.family === family) && (filter === "all" || filter === "unlocked" && item.unlocked || filter === "locked" && !item.unlocked)) ?? [];
   const showSecrets = !!data?.secret_locked && filter !== "unlocked" && (family === "all" || family === "secret");
   return <section className="achievements-panel" aria-label="Badges do usuário">
-    <p className="comparison-note">Conquistas da sua conta, considerando o melhor progresso de cada espécie entre seus personagens. Espécies e hunts idênticas não são somadas novamente.</p>
+    <p className="comparison-note">Conquistas da sua conta: melhor progresso de cada espécie, Animus Mastery, quests e marcos de acesso únicos entre seus personagens. Repetições não somam novamente; quests só contam após confirmar Concluída no checklist.</p>
     {error && <p role="alert" className="online-alert error">Não foi possível carregar suas conquistas. <button className="online-link" onClick={reload}>Tentar novamente</button></p>}
     {!data && !error && <CreatureLoading label="Carregando conquistas…" />}
     {data && <>
       <div className="achievement-summary"><Award size={38} /><div><strong>{data.unlocked}<small> / {data.total}</small></strong><span>badges desbloqueados</span></div><progress max={data.total} value={data.unlocked} aria-label="Total de badges desbloqueados" /></div>
       <div className="achievement-filters"><label>Exibir<select aria-label="Filtrar badges" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Todos os badges</option><option value="unlocked">Desbloqueados</option><option value="locked">A conquistar</option></select></label><label>Categoria<select aria-label="Categoria dos badges" value={family} onChange={e => setFamily(e.target.value)}><option value="all">Todas as categorias</option>{Object.entries(families).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><button className="online-secondary" onClick={reload}>Atualizar</button></div>
       <div className="achievement-grid">{items.map(badge => <article key={badge.id} className={`achievement-card ${badge.unlocked ? "unlocked" : "locked"} ${badge.secret ? "secret-revealed" : ""}`}><BadgeIcon badge={badge} /><div className="achievement-card-content"><span className={`achievement-tier level-${badge.level}`}>{badge.secret ? <><Sparkles size={12} /> Secreta revelada</> : badge.tier}</span><h3>{badge.title}</h3><p>{badge.secret ? badge.label : `${number(badge.target)} · ${badge.label}`}</p><strong className="achievement-card-status">{badge.unlocked ? <><Check size={14} /> Desbloqueado</> : <><LockKeyhole size={13} /> Faltam {number(badge.target - badge.current)}</>}</strong>{!badge.secret && <><progress max={100} value={badge.percent} aria-label={`Progresso de ${badge.title} ${badge.tier}`} /><small>{number(Math.min(badge.current, badge.target))} / {number(badge.target)}</small></>}</div></article>)}
-        {showSecrets && <article className="achievement-card secret-locked" aria-label="Conquistas secretas bloqueadas"><span className="achievement-mystery" aria-hidden="true">?</span><div className="achievement-card-content"><span className="achievement-tier">Mistério</span><h3>{data.secret_locked} conquistas secretas</h3><p>Nome e requisitos serão revelados quando você conquistar cada uma. Continue explorando o Bestiary e o Bosstiary.</p><strong className="achievement-card-status"><LockKeyhole size={13} /> Ainda não descobertas</strong></div></article>}
+        {showSecrets && <article className="achievement-card secret-locked" aria-label="Conquistas secretas bloqueadas"><span className="achievement-mystery" aria-hidden="true">?</span><div className="achievement-card-content"><span className="achievement-tier">Mistério</span><h3>{data.secret_locked} conquistas secretas</h3><p>Nome e requisitos serão revelados quando você conquistar cada uma. Continue explorando criaturas, almas, quests e acessos.</p><strong className="achievement-card-status"><LockKeyhole size={13} /> Ainda não descobertas</strong></div></article>}
       </div>
       {!items.length && !showSecrets && <p className="online-empty">Nenhum badge para estes filtros. Continue sua jornada para desbloquear os próximos.</p>}
-      <p className="comparison-note">Badges são marcos visuais do progresso atual, sem alterar Charm Points. Dados offline importados também contam. Correções ou exclusões podem bloquear novamente uma conquista. Suas conquistas de conta ficam visíveis apenas para você.</p>
+      <p className="comparison-note">Badges são marcos visuais do progresso atual, sem alterar Charm Points. O progresso de Animus importado também conta. Quests e acessos usam o checklist confirmado no tracker. Correções ou exclusões podem bloquear novamente uma conquista. Suas conquistas de conta ficam visíveis apenas para você.</p>
       <div className="achievement-share-note"><Award size={20} /><div><strong>Quer exibir suas conquistas na comunidade?</strong><p>Em Comparar personagens, ative Público e Exibir badges no personagem desejado. A vitrine usa apenas o progresso dele, sem expor outros personagens da conta.</p><button className="online-secondary" onClick={() => window.dispatchEvent(new Event("tracker:manage-badge-sharing"))}>Configurar exibição de badges</button></div></div>
     </>}
   </section>;

@@ -196,3 +196,13 @@ Diretrizes para implementação:
 - Nível geral 350+ conforme referência BR. Guias de vocações específicas podem usar níveis menores, mas não são generalizados para todos os personagens. Densidades relativas explicitamente estimadas; nenhuma promessa de XP/h ou profit.
 - Fontes: https://www.tibiawiki.com.br/wiki/Chocolate_Mines ; https://www.tibiawiki.com.br/wiki/Dessert_Dungeons ; https://intibia.com/pt/database/locations/chocolate-mines ; https://intibia.com/es/database/locations/dessert-dungeons .
 - Total: 259 huntspots, 132 locais com requisitos/condições, 48 quests/etapas, 216 marcos e 100 bosses com requisitos/condições.
+
+## Badges de Animus, quests e acessos — 05/12/2026
+
+- Domínio das almas: 1, 10, 50, 100 e 200 espécies únicas com Animus.
+- Chaveiro de Tibia: 1, 10, 25, 75 e 150 marcos únicos liberados no checklist.
+- Cronista de aventuras: 1, 5, 10, 25 e 40 quests concluídas no checklist.
+- Quatro conquistas secretas adicionais; requisitos ficam no servidor até o desbloqueio.
+- Conta deduplica espécies, quests e marcos entre personagens; badges públicos usam somente o personagem escolhido e respeitam a visibilidade existente.
+- Normalização compartilhada com o checklist preserva os registros parciais antigos de Feyrist sem concluir Candia automaticamente.
+- Salvamentos atualizam as badges e a comemoração existente; correções podem bloquear novamente uma conquista.
