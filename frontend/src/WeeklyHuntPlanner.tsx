@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Check, MapPin, RefreshCw, Search, Target, Users, X } from "lucide-react";
 
@@ -70,7 +71,7 @@ export default function WeeklyHuntPlanner({ characterId, request, onPlan, avatar
     <div className="objective-dialog-intro"><span className="home-symbol"><Target size={27} /></span><div><h4>Uma rota para vários alvos</h4><p>Marque as criaturas da sua weekly. Mesmo com o bestiário completo, elas continuam sendo consideradas na busca por spots.</p></div></div>
     {error && <div className="online-alert error" role="alert">{error}<button type="button" className="small-button" onClick={() => setRevision(value => value + 1)}>Tentar novamente</button></div>}
     {message && <p className="weekly-success" role="status"><Check size={16} /> {message}</p>}
-    {loading && <p className="home-support" role="status">Atualizando recomendações…</p>}
+    {loading && <CreatureLoading label="Atualizando recomendações…" />}
     {data && <>
       <div className="weekly-profile"><strong>{data.character.name}</strong><span>Nível {data.character.level || "não informado"} · {data.character.vocation || "Vocação não informada"}</span></div>
       <div className="weekly-controls"><label><Search size={16} /><input type="search" aria-label="Buscar criaturas da weekly" value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar criatura no catálogo" disabled={saving} /></label><span>{selected.size}/30 alvos</span><button type="button" className="small-button" disabled={saving || !selected.size} onClick={() => { setDraft([]); setMessage(""); }}>Limpar seleção</button></div>

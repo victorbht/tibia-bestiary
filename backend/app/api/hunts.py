@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
 from sqlmodel import select
@@ -92,6 +92,15 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
 @router.post("/impact")
 def preview_impact(character_id: int, payload: HuntAnalyserInput, session: Session = Depends(get_session)):
     return hunt_impact(session, character_id, payload.text, [row.model_dump() for row in payload.adjustments])
+
+
+@router.get("/history")
+def paginated_history(character_id: int, page: int = Query(1, ge=1),
+                      page_size: int = Query(25, ge=1, le=50), session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(404, "Personagem não encontrado.")
+    from app.services.hunt_history import history_page
+    return history_page(session, character_id, page, page_size)
 
 
 @router.get("/imports")

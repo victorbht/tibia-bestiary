@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useState } from 'react';
 import { ExternalLink, Heart, MapPin, Swords, Trophy, Languages } from 'lucide-react';
 import ElementalDamage from './ElementalDamage';
@@ -8,7 +9,7 @@ export default function BossDetails({bossId,load}:{bossId:number;load:(id:number
  const [data,setData]=useState<BossReference|null>(null),[error,setError]=useState(''),[attempt,setAttempt]=useState(0),[original,setOriginal]=useState(false);
  useEffect(()=>{let active=true;setData(null);setError('');setOriginal(false);load(bossId).then(value=>{if(active)setData(value)}).catch(()=>{if(active)setError('Não foi possível carregar a referência deste boss agora.')});return()=>{active=false}},[bossId,load,attempt]);
  if(error)return <div className="boss-reference"><p role="alert">{error}</p><button className="secondary" onClick={()=>setAttempt(value=>value+1)}>Tentar novamente</button></div>;
- if(!data)return <p role="status">Carregando informações do boss em português…</p>;
+ if(!data)return <CreatureLoading label="Carregando informações do boss em português…" />;
  const text=(key:TextField)=>original?(data.original_texts?.[key]??data[key]):data[key];
  const unavailable=(key:TextField)=>!original&&data.untranslated_fields?.includes(key)?<small className="boss-translation-unavailable">Texto original: tradução indisponível neste trecho.</small>:null;
  return <div className="boss-reference">

@@ -215,3 +215,10 @@ def test_personalized_hunts_require_character_ownership(online):
     assert online.get(path,headers=headers('bob')).status_code==404
     assert online.get(path,headers=headers()).status_code==200
     assert online.get('/characters/999/hunt-planner/recommendations',headers=headers()).status_code==404
+
+
+def test_paginated_hunt_history_requires_ownership(online):
+    path='/characters/1/hunt-analyser/history'
+    assert online.get(path).status_code==401
+    assert online.get(path,headers=headers('bob')).status_code==404
+    assert online.get(path,headers=headers()).status_code==200

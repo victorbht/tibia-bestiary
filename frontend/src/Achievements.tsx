@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useState } from "react";
 import { Award, Check, LockKeyhole, Sparkles } from "lucide-react";
 import BadgeIcon from "./BadgeMedal";
@@ -27,7 +28,7 @@ export function AchievementsPreview({ api, revision, onOpen }: { api: Api; revis
   const { data, error } = useAchievements(api, revision);
   const next = data?.items.filter(item => !item.unlocked && !data.items.some(other => other.family === item.family && !other.unlocked && other.target < item.target)).sort((a, b) => b.percent - a.percent).slice(0, 3) ?? [];
   return <section className="home-card achievements-preview" aria-label="Conquistas da conta"><div className="home-card-heading"><div><p className="eyebrow">Marcos da sua jornada</p><h3><Award size={19} /> Suas conquistas</h3></div><button className="home-text-button" onClick={onOpen}>Ver badges <Award size={16} /></button></div>
-    <p className="achievement-preview-count">{error ? "Abra suas conquistas para tentar novamente." : data ? <><strong>{data.unlocked}</strong> de {data.total} badges desbloqueados</> : "Carregando conquistas…"}</p>
+    <p className="achievement-preview-count">{error ? "Abra suas conquistas para tentar novamente." : data ? <><strong>{data.unlocked}</strong> de {data.total} badges desbloqueados</> : <CreatureLoading compact label="Carregando conquistas…" />}</p>
     <div className="achievement-next">{next.map(badge => <button key={badge.id} onClick={onOpen}><BadgeIcon badge={badge} /><span><strong>{badge.title} · {badge.tier}</strong><small>{number(badge.current)} / {number(badge.target)} · {badge.label}</small><progress max={100} value={badge.percent} aria-label={`Progresso de ${badge.title} ${badge.tier}`} /></span></button>)}</div>
     {!!data?.secret_locked && <p className="achievement-secret-hint"><LockKeyhole size={14} /> {data.secret_locked} conquistas secretas aguardam sua descoberta.</p>}
     {data && !next.length && <p>{data.secret_locked ? "Todos os marcos visíveis foram desbloqueados. Ainda há segredos para descobrir." : "Todas as conquistas disponíveis foram desbloqueadas!"}</p>}
@@ -43,7 +44,7 @@ export function AchievementsPanel({ api }: { api: Api }) {
   return <section className="achievements-panel" aria-label="Badges do usuário">
     <p className="comparison-note">Conquistas da sua conta, considerando o melhor progresso de cada espécie entre seus personagens. Espécies e hunts idênticas não são somadas novamente.</p>
     {error && <p role="alert" className="online-alert error">Não foi possível carregar suas conquistas. <button className="online-link" onClick={reload}>Tentar novamente</button></p>}
-    {!data && !error && <p role="status">Carregando conquistas…</p>}
+    {!data && !error && <CreatureLoading label="Carregando conquistas…" />}
     {data && <>
       <div className="achievement-summary"><Award size={38} /><div><strong>{data.unlocked}<small> / {data.total}</small></strong><span>badges desbloqueados</span></div><progress max={data.total} value={data.unlocked} aria-label="Total de badges desbloqueados" /></div>
       <div className="achievement-filters"><label>Exibir<select aria-label="Filtrar badges" value={filter} onChange={e => setFilter(e.target.value)}><option value="all">Todos os badges</option><option value="unlocked">Desbloqueados</option><option value="locked">A conquistar</option></select></label><label>Categoria<select aria-label="Categoria dos badges" value={family} onChange={e => setFamily(e.target.value)}><option value="all">Todas as categorias</option>{Object.entries(families).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label><button className="online-secondary" onClick={reload}>Atualizar</button></div>

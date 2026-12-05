@@ -61,6 +61,7 @@ import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
+import CreatureLoading from "./CreatureLoading";
 import CreatureCombatDetails, { type CreatureCombatReference } from "./CreatureCombatDetails";
 const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatures/${id}/combat`);
 import { menuLocation } from "./navigation";
@@ -1186,9 +1187,10 @@ function App() {
     });
   }
 
-  const activeNavigation = homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
+    if (["dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setHistoryOpen(false);
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
@@ -1255,7 +1257,10 @@ function App() {
 
 
         <PageTransition route={activeNavigation}>
-        {homeOpen ? (
+        {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
+        {historyOpen && selectedCharacterId ? (
+          <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} onChanged={afterProgressChange} />
+        ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
             bossRows={bosstiary} bossObjectiveIds={bossObjectiveIds} onBossDetails={setBossDetailTarget}
@@ -1476,15 +1481,6 @@ function App() {
       {changesOpen && selectedCharacterId && <ProgressHistoryDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""} onClose={() => setChangesOpen(false)} onChanged={afterProgressChange} />}
       {bazaarOpen && selectedCharacterId && <BazaarDialog characterId={selectedCharacterId} onClose={() => setBazaarOpen(false)} />}
 
-      {historyOpen && selectedCharacterId && (
-        <HuntHistoryDialog
-          characterId={selectedCharacterId}
-          onClose={() => setHistoryOpen(false)}
-          onChanged={async () => {
-            await afterProgressChange();
-          }}
-        />
-      )}
 
       {lootTrackerOpen && selectedCharacterId && (
         <LootTrackerDialog characterId={selectedCharacterId} onClose={() => setLootTrackerOpen(false)} />
@@ -1499,7 +1495,7 @@ function App() {
         if (item) { setPriorityOpen(false); openCreatureDetails(item); }
       }} />}
 
-      {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<p role="status">Carregando calculadora…</p>}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
+      {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
       {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
 
       {exportData && (
@@ -1684,7 +1680,7 @@ function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => voi
       const sourceTime = timestamp && !Number.isNaN(new Date(timestamp).valueOf()) ? new Date(timestamp).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) : null;
       return <button key={kind} className="boost-card" disabled={!available} onClick={() => { if (item?.name) (kind === "creature" ? onCreature : onBoss)(item.name); }}>
         <span className="boost-avatar">{available ? <BoostSprite key={item.name} item={item} animate={animate} kind={kind} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />}</span>
-        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? "Consultando…" : "Indisponível no momento"}</strong><small>{available ? kind === "creature" ? "Ver detalhes e locais de hunt" : "Ver no catálogo" : "O restante do tracker continua disponível."}</small>{available && sourceTime && <small>{item.updated_at ? "Dados da fonte" : "Consultado"}: {sourceTime}</small>}</span>
+        <span className="boost-info"><small>{kind === "creature" ? "Criatura boostada" : "Boss boostado"}</small><strong>{available ? item.name : busy ? <CreatureLoading compact label="Consultando…" /> : "Indisponível no momento"}</strong><small>{available ? kind === "creature" ? "Ver detalhes e locais de hunt" : "Ver no catálogo" : "O restante do tracker continua disponível."}</small>{available && sourceTime && <small>{item.updated_at ? "Dados da fonte" : "Consultado"}: {sourceTime}</small>}</span>
         {available && <Search size={16} />}
       </button>;
     })}</div>
@@ -1784,7 +1780,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
     {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
   </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /></div>;
-  if (loading) return <section className="home-card home-loading" role="status"><RefreshCw className="spin" size={24} /><h3>Preparando seu resumo…</h3><p>Carregando o progresso do personagem.</p></section>;
+  if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   return <div className="home-dashboard">
     {section !== "summary" && <div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
     {section === "summary" && <><section className="home-hero">
@@ -1818,7 +1814,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
       </section>
       <button className="home-card home-daily" onClick={onDaily}>
         <div className="home-card-heading"><div><p className="eyebrow">Seu ritmo de hoje</p><h3>Kills válidas</h3></div><Swords size={21} /></div>
-        <strong className={dailyError || dailyKills === null ? "home-daily-status" : "home-daily-number"}>{dailyError ? "Não foi possível carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong>
+        <strong className={dailyError || dailyKills === null ? "home-daily-status" : "home-daily-number"}>{dailyError ? "Não foi possível carregar" : dailyKills === null ? <CreatureLoading compact label="Carregando kills…" /> : formatNumber(dailyKills)}</strong>
         {goal > 0 ? <><progress className="home-progress" max={100} value={goalPercent} aria-label="Progresso da meta diária" /><p className="home-support">{goalPercent >= 100 ? "Meta atingida!" : `Faltam ${formatNumber(Math.max(0, goal - (dailyKills ?? 0)))} para sua meta`} · meta de {formatNumber(goal)}</p></> : <p className="home-support">Defina uma meta diária e acompanhe seu ritmo.</p>}
         <span className="home-text-button">Ver detalhes e ajustar meta <ArrowUpDown size={14} /></span>
       </button>
@@ -1860,7 +1856,7 @@ function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashb
           <strong>{formatNumber(Number(value))}</strong>
         </div>
       ))}
-      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong className={dailyKillsError || dailyKills === null ? "stat-status" : undefined}>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? "Carregando…" : formatNumber(dailyKills)}</strong></button>
+      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong className={dailyKillsError || dailyKills === null ? "stat-status" : undefined}>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? <CreatureLoading compact label="Carregando kills…" /> : formatNumber(dailyKills)}</strong></button>
     </section>
   );
 }
@@ -1905,7 +1901,7 @@ function EvolutionPanel({ characterId, revision, onGoals }: { characterId: numbe
   return <section className="home-card evolution-panel">
     <div className="home-card-heading"><div><p className="eyebrow">Seu ritmo, ao longo do tempo</p><h3>Metas e evolução</h3></div><button className="home-text-button" onClick={onGoals}><Trophy size={15} /> Definir metas</button></div>
     <div className="evolution-toolbar"><div className="online-segments" aria-label="Período da evolução">{([7, 28] as const).map(value => <button key={value} aria-pressed={days === value} className={days === value ? "selected" : ""} onClick={() => setDays(value)}>{value} dias</button>)}</div><span>{data && `${dateLabel(data.start)} a ${dateLabel(data.end)}`}</span></div>
-    {loading && <p className="home-support" role="status">Carregando evolução…</p>}
+    {loading && <CreatureLoading label="Carregando evolução…" />}
     {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={() => setReload(value => value + 1)}>Tentar novamente</button></div>}
     {data && !error && <div aria-busy={loading}>
       <div className="evolution-summary"><div><strong>{formatNumber(data.summary.hunt_valid_kills)}</strong><span>Kills válidas em hunts</span></div><div><strong>{data.summary.hunts}</strong><span>Hunts no período</span></div><div><strong>{data.summary.active_days} / {days}</strong><span>Dias com hunts</span></div><div><strong>{dailyGoal > 0 ? data.summary.goal_days : "—"}</strong><span>Dias acima da meta atual</span></div></div>
@@ -1964,7 +1960,7 @@ function HuntObjectivesPreview({ characterId, revision, version, onOpen, onCatal
   const pending = data?.items.filter(item => !item.completed).sort((a, b) => a.remaining_kills - b.remaining_kills).slice(0, 3) ?? [];
   return <section className="home-card objective-preview">
     <div className="home-card-heading"><div><p className="eyebrow">Sua próxima sessão</p><h3><Target size={18} /> Objetivos de hunt</h3></div><button className="home-text-button" onClick={onOpen}>Abrir planejamento <MapPin size={15} /></button></div>
-    {loading && !data && <p className="home-support" role="status">Carregando objetivos…</p>}
+    {loading && !data && <CreatureLoading label="Carregando objetivos…" />}
     {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
     {data && !error && (data.items.length === 0 ? <div className="objective-empty-inline"><Star size={22} /><p>Marque a estrela de uma criatura para planejar o que completar na próxima hunt.</p><button className="small-button" onClick={onCatalog}>Escolher criaturas</button></div> : <>
       <div className="objective-preview-stats"><span><Star size={14} /> {data.summary.active} pendentes</span><span><Check size={14} /> {data.summary.completed} completos</span><span><Sparkles size={14} /> {formatNumber(data.summary.charm_points)} CP ao completar</span></div>
@@ -1991,7 +1987,7 @@ function HuntObjectivesDialog({ characterId, characterName, revision, version, b
       <div className="objective-navigation"><nav className="online-segments" aria-label="Visões dos objetivos"><button aria-pressed={tab === "recommendations"} className={tab === "recommendations" ? "selected" : ""} onClick={() => setTab("recommendations")}><Sparkles size={15} /> Para você</button><button aria-pressed={tab === "creatures"} className={tab === "creatures" ? "selected" : ""} onClick={() => setTab("creatures")}><Star size={15} /> Criaturas</button><button aria-pressed={tab === "spots"} className={tab === "spots" ? "selected" : ""} onClick={() => setTab("spots")}><MapPin size={15} /> Hunts em conjunto</button><button aria-pressed={tab === "weekly"} className={tab === "weekly" ? "selected" : ""} onClick={() => setTab("weekly")}><Target size={15} /> Weekly tasks</button></nav>{tab !== "weekly" && tab !== "recommendations" && <button className="small-button" onClick={onCatalog}><Search size={14} /> Adicionar criaturas</button>}</div>
       {tab === "recommendations" && <PersonalizedHunts key={characterId} characterId={characterId} request={api} onPlan={onPlan} avatar={item => <CreatureAvatar item={item} size="sm" />} />}
       {tab === "weekly" && <WeeklyHuntPlanner key={characterId} characterId={characterId} request={api} onPlan={onPlan} avatar={item => <CreatureAvatar item={item} size="sm" />} />}
-      {tab !== "weekly" && tab !== "recommendations" && loading && <p className="home-support" role="status">Atualizando objetivos…</p>}
+      {tab !== "weekly" && tab !== "recommendations" && loading && <CreatureLoading label="Atualizando objetivos…" />}
       {tab !== "weekly" && tab !== "recommendations" && error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={retry}>Tentar novamente</button></div>}
       {tab !== "weekly" && tab !== "recommendations" && data && !error && (data.items.length === 0 ? <div className="change-empty"><Star size={30} /><h4>Sua lista de objetivos está vazia</h4><p>Use a estrela no catálogo ou no card de uma criatura para salvá-la aqui.</p><button onClick={onCatalog}>Escolher criaturas</button></div> : tab === "creatures" ? <>
         <div className="objective-filters"><input type="search" aria-label="Buscar nos objetivos" placeholder="Buscar nos seus objetivos" value={query} onChange={event => setQuery(event.target.value)} /><select aria-label="Status dos objetivos" value={status} onChange={event => setStatus(event.target.value)}><option value="pending">Pendentes ({data.summary.active})</option><option value="completed">Completos ({data.summary.completed})</option><option value="all">Todos ({data.summary.saved})</option></select></div>
@@ -2062,7 +2058,7 @@ function DailyKillsDialog({ characterId, onClose }: { characterId: number; onClo
       <button type="button" role="tab" aria-selected={tab === "creatures"} onClick={() => setTab("creatures")}><Swords size={16} /> Por criatura</button>
     </div>
     {error && <p className="form-error">{error}</p>}
-    {!data && !error && <p>Carregando…</p>}
+    {!data && !error && <CreatureLoading label="Carregando…" />}
     {tab === "goal" && <div role="tabpanel" className="dialog-stack">
       <label className="field-label" htmlFor="daily-kill-goal">Meta de kills válidas por dia</label>
       <input id="daily-kill-goal" type="number" min="0" max="1000000000" step="1" disabled={!goalsLoaded || saving} value={goal} onChange={event => { setGoal(event.target.value); setSaved(false); }} />
@@ -2953,7 +2949,7 @@ function HuntPlannerDialog({
         <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button></nav>
         {detailTab === "damage" && <CreatureCombatDetails creatureId={item.creature_id} load={loadCreatureCombat}/>}
         {detailTab === "hunts" && <>
-        {busy && <p className="muted dark">Carregando sugestões...</p>}
+        {busy && <CreatureLoading label="Carregando sugestões..." />}
         {error && <p className="form-error">{error}</p>}
         {!busy && planner && planner.suggestions.length === 0 && (
           <p className="empty dark">Ainda não há huntspot cadastrado para esta criatura na base beta.</p>
@@ -3233,7 +3229,7 @@ function PawFurDialog({
     <Dialog title="Paw and Fur" onClose={onClose}>
       <div className="dialog-stack wide">
         {error && <p className="form-error">{error}</p>}
-        {busy && <p className="muted dark">Carregando...</p>}
+        {busy && <CreatureLoading label="Carregando..." />}
         {overview && (
           <>
             <div className="hunt-summary-grid detail-grid">
@@ -3602,7 +3598,7 @@ function HuntDialog({
   }
 
   if (applied) return <Dialog title={`Hunt registrada · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
-    <div className="dialog-stack wide"><React.Suspense fallback={<p role="status">Preparando o resultado…</p>}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}<div className="dialog-actions"><button disabled={busy} onClick={onClose}><Check size={17} /> Concluir</button><button className="secondary" disabled={busy} onClick={() => { setApplied(null); setText(""); setPreview(null); setPreviewEditValues({}); setPawFurConfirm({}); setError(""); setRefreshNotice(""); }}>Outra hunt</button></div></div>
+    <div className="dialog-stack wide"><React.Suspense fallback={<CreatureLoading label="Preparando o resultado…" />}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}<div className="dialog-actions"><button disabled={busy} onClick={onClose}><Check size={17} /> Concluir</button><button className="secondary" disabled={busy} onClick={() => { setApplied(null); setText(""); setPreview(null); setPreviewEditValues({}); setPawFurConfirm({}); setError(""); setRefreshNotice(""); }}>Outra hunt</button></div></div>
   </Dialog>;
   return (
     <Dialog title={`Importar hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
@@ -3630,8 +3626,9 @@ function HuntDialog({
             Confirmar importação
           </button>
         </div>
+        {busy && <CreatureLoading compact label="Processando a hunt…" />}
         {error && <p className="form-error">{error}</p>}
-        {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<p role="status">Preparando o impacto…</p>}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <p role="status">{pendingAdjustments === null ? "Corrija as quantidades para calcular o impacto." : "Calculando o impacto antes de aplicar…"}</p>}</>}
+        {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<CreatureLoading label="Preparando o impacto…" />}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <>{pendingAdjustments === null ? <p role="status">Corrija as quantidades para calcular o impacto.</p> : <CreatureLoading label="Calculando o impacto antes de aplicar…" />}</>}</>}
         {preview?.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues) && (
           <p className="form-error">Este Hunt Analyser já foi importado para este personagem.</p>
         )}
@@ -3793,7 +3790,7 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
       </> : <>
         <div className="change-intro"><div><p className="eyebrow">Seu progresso, com controle</p><h4>Histórico de alterações</h4><p>Revise ajustes e importações antes de desfazê-los.</p></div><button className="icon-button" title="Atualizar alterações" disabled={loading || busy} onClick={() => { setError(""); void load(); }}><RefreshCw size={17} className={loading ? "spin" : ""} /></button></div>
         <p className="change-help">O registro começa nesta atualização. Hunts antigas continuam disponíveis no Histórico de hunts. A importação do progresso offline é um ponto de partida e não pode ser desfeita aqui.</p>
-        {loading && <p role="status" className="change-help">Carregando alterações…</p>}
+        {loading && <CreatureLoading label="Carregando alterações…" />}
         {!loading && data?.items.length === 0 && <div className="change-empty"><History size={30} /><h4>Nenhuma alteração registrada ainda</h4><p>As próximas importações e ajustes deste personagem aparecerão aqui.</p></div>}
         <div className="change-list">{data?.items.map(entry => <article className="change-row" key={entry.id}>
           <span className={`change-icon ${entry.undone_at ? "is-undone" : ""}`}>{entry.kind === "undo" ? <RotateCcw size={19} /> : entry.kind.startsWith("hunt") ? <FileText size={19} /> : <ShieldCheck size={19} />}</span>
@@ -3807,13 +3804,11 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
   </Dialog>;
 }
 
-function HuntHistoryDialog({
+function HuntHistoryPage({
   characterId,
-  onClose,
   onChanged,
 }: {
   characterId: number;
-  onClose: () => void;
   onChanged: () => Promise<void>;
 }) {
   const [imports, setImports] = useState<HuntImport[]>([]);
@@ -3824,34 +3819,47 @@ function HuntHistoryDialog({
   const [selectedImportId, setSelectedImportId] = useState<number | null>(null);
   const [detailTab, setDetailTab] = useState<"creatures" | "items">("creatures");
   const [busy, setBusy] = useState(false);
+  const [listLoading, setListLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(25);
+  const [total, setTotal] = useState(0);
+  const listRequest = useRef(0);
+  const detailRequest = useRef(0);
+  const pages = Math.max(1, Math.ceil(total / pageSize));
+  function closeDetail() { if (busy && detail) return; const previous = selectedImportId; detailRequest.current++; setDetail(null); setSelectedImportId(null); setBusy(false); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-hunt-detail="${previous}"]`)?.focus()); }
+
 
   async function loadImports() {
-    setBusy(true);
-    setError("");
+    const id = ++listRequest.current;
+    setListLoading(true); setError("");
     try {
-      const payload = await api<HuntImport[]>(`/characters/${characterId}/hunt-analyser/imports`);
-      setImports(payload);
+      const payload = await api<{items: HuntImport[]; total: number}>(`/characters/${characterId}/hunt-analyser/history?page=${page}&page_size=${pageSize}`);
+      if (id !== listRequest.current) return;
+      const lastPage = Math.max(1, Math.ceil(payload.total / pageSize));
+      if (page > lastPage) { setPage(lastPage); return; }
+      setImports(payload.items); setTotal(payload.total);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao carregar histórico");
-    } finally {
-      setBusy(false);
-    }
+      if (id === listRequest.current) setError(err instanceof Error ? err.message : "Falha ao carregar histórico");
+    } finally { if (id === listRequest.current) setListLoading(false); }
   }
 
   async function loadDetail(importId: number) {
+    const id = ++detailRequest.current;
+    setSelectedImportId(importId); setDetail(null);
     setBusy(true);
     setError("");
     setNotice("");
     try {
       const payload = await api<HuntImportDetail>(`/characters/${characterId}/hunt-analyser/imports/${importId}`);
+      if (id !== detailRequest.current) return;
       setDetail(payload);
       setDetailTab("creatures");
       setSelectedImportId(importId);
       setEditValues(editValuesFromHunt(payload));
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao carregar detalhe");
+      if (id === detailRequest.current) setError(err instanceof Error ? err.message : "Falha ao carregar detalhe");
     } finally {
-      setBusy(false);
+      if (id === detailRequest.current) setBusy(false);
     }
   }
 
@@ -3913,17 +3921,26 @@ function HuntHistoryDialog({
 
   useEffect(() => {
     void loadImports();
-  }, [characterId]);
+    return () => { listRequest.current++; };
+  }, [characterId, page, pageSize]);
+  useEffect(() => () => { detailRequest.current++; }, []);
+  useEffect(() => { if (selectedImportId !== null) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Detalhes da Hunt"] button')?.focus()); }, [selectedImportId]);
+
+  const pagination = (<div className="history-pagination"><span>{total} hunts registradas · Página {page} de {pages}</span><label>Exibir <select aria-label="Hunts por página" value={pageSize} disabled={listLoading || busy} onChange={e => {setPageSize(Number(e.target.value));setPage(1);}}>{[10,25,50].map(size => <option key={size} value={size}>{size}</option>)}</select></label><button type="button" className="small-button" disabled={listLoading || busy || page<=1} onClick={() => setPage(p => p-1)}>Anterior</button><button type="button" className="small-button" disabled={listLoading || busy || page>=pages} onClick={() => setPage(p => p+1)}>Próxima</button></div>);
 
   return (
-    <Dialog title="Histórico de Hunts" onClose={onClose}>
-      <div className="dialog-stack wide">
-        {error && <p className="form-error">{error}</p>}
+    <section className="hunt-history-page" aria-label="Histórico de hunts">
+      <div className="home-card-heading"><div><p className="eyebrow">Suas sessões</p><h3><History size={21} /> Histórico de hunts</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
+      <div className="dialog-stack">
+        {error && <p role="alert" className="form-error">{error} {!selectedImportId && <button className="small-button" onClick={() => void loadImports()}>Tentar novamente</button>}</p>}
         {notice && <p className="form-success">{notice}</p>}
-        {busy && <p className="muted dark">Carregando...</p>}
-        {!busy && imports.length === 0 && <p className="empty dark">Nenhuma Hunt importada para este personagem.</p>}
-        {detail && (
-          <Dialog title="Detalhes da Hunt" onClose={() => { setDetail(null); setSelectedImportId(null); }}>
+        {listLoading && <CreatureLoading label="Buscando suas hunts…" />}
+        {!listLoading && !error && imports.length === 0 && <p className="empty dark">Nenhuma Hunt importada para este personagem.</p>}
+        {selectedImportId !== null && (
+          <Dialog title="Detalhes da Hunt" onClose={closeDetail}>
+          {error && <p className="form-error" role="alert">{error}<button className="small-button" disabled={busy} onClick={() => void loadDetail(selectedImportId)}>Tentar novamente</button></p>}
+          {!detail && busy && <CreatureLoading label="Abrindo a sessão…" />}
+          {detail && <>
           <section className="hunt-detail dialog-stack wide">
             <div className="section-heading">
               <FileText size={18} />
@@ -3988,9 +4005,11 @@ function HuntHistoryDialog({
               await onChanged();
             }} />}
           </section>
+          </>}
           </Dialog>
         )}
-        {imports.length > 0 && (
+        {!listLoading && total > 0 && pagination}
+        {!listLoading && imports.length > 0 && (
           <div className="hunt-history-list">
             {imports.map((item) => (
               <article className={`hunt-history-item ${selectedImportId === item.id ? "selected" : ""}`} key={item.id}>
@@ -4009,23 +4028,24 @@ function HuntHistoryDialog({
                   </span>
                   <span>{formatNumber(item.summary.looted_item_quantity)} itens</span>
                   <span>Moedas coletadas: {formatNumber(item.summary.collected_gold)} gps</span>
-                  <span>Balance {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
+                  <span>Profit {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
                 </div>
                 <div className="dialog-actions">
-                  <button type="button" className="small-button" onClick={() => void loadDetail(item.id)}>
+                  <button type="button" className="small-button" data-hunt-detail={item.id} disabled={busy} onClick={() => void loadDetail(item.id)}>
                     {selectedImportId === item.id ? "Atualizar detalhes" : "Ver detalhes"}
                   </button>
-                  <button type="button" className="danger-button" onClick={() => void rollbackImport(item.id)}>
+                  <button type="button" className="danger-button" disabled={busy} onClick={() => void rollbackImport(item.id)}>
                     <RotateCcw size={15} />
-                    Rollback
+                    Remover do progresso
                   </button>
                 </div>
               </article>
             ))}
           </div>
         )}
+        {(!listLoading || total > 0) && pagination}
       </div>
-    </Dialog>
+    </section>
   );
 }
 
@@ -4109,7 +4129,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
   return (
     <Dialog title="Tracker de Itens" onClose={onClose}>
       <div className={`dialog-stack wide loot-tracker ${statistics ? "show-statistics" : "compact-statistics"}`}>
-        {loading && <p className="muted dark">Carregando itens...</p>}
+        {loading && <CreatureLoading label="Carregando itens..." />}
         {error && <p className="form-error">{error}</p>}
         {data && (
           <>

@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useState } from "react";
 import { ChevronRight, CircleHelp, Ghost, Globe, Search, ShieldCheck, Trophy, Users } from "lucide-react";
 import VocationIcon from "./VocationIcon";
@@ -39,7 +40,7 @@ export default function CommunityLeaderboard({ api, onProfile }: { api: Api; onP
     <form className="leaderboard-search" onSubmit={e => { e.preventDefault(); setQuery(search.trim()); setPage(1); }}><input type="search" aria-label="Buscar personagem no ranking" maxLength={100} placeholder="Buscar personagem" value={search} onChange={e => setSearch(e.target.value)} /><button><Search size={16} /> Buscar</button>{query && <button type="button" className="online-secondary" onClick={() => { setSearch(""); setQuery(""); setPage(1); }}>Limpar busca</button>}</form>
     <details className="leaderboard-method"><summary><CircleHelp size={15} /> Como funciona o ranking?</summary><p>O ranking usa o progresso atual de personagens públicos. Charm Points incluem Bestiary e Echo; kills válidas excluem excedentes à meta de cada criatura. Boss Points consideram os estágios concluídos. Dados offline importados e ajustes manuais também contam.</p><p>Empates na métrica escolhida dividem a posição (1º, 1º, 3º). Nomes apenas organizam a exibição dos empatados. O filtro de mundo recalcula posições; a busca por nome preserva essas posições. Os dados são registrados pelos jogadores.</p></details>
     {error && <p role="alert" className="online-alert error">{error} <button className="online-link" onClick={() => setRevision(value => value + 1)}>Tentar novamente</button></p>}
-    {!data && !error && <p role="status">Carregando ranking…</p>}
+    {!data && !error && <CreatureLoading label="Carregando ranking…" />}
     {data && <>
       {data.has_private_characters && <div className="leaderboard-private-note"><p>Seus personagens privados não aparecem no ranking.</p><button className="online-link" onClick={() => onProfile()}>Configurar visibilidade</button></div>}
       {!!data.my_positions.length && <section className="leaderboard-mine" aria-label="Suas posições"><h3><Users size={17} /> Suas posições · {world || "Todos os mundos"}</h3><div>{data.my_positions.map(row => <button key={row.character_id} className="online-secondary" onClick={() => onProfile(row.character_id)}><strong>{row.rank}º</strong><span><span className="character-heading"><VocationIcon vocation={row.vocation} />{row.name}</span><small>{number(row.score)} · {labels[metric]}</small></span><ChevronRight size={16} /></button>)}</div></section>}

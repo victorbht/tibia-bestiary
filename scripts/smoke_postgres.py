@@ -59,6 +59,10 @@ with TestClient(app) as client:
     assert client.post(path + "/hunt-analyser/import", headers=headers,
         json={"text": "Killed Monsters:\n  12x dragon\n  1x scarlett etzel\nLooted Items:\n  20x a gold coin", "loot_adjustments": [{"name": "gold coin", "amount": 15}]}).status_code == 200
     imported_hunt = client.get(path + "/hunt-analyser/imports", headers=headers).json()[0]
+    history = client.get(path + "/hunt-analyser/history?page=1&page_size=10", headers=headers)
+    assert history.status_code == 200, history.text
+    assert history.json()["total"] == 1
+    assert history.json()["items"][0]["summary"]["significant_kills"] == 12
     assert imported_hunt["summary"]["significant_kills"] == 12
     assert imported_hunt["summary"]["collected_gold"] == 15
     assert client.get(path + "/hunt-analyser/loot-items", headers=headers).json()["summary"]["estimated_market_value"] == 75

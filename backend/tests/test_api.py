@@ -1499,3 +1499,42 @@ def test_extended_report_without_new_kills_never_reimports_old_counts(client):
     assert client.post(path+'import',json={'text':report}).status_code==200
     assert client.post(path+'import',json={'text':report}).status_code==409
     assert next(row for row in client.get('/characters/1/bestiary').json()['items'] if row['creature_id']==1)['kills']==10
+
+
+def test_hunt_history_is_paginated_lightweight_and_matches_stored_summary(client, monkeypatch):
+    from app.services import hunt_service
+    from sqlalchemy import event
+    path='/characters/1/hunt-analyser/'
+    for day,kills in [(1,10),(2,20),(3,30)]:
+        report=f'Session data: From 2026-12-0{day}, 10:00:00 to 2026-12-0{day}, 10:30:00\nKilled Monsters:\n  {kills}x dragon lord\nLooted Items:\n  20x a gold coin'
+        assert client.post(path+'import',json={'text':report}).status_code==200
+    expected=client.get(path+'imports').json()[0]['summary']
+    def no_enrichment(*args,**kwargs):
+        raise AssertionError('History list must not enrich loot or fetch external item references')
+    monkeypatch.setattr(hunt_service,'_enrich_hunt_loot',no_enrichment)
+    sessions=app.dependency_overrides[get_session]();session=next(sessions)
+    queries=[]
+    def record(connection,cursor,statement,*args):
+        if statement.lstrip().upper().startswith('SELECT'):
+            queries.append(statement)
+    event.listen(session.bind,'before_cursor_execute',record)
+    try:
+        first=client.get(path+'history?page=1&page_size=2')
+        assert first.status_code==200
+        data=first.json()
+        assert data['total']==3 and data['page_size']==2
+        assert len(data['items'])==2
+        assert len(queries)<=7
+        summary=data['items'][0]['summary']
+        for key in ('total_kills','significant_kills','duration_seconds','kills_per_hour','collected_gold','looted_item_quantity','matched_creatures'):
+            assert summary[key]==expected[key]
+        second=client.get(path+'history?page=2&page_size=2').json()
+        assert len(second['items'])==1
+        assert {row['id'] for row in data['items']}.isdisjoint(row['id'] for row in second['items'])
+        assert client.get(path+'history?page=9').json()['items']==[]
+    finally:
+        event.remove(session.bind,'before_cursor_execute',record);sessions.close()
+    assert client.get(path+'history?page_size=51').status_code==422
+    assert client.get(path+'history?page=0').status_code==422
+    other=client.post('/characters',json={'name':'Empty History'}).json()['id']
+    assert client.get(f'/characters/{other}/hunt-analyser/history').json()['total']==0

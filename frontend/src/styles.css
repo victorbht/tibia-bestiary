@@ -2865,3 +2865,30 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 .personalized-spot .weekly-reason>svg{flex-shrink:0;margin-top:2px}
 .personalized-hunts .weekly-filters{flex-wrap:wrap}
 @media(max-width:600px){.personalized-spot .planner-card-head{flex-wrap:wrap;gap:8px}.personalized-hunts .weekly-filters{display:grid;gap:12px}}
+
+.hunt-history-page{display:grid;gap:20px;min-width:0}
+.hunt-history-page .home-card-heading h3{display:flex;align-items:center;gap:9px;font-size:1.5rem;margin:4px 0}
+.history-pagination{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding:16px 0}
+.history-pagination>span{margin-right:auto;color:var(--theme-fg-neutral-muted,#65766b)}
+.history-pagination label{display:flex;align-items:center;gap:8px}
+.history-pagination select{width:auto;min-width:70px}
+.creature-loading{display:grid;justify-items:center;gap:8px;min-height:190px;padding:24px;text-align:center;color:var(--theme-fg-neutral-strong,#1c2922)}
+.creature-loading small{color:var(--theme-fg-neutral-muted,#65766b)}
+.creature-loading-scene{position:relative;display:grid;place-items:center;width:88px;height:82px}
+.creature-loading-sprite{width:64px;height:64px;object-fit:contain;image-rendering:pixelated;z-index:1;animation:creature-loading-float 1.6s ease-in-out infinite}
+.creature-loading-fallback{z-index:1;color:var(--theme-fg-green-strong,#28775c)}
+.creature-loading-fallback.motion-fallback{display:none}
+.creature-loading-shadow{position:absolute;bottom:2px;width:44px;height:8px;border-radius:50%;background:var(--theme-border-neutral-border,#dce4df);opacity:.6}
+.creature-loading-dots{display:flex;gap:5px;margin-top:4px}
+.creature-loading-dots i{width:6px;height:6px;border-radius:50%;background:var(--theme-fg-green-strong,#28775c);animation:creature-loading-dot 1s ease-in-out infinite}
+.creature-loading-dots i:nth-child(2){animation-delay:.15s}.creature-loading-dots i:nth-child(3){animation-delay:.3s}
+@keyframes creature-loading-float{50%{transform:translateY(-5px)}}
+@keyframes creature-loading-dot{50%{opacity:.3;transform:translateY(-3px)}}
+@media(prefers-reduced-motion:reduce){.creature-loading-sprite{display:none;animation:none}.creature-loading-fallback.motion-fallback{display:block}.creature-loading-dots i{animation:none}}
+@media(max-width:600px){.hunt-history-page>.home-card-heading{flex-wrap:wrap;gap:12px}.history-pagination>span{flex-basis:100%}.hunt-history-page .hunt-summary-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.creature-loading.compact{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:40px;padding:2px;font-size:.8rem;vertical-align:middle}
+.creature-loading.compact .creature-loading-scene{width:38px;height:38px;flex-shrink:0}
+.creature-loading.compact .creature-loading-sprite{width:32px;height:32px}
+.creature-loading.compact .creature-loading-fallback{width:23px;height:23px}
+.creature-loading.compact .creature-loading-shadow{width:24px;height:4px}
+.creature-loading.compact .creature-loading-dots{display:none}

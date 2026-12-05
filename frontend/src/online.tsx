@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X } from "lucide-react";
@@ -116,7 +117,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
       </div>
       {error && <p role="alert" className="online-alert error">{error}</p>}
       {notice && <p role="status" className="online-alert success">{notice}</p>}
-      {waiting ? <div className="auth-waiting">{!error && <><LoaderCircle className="online-spinner" size={22} /><span>Validando acesso…</span></>}
+      {waiting ? <div className="auth-waiting">{!error && <CreatureLoading label="Validando acesso…" />}
         {error && <button type="button" className="online-secondary" onClick={() => session ? void client?.auth.signOut() : window.location.reload()}>Tentar novamente</button>}
       </div> : recovering ? <form className="auth-form" onSubmit={async event => {
         event.preventDefault(); if (!client || busy) return;
@@ -174,7 +175,7 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
 }
 
 function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: number; initialProfileId?: number }) {
-  return <React.Suspense fallback={<p role="status">Carregando comunidade…</p>}><CommunityDirectory api={onlineApi} preferredId={preferredId} initialProfileId={initialProfileId} /></React.Suspense>;
+  return <React.Suspense fallback={<CreatureLoading label="Carregando comunidade…" />}><CommunityDirectory api={onlineApi} preferredId={preferredId} initialProfileId={initialProfileId} /></React.Suspense>;
 }
 
 type ImportPreview = {
@@ -270,15 +271,15 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     </div>
     {leaderboardOpen && <AccountDialog label="Ranking da comunidade" busy={false} onClose={() => setLeaderboardOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · PERSONAGENS PÚBLICOS</span><h2>Ranking</h2><p>Encontre seu lugar e sua próxima conquista.</p></div><button className="online-icon" aria-label="Fechar ranking" onClick={() => setLeaderboardOpen(false)}><X size={20} /></button></header>
-      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando ranking…</p>}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); setInitialProfileId(id); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); }} /></React.Suspense></div>
+      <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando ranking…" />}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); setInitialProfileId(id); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); }} /></React.Suspense></div>
     </AccountDialog>}
     {achievementsOpen && <AccountDialog label="Minhas conquistas" busy={false} onClose={() => setAchievementsOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">SUA JORNADA · BADGES</span><h2>Minhas conquistas</h2><p>Cada marco merece ser reconhecido.</p></div><button className="online-icon" aria-label="Fechar conquistas" onClick={() => setAchievementsOpen(false)}><X size={20} /></button></header>
-      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando conquistas…</p>}><AchievementsPanel api={onlineApi} /></React.Suspense></div>
+      <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando conquistas…" />}><AchievementsPanel api={onlineApi} /></React.Suspense></div>
     </AccountDialog>}
     {challengesOpen && <AccountDialog label="Desafios da comunidade" busy={challengesBusy} onClose={() => setChallengesOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · BETA</span><h2>Desafios</h2><p>Cada criatura conta para uma nova conquista.</p></div><button className="online-icon" disabled={challengesBusy} aria-label="Fechar desafios" onClick={() => setChallengesOpen(false)}><X size={20} /></button></header>
-      <div className="account-dialog-content"><React.Suspense fallback={<p role="status">Carregando desafios…</p>}><CommunityChallenges api={onlineApi} preferredId={preferredId} onBusy={setChallengesBusy} /></React.Suspense></div>
+      <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando desafios…" />}><CommunityChallenges api={onlineApi} preferredId={preferredId} onBusy={setChallengesBusy} /></React.Suspense></div>
     </AccountDialog>}
     {open && <AccountDialog label={communityMode ? "Perfis da comunidade" : "Minha conta"} busy={busy} onClose={() => setOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">TIBIA TRACKER</span><h2>{communityMode ? "Perfis da comunidade" : "Minha conta"}</h2><p>{communityMode ? "Conheça os personagens e compare suas jornadas." : member.email}</p></div><button className="online-icon" disabled={busy} aria-label={communityMode ? "Fechar comunidade" : "Fechar minha conta"} title="Fechar" onClick={() => setOpen(false)}><X size={20} /></button></header>
@@ -308,7 +309,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </>}
       </section>}
       {tab === "members" && member.is_admin && <section className="online-section">
-        <div className="online-section-heading"><div><h3>Convites e usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : "Carregando usuários…"}</p></div>
+        <div className="online-section-heading"><div><h3>Convites e usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : <CreatureLoading compact label="Carregando usuários…" />}</p></div>
           <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
         </div>
         <form className="online-invite-form" onSubmit={event => {

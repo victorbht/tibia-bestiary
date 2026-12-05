@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Check, Clock, Plus, Swords, Target, Trophy, Users } from "lucide-react";
 import VocationIcon from "./VocationIcon";
@@ -86,13 +87,13 @@ export default function CommunityChallenges({ api, preferredId, onBusy }: { api:
     <p className="challenge-beta-note"><strong>Beta · competição por confiança</strong> Conta o progresso registrado no tracker após a participação, inclusive ajustes manuais. Não há verificação oficial do jogo. Exportações offline não pontuam.</p>
     {error && <p role="alert" className="online-alert error">{error}</p>}
     {notice && <p role="status" className="online-alert success">{notice}</p>}
-    {busy && <p role="status">Carregando…</p>}
+    {busy && <CreatureLoading label="Carregando…" />}
     {detail ? <>
       <div className="challenge-heading"><button className="online-secondary" disabled={busy} onClick={() => { setDetail(null); setConfirmJoin(false); setConfirmCancel(false); }}><ArrowLeft size={16} /> Todos os desafios</button><button className="online-secondary" disabled={busy} onClick={() => void action(() => refresh(detail.id))}>Atualizar placar</button></div>
       <div className="challenge-detail-title"><span className={`online-badge ${detail.status === "active" ? "active" : ""}`}>{statusName(detail.status)}</span><h3>{detail.title}</h3><p><Swords size={16} /> {metricName(detail.metric)} · <Clock size={16} /> Até {date(detail.ends_at)}</p></div>
       <div className="challenge-tracking-summary"><div><Target size={18} /><strong>{goal ? goal.toLocaleString("pt-BR") : "Sem meta"}</strong><span>{goal ? `${metricName(detail.metric)} por participante` : "Disputa pela maior pontuação"}</span></div><div><Users size={18} /><strong>{detail.summary?.participants ?? detail.leaderboard.length}</strong><span>participantes públicos</span></div>{!!goal && <div><Check size={18} /><strong>{detail.summary?.target_reached ?? 0}</strong><span>atingiram a meta</span></div>}</div>
       {detail.status === "active" && <p className="challenge-time-left"><Clock size={15} /> {minutesLeft ? `Restam ${Math.floor(minutesLeft / 1440)}d ${Math.floor(minutesLeft % 1440 / 60)}h ${minutesLeft % 60}min` : "Prazo concluído. Atualize o placar para conferir o resultado."}</p>}
-      <div className="challenge-live-controls">{detail.status === "active" && <label><input type="checkbox" checked={autoRefresh} onChange={e => setAutoRefresh(e.target.checked)} /> Atualizar automaticamente a cada minuto</label>}<small>{refreshing ? "Atualizando placar…" : detail.updated_at ? `Última consulta: ${new Date(detail.updated_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Use Atualizar placar para consultar o progresso."}</small></div>
+      <div className="challenge-live-controls">{detail.status === "active" && <label><input type="checkbox" checked={autoRefresh} onChange={e => setAutoRefresh(e.target.checked)} /> Atualizar automaticamente a cada minuto</label>}<small>{refreshing ? <CreatureLoading compact label="Atualizando placar…" /> : detail.updated_at ? `Última consulta: ${new Date(detail.updated_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : "Use Atualizar placar para consultar o progresso."}</small></div>
       {autoError && <p role="status" className="comparison-note">{autoError}</p>}
       <div className="challenge-targets">{detail.creatures.map(c => <span key={c.id}>{c.name}</span>)}</div>
       <p className="comparison-note">Um personagem por usuário. Regras fixas desde a criação. {detail.metric === "valid_kills" ? "Cada criatura pontua apenas até a meta do Bestiary definida neste desafio." : "Kills além da conclusão do Bestiary também pontuam."} Reduções e reversões corrigem a pontuação; o total mínimo é zero. Hunts são consideradas pela data do registro no tracker, não pelo horário no cliente.</p>

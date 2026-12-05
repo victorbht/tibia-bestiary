@@ -1,3 +1,4 @@
+import CreatureLoading from "./CreatureLoading";
 import { useEffect, useState, type ReactNode } from 'react';
 import { MapPin, PawPrint, RefreshCw, Sparkles, Star, Target, Users } from 'lucide-react';
 
@@ -28,7 +29,7 @@ export default function PersonalizedHunts({characterId,request,onPlan,avatar}:{c
   <div className="objective-dialog-intro"><span className="home-symbol"><Sparkles size={27}/></span><div><h4>Sua próxima hunt, com propósito</h4><p>Combine bestiários pendentes, favoritos, weekly e Paw and Fur em locais da base de referências.</p></div></div>
   {data&&<div className="weekly-profile"><strong>{data.character.name}</strong><span>Nível {data.character.level||'não informado'} · {data.character.vocation||'Vocação não informada'}</span></div>}
   <div className="weekly-filters"><label><input type="checkbox" checked={withinLevel} disabled={loading||!data?.character.level} onChange={e=>setWithinLevel(e.target.checked)}/> Ocultar acima do meu nível</label><label><input type="checkbox" checked={vocationOnly} disabled={loading||!data?.character.vocation} onChange={e=>setVocationOnly(e.target.checked)}/> Evitar outra especialização</label><label><input type="checkbox" checked={seasonal} disabled={loading} onChange={e=>setSeasonal(e.target.checked)}/> Incluir eventos sazonais</label><button type="button" className="small-button" disabled={loading} onClick={()=>setRevision(v=>v+1)}><RefreshCw size={14}/> Atualizar</button></div>
-  {loading&&<p className="home-support" role="status">Cruzando seus objetivos com os respawns…</p>}
+  {loading&&<CreatureLoading label="Cruzando seus objetivos com os respawns…" />}
   {error&&<div className="online-alert error" role="alert">{error}<button className="small-button" onClick={()=>setRevision(v=>v+1)}>Tentar novamente</button></div>}
   {!loading&&!error&&data&&<>
    <div className="objective-summary"><div><strong>{data.summary.filtered_spots}</strong><span>Locais sugeridos</span></div><div><strong>{data.summary.weekly_targets}</strong><span>Alvos da weekly</span></div><div><strong>{data.summary.active_paw_tasks}</strong><span>Tasks Paw and Fur pendentes</span></div></div>
