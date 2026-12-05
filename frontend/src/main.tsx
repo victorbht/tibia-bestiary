@@ -1,3 +1,7 @@
+import DashboardSummary from './DashboardSummary';
+const CharacterShareCard = React.lazy(() => import('./CharacterShareCard'));
+import {characterSummary, type CharacterSummary} from './characterSummary.mjs';
+import {useQuestAccess} from './QuestAccess';
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -703,7 +707,7 @@ function App() {
   const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
   const [homeOpen, setHomeOpen] = useState(true);
-  const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses">("summary");
+  const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses" | "today">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -1226,19 +1230,20 @@ function App() {
     });
   }
 
-  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
-    if (["world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
-    if (["world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
+    if (["today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
+    if (["today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
     else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
     else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
+    else if (id === "today") {setDashboardSection("today");setHomeOpen(true);}
     else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
     else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
     else if (id === "hunt-objectives") {setDashboardSection("objectives");setHomeOpen(true);}
@@ -1703,7 +1708,7 @@ function BoostSprite({ item, animate, kind }: { item: DailyBoost; animate: boole
   const source = [animate ? item.animated_image_url : null, item.image_url].find(url => url && !failed.includes(url));
   return source ? <img src={source} alt="" onError={() => setFailed(current => [...current, source])} /> : kind === "creature" ? <ShieldCheck size={26} /> : <Trophy size={26} />;
 }
-function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => void; onBoss: (name: string) => void }) {
+function DailyBoosts({ onCreature, onBoss, compact=false }: { compact?:boolean; onCreature: (name: string) => void; onBoss: (name: string) => void }) {
   const [animate, setAnimate] = useState(() => !window.matchMedia("(prefers-reduced-motion: reduce)").matches && localStorage.getItem("tracker:animated-boosts") !== "false");
   const [data, setData] = useState<{ creature: DailyBoost; boss: DailyBoost } | null>(null);
   const [error, setError] = useState(false);
@@ -1730,7 +1735,7 @@ function DailyBoosts({ onCreature, onBoss }: { onCreature: (name: string) => voi
     document.addEventListener("visibilitychange", visibility);
     return () => { stopped = true; window.clearInterval(timer); window.removeEventListener("focus", focus); document.removeEventListener("visibilitychange", visibility); };
   }, [revision]);
-  return <section className="home-card daily-boosts">
+  return <section className={`home-card daily-boosts ${compact ? "daily-boosts-compact" : ""}`}>
     <div className="home-card-heading"><div><p className="eyebrow">Fique de olho</p><h3>Boostados do dia</h3></div><div className="boost-controls"><button type="button" className="home-text-button" aria-pressed={animate} onClick={() => setAnimate(value => { localStorage.setItem("tracker:animated-boosts", String(!value)); return !value; })}>{animate ? "Pausar sprites" : "Animar sprites"}</button><button type="button" className="icon-button" title="Atualizar boostados" aria-label="Atualizar boostados" disabled={busy} onClick={() => setRevision(value => value + 1)}><RefreshCw size={16} className={busy ? "spin" : ""} /></button></div></div>
     <div className="boost-grid">{(["creature", "boss"] as const).map(kind => {
       const item = data?.[kind];
@@ -1798,8 +1803,8 @@ function BossObjectivesPanel({ rows, favoriteIds, onDetails, onCatalog }: { rows
 }
 
 function HomeDashboard({ section, onSection, character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
-  section: "summary" | "progress" | "objectives" | "bosses";
-  onSection: (section: "summary" | "progress" | "objectives" | "bosses") => void;
+  section: "summary" | "progress" | "objectives" | "bosses" | "today";
+  onSection: (section: "summary" | "progress" | "objectives" | "bosses" | "today") => void;
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1815,6 +1820,8 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
   onObjectives: () => void; favoriteVersion: number;
   bossRows: BosstiaryItem[]; bossObjectiveIds: ReadonlySet<number>; onBossDetails: (item: BosstiaryItem) => void;
 }) {
+  const questAccess=useQuestAccess();
+  const [share,setShare]=useState<{id:number;data:CharacterSummary}|null>(null);
   const [goals, setGoals] = useState<CharacterGoals | null>(null);
   useEffect(() => {
     let stopped = false;
@@ -1831,6 +1838,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     .sort((a, b) => a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)).slice(0, 3);
   const goal = goals?.daily_valid_kills ?? 0;
   const goalPercent = goal > 0 ? Math.min(100, ((dailyKills ?? 0) / goal) * 100) : 0;
+  if(section==="today") return <div className="home-dashboard"><div className="section-page-heading"><h3>Hoje em Tibia</h3><button className="secondary" onClick={()=>onSection("summary")}>Dashboard</button></div><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily load={loadDailyRashid}/></div>;
   if (!character) return <div className="home-dashboard"><section className="home-empty home-card">
     <span className="home-symbol"><ShieldCheck size={32} /></span>
     <p className="eyebrow">Sua próxima conquista começa aqui</p><h3>Todos os seus personagens em um só lugar.</h3>
@@ -1838,32 +1846,21 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     <div className="home-welcome-actions"><button onClick={onManage}><UserPlus size={17} /> Criar personagem</button>
     {onImport && <button className="welcome-import" onClick={onImport}><Upload size={17} /> Importar progresso offline</button>}</div>
     {onImport && <span className="home-empty-note">Já usava o tracker offline? Traga seus personagens e progresso com o arquivo JSON exportado.</span>}
-  </section>{onCompare && <CommunityEntry onCompare={onCompare} />}<DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/><QuestOverview/></div>;
+  </section></div>;
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
+  if(section==="summary") {
+    const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
+    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
+  }
   return <div className="home-dashboard">
-    {section !== "summary" && <div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
-    {section === "summary" && <><section className="home-hero">
-      <div><span className="home-hero-label"><Sparkles size={15} /> CADA HUNT CONTA</span><h3>Qual é a próxima conquista?</h3>
-        <p className="home-vocation-line">{character.world || "Mundo não informado"} · Nível {character.level || "—"} · <VocationIcon vocation={character.vocation} showLabel /></p>
-        <button onClick={onHunt}><Upload size={17} /> Registrar hunt</button>
-      </div><div className="home-hero-summary"><ShieldCheck size={28} /><strong><AnimatedNumber value={overall.completed} /></strong><span>criaturas completas</span><small>de {formatNumber(overall.total)} no catálogo</small></div>
-    </section>
-
-    <DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss} /><RashidDaily load={loadDailyRashid}/><QuestOverview/>
-    <section className="home-metrics" aria-label="Resumo do personagem">
-      <button className="home-metric" onClick={onCatalog}><span><Sparkles size={17} /> Charm Points</span><strong><AnimatedNumber value={dashboard?.summary.charm_points_earned ?? 0} /></strong><small>Inclui os pontos de Echo Warden</small></button>
-      <button className="home-metric" onClick={onCatalog}><span><Ghost size={17} /> Echo Wardens</span><strong><AnimatedNumber value={dashboard?.summary.echo_warden_completed ?? 0} /></strong><small>Primeiras vitórias registradas</small></button>
-      <button className="home-metric animus-metric" onClick={onCatalog}><span><Gem size={17} /> Animus Mastery</span><strong><AnimatedNumber value={dashboard?.summary.animus_masteries ?? 0} /></strong><small>+{formatNumber(dashboard?.summary.animus_xp_bonus ?? 0)}% XP nas criaturas dominadas</small><progress max={200} value={Math.min(dashboard?.summary.animus_masteries ?? 0, 200)} aria-label="Animus Mastery até o bônus máximo de 4%"/><small>{!(dashboard?.summary.animus_masteries ?? 0) ? "Desbloqueie a primeira para +2% XP" : (dashboard?.summary.animus_masteries ?? 0) >= 200 ? "Bônus máximo atingido" : `${Math.floor((dashboard?.summary.animus_masteries ?? 0) / 10) * 10 + 10 - (dashboard?.summary.animus_masteries ?? 0)} para o próximo bônus · máximo com 200`}</small></button>
-      <button className="home-metric" onClick={onBosses}><span><Trophy size={17} /> Boss Points</span><strong><AnimatedNumber value={bossDashboard?.summary.boss_points_earned ?? 0} /></strong><small>{formatNumber(bossDashboard?.summary.completed ?? 0)} bosses completos</small></button>
-    </section>
-    </>}
+    {<div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
     {section === "progress" && <><DashboardCharts overall={overall} classes={classes} onStatus={onStatus} onClass={onClass} />
     <EvolutionPanel characterId={character.id} revision={dashboard} onGoals={onDaily} />
     <StreakCard key={character.id} characterId={character.id} revision={dashboard} onGoals={onDaily} request={api} />
     </>}
     {section === "bosses" && <BossObjectivesPanel rows={bossRows} favoriteIds={bossObjectiveIds} onDetails={onBossDetails} onCatalog={onBosses}/>}
     {section === "objectives" && <HuntObjectivesPreview characterId={character.id} revision={dashboard} version={favoriteVersion} onOpen={onObjectives} onCatalog={onCatalog} onPlan={onPlan} />}
-    {(section === "summary" || section === "progress") && <div className="home-progress-grid">
+    {(section === "progress") && <div className="home-progress-grid">
       <section className="home-card">
         <div className="home-card-heading"><div><p className="eyebrow">Sua evolução</p><h3>Bestiary por kills válidas</h3></div><BarChart3 size={21} /></div>
         <div className="home-progress-value"><strong>{percent.toLocaleString("pt-BR", { maximumFractionDigits: 2 })}%</strong><span>do catálogo concluído por kills</span></div>
@@ -1879,19 +1876,14 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
         <span className="home-text-button">Ver detalhes e ajustar meta <ArrowUpDown size={14} /></span>
       </button>
     </div>}
-    {(section === "summary" || section === "objectives") && <section className="home-card">
+    {(section === "objectives") && <section className="home-card">
       <div className="home-card-heading"><div><p className="eyebrow">Falta pouco</p><h3>Próximas conquistas</h3></div><button className="home-text-button" onClick={onCatalog}>Ver catálogo <Search size={15} /></button></div>
       {next.length ? <div className="home-targets">{next.map(row => <button className="home-target" key={row.creature_id} onClick={() => onPlan(row)}>
         <div className="home-target-top"><CreatureAvatar item={row} size="sm" /><div><strong>{row.name}</strong><span>{formatNumber(row.remaining_kills)} kills restantes · +{row.charm_points} CP</span></div></div>
         <ProgressBar value={row.progress_percent} stages={stagesFor(row)} /><small>Explorar locais de hunt</small>
       </button>)}</div> : <div className="home-no-targets"><Swords size={24} /><p>Suas próximas conquistas aparecerão aqui quando houver criaturas em andamento.</p><button className="home-text-button" onClick={onHunt}>Registrar primeira hunt</button></div>}
     </section>}
-    {section === "summary" && <section className="home-shortcuts" aria-label="Explorar áreas">
-      <button onClick={() => onSection("progress")}><BarChart3 size={21}/><span><strong>Evolução e metas</strong><small>Gráficos e sequência de dias</small></span></button>
-      <button onClick={() => onSection("objectives")}><Target size={21}/><span><strong>Planejar próxima hunt</strong><small>Objetivos e locais sugeridos</small></span></button>
-      <button onClick={() => onSection("bosses")}><Trophy size={21}/><span><strong>Objetivos de bosses</strong><small>Favoritos e próximas recompensas</small></span></button>
-      {onCompare && <button onClick={onCompare}><Users size={21}/><span><strong>Comparar personagens</strong><small>Explore a comunidade</small></span></button>}
-    </section>}
+
   </div>;
 }
 

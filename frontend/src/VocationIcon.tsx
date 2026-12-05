@@ -13,6 +13,12 @@ const vocations = {
   "exalted monk": { family: "monk", name: "Exalted Monk", icon: HandFist, promoted: true },
 };
 
+export function vocationIdentity(vocation?:string|null){
+ const value=(vocation??'').trim().replace(/\s+/g,' ');
+ const entry=vocations[value.toLowerCase() as keyof typeof vocations];
+ return {icon:entry?.icon??UserRound,label:entry?.name||value||'Vocação não informada',promoted:entry?.promoted??false};
+}
+
 export default function VocationIcon({ vocation, size = "sm", showLabel = false }: { vocation?: string | null; size?: "sm" | "md"; showLabel?: boolean }) {
   const value = (vocation ?? "").trim().replace(/\s+/g, " ");
   const entry = vocations[value.toLowerCase() as keyof typeof vocations];
