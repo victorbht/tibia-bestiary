@@ -728,3 +728,19 @@ def test_legacy_completed_feyrist_keeps_saved_entry_without_inventing_candia(onl
     assert item(data,'threatened-dreams')['status']=='completed'
     assert data['boss_access']['sugar daddy']['status']=='unlocked'
     assert item(data,'grimvale')['status']=='unknown'
+
+
+def test_candia_regular_hunts_use_island_access_not_final_missions(online):
+    data=put(online,'threatened-dreams',unlocked=['feyrist']).json()
+    for slug in ('candia-chocolate-mines','candia-dessert-dungeons'):
+        assert data['spot_access'][slug]['status']=='pending'
+    data=put(online,'threatened-dreams',unlocked=['feyrist','candia']).json()
+    for slug in ('candia-chocolate-mines','candia-dessert-dungeons'):
+        assert data['spot_access'][slug]['status']=='unlocked'
+        assert {r['key'] for r in data['spot_access'][slug]['requirements']}=={'threatened-dreams:feyrist','threatened-dreams:candia'}
+    assert data['boss_access']['sugar daddy']['status']=='pending'
+    assert item(data,'threatened-dreams')['status']=='in_progress'
+    assert 'chocolate-mines' not in item(data,'threatened-dreams')['unlocked']
+    assert 'cherry' not in item(data,'threatened-dreams')['unlocked']
+    data=put(online,'threatened-dreams',unlocked=['feyrist']).json()
+    assert data['spot_access']['candia-dessert-dungeons']['status']=='pending'

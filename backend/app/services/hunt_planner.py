@@ -3406,6 +3406,28 @@ HUNT_SPOTS += tuple(
 )
 
 
+HUNT_SPOTS += (
+    HuntSpot(
+        slug="candia-chocolate-mines", name="Candia - Chocolate Mines",
+        location="Minas a sudoeste de Candia, entrada em 33371,32151,8; pisos -1 a -3",
+        recommended_level="350+ (referência geral da TibiaWiki; adapte à vocação e ao andar)",
+        access_notes="Premium Account e acesso a Candia em Sweet Dreams, na Threatened Dreams Quest. Atravesse o donut de Feyrist, siga a sudoeste e desça às minas. Candy Horrors e Nibblemaws ocupam os pisos de caça; Honey Elementals ficam nos setores de mel. Não exige concluir as tarefas de Candis nem enfrentar Sugar Daddy para considerar a fauna regular. Sugar Daddy e criaturas da sua sala não fazem parte deste circuito. Densidades relativas estimadas; o nível não garante segurança solo.",
+        tags=("bestiary", "access", "underground", "verified"), confidence="alta",
+        source="TibiaWiki: Chocolate Mines, fauna regular e referência de nível; Intibia: rota e pisos | https://www.tibiawiki.com.br/wiki/Chocolate_Mines | https://intibia.com/pt/database/locations/chocolate-mines",
+        creatures=(SpotCreature("Candy Horror", "alta"),SpotCreature("Nibblemaw", "alta"),SpotCreature("Honey Elemental", "média")),
+    ),
+    HuntSpot(
+        slug="candia-dessert-dungeons", name="Candia - Dessert Dungeons",
+        location="Subterrâneos de Candia, entrada em 33430,32153,8",
+        recommended_level="350+ (referência geral da TibiaWiki; adapte à vocação e ao andar)",
+        access_notes="Premium Account e acesso a Candia em Sweet Dreams, na Threatened Dreams Quest. A lista considera as três espécies regulares de combate do complexo, distribuídas entre seus setores. A passagem para Candia não significa que as missões de entrega, o carnaval ou a quest inteira estejam concluídos. Não inclui Sugar Mommy nem criaturas de encontros separados. Densidades relativas estimadas; confira os mapas e evite grupos grandes na primeira visita.",
+        tags=("bestiary", "access", "underground", "verified"), confidence="alta",
+        source="TibiaWiki: Dessert Dungeons, fauna regular, mapa e referência de nível; Intibia: localização | https://www.tibiawiki.com.br/wiki/Dessert_Dungeons | https://intibia.com/es/database/locations/dessert-dungeons",
+        creatures=(SpotCreature("Angry Sugar Fairy", "alta"),SpotCreature("Candy Floss Elemental", "alta"),SpotCreature("Goggle Cake", "alta")),
+    ),
+)
+
+
 def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: int | None, *,
                        creatures_data: list | None = None, progress_data: list | None = None) -> dict | None:
     if character_id is not None and session.get(Character, character_id) is None:

@@ -31,7 +31,7 @@ QUESTS=(
   milestone('dream-true','A Dream Come True · barreira','Reparar os 15 pontos; reportar com recipientes vazios.'),
   milestone('swan-cloak','Swan Feather Cloak','Entregar 100 penas; aguardar 20 horas.'),
   milestone('key-recipe','Sweet Dreams · receita','Resgatar a Forest Fury invisível e obter a receita.'),
-  milestone('candia','Sweet Dreams · Candia','Após A Dream Come True, preparar a Gingerbread Key e atravessar o donut.'),
+  milestone('candia','Sweet Dreams · Candia','Após A Dream Come True, preparar a Gingerbread Key e atravessar o donut.',('candia-chocolate-mines','candia-dessert-dungeons')),
   milestone('candy-language','Candy Lipstick','Cumprimentar Sugar Plum Fairy e usar Candy Lipstick.'),
   milestone('stolen-sweets','Stolen Sweets','Entregar os doces de Kroazur, Katex, Flaming Orchid e Gorga.'),
   milestone('sugar-daddy','Candis · sala de Sugar Daddy','Aceitar a primeira missão de Candis e confirmar o portal.',bosses=('Sugar Daddy',)),
@@ -510,3 +510,6 @@ BOSS_CONDITIONS['horestis']=[
 # Sweet Dreams uses other quests' bosses; never gate those bosses behind its delivery.
 BOSS_REQUIREMENTS['kroazur'].append('threatened-dreams:feyrist')
 BOSS_REQUIREMENTS['sugar daddy'].extend(['threatened-dreams:feyrist','threatened-dreams:dream-true','threatened-dreams:candia'])
+
+for slug in ('candia-chocolate-mines','candia-dessert-dungeons'):
+    SPOT_REQUIREMENTS[slug].append('threatened-dreams:feyrist')

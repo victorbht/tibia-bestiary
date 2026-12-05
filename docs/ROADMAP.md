@@ -187,3 +187,12 @@ Diretrizes para implementação:
 - Ordenação por nível mantida. A referência de nível distingue etapas iniciais, história paralela Free Account e combates posteriores.
 - Fontes: https://tibia.gg/en/wiki/threatened-dreams ; https://tibia-wiki.com/15.00/en/quests/Threatened_Dreams_Quest ; https://www.tibiawiki.com.br/wiki/Threatened_Dreams_Quest .
 - Total: 48 quests/etapas, 216 marcos, 130 locais e 100 bosses com requisitos e/ou condições cadastrados.
+
+### Hunts verificadas de Candia — 05/12/2026
+
+- Chocolate Mines cadastrada com Candy Horror, Nibblemaw e Honey Elemental. Dessert Dungeons cadastrada com Angry Sugar Fairy, Candy Floss Elemental e Goggle Cake.
+- As listas usam a fauna regular de combate confirmada pela TibiaWiki BR; bosses, NPCs e criaturas de salas separadas não entram no circuito sugerido.
+- As duas hunts usam a entrada de Feyrist e a confirmação de Candia, sem exigir a conclusão das tarefas de Candis, do carnaval ou da quest inteira.
+- Nível geral 350+ conforme referência BR. Guias de vocações específicas podem usar níveis menores, mas não são generalizados para todos os personagens. Densidades relativas explicitamente estimadas; nenhuma promessa de XP/h ou profit.
+- Fontes: https://www.tibiawiki.com.br/wiki/Chocolate_Mines ; https://www.tibiawiki.com.br/wiki/Dessert_Dungeons ; https://intibia.com/pt/database/locations/chocolate-mines ; https://intibia.com/es/database/locations/dessert-dungeons .
+- Total: 259 huntspots, 132 locais com requisitos/condições, 48 quests/etapas, 216 marcos e 100 bosses com requisitos/condições.
