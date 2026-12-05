@@ -23,3 +23,7 @@ test('menu search accepts accents, aliases and category names without altering t
  assert.equal(visibleNavigation(true,false,'Progresso').length,2);
  assert.equal(visibleNavigation(true,false,'não existe').length,0);
 });
+test('world map remains available without a character in either account mode',()=>{
+ for(const online of [true,false]){const map=visibleNavigation(online,false).flatMap(g=>g.items).find(i=>i.id==='world-map');assert.ok(map);assert.ok(!map.needsCharacter)}
+ assert.deepEqual(menuLocation('world-map'),['Mundo de Tibia','Mapa interativo']);
+});

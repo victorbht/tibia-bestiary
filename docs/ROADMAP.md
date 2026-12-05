@@ -20,7 +20,7 @@ Próximas etapas propostas:
 - Expandir o catálogo de quests e acessos por personagem para mais spots e bosses verificados.
 - PWA entregue: instalação pelo navegador, instruções no FAQ, Exp share e stamina offline; dados da conta e hunts continuam online. Atualizações aplicadas após confirmação do usuário.
 - Animus Mastery entregue: registro manual por personagem/criatura, indicadores e filtros no Bestiary, resumo no Dashboard, JSON e comparação pública. Bônus independente dos kills: 2% + 0,1 ponto percentual por 10 criaturas, limitado a 4% com 200; somente nas dominadas. Fonte: https://www.tibia.com/news/?id=7944&subtopic=newsarchive.
-- Mapa interativo, começando pelos spots verificados do catálogo.
+- Mapa interativo beta entregue: navegação independente por 16 andares, zoom, busca, camadas, coordenadas compartilháveis e integração com hunts/checklist. Primeira cobertura: 22 pontos (14 cidades/regiões e 8 entradas), com 13 hunts de referências válidas vinculadas. Demais hunts sem coordenadas verificadas não recebem marcadores. Base TibiaMaps, com licenças e revisão de coordenadas identificadas.
 - Desafios a partir do comparativo, resumo semanal, personagens favoritos e compartilhamento de conquistas.
 
 ### Referência comunitária para quests e acessos

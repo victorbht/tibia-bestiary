@@ -1,0 +1,290 @@
+{
+  "reviewed_at": "2026-12-05",
+  "points": [
+    {
+      "id": "edron-vampire-crypt",
+      "name": "Edron Vampire Crypt · entrada",
+      "x": 33109,
+      "y": 31721,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "edron-vampire-crypt"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Vampire Crypts",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "glooth-tower",
+      "name": "Glooth Tower · entrada",
+      "x": 33563,
+      "y": 31916,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "glooth-tower"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Glooth Tower",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "warzone-1",
+      "name": "Warzone 1 · portal",
+      "x": 33013,
+      "y": 31880,
+      "z": 9,
+      "kind": "hunt",
+      "spot_slugs": [
+        "warzone-1"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Warzone 1",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "warzone-2",
+      "name": "Warzone 2 · portal",
+      "x": 33019,
+      "y": 31886,
+      "z": 9,
+      "kind": "hunt",
+      "spot_slugs": [
+        "warzone-2"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Warzone 2",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "warzone-3",
+      "name": "Warzone 3 · portal",
+      "x": 33022,
+      "y": 31902,
+      "z": 9,
+      "kind": "hunt",
+      "spot_slugs": [
+        "warzone-3"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Warzone 3",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "asura-palace",
+      "name": "Asura Palace · entrada",
+      "x": 32948,
+      "y": 32689,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "asura-palace"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Asura Palace",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "forbidden-lands-tiquanda",
+      "name": "Forbidden Lands · passagem",
+      "x": 33021,
+      "y": 32604,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "forbidden-lands-tiquanda"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "Passage to the Forbidden Lands",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "formorgar-mines-floor-2",
+      "name": "Formorgar Mines · entrada",
+      "x": 32125,
+      "y": 31141,
+      "z": 6,
+      "kind": "hunt",
+      "spot_slugs": [
+        "formorgar-mines-floor-2",
+        "formorgar-mines-floor-3",
+        "formorgar-mines-floor-4",
+        "formorgar-mines-floor-5",
+        "formorgar-mines-floor-7",
+        "formorgar-mines-floor-8"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/markers.json",
+      "reference_label": "To the Formorgar Mines",
+      "note": "Entrada ou passagem de acesso. Não representa o circuito nem todos os andares do respawn."
+    },
+    {
+      "id": "city-abdendriel-city",
+      "name": "Ab'Dendriel",
+      "x": 32640,
+      "y": 31672,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Ab'Dendriel City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-carlin-city",
+      "name": "Carlin",
+      "x": 32332,
+      "y": 31787,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Carlin City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-edron-castle",
+      "name": "Edron · castelo",
+      "x": 33240,
+      "y": 31885,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Edron Castle",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-svargrond-city",
+      "name": "Svargrond",
+      "x": 32251,
+      "y": 31146,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Svargrond City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-kazordoon-city",
+      "name": "Kazordoon",
+      "x": 32590,
+      "y": 31961,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Kazordoon City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-issavi",
+      "name": "Issavi",
+      "x": 33917,
+      "y": 31518,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Issavi",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-darashia-city",
+      "name": "Darashia",
+      "x": 33242,
+      "y": 32447,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Darashia City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-rathleton-city",
+      "name": "Rathleton",
+      "x": 33628,
+      "y": 31905,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Rathleton City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-ankrahmun-city",
+      "name": "Ankrahmun",
+      "x": 33153,
+      "y": 32827,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Ankrahmun City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-thais-city",
+      "name": "Thais",
+      "x": 32365,
+      "y": 32228,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Thais City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-port-hope-city",
+      "name": "Port Hope",
+      "x": 32633,
+      "y": 32757,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Port Hope City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-liberty-bay-city",
+      "name": "Liberty Bay",
+      "x": 32321,
+      "y": 32792,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Liberty Bay City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-venore-city",
+      "name": "Venore",
+      "x": 32943,
+      "y": 32079,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Venore City",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    },
+    {
+      "id": "city-yalahar-centre",
+      "name": "Yalahar · centro",
+      "x": 32801,
+      "y": 31209,
+      "z": 7,
+      "kind": "city",
+      "spot_slugs": [],
+      "source": "https://github.com/tibiamaps/tibia-map/blob/913c270c21041fb9e9a2fbc10c2cd1dd2b795c20/src/_json/areas.json",
+      "reference_label": "Yalahar Centre",
+      "note": "Centro da região na superfície; não é uma entrada ou destino de viagem."
+    }
+  ]
+}

@@ -4,6 +4,7 @@ from sqlmodel import Session, select
 
 from app.models import BestiaryProgress, Character, Creature
 from app.services.bestiary_service import progress_metrics
+from app.services.world_map import map_point_for_spot
 from app.services.hunt_service import normalize_name
 
 
@@ -3501,6 +3502,7 @@ def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: 
         suggestions.append(
             {
                 "slug": spot.slug,
+                "map_point": map_point_for_spot(spot.slug),
                 "name": spot.name,
                 "location": spot.location,
                 "recommended_level": spot.recommended_level,

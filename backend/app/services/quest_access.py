@@ -3,6 +3,7 @@ from datetime import datetime,timezone
 from fastapi import HTTPException
 from sqlmodel import select
 from app.database import begin_character_write
+from app.services.world_map import map_point_for_spot
 from app.models import Character,QuestProgress
 from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,SPOT_CONDITIONS,BOSS_CONDITIONS,COMMUNITY_SOURCE
 
@@ -29,7 +30,7 @@ def checklist(session,character_id):
         row=rows.get(definition['slug'])
         status,selected=effective_progress(definition,row)
         unlocked.update(f"{definition['slug']}:{slug}" for slug in selected)
-        items.append({**definition,'status':status,'unlocked':sorted(selected)})
+        items.append({**definition,'milestones':[{**m,'map_spots':[{**map_point_for_spot(slug),'spot_slug':slug} for slug in m['spots'] if map_point_for_spot(slug)]} for m in definition['milestones']],'status':status,'unlocked':sorted(selected)})
     def access(keys,conditions=()):
         needed=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],'unlocked':key in unlocked} for key in keys]
         status='unlocked' if all(r['unlocked'] for r in needed) else 'unknown' if all(rows.get(r['quest_slug']) is None for r in needed if not r['unlocked']) else 'pending'

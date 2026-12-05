@@ -17,6 +17,7 @@ export const navigation:NavGroup[]=[
   {id:'weekly',label:'Weekly tasks',icon:'target',needsCharacter:true,keywords:'semanal tarefas'},
   {id:'paw-fur',label:'Paw and Fur',icon:'paw',needsCharacter:true,keywords:'grizzly adams task quest'},
  ]},
+ {id:'world',label:'Mundo de Tibia',icon:'map',items:[{id:'world-map',label:'Mapa interativo',icon:'map',keywords:'mapa cidades regiões andares localização coordenadas respawn'}]},
  {id:'tools',label:'Itens e ferramentas',icon:'archive',items:[
   {id:'loot',label:'Itens coletados',icon:'archive',needsCharacter:true,keywords:'loot npc market djinn rashid'},
   {id:'imbuements',label:'Comparar imbuements',icon:'sparkles',keywords:'scroll gold token calculadora custo'},

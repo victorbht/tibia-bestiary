@@ -89,6 +89,8 @@ import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation"
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
 import { preferredNpcGroup, matchesNpcBuyer, djinnLabel } from "./npcGroups";
 import type { HuntImpactData } from "./HuntImpact";
+import {MapSpotButton, openWorldMap, type MapFocus} from './MapLink';
+const WorldMap = React.lazy(() => import('./WorldMap'));
 const ImbuementCalculator = React.lazy(() => import("./ImbuementCalculator"));
 const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 
@@ -403,6 +405,7 @@ type HuntPlannerCreature = {
 };
 
 type HuntPlannerSuggestion = {
+  map_point?: {id:string;x:number;y:number;z:number}|null;
   slug: string;
   name: string;
   location: string;
@@ -704,9 +707,12 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
+  const [worldMapOpen,setWorldMapOpen]=useState(()=>window.location.hash.startsWith("#map="));
+  const [mapFocus,setMapFocus]=useState<MapFocus>({});
+  useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
   const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
-  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
-  useEffect(() => {const open=()=>{setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
+  useEffect(() => {const open=()=>{setWorldMapOpen(false);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -1220,15 +1226,17 @@ function App() {
     });
   }
 
-  const activeNavigation = questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
-    if (["quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
+    if (["world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
+    if (["world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
-    if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
+    if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
+    else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
     else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
     else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
@@ -1301,7 +1309,7 @@ function App() {
 
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {worldMapOpen ? <WorldMap request={api} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -2055,7 +2063,7 @@ function HuntObjectivesDialog({ characterId, characterName, revision, version, b
         {data.spots.length === 0 ? <div className="change-empty"><MapPin size={28} /><p>{data.summary.active > 0 ? "Ainda não há locais cadastrados para seus objetivos pendentes." : "Escolha novos objetivos pendentes para receber sugestões."}</p></div> : <div className="planner-list">{data.spots.map(spot => <article className="planner-card objective-spot" key={spot.slug}>
           <div className="planner-card-head"><div><p className="eyebrow">{spot.objective_creatures_count > 1 ? "Avance em conjunto" : "Local para seu objetivo"}</p><h3>{spot.name}</h3></div><span className={`confidence-pill ${spot.confidence}`}>Confiança {spot.confidence}</span></div>
           <div className="planner-meta"><span><MapPin size={14} /> {spot.location}</span><span>Nível {spot.recommended_level}</span><span><Target size={14} /> {spot.objective_creatures_count} objetivos</span><span>+{spot.objective_charm_points} CP dos objetivos</span></div>
-          <QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
+          <MapSpotButton slug={spot.slug} mapped={spot.map_point}/><QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
           <div className="objective-spot-creatures">{spot.creatures.map(creature => <button key={creature.creature_id} className={creature.is_objective ? "is-objective" : ""} onClick={() => onPlan(creature)}><CreatureAvatar item={creature} size="sm" /><span><strong>{creature.name}{creature.is_objective && <Star size={11} fill="currentColor" />}</strong><small>{creature.completed ? "Completo" : `Faltam ${formatNumber(creature.remaining_kills)}`} · respawn {creature.density}</small></span></button>)}</div>
           <p className="home-support">Incluindo as outras criaturas pendentes deste local: até {formatNumber(spot.useful_charm_points)} CP ao completar. Esses pontos podem se repetir entre os locais sugeridos.</p>
           <details className="evolution-method"><summary>Referência do local</summary><p className="home-support">{spot.source}</p>{spot.missing_from_catalog.length > 0 && <p className="home-support">Fora do catálogo: {spot.missing_from_catalog.join(", ")}.</p>}</details>
@@ -2862,6 +2870,7 @@ function HuntPlannerDialog({
         </p>
         {!characterId && <p className="online-note">Exibindo sugestões gerais, sem considerar o progresso de um personagem.</p>}
         <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
+        {planner?.suggestions.some(spot=>spot.map_point)&&<button type="button" className="secondary" onClick={()=>openWorldMap({creatureName:item.name})}><MapPin size={15}/> Buscar esta criatura no mapa</button>}
         <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button><button type="button" aria-pressed={detailTab === "drops"} onClick={()=>setDetailTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>
         {detailTab === "drops" && <CreatureDrops creatureId={item.creature_id} load={loadCreatureDrops} base={API_BASE}/>}
         {detailTab === "damage" && <CreatureCombatDetails creatureId={item.creature_id} load={loadCreatureCombat}/>}
@@ -2893,7 +2902,7 @@ function HuntPlannerDialog({
                   <span>{formatNumber(spot.useful_charm_points)} CP potenciais</span>
                 </div>
 
-                <QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
+                <MapSpotButton slug={spot.slug} mapped={spot.map_point}/><QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
 
                 <div className="planner-creatures">
                   {spot.creatures.map((creature) => (

@@ -139,6 +139,8 @@ app.include_router(progress_history_router)
 app.include_router(evolution_router)
 app.include_router(hunt_objectives_router)
 app.include_router(quest_access_router)
+from app.api.world_map import router as world_map_router
+app.include_router(world_map_router)
 
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")
