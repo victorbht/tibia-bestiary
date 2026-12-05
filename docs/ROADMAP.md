@@ -148,3 +148,13 @@ Diretrizes para implementação:
 - Não atribuídos indicadores permanentes de boss a combates que não estão no catálogo de Bosstiary. Cavernas de caça regulares não exigem completar estas quests.
 - Fontes por card: https://tibia.gg/en/wiki/in-service-of-yalahar ; https://tibia.gg/en/wiki/sea-of-light ; https://tibia.gg/en/wiki/ravenous-madness-quest .
 - Total: 48 quests/etapas, 201 marcos, 102 locais e 95 bosses com acesso mapeado. Novos registros começam não informados; progresso existente preservado.
+
+### Disponibilidade sazonal e Oskayaat — 05/12/2026
+
+- Weretigers iniciais associados à viagem de Oskayaat. Fog Portal de seis mosaicos fica separado e não é imposto à caça inicial.
+- Os três acampamentos cadastrados de Nomads e os dez basins do Lightbearer passam a exibir disponibilidade condicionada. Condições sem quest pessoal também entram no filtro do planejador; não criam progresso nem afirmam que o evento está ativo.
+- Indicadores sem quest pessoal são informativos e não abrem um checklist sem relação com o local. FAQ explica a diferença entre condição e acesso registrado.
+- Hatchery revisado: fontes confirmam localização/fauna, mas não uma etapa obrigatória específica. Mantido sem requisito pessoal inventado.
+- Corrigida a rolagem lateral do modal de hunts em telas estreitas: colunas, avatar, metadados e referências respeitam a largura disponível.
+- Fontes: https://tibia.gg/en/wiki/grimvale ; https://www.tibiawiki.com.br/wiki/Hatchery ; https://tibia.gg/en/wiki/nomads-mini-world-change ; https://tibia.gg/en/wiki/the-lightbearer .
+- Mantidas 48 quests/etapas e 201 marcos; agora 114 locais com requisitos e/ou condições cadastradas, além de 95 bosses.

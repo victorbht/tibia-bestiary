@@ -151,7 +151,7 @@ QUESTS=(
   milestone('lion-ring','Lion Sanctum · segundo nível','Avançar An Ancient Feud com Domizian e obter o Lion Ring; equipá-lo na Lion Column.',('darashia-lion-sanctum',)),
   milestone('oskayaat','Viagem a Oskayaat','Avançar Paradise Lost com Domizian e devolver a Ocarina a Tonar.',('oskayaat-murky-caverns',)),
   milestone('mosaics','Fog Portal de Oskayaat','Ativar os seis mosaicos nas cavernas para liberar o portal.')],
-  'Atalho não é a entrada convencional das cavernas de caça. A viagem à ilha não libera portas internas. O spot de Weretigers continua sem mapeamento completo. Feroxa depende da lua cheia; o checklist não consulta o evento.',level_note='100 é a referência geral; Lion Sanctum e Oskayaat exigem preparo maior.'),
+  'Atalho não é a entrada convencional das cavernas de caça. A viagem à ilha não libera portas internas. A caça inicial de Weretigers exige a viagem à ilha; os mosaicos liberam o Fog Portal posterior. Feroxa depende da lua cheia; o checklist não consulta o evento.',level_note='100 é a referência geral; Lion Sanctum e Oskayaat exigem preparo maior.'),
  quest('rathleton','Rathleton',['hunts','qol'],0,150,'https://tibia.gg/en/wiki/rathleton-quest',[
   milestone('commoner','Rank Commoner','Gastar 50 pontos em votos válidos com Marvin e pedir a promoção.',('rathleton-catacombs-wrath','rathleton-catacombs-golems','rathleton-catacombs-minotaurs')),
   milestone('citizen','Rank Citizen','Gastar 300 pontos em votos válidos no total e confirmar a promoção com Marvin.',('oramond-glooth-bandits','lower-glooth-factory-south-war-golems'))],
@@ -437,3 +437,16 @@ for slug in ('lightbearer-forbidden-lands','lightbearer-ramoa'):
 # Only the city journey is mandatory here; central quarter gates are optional shortcuts.
 for slug in ('yalahar-mutated-quarter','yalahar-alchemist-blobs','yalahar-factory-golems','yalahar-factory-war-golems','yalahar-factory-beggars','yalahar-cemetery','yalahar-cemetery-corrupted','yalahar-sunken-quarter','yalahar-grim-reapers'):
     SPOT_REQUIREMENTS[slug]=['way-yalahar:city']
+
+# Initial Weretiger grounds are before the six-mosaic Fog Portal.
+SPOT_REQUIREMENTS['oskayaat-undercity-weretigers']=['grimvale:oskayaat']
+
+# World-state availability is useful even where no personal quest gate is mapped.
+# Sources: https://tibia.gg/en/wiki/nomads-mini-world-change
+#          https://tibia.gg/en/wiki/the-lightbearer
+for slug in ('nomads-blue-shadow-tomb-camp','nomads-blue-tarpit-tomb-camp','nomads-blue-ancient-ruins-camp'):
+    SPOT_CONDITIONS[slug]=['Nomads não está ativa todos os dias. Apenas um dos quatro acampamentos aparece por vez; confirme este ponto no deserto.']
+for suffix in ('drefia','formorgar','dwacatra','tarpit-tomb','magician-quarter','hero-cave','forbidden-lands','plains-of-havoc','hellgate','ramoa'):
+    SPOT_CONDITIONS[f'lightbearer-{suffix}']=['Exclusivo de The Lightbearer, de 11 a 15 de novembro. Confira o evento e os basins; acender a tocha não garante invasão.']
+SPOT_CONDITIONS['lightbearer-dwacatra'].append('Leve a Key 3802 para a entrada convencional da prisão.')
+SPOT_REQUIREMENTS['lightbearer-magician-quarter']=['way-yalahar:city']

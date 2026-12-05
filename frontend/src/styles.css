@@ -2906,3 +2906,12 @@ button.challenge-list-card { display: flex; flex-direction: column; align-items:
 @media(max-width:600px){.quest-summary{gap:7px}.quest-summary>div{padding:12px;grid-template-columns:1fr}.quest-summary svg{grid-row:auto;width:18px}.quest-summary strong{font-size:20px}.quest-summary span{font-size:10px}.quest-filters{grid-template-columns:1fr}.quest-card-grid{grid-template-columns:1fr}.quest-card{padding:16px}.quest-tabs{gap:6px}.quest-tabs button{font-size:11px;padding:0 10px}.quest-overview .section-heading{align-items:flex-start}.quest-overview h3{font-size:15px}.quest-overview .small-button{font-size:10px}.quest-next-list{grid-template-columns:1fr}}
 
 .quest-access-indicator{display:inline-flex;flex-direction:column;align-items:flex-start;gap:4px;max-width:100%}.quest-access-condition{font-size:.75rem;line-height:1.4;color:var(--theme-fg-neutral-muted,#526158);max-width:48ch}.quest-access-badge.conditional{color:var(--theme-fg-amber-strong,#825c12);background:var(--theme-bg-amber-tint,#fff0ca);border-style:dashed}
+
+span.quest-access-badge{display:inline-flex;align-items:center;gap:8px;font-weight:700}
+
+/* Keep hunt details readable inside narrow dialogs. */
+.dialog-stack,.planner-list,.planner-card{min-width:0;grid-template-columns:minmax(0,1fr)}
+.planner-card-head>div{min-width:0}.planner-card h3,.planner-notes,.planner-meta span,.quest-access-condition{overflow-wrap:anywhere}
+.planner-creature-summary>.creature-avatar{flex:0 0 64px}
+@media(max-width:600px){.planner-card-head{flex-wrap:wrap}.planner-creatures{grid-template-columns:minmax(0,1fr)}.planner-creature{grid-template-columns:auto minmax(0,1fr)}.planner-creature>.density-pill{grid-column:2}.dialog .beta-note{overflow-wrap:anywhere}}
+.planner-tags>*{min-width:0;max-width:100%;overflow-wrap:anywhere}

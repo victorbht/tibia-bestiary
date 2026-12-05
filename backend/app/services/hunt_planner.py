@@ -2804,7 +2804,7 @@ HUNT_SPOTS += (
         slug="oskayaat-undercity-weretigers", name="Oskayaat Undercity - Weretigers",
         location="Oskayaat Undercity, teleport a sudeste dentro da caverna de acesso",
         recommended_level="275+ mages (estimativa conservadora); duo para adaptação",
-        access_notes="Premium Account. A partir de Ankrahmun, viaje com Tonar a Oskayaat, caminhe a oeste, desça e siga ao teleport do setor de Weretigers. Consulte a progressão de Oskayaat da Grimvale Quest para portas e atalhos. A rota começa no primeiro andar; o segundo tem composição e pressão diferentes. Há roteiros de MS 250+ e 275+, mas isso não equivale a recomendação solo para todas as vocações. Densidades relativas estimadas.",
+        access_notes="Premium Account. A partir de Ankrahmun, viaje com Tonar a Oskayaat, caminhe a oeste, desça e siga ao teleport do setor de Weretigers. A viagem a Oskayaat é o requisito deste circuito inicial. O Fog Portal liberado pelos seis mosaicos leva a uma área posterior, fora deste circuito. A rota começa no primeiro andar; o segundo tem composição e pressão diferentes. Há roteiros de MS 250+ e 275+, mas isso não equivale a recomendação solo para todas as vocações. Densidades relativas estimadas.",
         tags=("bestiary", "200–300", "mage", "duo", "lycanthrope", "verified"), confidence="alta",
         source="Intibia: Oskayaat Weretigers e roteiro MS 250+ | https://intibia.com/database/locations/oskayaat-weretigers | https://intibia.com/hunts/Xaik4/sorcerer-oskayaat-weretigers-1",
         creatures=(SpotCreature("Weretiger", "alta"), SpotCreature("White Weretiger", "média"), SpotCreature("Cunning Werepanther", "média"), SpotCreature("Werepanther", "baixa")),

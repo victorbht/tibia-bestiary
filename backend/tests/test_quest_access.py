@@ -3,7 +3,7 @@ from sqlmodel import select
 from app.database import get_session
 from app.main import app
 from app.models import QuestProgress
-from app.services.quest_catalog import QUESTS,MILESTONES,SPOT_REQUIREMENTS
+from app.services.quest_catalog import QUESTS,MILESTONES,SPOT_REQUIREMENTS,SPOT_CONDITIONS
 from app.services.hunt_planner import HUNT_SPOTS
 from test_online import online,headers
 
@@ -78,7 +78,7 @@ def test_delete_character_removes_checklist_without_affecting_others(online):
 
 def test_catalog_only_maps_real_spots_and_known_dependencies():
     spots={s.slug for s in HUNT_SPOTS}
-    assert set(SPOT_REQUIREMENTS)<=spots
+    assert set(SPOT_REQUIREMENTS)|set(SPOT_CONDITIONS)<=spots
     assert len({q['slug'] for q in QUESTS})==len(QUESTS)
     for q in QUESTS:
         assert q['source_url'].startswith('https://') and q['reviewed_at']
@@ -224,7 +224,7 @@ def test_grimvale_shortcut_does_not_replace_boss_or_island_access(online):
     assert 'cormaya-lycanthrope-grounds' not in data['spot_access']
     assert data['spot_access']['darashia-lion-sanctum']['status']=='pending'
     assert data['spot_access']['oskayaat-murky-caverns']['status']=='pending'
-    assert 'oskayaat-undercity-weretigers' not in data['spot_access']
+    assert data['spot_access']['oskayaat-undercity-weretigers']['status']=='pending'
     data=put(online,'grimvale',unlocked=['leaders','oskayaat']).json()
     for name in ('black vixen','bloodback','darkfang','sharpclaw','shadowpelt'):
         assert data['boss_access'][name]['status']=='unlocked'
@@ -598,3 +598,29 @@ def test_beginner_quest_stages_do_not_gate_regular_hunts_or_infer_progress(onlin
     data=put(online,'ravenous-madness','completed').json()
     assert len(item(data,'ravenous-madness')['unlocked'])==3
     assert item(data,'sea-light')['status']=='in_progress'
+
+
+def test_world_only_spots_are_conditional_without_inventing_personal_quests(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    for slug in ('nomads-blue-shadow-tomb-camp','nomads-blue-tarpit-tomb-camp','nomads-blue-ancient-ruins-camp','lightbearer-dwacatra','lightbearer-drefia'):
+        access=data['spot_access'][slug]
+        assert access['status']=='conditional'
+        assert access['requirements']==[] and access['conditions']
+    assert data['summary']['unlocked']==0
+    data=put(online,'travelling-trader','completed').json()
+    assert data['spot_access']['nomads-blue-shadow-tomb-camp']['status']=='conditional'
+    assert len(data['spot_access']['lightbearer-dwacatra']['conditions'])==2
+    assert 'quirefang-hatchery-brawlers' not in data['spot_access']
+
+
+def test_initial_weretiger_hunt_does_not_require_later_fog_portal(online):
+    data=put(online,'grimvale',unlocked=['mosaics']).json()
+    assert data['spot_access']['oskayaat-undercity-weretigers']['status']=='pending'
+    data=put(online,'grimvale',unlocked=['oskayaat']).json()
+    access=data['spot_access']['oskayaat-undercity-weretigers']
+    assert access['status']=='unlocked'
+    assert [r['key'] for r in access['requirements']]==['grimvale:oskayaat']
+    assert item(data,'grimvale')['unlocked']==['oskayaat']
+    assert data['spot_access']['lightbearer-magician-quarter']['status']=='unknown'
+    data=put(online,'way-yalahar',unlocked=['city']).json()
+    assert data['spot_access']['lightbearer-magician-quarter']['status']=='conditional'

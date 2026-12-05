@@ -26,8 +26,8 @@ def checklist(session,character_id):
         return {'status':'conditional' if status=='unlocked' and conditions else status,'requirements':needed,'conditions':list(conditions)}
     return {'character':{'id':character.id,'name':character.name,'level':character.level},'quests':items,
             'summary':{'quests':len(items),'completed':sum(i['status']=='completed' for i in items),'unlocked':len(unlocked),'milestones':len(MILESTONES)},
-            'spot_access':{slug:access(keys,SPOT_CONDITIONS.get(slug,())) for slug,keys in SPOT_REQUIREMENTS.items()},
-            'boss_access':{name:access(keys,BOSS_CONDITIONS.get(name,())) for name,keys in BOSS_REQUIREMENTS.items()},'community_source':COMMUNITY_SOURCE}
+            'spot_access':{slug:access(SPOT_REQUIREMENTS.get(slug,()),SPOT_CONDITIONS.get(slug,())) for slug in dict.fromkeys([*SPOT_REQUIREMENTS,*SPOT_CONDITIONS])},
+            'boss_access':{name:access(BOSS_REQUIREMENTS.get(name,()),BOSS_CONDITIONS.get(name,())) for name in dict.fromkeys([*BOSS_REQUIREMENTS,*BOSS_CONDITIONS])},'community_source':COMMUNITY_SOURCE}
 
 
 def save_checklist(session,character_id,slug,status,unlocked):
