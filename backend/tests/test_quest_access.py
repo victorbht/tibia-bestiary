@@ -159,7 +159,8 @@ def test_yalahar_city_access_does_not_require_final_quest_or_optional_boats(onli
     assert item(data,'way-yalahar')['unlocked']==['city']
     assert item(data,'way-yalahar')['required_level']==0
     assert item(data,'yalahar-searoutes')['status']=='unknown'
-    assert 'yalahar-factory-golems' not in data['spot_access']
+    assert data['spot_access']['yalahar-factory-golems']['status']=='unlocked'
+    assert [r['key'] for r in data['spot_access']['yalahar-factory-golems']['requirements']]==['way-yalahar:city']
     data=put(online,'way-yalahar','completed').json()
     assert item(data,'yalahar-searoutes')['unlocked']==[]
 
@@ -566,3 +567,34 @@ def test_muggy_and_lightbearer_preserve_regional_and_event_requirements(online):
     assert data['spot_access']['lightbearer-ramoa']['status']=='pending'
     data=put(online,'shattered-isles',unlocked=['meriana','goroma','volcano','ramoa']).json()
     assert data['spot_access']['lightbearer-ramoa']['status']=='conditional'
+
+
+def test_yalahar_shortcuts_do_not_block_walking_hunts_or_infer_battle(online):
+    data=put(online,'service-yalahar',unlocked=['factory-gate']).json()
+    assert data['spot_access']['yalahar-factory-war-golems']['status']=='unknown'
+    assert item(data,'service-yalahar')['unlocked']==['factory-gate']
+    assert item(data,'way-yalahar')['status']=='unknown'
+    data=put(online,'way-yalahar',unlocked=['city']).json()
+    for slug in ('yalahar-factory-golems','yalahar-alchemist-blobs','yalahar-sunken-quarter'):
+        assert data['spot_access'][slug]['status']=='unlocked'
+        assert [r['key'] for r in data['spot_access'][slug]['requirements']]==['way-yalahar:city']
+    assert 'battle' not in item(data,'service-yalahar')['unlocked']
+    assert item(data,'yalahar-searoutes')['status']=='unknown'
+    data=put(online,'service-yalahar','completed').json()
+    assert len(item(data,'service-yalahar')['unlocked'])==9
+    assert item(data,'yalahar-searoutes')['status']=='unknown'
+
+
+def test_beginner_quest_stages_do_not_gate_regular_hunts_or_infer_progress(online):
+    data=put(online,'sea-light',unlocked=['rare-crystal']).json()
+    assert item(data,'sea-light')['unlocked']==['rare-crystal']
+    assert 'edron-lost-mines-undead-workers' not in data['spot_access']
+    assert 'the collector' not in data['boss_access']
+    data=put(online,'ravenous-madness',unlocked=['mission']).json()
+    assert item(data,'ravenous-madness')['unlocked']==['mission']
+    assert 'thais-rabid-wolf-den' not in data['spot_access']
+    assert 'trollwut' not in data['boss_access']
+    assert put(online,'ravenous-madness',unlocked=['rare-crystal']).status_code==422
+    data=put(online,'ravenous-madness','completed').json()
+    assert len(item(data,'ravenous-madness')['unlocked'])==3
+    assert item(data,'sea-light')['status']=='in_progress'

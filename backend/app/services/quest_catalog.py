@@ -264,6 +264,27 @@ QUESTS=(
   milestone('birthing','The Sunken City · Birthing Grounds','Concluir a busca da Time Compass e entregá-la ao Guardian of the Deep Seas para liberar o último setor.')],
   'A entrada inicial pelo Maelstrom não exige completar a quest. O circuito oeste exige a primeira missão, não as três. Leve equipamento de mergulho contra afogamento. The Fire-Feathered Serpent pode substituir as serpentes por Renegade Quaras; a missão extra do evento não faz parte da conclusão das três missões.'),
 
+ quest('service-yalahar','In Service of Yalahar',['hunts','qol'],None,120,'https://tibia.gg/en/wiki/in-service-of-yalahar',[
+  milestone('watchmen','Watching the Watchmen','Visitar os sete guardas e reportar a Palimuth.'),
+  *[milestone(slug,title,f'Missão {mission}: pedir a Palimuth a liberação e conferir o mecanismo.') for slug,title,mission in (
+   ('alchemist-gate','Atalho · Alchemist Quarter',3),('trade-gate','Atalho · Trade Quarter',4),
+   ('arena-gate','Atalho · Arena Quarter',5),('cemetery-gate','Atalho · Cemetery Quarter',6),
+   ('sunken-gate','Atalho · Sunken Quarter',7),('factory-gate','Atalho · Factory Quarter',8))],
+  milestone('battle','The Final Battle · entrada','Concluir a escolha da missão 9, aceitar a batalha e confirmar a porta de nível 80.'),
+  milestone('reward','Recompensa e outfit','Após Azerus, usar o portal e chegar ao fim da sala; reportar a Palimuth para liberar a recompensa.')],
+  'Portões centrais são atalhos; também há rotas pelos quarters. Viagem e barcos de Karith ficam separados. A batalha exige equipe e ativação por alguém que ainda não concluiu. Escolhas afetam conquistas e addon.',
+  ('way-yalahar:city',),level_note='Missões 1–9 não exigem nível 80; essa barreira é da batalha final. 120 é a referência da quest completa.'),
+ quest('sea-light','Sea of Light',['hunts','qol'],0,25,'https://tibia.gg/en/wiki/sea-of-light',[
+  milestone('plans','The Plans','Entregar os planos de Shoddy Beggar a Spectulus e aguardar 30 minutos pela análise.'),
+  milestone('rare-crystal','The Collector · Rare Crystal','Aceitar a segunda missão, coletar o Rare Crystal nas Lost Mines com Pick e reportar a Spectulus.'),
+  milestone('mirror-crystal','The Mirror Crystal','Receber o dispositivo, usar o cristal no Ice Cube em Vega, vencer The Collector e entregar o dispositivo preenchido.')],
+  'A caverna de caça das Lost Mines em Edron é distinta da sala de The Collector em Vega. A missão de coleta não é tratada como requisito da fauna regular. Este registro não confirma disponibilidade permanente do boss.'),
+ quest('ravenous-madness','Ravenous Madness',['hunts','qol'],8,10,'https://tibia.gg/en/wiki/ravenous-madness-quest',[
+  milestone('mission','Missão de Hector','Aceitar a investigação com Hector the Mentor; a etapa de 20 Rabid Wolves é opcional.'),
+  milestone('mushroom','Trollwut e Maddening Mushroom','Cruzar a porta da missão, vencer Trollwut fora da porta e recolher o cogumelo após a luta.'),
+  milestone('delivery','Entrega a Benjamin','Reportar a Hector e entregar o Maddening Mushroom a Benjamin no depot de Thais.')],
+  'A caça regular de Rabid Wolves não depende de concluir a quest. Ragged Rabid Wolves dependem dos portões internos; a missão não garante que estejam abertos. Não há contagem automática dos abates nem confirmação permanente do boss.'),
+
 )
 
 def extend(slug, stages, notes=''):
@@ -412,3 +433,7 @@ SPOT_REQUIREMENTS['lightbearer-forbidden-lands']=['ape-city:forbidden']
 SPOT_REQUIREMENTS['lightbearer-ramoa']=['shattered-isles:meriana','shattered-isles:goroma','shattered-isles:volcano','shattered-isles:ramoa']
 for slug in ('lightbearer-forbidden-lands','lightbearer-ramoa'):
     SPOT_CONDITIONS[slug]=['Exclusivo de The Lightbearer. Confira o evento e o estado dos basins; acendê-los não garante a invasão.']
+
+# Only the city journey is mandatory here; central quarter gates are optional shortcuts.
+for slug in ('yalahar-mutated-quarter','yalahar-alchemist-blobs','yalahar-factory-golems','yalahar-factory-war-golems','yalahar-factory-beggars','yalahar-cemetery','yalahar-cemetery-corrupted','yalahar-sunken-quarter','yalahar-grim-reapers'):
+    SPOT_REQUIREMENTS[slug]=['way-yalahar:city']

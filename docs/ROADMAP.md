@@ -138,3 +138,13 @@ Diretrizes para implementação:
 - Lightbearer em Forbidden Lands e Ramoa exige a rota regional e permanece condicionado ao evento, sem previsão de invasão.
 - Fontes: https://tibia.gg/en/wiki/twenty-miles-beneath-the-sea ; https://tibia.gg/en/wiki/the-new-frontier ; https://tibia.gg/en/wiki/the-djinn-war-marid-faction ; https://tibia.gg/en/wiki/the-djinn-war-efreet-faction ; https://tibia.fandom.com/wiki/Magician_Quarter/Marid_Territory ; https://tibia.gg/en/wiki/the-lightbearer .
 - Total: 45 quests/etapas, 186 marcos, 93 locais e 95 bosses com acesso mapeado. Registros em andamento mantêm suas marcações; concluir explicitamente a quest cobre todos os seus marcos.
+
+### Portões de Yalahar e quests iniciais — 05/12/2026
+
+- In Service of Yalahar: nove marcos para relatórios dos guardas, seis mecanismos centrais, entrada na batalha e recompensa. O nível 80 é indicado somente na batalha final.
+- Sea of Light: planos, Rare Crystal e Mirror Crystal; separadas as Lost Mines de Edron e a sala de The Collector em Vega.
+- Ravenous Madness: missão, cogumelo após Trollwut e entrega a Benjamin. Os 20 Rabid Wolves são opcionais; nenhum abate é inferido do analyser.
+- Nove hunts adicionais de Yalahar associadas à viagem inicial. Portões centrais opcionais não são impostos como requisitos de caça. Barcos de Karith e permissão dos Djinns permanecem separados.
+- Não atribuídos indicadores permanentes de boss a combates que não estão no catálogo de Bosstiary. Cavernas de caça regulares não exigem completar estas quests.
+- Fontes por card: https://tibia.gg/en/wiki/in-service-of-yalahar ; https://tibia.gg/en/wiki/sea-of-light ; https://tibia.gg/en/wiki/ravenous-madness-quest .
+- Total: 48 quests/etapas, 201 marcos, 102 locais e 95 bosses com acesso mapeado. Novos registros começam não informados; progresso existente preservado.
