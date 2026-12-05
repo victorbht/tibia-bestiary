@@ -63,6 +63,7 @@ import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import Preferences from "./Preferences";
+import {PwaProvider} from "./Pwa";
 import Faq from "./Faq";
 import QuestChecklist,{QuestAccessProvider,QuestAccessBadge,QuestOverview,openQuestChecklist} from "./QuestAccess";
 import PartyShare from "./PartyShare";
@@ -4381,6 +4382,6 @@ function Dialog({ title, children, onClose, className = "" }: { title: string; c
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ThemeProvider><OnlineGate><App /></OnlineGate></ThemeProvider>
+    <ThemeProvider><PwaProvider><OnlineGate><App /></OnlineGate></PwaProvider></ThemeProvider>
   </React.StrictMode>,
 );

@@ -37,7 +37,7 @@ export const navigation:NavGroup[]=[
   {id:'sync',label:'Sincronizar catálogo',icon:'database',adminWhenOnline:true,keywords:'atualizar criaturas'},
  ]},
  {id:'preferences',label:'Configurações',icon:'settings',items:[
-  {id:'preferences',label:'Aparência e privacidade',icon:'settings',keywords:'tema claro escuro sistema preferências visibilidade badges'},
+  {id:'preferences',label:'Aparência e privacidade',icon:'settings',keywords:'tema claro escuro sistema preferências visibilidade badges instalar aplicativo pwa offline'},
  ]},
  {id:'help',label:'Ajuda',icon:'help',items:[
   {id:'faq',label:'Perguntas frequentes',icon:'help',keywords:'faq dúvidas ajuda tutorial como funciona privacidade importar'},

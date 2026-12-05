@@ -89,6 +89,8 @@ async def revalidate_frontend_entry(request, call_next):
     response = await call_next(request)
     if request.url.path in ("/", "/index.html") and response.headers.get("content-type", "").startswith("text/html"):
         response.headers["Cache-Control"] = "no-cache"
+    if request.url.path in ("/sw.js", "/manifest.webmanifest", "/offline.html"):
+        response.headers["Cache-Control"] = "no-cache"
     return response
 
 
