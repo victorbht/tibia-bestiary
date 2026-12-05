@@ -423,3 +423,32 @@ def test_cult_old_progress_stays_partial_and_completed_quest_covers_expansion(on
     data=put(online,'cults-tibia','completed').json()
     assert len(item(data,'cults-tibia')['unlocked'])==13
     assert data['boss_access']['the source of corruption']['status']=='unlocked'
+
+
+def test_dream_labyrinth_does_not_imply_seven_keys_or_arena_access(online):
+    data=put(online,'dream-courts',unlocked=['courts','labyrinth']).json()
+    for name in ('plagueroot','malofur mangrinder','maxxenius','alptramun','izcandar the banished','the nightmare beast'):
+        assert data['boss_access'][name]['status']=='pending'
+    assert data['summary']['completed']==0
+
+
+def test_dream_arena_route_does_not_imply_five_victories(online):
+    route=['labyrinth','seven-keys','arena']
+    data=put(online,'dream-courts',unlocked=route).json()
+    for name in ('plagueroot','malofur mangrinder','maxxenius','alptramun','izcandar the banished'):
+        assert data['boss_access'][name]['status']=='unlocked'
+    assert data['boss_access']['the nightmare beast']['status']=='pending'
+    # Wins may repeat a boss; final permission needs no five-distinct-boss flags.
+    data=put(online,'dream-courts',unlocked=[*route,'nightmare']).json()
+    assert data['boss_access']['the nightmare beast']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_dream_previous_accesses_are_preserved_in_expanded_catalog(online):
+    old=['courts','carnivors','cellar','cathedral','faceless','labyrinth']
+    data=put(online,'dream-courts',unlocked=old).json()
+    assert set(item(data,'dream-courts')['unlocked'])==set(old)
+    assert data['boss_access']['the nightmare beast']['status']=='pending'
+    data=put(online,'dream-courts','completed').json()
+    assert len(item(data,'dream-courts')['unlocked'])==9
+    assert data['boss_access']['the nightmare beast']['status']=='unlocked'

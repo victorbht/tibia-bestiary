@@ -113,3 +113,10 @@ Diretrizes para implementação:
 - The Source of Corruption depende da confirmação das vitórias e relatos, além da etapa de Arts; liberar as salas não confirma vitórias.
 - Marcos anteriores em andamento preservados; conclusão explícita da quest cobre os novos marcos.
 - Total: 34 quests/etapas e 116 marcos.
+
+### Dream Scar e The Nightmare Beast — 05/12/2026
+
+- The Seven Keys separado da simples entrada no Dream Labyrinth. Arena exige o percurso completo e registro de participação com Shirtalis ou Farhilorn.
+- Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished recebem indicadores de acesso; esses indicadores não informam qual boss está ativo no server save.
+- The Nightmare Beast exige a confirmação de cinco vitórias, podendo repetir o mesmo boss. Acesso à arena não é tratado como vitória.
+- Registros anteriores preservados. Total: 34 quests/etapas e 119 marcos.

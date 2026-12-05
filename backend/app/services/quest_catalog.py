@@ -67,8 +67,11 @@ QUESTS=(
   milestone('cellar','Passagem selada da Haunted Cellar','Iniciar com Stricken Soul e usar o balde de ectoplasma para atravessar a porta.',('poh-haunted-nexus-rippers',)),
   milestone('cathedral','Buried Cathedral','Restaurar os três portais das Haunted Houses e atravessar a passagem da Cellar.',('buried-cathedral-spectres',)),
   milestone('faceless','Sala de Faceless Bane','Obter as quatro palavras e resolver os livros da catedral.',bosses=('Faceless Bane',)),
-  milestone('labyrinth','Dream Labyrinth','Carregar as oito ward stones e reportar a Vanys ou Undal.',('dream-courts-summer','dream-courts-winter'))],
-  'Portais, catedral e labirinto são etapas distintas. Os spots das Courts incluem setores do labirinto. As portas internas têm puzzles próprios. Arena e boss final não estão mapeados aqui.',('threatened-dreams:feyrist','ice-islands:tyrsung'),level_note='350+ é a referência para arena e boss final; não é uma recomendação solo para cada acesso.'),
+  milestone('labyrinth','Dream Labyrinth','Carregar as oito ward stones e reportar a Vanys ou Undal.',('dream-courts-summer','dream-courts-winter')),
+  milestone('seven-keys','Keeper of the 7 Keys · Dream Scar','Resolver os sete enigmas das portas do labirinto e confirmar a passagem até Dream Scar.'),
+  milestone('arena','Arena Dream Scar','Registrar a participação com Shirtalis ou Farhilorn e confirmar o acesso à arena.',bosses=('Plagueroot','Malofur Mangrinder','Maxxenius','Alptramun','Izcandar the Banished')),
+  milestone('nightmare','The Nightmare Beast','Acumular cinco vitórias na arena, inclusive repetindo o mesmo boss, e confirmar a abertura do portal final.',bosses=('The Nightmare Beast',))],
+  'Portais, labirinto e arena são etapas distintas. Os spots das Courts incluem setores do labirinto. A arena oferece um boss rotativo por server save: confira a placa local. O checklist não consulta essa rotação nem infere vitórias. Cooldowns e condições das lutas continuam valendo.',('threatened-dreams:feyrist','ice-islands:tyrsung'),level_note='350+ é a referência para arena e boss final; não é uma recomendação solo para cada acesso.'),
  quest('order-falcon','The Order of the Falcon',['bosses'],250,350,'https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest',[
   milestone('oberon','Sala de Grand Master Oberon','Avançar na investigação da Ordem do Falcão com Dedoras e vencer os cinco mini-bosses que liberam as barreiras até a sala de Oberon.',bosses=('Grand Master Oberon',)),
   milestone('investigation','Investigação dos Falcons concluída','Recolher os nove documentos e derrotar Grand Master Oberon; conferir a conclusão desta investigação no Quest Log.')],
@@ -255,3 +258,8 @@ BOSS_REQUIREMENTS['the souldespoiler'].append('cults-tibia:misguided')
 BOSS_REQUIREMENTS['the sandking'].append('cults-tibia:life')
 BOSS_REQUIREMENTS['essence of malice'].append('cults-tibia:humans')
 BOSS_REQUIREMENTS['the source of corruption'].append('cults-tibia:arts')
+
+# Arena availability rotates; these flags record route access, never the active daily boss.
+for name in ('plagueroot','malofur mangrinder','maxxenius','alptramun','izcandar the banished'):
+    BOSS_REQUIREMENTS[name].extend(['dream-courts:labyrinth','dream-courts:seven-keys'])
+BOSS_REQUIREMENTS['the nightmare beast'].extend(['dream-courts:labyrinth','dream-courts:seven-keys','dream-courts:arena'])
