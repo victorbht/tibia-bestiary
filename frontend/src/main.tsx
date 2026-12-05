@@ -3500,6 +3500,7 @@ function HuntDialog({
     differential?: HuntDifferential | null;
   } | null>(null);
   const [spotSlug, setSpotSlug] = useState<string | null>(null);
+  const [spotPromptVersion, setSpotPromptVersion] = useState(0);
   const [lootValues, setLootValues] = useState<Record<string,string>>({});
   const [previewEditValues, setPreviewEditValues] = useState<Record<string, string>>({});
   const [pawFurConfirm, setPawFurConfirm] = useState<Record<string, boolean>>({});
@@ -3550,6 +3551,7 @@ function HuntDialog({
         { method: "POST", body: JSON.stringify({ text }) },
       );
       setSpotSlug(null);
+      setSpotPromptVersion(value => value + 1);
       setLootValues({});
       setPreview(payload);
       setPreviewEditValues(editValuesFromHuntItems(payload.items));
@@ -3638,7 +3640,7 @@ function HuntDialog({
             Confirmar importação
           </button>
         </div>
-        {preview && <HuntSpotSelector characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
+        {preview && <HuntSpotSelector key={spotPromptVersion} autoOpen={!!preview.spot_suggestions?.length} characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
         {busy && <CreatureLoading compact label="Processando a hunt…" />}
         {error && <p className="form-error">{error}</p>}
         {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<CreatureLoading label="Preparando o impacto…" />}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <>{pendingAdjustments === null ? <p role="status">Corrija as quantidades para calcular o impacto.</p> : <CreatureLoading label="Calculando o impacto antes de aplicar…" />}</>}</>}
