@@ -79,6 +79,24 @@ QUESTS=(
   milestone('castle','Castelo de Bounac','Ajudar Evrard e os cinco moradores para obter a passagem com Bounac Guard.'),
   milestone('drume','Batalha de Drume','Avançar com Kesar, enfrentar Fugue e concluir a negociação; confirmar a liberação do campo de batalha.',bosses=('Drume',))],
   'A progressão respeita o dia e a noite de Tibia. Kesar exige as investigações dos Falcons e Cobras concluídas antes de liberar a sequência de Drume. O nível recomendado não garante uma luta solo segura.',('order-falcon:investigation','order-cobra:investigation')),
+ quest('shattered-isles','The Shattered Isles',['hunts','qol'],20,65,'https://tibia.gg/en/wiki/the-shattered-isles',[
+  milestone('meriana','Meriana','Cumprir os pedidos de Eleonore e confirmar a passagem com Sebastian.',('meriana-gargoyle-sanctuary','meriana-surface-bestiary')),
+  milestone('laguna','Laguna Islands','Resolver o encantamento de Marina e liberar as viagens de tartaruga.',('laguna-islands-tortoises',)),
+  milestone('nargor','Nargor','Ganhar a confiança dos moradores de Meriana e confirmar a viagem a Nargor.',('nargor-undead-cave-ghosts',)),
+  milestone('goroma','Viagem a Goroma','Ajudar Jack Fate com as 30 madeiras e liberar a viagem direta.',('goroma-pirates-sea-captain',)),
+  milestone('volcano','Barreira de Goroma','Entregar o livro e cumprir o contrafeitiço de Chondur para atravessar a barreira.',('goroma-cults','goroma-hellgorge-fire-devils'))],
+  'Ilha, barreira e viagens são liberações distintas. O acesso a Nargor não confirma a taverna. Forbidden Islands e Ferumbras Citadel têm etapas adicionais não mapeadas neste registro. Custos de viagem continuam valendo.'),
+ quest('pirates-tail',"A Pirate’s Tail",['hunts','bosses','qol'],0,250,'https://tibia.gg/en/wiki/a-pirates-tail',[
+  milestone('rascacoon','Rascacoon e Exotic Cave','Obter 1.500 pontos nas Pirat Raids e confirmar com Eustacio a passagem para Rascacoon.',('exotic-cave','rascacoon-pirat-mine')),
+  milestone('tentugly','Viagem de Tentugly','Reunir 1.200 Trust Points com os Rascoohan e trocar com Tik’hi Tak’he pela liberação permanente do teleporte.',bosses=("Tentugly's Head",)),
+  milestone('wreckoning','The Wreckoning','Derrotar Tentugly pela primeira vez e confirmar a rota segura com Captain Jack Rat.',('the-wreckoning-pirats',),('Ratmiral Blackwhiskers',))],
+  'Pontos das raids e Trust Points são contagens diferentes. O atalho de Venore requer a primeira visita e conversa na ilha. A liberação de Ratmiral não elimina as etapas da batalha.',level_note='250 é a referência da quest completa; não é o mínimo exigido para acessar Exotic Cave.'),
+ quest('way-yalahar','The Way to Yalahar',['hunts','qol'],0,None,'https://tibia.gg/en/wiki/in-service-of-yalahar',[
+  milestone('city','Viagem a Yalahar','Liberar a passagem pela Explorer Society no rank Novice ou pela rota alternativa de conta gratuita.',('yalahar-pirates','yalahar-elves','yalahar-bog-raiders'))],
+  'Registra somente a viagem inicial, não a conclusão de In Service of Yalahar nem todas as portas dos quarters. Os demais setores continuam sem mapeamento completo.',level_note='O mínimo 80 da quest principal é exigido após a missão 9, não para a viagem inicial. Não há recomendação numérica consolidada para esta etapa.'),
+ quest('yalahar-searoutes','Searoutes around Yalahar',['qol'],0,None,'https://tibia.gg/en/wiki/in-service-of-yalahar',[
+  milestone('karith','Rotas marítimas de Karith','Entregar a Karith os produtos de cinco cidades para liberar as rotas marítimas regulares.')],
+  'Esta missão é opcional. Viajar pela Explorer Society ou concluir In Service of Yalahar não confirma que as rotas de Karith estejam liberadas.',('way-yalahar:city',)),
 )
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -98,3 +116,12 @@ for slug in ('deeper-banuta','banuta-floor-6-guardians','banuta-floor-8-souleate
 SPOT_REQUIREMENTS['dream-courts-summer'].append('threatened-dreams:feyrist')
 SPOT_REQUIREMENTS['dream-courts-winter'].extend(['ice-islands:tyrsung','barbarian-test:buddel'])
 BOSS_REQUIREMENTS['drume'].extend(['order-falcon:investigation','order-cobra:investigation'])
+
+# The island alone does not grant its gated routes.
+SPOT_REQUIREMENTS['laguna-islands-tortoises'].append('shattered-isles:meriana')
+SPOT_REQUIREMENTS['nargor-undead-cave-ghosts'].append('shattered-isles:meriana')
+for slug in ('goroma-cults','goroma-hellgorge-fire-devils'):
+    SPOT_REQUIREMENTS[slug].extend(['shattered-isles:goroma','shattered-isles:meriana'])
+SPOT_REQUIREMENTS['the-wreckoning-pirats'].extend(['pirates-tail:rascacoon','pirates-tail:tentugly'])
+BOSS_REQUIREMENTS["tentugly's head"].append('pirates-tail:rascacoon')
+BOSS_REQUIREMENTS['ratmiral blackwhiskers'].extend(['pirates-tail:rascacoon','pirates-tail:tentugly'])

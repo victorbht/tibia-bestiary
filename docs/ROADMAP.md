@@ -54,3 +54,10 @@ Diretrizes para implementação:
 - Order of the Falcon (somente a investigação de The Secret Library) e Order of the Cobra (somente a etapa de Grave Danger): acesso aos bosses separado da conclusão da investigação.
 - Order of the Lion: castelo e Drume separados; o acesso registrado a Drume também confere as investigações dos Falcons e Cobras.
 - Catálogo com 17 registros de quests/etapas e 35 marcos; nenhuma alteração automática no preenchimento anterior dos personagens.
+
+### Ilhas e acessos iniciais/intermediários — 05/12/2026
+
+- Shattered Isles: Meriana, Laguna Islands, Nargor, viagem a Goroma e barreira vulcânica, ligados a sete spots existentes. Taverna de Nargor e Forbidden Islands não são inferidas.
+- A Pirate’s Tail: Rascacoon/Exotic Cave, Tentugly e The Wreckoning separados; integração com Tentugly’s Head e Ratmiral Blackwhiskers. Pontos das raids e Trust Points são requisitos distintos.
+- Yalahar: viagem inicial e rotas marítimas opcionais registradas separadamente; mínimo 80 da fase final não é aplicado à viagem. Setores com portas internas ainda não verificadas permanecem sem mapeamento.
+- Total: 21 registros de quests/etapas e 45 marcos, preservando o preenchimento anterior.

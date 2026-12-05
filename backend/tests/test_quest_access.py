@@ -122,3 +122,43 @@ def test_drume_requires_completed_investigations_not_just_boss_rooms(online):
     assert data['summary']['completed']==0
     data=put(online,'order-cobra','not_started').json()
     assert data['boss_access']['drume']['status']=='pending'
+
+
+def test_goroma_boat_and_barrier_are_independent(online):
+    data=put(online,'shattered-isles',unlocked=['goroma']).json()
+    assert data['spot_access']['goroma-pirates-sea-captain']['status']=='unlocked'
+    assert data['spot_access']['goroma-cults']['status']=='pending'
+    assert data['spot_access']['laguna-islands-tortoises']['status']=='pending'
+    data=put(online,'shattered-isles',unlocked=['goroma','meriana','volcano']).json()
+    assert data['spot_access']['goroma-cults']['status']=='unlocked'
+    assert data['spot_access']['goroma-hellgorge-fire-devils']['status']=='unlocked'
+    assert data['spot_access']['nargor-undead-cave-ghosts']['status']=='pending'
+    assert data['summary']['completed']==0
+
+
+def test_exotic_access_does_not_imply_wreckoning_or_bosses(online):
+    data=put(online,'pirates-tail',unlocked=['rascacoon']).json()
+    assert data['spot_access']['exotic-cave']['status']=='unlocked'
+    assert data['spot_access']['rascacoon-pirat-mine']['status']=='unlocked'
+    assert data['spot_access']['the-wreckoning-pirats']['status']=='pending'
+    assert data['boss_access']["tentugly's head"]['status']=='pending'
+    assert data['boss_access']['ratmiral blackwhiskers']['status']=='pending'
+    data=put(online,'pirates-tail',unlocked=['rascacoon','tentugly']).json()
+    assert data['boss_access']["tentugly's head"]['status']=='unlocked'
+    assert data['boss_access']['ratmiral blackwhiskers']['status']=='pending'
+    data=put(online,'pirates-tail',unlocked=['rascacoon','tentugly','wreckoning']).json()
+    assert data['spot_access']['the-wreckoning-pirats']['status']=='unlocked'
+    assert data['boss_access']['ratmiral blackwhiskers']['status']=='unlocked'
+    assert data['summary']['completed']==0
+
+
+def test_yalahar_city_access_does_not_require_final_quest_or_optional_boats(online):
+    data=put(online,'way-yalahar',unlocked=['city']).json()
+    assert data['spot_access']['yalahar-pirates']['status']=='unlocked'
+    assert item(data,'way-yalahar')['status']=='in_progress'
+    assert item(data,'way-yalahar')['unlocked']==['city']
+    assert item(data,'way-yalahar')['required_level']==0
+    assert item(data,'yalahar-searoutes')['status']=='unknown'
+    assert 'yalahar-factory-golems' not in data['spot_access']
+    data=put(online,'way-yalahar','completed').json()
+    assert item(data,'yalahar-searoutes')['unlocked']==[]
