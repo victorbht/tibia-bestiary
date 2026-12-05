@@ -518,3 +518,51 @@ def test_poi_and_lion_guardians_do_not_imply_boss_availability_or_victories(onli
     data=put(online,'grimvale',unlocked=['lion-ring','lion-beasts']).json()
     assert data['boss_access']['katex blood tongue']['status']=='unlocked'
     assert item(data,'grimvale')['status']=='in_progress'
+
+
+def test_seacrest_west_uses_first_mission_and_preserves_world_condition(online):
+    data=put(online,'twenty-miles',unlocked=['west']).json()
+    access=data['spot_access']['seacrest-grounds-west-serpents']
+    assert access['status']=='conditional' and access['conditions']
+    assert {r['key'] for r in access['requirements']}=={'twenty-miles:west'}
+    assert item(data,'twenty-miles')['unlocked']==['west']
+    assert item(data,'twenty-miles')['status']=='in_progress'
+    data=put(online,'twenty-miles','completed').json()
+    assert data['spot_access']['seacrest-grounds-west-serpents']['status']=='conditional'
+    assert len(item(data,'twenty-miles')['unlocked'])==3
+    data=put(online,'twenty-miles','unknown').json()
+    assert data['spot_access']['seacrest-grounds-west-serpents']['status']=='unknown'
+
+
+def test_djinn_hunt_access_does_not_require_trade_or_repeatable_task(online):
+    data=put(online,'djinn-blue',unlocked=['enemy-tower']).json()
+    assert data['spot_access']['malouquah-green-djinns']['status']=='unlocked'
+    assert item(data,'djinn-blue')['unlocked']==['enemy-tower']
+    assert data['spot_access']['yalahar-efreet-territory']['status']!='unlocked'
+    assert put(online,'djinn-green',unlocked=['enemy-tower']).status_code==409
+    data=put(online,'djinn-blue',unlocked=['enemy-tower','yalahar']).json()
+    assert data['spot_access']['yalahar-efreet-territory']['status']=='unknown'
+    data=put(online,'way-yalahar',unlocked=['city']).json()
+    assert data['spot_access']['yalahar-efreet-territory']['status']=='unlocked'
+    put(online,'djinn-blue','unknown')
+    data=put(online,'djinn-green',unlocked=['enemy-tower']).json()
+    assert data['spot_access']['ashtadaramai-blue-djinns']['status']=='unlocked'
+    assert 'trade' not in item(data,'djinn-green')['unlocked']
+    data=put(online,'djinn-green','completed').json()
+    assert data['spot_access']['yalahar-blue-djinns']['status']=='unlocked'
+    assert item(data,'djinn-blue')['status']=='unknown'
+    assert 'edron-forgotten-tomb-blue-djinns' not in data['spot_access']
+
+
+def test_muggy_and_lightbearer_preserve_regional_and_event_requirements(online):
+    data=put(online,'new-frontier',unlocked=['muggy-plains']).json()
+    for slug in ('muggy-plains-rice-fields-caimans','muggy-plains-stampor-cave'):
+        assert data['spot_access'][slug]['status']=='unlocked'
+    assert 'zao' not in item(data,'new-frontier')['unlocked']
+    data=put(online,'ape-city',unlocked=['forbidden']).json()
+    assert data['spot_access']['forbidden-lands-tiquanda']['status']=='unlocked'
+    assert data['spot_access']['lightbearer-forbidden-lands']['status']=='conditional'
+    data=put(online,'shattered-isles',unlocked=['ramoa']).json()
+    assert data['spot_access']['lightbearer-ramoa']['status']=='pending'
+    data=put(online,'shattered-isles',unlocked=['meriana','goroma','volcano','ramoa']).json()
+    assert data['spot_access']['lightbearer-ramoa']['status']=='conditional'

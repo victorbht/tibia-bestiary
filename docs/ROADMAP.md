@@ -129,3 +129,12 @@ Diretrizes para implementação:
 - Condições temporárias são exibidas junto aos indicadores e têm filtro próprio no planejador: biblioteca submersa, Deeplings, Feroxa, Warzones 4–6 e bosses raros de PoI. Nenhum evento, prazo ou passe é inferido pelo checklist.
 - Registros anteriores em andamento preservam os marcos salvos. Quest declarada concluída cobre seus novos marcos; novas quests começam não informadas.
 - Referências e requisitos disponíveis em cada card. Total: 44 quests/etapas, 179 marcos, 84 spots e 95 bosses com acesso mapeado.
+
+### Hunts regionais e acesso dos Djinns — 05/12/2026
+
+- Twenty Miles Beneath the Sea incluída com três marcos: portal oeste após devolver o anel, Drowned Altars e Birthing Grounds. A hunt oeste usa somente o primeiro; a composição depende de The Fire-Feathered Serpent.
+- Associadas as hunts de Killer Caimans e Stampors à missão 8 de The New Frontier, sem impor a arena posterior.
+- Facções dos Djinns passam a aparecer também em Acessos a hunts. Entrada secreta na fortaleza inimiga, porta de Yalahar e comércio têm marcos separados; a escolha exclusiva de facção continua protegida. Corrigidas as notas que exigiam a última missão para entrar na fortaleza.
+- Lightbearer em Forbidden Lands e Ramoa exige a rota regional e permanece condicionado ao evento, sem previsão de invasão.
+- Fontes: https://tibia.gg/en/wiki/twenty-miles-beneath-the-sea ; https://tibia.gg/en/wiki/the-new-frontier ; https://tibia.gg/en/wiki/the-djinn-war-marid-faction ; https://tibia.gg/en/wiki/the-djinn-war-efreet-faction ; https://tibia.fandom.com/wiki/Magician_Quarter/Marid_Territory ; https://tibia.gg/en/wiki/the-lightbearer .
+- Total: 45 quests/etapas, 186 marcos, 93 locais e 95 bosses com acesso mapeado. Registros em andamento mantêm suas marcações; concluir explicitamente a quest cobre todos os seus marcos.

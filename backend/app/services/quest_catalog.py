@@ -258,6 +258,12 @@ QUESTS=(
   milestone('shortcut','Atalho de retorno','Após a batalha, confirmar o retorno à superfície e o relato a Kesar.')],
   'City of Gold continua independente. Manter os quatro saplings vivos é condição da recompensa de addon, não da entrada na batalha. Itens, intervalo da recompensa e mecânicas continuam valendo.',('order-lion:drume',)),
 
+ quest('twenty-miles','Twenty Miles Beneath the Sea',['hunts'],0,100,'https://tibia.gg/en/wiki/twenty-miles-beneath-the-sea',[
+  milestone('west','Lost Mountains · portal oeste','Devolver Brandon’s Wedding Ring a Mr Brandon ao terminar Souls Lost at Sea e confirmar o portal oeste.',('seacrest-grounds-west-serpents',)),
+  milestone('altars','Drowned Altars','Recuperar as três placas dos altares e confirmar o relato da segunda missão.'),
+  milestone('birthing','The Sunken City · Birthing Grounds','Concluir a busca da Time Compass e entregá-la ao Guardian of the Deep Seas para liberar o último setor.')],
+  'A entrada inicial pelo Maelstrom não exige completar a quest. O circuito oeste exige a primeira missão, não as três. Leve equipamento de mergulho contra afogamento. The Fire-Feathered Serpent pode substituir as serpentes por Renegade Quaras; a missão extra do evento não faz parte da conclusão das três missões.'),
+
 )
 
 def extend(slug, stages, notes=''):
@@ -286,6 +292,21 @@ extend('grimvale',[
  milestone('ritual','Oskayaat · Ancient Ritual','Completar o sacrifício e tocar os dois instrumentos no altar durante a noite.'),
  milestone('city-doors','Oskayaat · portas internas','Reportar o ritual e, após 20 horas, confirmar Curse Under Control e as portas com Niral.')])
 next(q for q in QUESTS if q['slug']=='within-tides')['dependencies'].append('lost-brother:report')
+
+
+# Hunting access is independent of the faction's final trading reward.
+for slug,source,stages in (
+ ('djinn-blue','https://tibia.gg/en/wiki/the-djinn-war-marid-faction',[
+  milestone('enemy-tower','Caçar em Mal’ouquah','Aceitar a investigação do espião com Fa’hradin na missão 2 e confirmar a porta secreta da fortaleza inimiga.',('malouquah-green-djinns',)),
+  milestone('yalahar','Yalahar · Efreet Territory','Confirmar a passagem da facção Marid para a área hostil de Green Djinns e Efreets em Yalahar. A task de Gabel é opcional.',('yalahar-efreet-territory',))]),
+ ('djinn-green','https://tibia.gg/en/wiki/the-djinn-war-efreet-faction',[
+  milestone('enemy-tower','Caçar em Ashta’daramai','Avançar The Tear of Daraman e confirmar a entrada secreta da fortaleza inimiga.',('ashtadaramai-blue-djinns',)),
+  milestone('yalahar','Yalahar · Marid Territory','Confirmar a passagem da facção Efreet para a área hostil de Blue Djinns e Marids em Yalahar. A task de Malor é opcional.',('yalahar-blue-djinns',))]),
+):
+ extend(slug,stages)
+ entry=next(q for q in QUESTS if q['slug']==slug)
+ entry['categories']=['hunts','qol'];entry['source_url']=source
+ entry['notes']+=' Caça na fortaleza inimiga, passagem de Yalahar e comércio são confirmações separadas. A facção aliada não é a fauna da caça. A task repetível e seu boss não são liberados por estes marcos.'
 
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -379,3 +400,15 @@ for name in ('katex blood tongue','yirkas blue scales','srezz yellow eyes','utua
 for key,name in (('verminor','the plasmother'),('infernatil','the imperor'),('tafariel','mr. punish'),('pumin','the handmaiden'),('apocalypse','massacre'),('bazir','countess sorrow'),('ashfalor','dracola')):
     BOSS_REQUIREMENTS[name]=[f'pits-inferno:{key}']
     BOSS_CONDITIONS[name]=['Boss raro do respectivo selo; concluir a quest não garante que esteja presente.']
+
+# Muggy Plains uses Mission 8, not the later arena or its level gate.
+for slug in ('muggy-plains-rice-fields-caimans','muggy-plains-stampor-cave'):
+    SPOT_REQUIREMENTS[slug]=['new-frontier:muggy-plains']
+SPOT_REQUIREMENTS['yalahar-blue-djinns'].append('way-yalahar:city')
+SPOT_REQUIREMENTS['yalahar-efreet-territory'].append('way-yalahar:city')
+SPOT_CONDITIONS['seacrest-grounds-west-serpents']=['Confira The Fire-Feathered Serpent: durante a world change, as serpentes são substituídas por Renegade Quaras.']
+# The permanent island route never implies that the seasonal raid is active.
+SPOT_REQUIREMENTS['lightbearer-forbidden-lands']=['ape-city:forbidden']
+SPOT_REQUIREMENTS['lightbearer-ramoa']=['shattered-isles:meriana','shattered-isles:goroma','shattered-isles:volcano','shattered-isles:ramoa']
+for slug in ('lightbearer-forbidden-lands','lightbearer-ramoa'):
+    SPOT_CONDITIONS[slug]=['Exclusivo de The Lightbearer. Confira o evento e o estado dos basins; acendê-los não garante a invasão.']
