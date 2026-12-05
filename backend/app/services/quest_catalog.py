@@ -151,7 +151,7 @@ QUESTS=(
   milestone('lion-ring','Lion Sanctum · segundo nível','Avançar An Ancient Feud com Domizian e obter o Lion Ring; equipá-lo na Lion Column.',('darashia-lion-sanctum',)),
   milestone('oskayaat','Viagem a Oskayaat','Avançar Paradise Lost com Domizian e devolver a Ocarina a Tonar.',('oskayaat-murky-caverns',)),
   milestone('mosaics','Fog Portal de Oskayaat','Ativar os seis mosaicos nas cavernas para liberar o portal.')],
-  'Atalho não é a entrada convencional das cavernas de caça. A viagem à ilha não libera portas internas. O spot de Weretigers continua sem mapeamento completo. Outros bosses e rituais não estão mapeados.',level_note='100 é a referência geral; Lion Sanctum e Oskayaat exigem preparo maior.'),
+  'Atalho não é a entrada convencional das cavernas de caça. A viagem à ilha não libera portas internas. O spot de Weretigers continua sem mapeamento completo. Feroxa depende da lua cheia; o checklist não consulta o evento.',level_note='100 é a referência geral; Lion Sanctum e Oskayaat exigem preparo maior.'),
  quest('rathleton','Rathleton',['hunts','qol'],0,150,'https://tibia.gg/en/wiki/rathleton-quest',[
   milestone('commoner','Rank Commoner','Gastar 50 pontos em votos válidos com Marvin e pedir a promoção.',('rathleton-catacombs-wrath','rathleton-catacombs-golems','rathleton-catacombs-minotaurs')),
   milestone('citizen','Rank Citizen','Gastar 300 pontos em votos válidos no total e confirmar a promoção com Marvin.',('oramond-glooth-bandits','lower-glooth-factory-south-war-golems'))],
@@ -197,7 +197,96 @@ QUESTS=(
   milestone('godbreaker','Sete peças enviadas','Usar a Teleportation Rod nas sete peças da Godbreaker; matar os bosses não basta.'),
   milestone('ascension','Halls of Ascension · batalha final','Após enviar as peças, confirmar o novo portal e a progressão com o Demonic Messenger.',bosses=('Ferumbras Mortal Shell',))],
   'Registra a progressão de acesso. Puzzles, condições de cada visita e cooldowns continuam valendo. O final usa equipe de até 15. Ferumbras Mortal Shell pertence a esta batalha; Ferumbras da invasão não recebe este requisito.',level_note='250 é referência geral, não garantia de segurança para os selos ou o boss final.'),
+ quest('sea-serpent','The Hunt for the Sea Serpent',['hunts'],61,61,'https://tibia.gg/en/wiki/the-hunt-for-the-sea-serpent-quest',[
+  milestone('hunting-ground','Sea Serpent Area','Preparar a isca para Captain Haba e completar a busca pelo ponto de mergulho. Confirmar a viagem à área de caça.',('sea-serpent-area',))],
+  'Exige equipamento de mergulho. A liberação da viagem não elimina o custo nem torna os poços inferiores seguros.'),
+ quest('beregar','The Hidden City of Beregar',['hunts','qol'],None,None,'https://tibia.gg/en/wiki/the-hidden-city-of-beregar',[
+  milestone('city','Entrada de Beregar','Percorrer as minas de Fenrock e confirmar a entrada na cidade subterrânea.'),
+  milestone('wagon','Atalho dos vagões','Ativar o vagão próximo de Nokmir para o retorno às minas.'),
+  milestone('going-down','Going Down · elevador','Entregar três Gear Wheels a Xorlosh e liberar o elevador da mina leste.'),
+  milestone('royal-route','Royal Rescue · esconderijo dos trolls','Iniciar Royal Rescue com Emperor Rehal, reparar os trilhos e confirmar o percurso até os trolls.',('beregar-furious-trolls',)),
+  milestone('rescue','Royal Rescue concluída','Resgatar o prisioneiro e conferir o encerramento da missão no Quest Log.')],
+  'Fenrock Dragon Lair e Bonelord Cave não são tratados como recompensa de Royal Rescue. O percurso dos trolls exige Going Down; marcar a rota não confirma o resgate.'),
+ quest('liquid-black','Liquid Black',['hunts','bosses','qol'],0,130,'https://tibia.gg/en/wiki/liquid-black',[
+  milestone('visitor','First Visitor · Fiehonja','Completar a primeira missão e confirmar a rota entre Gray Beach e Fiehonja.',('deepling-temple-complex','drowned-library')),
+  milestone('shortcut','Atalho do templo','Liberar e conferir o atalho entre o templo central e Gray Beach.'),
+  milestone('heart','Heart of the Sea','Concluir a tarefa Heart of the Sea e conferir o registro da missão.'),
+  milestone('coral','Coral Mine · tarefa realizada','Realizar pessoalmente a coleta de dez caixas de coral no estágio 2. O registro é histórico: não representa um passe ativo.',bosses=('Tanjis','Obujos','Jaul'))],
+  'Dark Disintegration controla as áreas. Drowned Library abre no estágio 2. Os bosses exigem estágio 3 e qualificação pessoal do ciclo; a entrada é consumível e a disponibilidade muda no server save. O checklist não consulta o estágio nem o saldo de entradas.'),
+ quest('white-raven','The White Raven Monastery',['hunts','qol'],0,45,'https://tibia.gg/pt-br/wiki/the-white-raven-monastery',[
+  milestone('passage','Passagem para Isle of the Kings','Devolver a Family Brooch a Dalbrect e confirmar a viagem à ilha.'),
+  milestone('catacombs','Catacumbas do monastério','Conversar com Costello sobre Fugio e liberar as portas das catacumbas.',('isle-of-the-kings-catacombs',)),
+  milestone('diary','Diário de Fugio','Recuperar o diário em Ghostlands e entregá-lo a Costello.')],
+  'A passagem e as catacumbas são etapas distintas. Entrar nos andares proibidos pode gerar multa e impedir o diálogo normal até o pagamento.'),
+ quest('lions-rock',"Lion’s Rock",['hunts','qol'],0,70,'https://tibia.gg/en/wiki/lions-rock-quest',[
+  milestone('temple','Templo interno · três provas','Completar as três provas e confirmar a entrada pela chama mística.',('lions-rock',)),
+  milestone('gems','Ritual das gemas','Resolver o ritual da fonte com as quatro gemas; conferir a conclusão no Quest Log.')],
+  'O ritual das gemas é separado do acesso de caça e tem intervalo de 24 horas. A tentativa pode consumir gemas. A montaria não é inferida pelo acesso ao templo.'),
+ quest('lost-brother','The Lost Brother',['qol'],0,200,'https://tibia.gg/en/wiki/the-lost-brother-quest',[
+  milestone('report','Investigar e reportar a Tarun','Aceitar a busca, examinar os restos em Asura Palace e reportar a descoberta a Tarun.')],
+  'Pré-requisito de Within the Tides e da investigação The Lament. Não é requisito para a caça regular em Asura Palace.'),
+ quest('pits-inferno','The Pits of Inferno',['hunts','bosses','qol'],None,None,'https://tibia.gg/en/wiki/the-pits-of-inferno',[
+  milestone('shortcut','Atalho das salas dos tronos','Entrar em pelo menos uma sala de trono e confirmar a porta de atalho na Necromant House.'),
+  milestone('first-spirit','Primeiro espírito de trono','Absorver ao menos um espírito e conferir o registro; é o requisito usado na última missão de The Inquisition.'),
+  *[milestone(slug,title,'Absorver o espírito deste trono e conferir a confirmação no Quest Log.') for slug,title in (
+   ('verminor','Verminor · Plague'),('infernatil','Infernatil · Inferno'),('tafariel','Tafariel · Damnation'),('pumin','Pumin · Despair'),('apocalypse','Apocalypse · Apocalypse'),('bazir','Bazir · Deceit'),('ashfalor','Ashfalor · Decay'))],
+  milestone('rewards','Sala de recompensas','Confirmar os sete espíritos e atravessar as barreiras até a sala de recompensas.')],
+  'Entrar em uma sala libera o atalho; absorver um espírito é outra condição. Os sete selos podem ser feitos em qualquer ordem. Os bosses raros não são garantidos. Confira nível, barreiras e preparação de equipe na referência.'),
+ quest('secret-library','The Secret Library',['hunts','bosses'],250,500,'https://tibia.gg/en/wiki/the-secret-library',[
+  milestone('liquid-death','Liquid Death','Concluir a investigação dos fishmen e reportar o livro de Brokul a Dedoras.'),
+  milestone('museum','Bursting at the Seams','Concluir a investigação do museu e reportar a Dedoras.'),
+  milestone('lament','The Lament','Completar a investigação dos asuri e reportar a Dedoras; exige Asura Palace Quest e The Lost Brother.'),
+  milestone('defiances','The Path of Defiances','Completar os desafios e reportar a investigação a Dedoras.'),
+  milestone('isle','High and Dry','Completar a investigação da ilha e reportar a Dedoras.'),
+  milestone('library','Entrada da Secret Library','Reportar as seis investigações, incluindo Order of the Falcon, e confirmar a passagem no monastério.',bosses=('Lokathmor','Mazzinor','Ghulosh','Gorzindel')),
+  milestone('final','The Scourge of Oblivion','Confirmar as vitórias nos quatro bosses da biblioteca e a passagem para a batalha final.',bosses=('The Scourge of Oblivion',))],
+  'Order of the Falcon permanece no próprio registro. As investigações não são inferidas pelo acesso às salas. Brokul e os quatro bosses usam equipe de até cinco; final até dez.',('order-falcon:investigation','liquid-black:visitor','lost-brother:report','white-raven:passage')),
+ quest('grave-danger','Grave Danger',['bosses'],250,300,'https://tibia.gg/en/wiki/grave-danger',[
+  milestone('start','Missão de Jack Springer','Aceitar a investigação e obter a Vial of Potent Holy Water.'),
+  *[milestone(slug,title,'Confirmar a rota e a porta da tumba correspondente.',bosses=bosses) for slug,title,bosses in (
+   ('edron','Tumba de Edron',('Count Vlarkorth',)),('ghostlands','Tumba de Ghostlands',('Lord Azaram',)),
+   ('cormaya','Tumba de Cormaya',('Earl Osam',)),('thais','Tumba de Ancient Temple',('Duke Krule',)),
+   ('darashia','Tumba de Darashia',('Sir Baeloc','Sir Nictros')))],
+  milestone('cobra-grave','Tumba de Cobra Bastion','Vencer Gaffir e Custodian e santificar a tumba no subsolo; não exige derrotar Scarlett.'),
+  milestone('graves','Doze tumbas santificadas','Concluir as visitas, santificações e combates das doze tumbas e reportar a Jack Springer.'),
+  milestone('zelos','Caminho de King Zelos','Após o relato das tumbas, confirmar a passagem da batalha final em Isle of the Kings.',bosses=('King Zelos',))],
+  'As seis tumbas sem boss também contam. Salas não confirmam vitórias nem santificação. Bosses regulares: até cinco jogadores; Zelos: até dez. A etapa dos Cobras continua em registro separado.',('blood-brothers:vengoth','white-raven:passage')),
+ quest('galthen-lost-queen','Galthen and the Lost Queen',['hunts','bosses','qol'],250,250,'https://tibia.gg/en/wiki/adventures-of-galthen',[
+  milestone('crypt','Cripta de Bounac','Após concluir Order of the Lion, investigar Yselda com Kesar e obter o ritual com Lesh, Spectulus e Innkeeper Alphonse.'),
+  milestone('forest','Forest of Life','Avançar pela cripta e confirmar a passagem para Forest of Life.'),
+  milestone('yselda','Megasylvan Yselda','Preparar a sopa com 20 Carnisylvan Fingers, dez Carnisylvan Barks e dois Human Teeth e confirmar a entrada.',bosses=('Megasylvan Yselda',)),
+  milestone('shortcut','Atalho de retorno','Após a batalha, confirmar o retorno à superfície e o relato a Kesar.')],
+  'City of Gold continua independente. Manter os quatro saplings vivos é condição da recompensa de addon, não da entrada na batalha. Itens, intervalo da recompensa e mecânicas continuam valendo.',('order-lion:drume',)),
+
 )
+
+def extend(slug, stages, notes=''):
+    entry=next(q for q in QUESTS if q['slug']==slug)
+    entry['milestones'].extend(stages)
+    if notes:entry['notes']=notes
+
+extend('shattered-isles',[
+ milestone('ramoa','Ramoa','Após a barreira de Goroma, atravessar o vulcão e o túnel dos mortos-vivos até Ramoa.'),
+ milestone('talahu','Talahu','Cumprir a etapa dos quatro cogumelos e confirmar a passagem para Talahu.',('talahu-medusa-serpent',)),
+ milestone('malada','Malada','Confirmar a rota e o portal para Malada nas Forbidden Islands.'),
+ milestone('kharos','Kharos','Percorrer a passagem ao sul de Malada e confirmar a chegada a Kharos.'),
+ milestone('citadel','Ferumbras Citadel','Obter a autorização de Zoltan e conferir o portal da cidadela.')],
+ 'Cada ilha e a cidadela têm liberações próprias. A autorização de Zoltan não paga entradas futuras: a cidadela custa 500 gold por entrada. Não garante a invasão de Ferumbras. Confira também Fire from the Earth antes de cruzar o vulcão.')
+extend('bigfoots-burden',[
+ milestone('recruitment','Recrutamento · Crystal Grounds','Concluir os seis testes e liberar as tarefas iniciais.',('gnomegate-crystal-grounds',)),
+ milestone('rank-one','Rank I · Truffels Garden','Atingir 30 pontos de reputação e confirmar os teleportes das tarefas.',('gnomegate-truffels-garden',)),
+ milestone('rank-two','Rank II · Gnomebase Alpha','Atingir 120 pontos e confirmar Gnomebase Alpha; exige Premium.',('gnomebase-mushroom-gardens','gnomebase-golem-workshop'))])
+extend('dangerous-depths',[
+ milestone('hub','Gnome Deep Hub · áreas de tasks','Chegar a Gnome Deep Hub e confirmar os caminhos de Gnomal Warming, Ordnance e Uncharted Territory.',('gnome-deep-hub-ravenous-lava-lurkers',))],
+ 'Áreas de tarefas e Warzones são acessos distintos. As Warzones consomem pontos para uma janela de oito horas; o checklist não acompanha esse prazo, saldo, dispositivos ou cooldown. As rotas do hub têm lava e desabamentos perigosos.')
+extend('grimvale',[
+ milestone('feroxa','Preparação para Feroxa','Ajudar Maeryn com os 50 abates e preparar as armadilhas de prata; confirmar a elegibilidade.',bosses=('Feroxa',)),
+ milestone('lion-beasts','Lion Sanctum · quatro guardiões','Cumprir o ritual do santuário e confirmar a porta das quatro bestas.',bosses=('Katex Blood Tongue','Yirkas Blue Scales','Srezz Yellow Eyes','Utua Stone Sting')),
+ milestone('moon-symbols','Oskayaat · Moon Symbols','Resolver os símbolos lunares e confirmar a etapa com Niral.'),
+ milestone('ritual','Oskayaat · Ancient Ritual','Completar o sacrifício e tocar os dois instrumentos no altar durante a noite.'),
+ milestone('city-doors','Oskayaat · portas internas','Reportar o ritual e, após 20 horas, confirmar Curse Under Control e as portas com Niral.')])
+next(q for q in QUESTS if q['slug']=='within-tides')['dependencies'].append('lost-brother:report')
+
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
 SPOT_REQUIREMENTS={}
@@ -263,3 +352,30 @@ BOSS_REQUIREMENTS['the source of corruption'].append('cults-tibia:arts')
 for name in ('plagueroot','malofur mangrinder','maxxenius','alptramun','izcandar the banished'):
     BOSS_REQUIREMENTS[name].extend(['dream-courts:labyrinth','dream-courts:seven-keys'])
 BOSS_REQUIREMENTS['the nightmare beast'].extend(['dream-courts:labyrinth','dream-courts:seven-keys','dream-courts:arena'])
+
+# Explicit permanent checkpoints; transient conditions are reported separately.
+SPOT_REQUIREMENTS['isle-of-the-kings-catacombs'].append('white-raven:passage')
+SPOT_REQUIREMENTS['beregar-furious-trolls'].extend(['beregar:city','beregar:going-down'])
+SPOT_REQUIREMENTS['talahu-medusa-serpent'].extend(['shattered-isles:volcano','shattered-isles:ramoa'])
+for name in ('lokathmor','mazzinor','ghulosh','gorzindel','the scourge of oblivion'):
+    BOSS_REQUIREMENTS[name].extend(['order-falcon:investigation',*[f'secret-library:{key}' for key in ('liquid-death','museum','lament','defiances','isle')]])
+BOSS_REQUIREMENTS['the scourge of oblivion'].append('secret-library:library')
+for name in ('count vlarkorth','lord azaram','duke krule','earl osam','sir baeloc','sir nictros','king zelos'):
+    BOSS_REQUIREMENTS[name].append('grave-danger:start')
+BOSS_REQUIREMENTS['king zelos'].append('grave-danger:graves')
+BOSS_REQUIREMENTS['megasylvan yselda'].extend(['galthen-lost-queen:crypt','galthen-lost-queen:forest'])
+SPOT_CONDITIONS={'drowned-library':['Abre somente no estágio 2 de Dark Disintegration; confira o estado atual do mundo.']}
+BOSS_CONDITIONS={name:['Exige estágio 3, boss disponível no server save e qualificação pessoal por dez caixas de coral no estágio 2 do ciclo. A entrada é consumível; confira no jogo.'] for name in ('tanjis','obujos','jaul')}
+BOSS_CONDITIONS['feroxa']=['Disponível no evento de lua cheia; confira a abertura do portal e leve as armadilhas de prata.']
+for name in ('the baron from below','the count of the core','the duke of the depths'):
+    BOSS_CONDITIONS[name]=['A entrada da Warzone depende de pontos e janela de oito horas; confira o prazo e o cooldown no jogo.']
+for slug in ('warzone-4','warzone-5','warzone-6'):
+    SPOT_CONDITIONS[slug]=['O acesso consome pontos e vale por oito horas; confira o saldo e o prazo no jogo.']
+
+for name in ('katex blood tongue','yirkas blue scales','srezz yellow eyes','utua stone sting'):
+    BOSS_REQUIREMENTS[name].append('grimvale:lion-ring')
+
+# Confirmed throne routes do not predict the appearance of these rare bosses.
+for key,name in (('verminor','the plasmother'),('infernatil','the imperor'),('tafariel','mr. punish'),('pumin','the handmaiden'),('apocalypse','massacre'),('bazir','countess sorrow'),('ashfalor','dracola')):
+    BOSS_REQUIREMENTS[name]=[f'pits-inferno:{key}']
+    BOSS_CONDITIONS[name]=['Boss raro do respectivo selo; concluir a quest não garante que esteja presente.']

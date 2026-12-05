@@ -452,3 +452,69 @@ def test_dream_previous_accesses_are_preserved_in_expanded_catalog(online):
     data=put(online,'dream-courts','completed').json()
     assert len(item(data,'dream-courts')['unlocked'])==9
     assert data['boss_access']['the nightmare beast']['status']=='unlocked'
+
+
+def test_new_accesses_keep_independent_paths_and_saved_progress(online):
+    data=put(online,'white-raven',unlocked=['catacombs']).json()
+    assert data['spot_access']['isle-of-the-kings-catacombs']['status']=='pending'
+    data=put(online,'white-raven',unlocked=['catacombs','passage']).json()
+    assert data['spot_access']['isle-of-the-kings-catacombs']['status']=='unlocked'
+    data=put(online,'beregar',unlocked=['royal-route']).json()
+    assert data['spot_access']['beregar-furious-trolls']['status']=='pending'
+    assert 'fenrock-dragon-lords' not in data['spot_access']
+    data=put(online,'beregar',unlocked=['royal-route','city','going-down']).json()
+    assert data['spot_access']['beregar-furious-trolls']['status']=='unlocked'
+    assert item(data,'beregar')['status']=='in_progress'
+    assert 'rescue' not in item(data,'beregar')['unlocked']
+    data=put(online,'bigfoots-burden',unlocked=['warzone-1']).json()
+    assert data['spot_access']['gnomegate-crystal-grounds']['status']=='pending'
+    assert item(data,'bigfoots-burden')['unlocked']==['warzone-1']
+
+
+def test_world_conditions_never_turn_into_permanent_access(online):
+    data=put(online,'liquid-black',unlocked=['visitor']).json()
+    assert data['spot_access']['deepling-temple-complex']['status']=='unlocked'
+    assert data['spot_access']['drowned-library']['status']=='conditional'
+    assert data['boss_access']['jaul']['status']=='pending'
+    data=put(online,'liquid-black','completed').json()
+    for name in ('jaul','obujos','tanjis'):
+        assert data['boss_access'][name]['status']=='conditional'
+        assert data['boss_access'][name]['conditions']
+    data=put(online,'grimvale','completed').json()
+    assert data['boss_access']['feroxa']['status']=='conditional'
+    data=put(online,'dangerous-depths','completed').json()
+    assert data['spot_access']['warzone-4']['status']=='conditional'
+    assert data['boss_access']['the baron from below']['status']=='conditional'
+    assert data['spot_access']['gnome-deep-hub-ravenous-lava-lurkers']['status']=='unlocked'
+    data=put(online,'liquid-black','unknown').json()
+    assert data['spot_access']['drowned-library']['status']=='unknown'
+    assert data['spot_access']['drowned-library']['conditions']
+
+
+def test_library_and_grave_final_access_require_explicit_progress(online):
+    data=put(online,'secret-library',unlocked=['library','final']).json()
+    assert data['boss_access']['the scourge of oblivion']['status']!='unlocked'
+    data=put(online,'secret-library','completed').json()
+    assert data['boss_access']['lokathmor']['status']=='unknown'
+    data=put(online,'order-falcon',unlocked=['investigation']).json()
+    assert data['boss_access']['the scourge of oblivion']['status']=='unlocked'
+    assert item(data,'lost-brother')['status']=='unknown'
+    data=put(online,'grave-danger',unlocked=['start','zelos']).json()
+    assert data['boss_access']['king zelos']['status']=='pending'
+    assert item(data,'order-cobra')['status']=='unknown'
+    data=put(online,'grave-danger',unlocked=['start','zelos','graves']).json()
+    assert data['boss_access']['king zelos']['status']=='unlocked'
+    assert data['boss_access']['scarlett etzel']['status']=='unknown'
+
+
+def test_poi_and_lion_guardians_do_not_imply_boss_availability_or_victories(online):
+    data=put(online,'pits-inferno',unlocked=['shortcut']).json()
+    assert data['boss_access']['dracola']['status']=='pending'
+    assert 'first-spirit' not in item(data,'pits-inferno')['unlocked']
+    data=put(online,'pits-inferno',unlocked=['ashfalor']).json()
+    assert data['boss_access']['dracola']['status']=='conditional'
+    data=put(online,'grimvale',unlocked=['lion-ring']).json()
+    assert data['boss_access']['katex blood tongue']['status']=='pending'
+    data=put(online,'grimvale',unlocked=['lion-ring','lion-beasts']).json()
+    assert data['boss_access']['katex blood tongue']['status']=='unlocked'
+    assert item(data,'grimvale')['status']=='in_progress'

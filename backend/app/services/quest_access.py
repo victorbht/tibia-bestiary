@@ -4,7 +4,7 @@ from fastapi import HTTPException
 from sqlmodel import select
 from app.database import begin_character_write
 from app.models import Character,QuestProgress
-from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,COMMUNITY_SOURCE
+from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,SPOT_CONDITIONS,BOSS_CONDITIONS,COMMUNITY_SOURCE
 
 
 def checklist(session,character_id):
@@ -20,14 +20,14 @@ def checklist(session,character_id):
         if row and row.status=='completed':selected=valid
         unlocked.update(f"{definition['slug']}:{slug}" for slug in selected)
         items.append({**definition,'status':row.status if row else 'unknown','unlocked':sorted(selected)})
-    def access(keys):
+    def access(keys,conditions=()):
         needed=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],'unlocked':key in unlocked} for key in keys]
         status='unlocked' if all(r['unlocked'] for r in needed) else 'unknown' if all(rows.get(r['quest_slug']) is None for r in needed if not r['unlocked']) else 'pending'
-        return {'status':status,'requirements':needed}
+        return {'status':'conditional' if status=='unlocked' and conditions else status,'requirements':needed,'conditions':list(conditions)}
     return {'character':{'id':character.id,'name':character.name,'level':character.level},'quests':items,
             'summary':{'quests':len(items),'completed':sum(i['status']=='completed' for i in items),'unlocked':len(unlocked),'milestones':len(MILESTONES)},
-            'spot_access':{slug:access(keys) for slug,keys in SPOT_REQUIREMENTS.items()},
-            'boss_access':{name:access(keys) for name,keys in BOSS_REQUIREMENTS.items()},'community_source':COMMUNITY_SOURCE}
+            'spot_access':{slug:access(keys,SPOT_CONDITIONS.get(slug,())) for slug,keys in SPOT_REQUIREMENTS.items()},
+            'boss_access':{name:access(keys,BOSS_CONDITIONS.get(name,())) for name,keys in BOSS_REQUIREMENTS.items()},'community_source':COMMUNITY_SOURCE}
 
 
 def save_checklist(session,character_id,slug,status,unlocked):

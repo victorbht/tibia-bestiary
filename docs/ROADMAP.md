@@ -120,3 +120,12 @@ Diretrizes para implementação:
 - Plagueroot, Malofur Mangrinder, Maxxenius, Alptramun e Izcandar the Banished recebem indicadores de acesso; esses indicadores não informam qual boss está ativo no server save.
 - The Nightmare Beast exige a confirmação de cinco vitórias, podendo repetir o mesmo boss. Acesso à arena não é tratado como vitória.
 - Registros anteriores preservados. Total: 34 quests/etapas e 119 marcos.
+
+### Lacunas do checklist de acessos — 05/12/2026
+
+- Incluídas Sea Serpent, Beregar/Royal Rescue, Liquid Black, White Raven, Lion’s Rock, Lost Brother e Pits of Inferno.
+- Adicionadas Secret Library, Grave Danger e Galthen and the Lost Queen como registros próprios, preservando as subquests já existentes.
+- Expandidas Forbidden Islands/Ferumbras Citadel, Grimvale e as áreas intermediárias de Bigfoot’s Burden e Dangerous Depths.
+- Condições temporárias são exibidas junto aos indicadores e têm filtro próprio no planejador: biblioteca submersa, Deeplings, Feroxa, Warzones 4–6 e bosses raros de PoI. Nenhum evento, prazo ou passe é inferido pelo checklist.
+- Registros anteriores em andamento preservam os marcos salvos. Quest declarada concluída cobre seus novos marcos; novas quests começam não informadas.
+- Referências e requisitos disponíveis em cada card. Total: 44 quests/etapas, 179 marcos, 84 spots e 95 bosses com acesso mapeado.
