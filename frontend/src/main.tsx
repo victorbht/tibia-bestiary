@@ -2928,7 +2928,7 @@ function HuntPlannerDialog({
 
                 <MapSpotButton slug={spot.slug} mapped={spot.map_point}/><QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
 
-                {characterProfile && <HuntEquipmentAdvice key={`${characterId}-${spot.slug}-${characterProfile.level}-${characterProfile.vocation}`} characterId={characterProfile.id} spotSlug={spot.slug} equipment={characterProfile.equipment??{}} request={api} onEquipmentSaved={onEquipmentSaved}/>}
+                {characterProfile && <HuntEquipmentAdvice key={`${characterId}-${spot.slug}-${characterProfile.level}-${characterProfile.vocation}-${characterProfile.world}`} characterId={characterProfile.id} spotSlug={spot.slug} equipment={characterProfile.equipment??{}} request={api} onEquipmentSaved={onEquipmentSaved}/>}
                 <div className="planner-creatures">
                   {spot.creatures.map((creature) => (
                     <div className={`planner-creature ${creature.useful ? "useful" : ""}`} key={creature.creature_id}>
