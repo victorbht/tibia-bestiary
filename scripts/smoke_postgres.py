@@ -41,7 +41,7 @@ with TestClient(app) as client:
     assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
-    assert achievements.json()["total"] == 68
+    assert achievements.json()["total"] == 70
     assert achievements.json()["secret_locked"] == 12
     assert not any(item["secret"] for item in achievements.json()["items"])
     from datetime import datetime, timezone
@@ -51,6 +51,12 @@ with TestClient(app) as client:
     assert board.status_code==200,board.text
     assert client.get("/online/world-board?world=Yubra",headers=headers).json()["latest"]["current"] is True
     assert next(b for b in client.get("/online/achievements",headers=headers).json()["items"] if b["id"]=="world_board_first")["unlocked"] is True
+    from app.models import WorldBoardConfirmation
+    with Session(engine) as session:
+        session.add(WorldBoardConfirmation(report_id=board.json()['report_id'],owner_id='pg-confirming-user',author_name='Postgres Observer',observed_at=datetime.now(timezone.utc),fingerprint='postgres-confirmation'))
+        session.commit()
+    assert client.get('/online/world-board?world=Yubra',headers=headers).json()['latest']['confirmation_count']==1
+
 
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
     assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
@@ -124,6 +130,7 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardreport' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardconfirmation' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.bossobjective")).scalar() == 0
@@ -150,6 +157,7 @@ with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardreport' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardconfirmation' AND n.nspname='tracker'")).scalar() is True
 with engine.connect() as reader:
     reader.execute(text('SELECT id FROM tracker."character" LIMIT 1'))
     reader.execute(text('SELECT id FROM tracker.creature LIMIT 1'))

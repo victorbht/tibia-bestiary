@@ -137,14 +137,16 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
             items.append({"id": f"{family}_{target}", "family": family, "title": STREAK_TITLES[target] if family == "streak" else title,
                 "tier": TIERS[index], "level": index + 1, "label": label, "target": target, "current": current,
                 "unlocked": current >= target, "percent": round(min(current / target, 1) * 100, 2), "secret": False})
-    from app.models import WorldBoardReport
-    reports_query=select(WorldBoardReport.id).where(WorldBoardReport.owner_id==owner,WorldBoardReport.withdrawn==False,WorldBoardReport.reward_eligible==True)
-    if character_id is not None:
-        reports_query=reports_query.where(WorldBoardReport.character_id==character_id)
-    contributed=session.exec(reports_query.limit(1)).first() is not None
-    items.append({"id":"world_board_first","family":"community","title":"Olhos do Mundo","tier":"Bronze","level":1,
-        "label":"Compartilhe uma consulta reconhecida do World Board no dia de jogo atual.","target":1,"current":int(contributed),
-        "unlocked":contributed,"percent":100 if contributed else 0,"secret":False})
+    from app.services.world_board import contribution_progress
+    community=contribution_progress(session,owner,character_id)
+    community_badges=(
+        ('world_board_first','Olhos do Mundo','Compartilhe uma consulta reconhecida do World Board no dia de jogo atual.',1,min(community['reports'],1),1,'Bronze'),
+        ('world_board_sentinel','Sentinela','Contribua com consultas válidas em sete dias de jogo diferentes.',7,community['days'],2,'Prata'),
+        ('world_board_trusted','Explorador confiável','Tenha consultas de três dias diferentes confirmadas por pelo menos duas outras contas em cada consulta.',3,community['confirmed_days'],3,'Ouro'),
+    )
+    for key,title,label,target,current,level,tier in community_badges:
+        items.append({'id':key,'family':'community','title':title,'tier':tier,'level':level,'label':label,'target':target,'current':current,
+                      'unlocked':current>=target,'percent':round(min(1,current/target)*100,2),'secret':False})
     secrets = _secret_badges({catalogue[key].name.strip().casefold() for key in completed}, completed, echoes, metrics, classes, animus, completed_quests)
     visible_total = len(items)
     items.extend(secrets)

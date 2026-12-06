@@ -34,8 +34,8 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
     data = get(online)
     assert data["metrics"] == {"valid_kills": 800, "completed": 0, "echo": 1, "bosses": 1, "hunts": 1,
                                "explored": 1, "classes": 0, "charm": 0, "boss_points": 100, "streak": 0, "animus": 0, "quests": 0, "accesses": 0}
-    assert data["total"] == 68
-    assert len({item["id"] for item in data["items"]}) == 56
+    assert data["total"] == 70
+    assert len({item["id"] for item in data["items"]}) == 58
     assert data["secret_locked"] == 12
     assert all(0 <= item["percent"] <= 100 for item in data["items"])
     assert all(item["unlocked"] == (item["current"] >= item["target"]) for item in data["items"])
@@ -89,7 +89,7 @@ def seed_tiny_collection(online, *, split_character=None, final_kills=4):
 
 def test_locked_secrets_never_include_identity_requirements_or_progress(online):
     data = get(online)
-    assert data["total"] == 68 and data["secret_locked"] == 12
+    assert data["total"] == 70 and data["secret_locked"] == 12
     assert data["secret_unlocked"] == 0
     assert not any(item["secret"] for item in data["items"])
     import json

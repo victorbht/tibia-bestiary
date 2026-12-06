@@ -10,7 +10,7 @@ from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 from sqlmodel import select
-from app.models.world_board import WorldBoardReport
+from app.models.world_board import WorldBoardReport, WorldBoardConfirmation
 
 SOURCE = 'https://tibia.fandom.com/wiki/The_World_Board'
 # id, name, location, distinctive terms, mutually exclusive rotation (if any)
@@ -101,25 +101,48 @@ def prepare(text, observed, now):
             'notice':'Somente as mudanças reconhecidas serão publicadas. Ausência na lista não confirma que uma mudança esteja inativa.'}
 
 
-def serialize(report, now, admin=False):
+def serialize(report, now, admin=False, confirmations=(), owner=None):
     ids = json.loads(report.entries_json)
+    active=[c for c in confirmations if c.owner_id and not c.revoked and c.owner_id!=report.owner_id]
+    active.sort(key=lambda c:utc(c.observed_at),reverse=True)
     return {'id':report.id, 'world':report.world, 'author_name':report.author_name,
             'observed_at':utc(report.observed_at).isoformat(), 'created_at':utc(report.created_at).isoformat(),
             'game_date':report.game_date, 'expires_at':period(utc(report.observed_at))[2].isoformat(),
             'current':report.game_date == period(now)[0] and not report.withdrawn,
             'entries':[CATALOG[key] for key in ids if key in CATALOG], 'withdrawn':report.withdrawn,
-            'moderation_reason':report.moderation_reason if report.withdrawn else ''}
+            'moderation_reason':report.moderation_reason if report.withdrawn else '',
+            'confirmation_count':len({c.owner_id for c in active}),
+            'confirmed_by_me':bool(owner and any(c.owner_id==owner for c in active)),
+            'own_report':bool(owner and report.owner_id==owner),
+            'confirmations':[{'author_name':c.author_name,'observed_at':utc(c.observed_at).isoformat()} for c in active[:10]]}
 
 
-def board_payload(session, world, now, admin=False):
+def board_payload(session, world, now, admin=False, owner=None):
     records=session.exec(select(WorldBoardReport).where(WorldBoardReport.world==world)
         .order_by(WorldBoardReport.observed_at.desc(),WorldBoardReport.created_at.desc(),WorldBoardReport.id.desc()).limit(50)).all()
+    confirmations=session.exec(select(WorldBoardConfirmation).where(WorldBoardConfirmation.report_id.in_([r.id for r in records]))).all() if records else []
+    by_report={}
+    for confirmation in confirmations:by_report.setdefault(confirmation.report_id,[]).append(confirmation)
+    def view(report):return serialize(report,now,admin,by_report.get(report.id,()),owner)
     visible=[r for r in records if not r.withdrawn]
     latest=visible[0] if visible else None
-    return {'world':world, 'latest':serialize(latest,now,admin) if latest else None,
-            'history':[serialize(r,now,admin) for r in records], 'next_reset_at':period(now)[2].isoformat(),
-            'can_moderate':admin, 'source_url':SOURCE, 'community':True}
+    return {'world':world, 'latest':view(latest) if latest else None,
+            'history':[view(r) for r in records], 'next_reset_at':period(now)[2].isoformat(),
+            'can_moderate':admin, 'source_url':SOURCE, 'community':True,
+            'contribution_progress':contribution_progress(session,owner) if owner else None}
 
 
 def fingerprint(owner, world, day, entries):
     return hashlib.sha256(json.dumps([owner,world,day,sorted(e['id'] for e in entries)]).encode()).hexdigest()
+
+
+def contribution_progress(session, owner, character_id=None):
+    query=select(WorldBoardReport).where(WorldBoardReport.owner_id==owner,WorldBoardReport.withdrawn==False,WorldBoardReport.reward_eligible==True)
+    if character_id is not None:query=query.where(WorldBoardReport.character_id==character_id)
+    reports=session.exec(query).all()
+    votes=session.exec(select(WorldBoardConfirmation).where(WorldBoardConfirmation.report_id.in_([r.id for r in reports]),WorldBoardConfirmation.revoked==False,WorldBoardConfirmation.owner_id!=None,WorldBoardConfirmation.owner_id!=owner)).all() if reports else []
+    by_report={}
+    for vote in votes:by_report.setdefault(vote.report_id,set()).add(vote.owner_id)
+    return {'days':len({r.game_date for r in reports}),
+            'confirmed_days':len({r.game_date for r in reports if len(by_report.get(r.id,set()))>=2}),
+            'reports':len(reports)}

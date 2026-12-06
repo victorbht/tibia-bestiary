@@ -21,8 +21,9 @@ def request_deletion(session: Session, owner_id: str, email: str):
     session.execute(delete(GuildMember).where(GuildMember.email == email))
     session.execute(update(CommunityChallenge).where(CommunityChallenge.owner_id == owner_id)
                     .values(cancelled=True, owner_id='deleted-account', title='Desafio encerrado · conta excluída'))
-    from app.models import WorldBoardReport
+    from app.models import WorldBoardReport, WorldBoardConfirmation
     session.execute(update(WorldBoardReport).where(WorldBoardReport.owner_id == owner_id).values(owner_id=None,character_id=None,author_name='Conta excluída'))
+    session.execute(update(WorldBoardConfirmation).where(WorldBoardConfirmation.owner_id == owner_id).values(owner_id=None,character_id=None,author_name='Conta excluída',revoked=True))
     session.commit()
 
 

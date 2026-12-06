@@ -31,7 +31,7 @@ function useAchievements(api: Api, revision?: unknown) {
 
 export function AchievementsPreview({ api, revision, onOpen }: { api: Api; revision: unknown; onOpen: () => void }) {
   const { data, error } = useAchievements(api, revision);
-  const next = data?.items.filter(item => !item.unlocked && !data.items.some(other => other.family === item.family && !other.unlocked && other.target < item.target)).sort((a, b) => b.percent - a.percent).slice(0, 3) ?? [];
+  const next = data?.items.filter(item => !item.unlocked && !data.items.some(other => other.family === item.family && (item.family !== "community" || other.id === item.id) && !other.unlocked && other.target < item.target)).sort((a, b) => b.percent - a.percent).slice(0, 3) ?? [];
   return <section className="home-card achievements-preview" aria-label="Conquistas da conta"><div className="home-card-heading"><div><p className="eyebrow">Marcos da sua jornada</p><h3><Award size={19} /> Suas conquistas</h3></div><button className="home-text-button" onClick={onOpen}>Ver badges <Award size={16} /></button></div>
     <p className="achievement-preview-count">{error ? "Abra suas conquistas para tentar novamente." : data ? <><strong>{data.unlocked}</strong> de {data.total} badges desbloqueados</> : <CreatureLoading compact label="Carregando conquistas…" />}</p>
     <div className="achievement-next">{next.map(badge => <button key={badge.id} onClick={onOpen}><BadgeIcon badge={badge} /><span><strong>{badge.title} · {badge.tier}</strong><small>{number(badge.current)} / {number(badge.target)} · {badge.label}</small><progress max={100} value={badge.percent} aria-label={`Progresso de ${badge.title} ${badge.tier}`} /></span></button>)}</div>

@@ -1,4 +1,4 @@
-from .world_board import WorldBoardReport
+from .world_board import WorldBoardReport, WorldBoardConfirmation
 from .quest_progress import QuestProgress
 from .reference_translation import ReferenceTranslation
 from .account_deletion import AccountDeletion
@@ -23,6 +23,7 @@ from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
     "WorldBoardReport",
+    "WorldBoardConfirmation",
     "QuestProgress",
     "ReferenceTranslation",
     "AccountDeletion",
