@@ -5,16 +5,16 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==41 and len({p['id'] for p in points})==41
+    assert len(points)==44 and len({p['id'] for p in points})==44
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
-        assert point['source'].startswith('https://github.com/tibiamaps/') and point['note']
+        assert point['source'].startswith(('https://github.com/tibiamaps/','https://www.tibiawiki.com.br/wiki/')) and point['note']
     p=map_point_for_spot('warzone-1');assert (p['x'],p['y'],p['z'])==(33013,31880,9)
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==35
+    assert data['mapped_spots']==37
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 
@@ -66,7 +66,11 @@ def test_new_verified_markers_and_source_paths():
     assert map_point_for_spot('lower-spike-bestiary')['z']==11
     assert map_point_for_spot('banuta-floor-8-souleaters')['z']==7
     for point in CATALOG['points']:
-        if point['kind']=='hunt':assert point['source'].endswith('/data/markers.json')
+        if point['kind']=='hunt':
+            assert point['source'].endswith('/data/markers.json') or point['source'] in {
+                'https://www.tibiawiki.com.br/wiki/Northern_Terramite_Tunnels',
+                'https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels',
+            }
 
 
 def test_travel_points_are_explicit_and_keep_distinct_hunting_accesses():
@@ -82,3 +86,21 @@ def test_travel_points_are_explicit_and_keep_distinct_hunting_accesses():
     assert map_point_for_spot('tiquanda-water-elementals-south')['x']==32679
     assert map_point_for_spot('hidden-lizard-temple')['x']==31936
     assert map_point_for_spot('gnomegate-crystal-grounds')['z']==10
+
+
+def test_terramite_hunts_and_both_southern_entrances_are_discoverable(online):
+    from app.main import app
+    from app.database import get_session
+    from app.models import Creature
+    for session in app.dependency_overrides[get_session]():
+        session.add(Creature(id=110,name='Terramite',kills_required=500,charm_points=15));session.commit()
+    suggestions=online.get('/characters/1/hunt-planner/110',headers=headers()).json()['suggestions']
+    northern=next(s for s in suggestions if s['slug']=='northern-terramite-tunnels')
+    southern=next(s for s in suggestions if s['slug']=='southern-terramite-tunnels')
+    assert (northern['map_point']['x'],northern['map_point']['y'],northern['map_point']['z'])==(33113,32482,7)
+    assert (southern['map_point']['x'],southern['map_point']['y'],southern['map_point']['z'])==(33103,32698,7)
+    data=online.get('/world-map',headers=headers()).json()
+    entrances=[p for p in data['points'] if any(s['slug']=='southern-terramite-tunnels'for s in p['spots'])]
+    assert {(p['x'],p['y'],p['z'])for p in entrances}=={(33103,32698,7),(32975,32686,7)}
+    assert all(any(c['name']=='Terramite'for s in p['spots']for c in s['creatures'])for p in entrances)
+    assert data['mapped_spots']==len({s['slug']for p in data['points']for s in p['spots']})

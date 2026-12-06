@@ -37,6 +37,28 @@ DENSITY_WEIGHT = {
 
 HUNT_SPOTS: tuple[HuntSpot, ...] = (
     HuntSpot(
+        slug="northern-terramite-tunnels",
+        name="Northern Terramite Tunnels · Darashia",
+        location="Oeste de Darashia, Devourer Desert",
+        recommended_level="25+ (referência; não garante segurança)",
+        access_notes="Premium Account. Caminhe para oeste de Darashia, na linha da taverna, até 33113, 32482, 7 e use uma pá para abrir a entrada. Terramites ocupam os andares -1 e -2; Sandcrawlers da superfície não fazem parte deste circuito subterrâneo. Túneis estreitos facilitam cercos; há portal de retorno no último subsolo. Densidade relativa, sem contagem exata de respawn.",
+        tags=("bestiary", "vermin", "solo", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Northern Terramite Tunnels, acesso e criaturas | https://www.tibiawiki.com.br/wiki/Northern_Terramite_Tunnels",
+        creatures=(SpotCreature("Terramite", "principal"),),
+    ),
+    HuntSpot(
+        slug="southern-terramite-tunnels",
+        name="Southern Terramite Tunnels · Ankrahmun / Tiquanda",
+        location="Sob Kha'zeel Mountains, entre Kha'labal e Tiquanda",
+        recommended_level="25+ (referência; cuidado com o percurso)",
+        access_notes="Premium Account. Duas entradas para a mesma caverna: Kha'labal Desert, por Ankrahmun (33103, 32698, 7), e Tiquanda (32975, 32686, 7). O mapa destaca as duas separadamente; não são hunts distintas. A passagem subterrânea reúne Terramites em corredores de 1 sqm. Cuidado com cercos e com criaturas mais fortes no caminho de Tiquanda, que não estão incluídas como mobs deste respawn. Densidade relativa, sem contagem exata de respawn.",
+        tags=("bestiary", "vermin", "solo", "verified"),
+        confidence="alta",
+        source="TibiaWiki: Southern Terramite Tunnels, duas entradas e criaturas | https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels",
+        creatures=(SpotCreature("Terramite", "principal"),),
+    ),
+    HuntSpot(
         slug="svargrond-surroundings",
         name="Svargrond Surroundings",
         location="Svargrond",

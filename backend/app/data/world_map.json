@@ -1,5 +1,5 @@
 {
-  "reviewed_at": "2026-12-05",
+  "reviewed_at": "2026-12-06",
   "points": [
     {
       "id": "edron-vampire-crypt",
@@ -554,6 +554,48 @@
       "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Boat to Isle of Kings",
       "note": "Ponto de embarque com Dalbrect, não a entrada das catacumbas. Depois da viagem, confirme o acesso com Costello e siga ao subsolo do White Raven Monastery."
+    },
+    {
+      "id": "northern-terramite-tunnels",
+      "name": "Terramites de Darashia · entrada com pá",
+      "x": 33113,
+      "y": 32482,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "northern-terramite-tunnels"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Northern_Terramite_Tunnels",
+      "reference_label": "Northern Terramite Tunnels",
+      "note": "Entrada na superfície, a oeste de Darashia; abrir com pá. A hunt fica nos andares -1 e -2 (z=8 e z=9)."
+    },
+    {
+      "id": "southern-terramite-tunnels-ankrahmun",
+      "name": "Terramites de Kha'zeel · entrada por Ankrahmun",
+      "x": 33103,
+      "y": 32698,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "southern-terramite-tunnels"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels",
+      "reference_label": "Southern Terramite Tunnels",
+      "note": "Entrada de Kha'labal Desert para Southern Terramite Tunnels. É a mesma caverna acessível por Tiquanda; o marcador está na superfície, não no centro do respawn."
+    },
+    {
+      "id": "southern-terramite-tunnels-tiquanda",
+      "name": "Terramites de Kha'zeel · entrada por Tiquanda",
+      "x": 32975,
+      "y": 32686,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "southern-terramite-tunnels"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels",
+      "reference_label": "Southern Terramite Tunnels",
+      "note": "Entrada alternativa para Southern Terramite Tunnels. Atenção às criaturas fortes no percurso pela floresta. Não representa uma terceira hunt."
     }
   ]
 }

@@ -3,7 +3,11 @@ import json
 from pathlib import Path
 
 CATALOG = json.loads((Path(__file__).resolve().parents[1] / 'data/world_map.json').read_text(encoding='utf-8'))
-POINTS_BY_SPOT = {slug: point for point in CATALOG['points'] for slug in point['spot_slugs']}
+# The first entrance is the planner's primary point; all entrances remain searchable.
+POINTS_BY_SPOT = {}
+for point in CATALOG['points']:
+    for slug in point['spot_slugs']:
+        POINTS_BY_SPOT.setdefault(slug, point)
 
 
 def map_point_for_spot(slug):
@@ -23,4 +27,4 @@ def map_catalog():
             continue
         points.append({**point, 'spots': linked})
     return {'reviewed_at': CATALOG['reviewed_at'], 'points': points,
-            'mapped_spots': sum(len(point['spots']) for point in points), 'total_spots': len(spots)}
+            'mapped_spots': len({spot['slug'] for point in points for spot in point['spots']}), 'total_spots': len(spots)}
