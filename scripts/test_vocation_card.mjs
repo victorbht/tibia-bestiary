@@ -1,0 +1,3 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import{vocationCardTheme}from'../frontend/src/vocationCardTheme.mjs';
+test('all vocations and promotions share their correct avatar and palette',()=>{for(const [i,base,promoted]of [[0,'Knight','Elite Knight'],[1,'Paladin','Royal Paladin'],[2,'Sorcerer','Master Sorcerer'],[3,'Druid','Elder Druid'],[4,'Monk','Exalted Monk']]){assert.equal(vocationCardTheme(base).index,i);assert.deepEqual(vocationCardTheme(base),vocationCardTheme(promoted))}});
+test('unknown vocation has neutral fallback rather than a false knight portrait',()=>{assert.equal(vocationCardTheme(null).index,null);assert.equal(vocationCardTheme('other').family,'unknown');assert.equal(vocationCardTheme('  ELITE   KNIGHT ').index,0)});

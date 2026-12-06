@@ -10,5 +10,5 @@ export function characterSummary(raw){
  data.validKills=Math.min(data.validKills,data.requiredKills);data.completed=Math.min(data.completed,data.totalCreatures);data.inProgress=Math.min(data.inProgress,Math.max(0,data.totalCreatures-data.completed));
  return {...data,bestiaryPercent:summaryPercent(data.validKills,data.requiredKills)};
 }
-export function cardFileName(name,date){const safe=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'personagem';return `tibia-tracker-${safe}-${date.slice(0,10)}.png`;}
+export function cardFileName(name,date){const safe=String(name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,60)||'personagem';const timestamp=new Date(date);const day=[timestamp.getFullYear(),String(timestamp.getMonth()+1).padStart(2,'0'),String(timestamp.getDate()).padStart(2,'0')].join('-');return `tibia-tracker-${safe}-${day}.png`;}
 export function cardText(value,max=40){const chars=Array.from(String(value));return chars.length>max?chars.slice(0,max-1).join('')+'…':String(value);}
