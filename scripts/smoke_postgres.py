@@ -56,6 +56,11 @@ with TestClient(app) as client:
         session.add(WorldBoardConfirmation(report_id=board.json()['report_id'],owner_id='pg-confirming-user',author_name='Postgres Observer',observed_at=datetime.now(timezone.utc),fingerprint='postgres-confirmation'))
         session.commit()
     assert client.get('/online/world-board?world=Yubra',headers=headers).json()['latest']['confirmation_count']==1
+    personal_board=client.get(f'/online/world-board?world=Yubra&character_id={character_id}',headers=headers)
+    assert personal_board.status_code==200,personal_board.text
+    assert personal_board.json()['opportunities']['status']=='current'
+    assert personal_board.json()['opportunities']['character_id']==character_id
+
 
 
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200

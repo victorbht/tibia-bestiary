@@ -37,9 +37,16 @@ def contributor(session,request,cid):
     return char,world_name(char.world)
 
 @router.get('')
-def read_board(world:str, request:Request, response:Response, session:Session=Depends(get_session)):
+def read_board(world:str, request:Request, response:Response, character_id:int|None=None, session:Session=Depends(get_session)):
     require_online();response.headers['Cache-Control']='no-store'
-    return board_payload(session,world_name(world),datetime.now(timezone.utc),request.state.is_admin,request.state.owner_id)
+    now=datetime.now(timezone.utc)
+    result=board_payload(session,world_name(world),now,request.state.is_admin,request.state.owner_id)
+    result['opportunities']=None
+    if character_id is not None:
+        char,_=contributor(session,request,character_id)
+        from app.services.world_board_opportunities import opportunities
+        result['opportunities']=opportunities(session,char,result['latest'],now)
+    return result
 
 @router.post('/preview')
 def preview(payload:BoardInput,request:Request,session:Session=Depends(get_session)):
