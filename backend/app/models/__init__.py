@@ -1,3 +1,4 @@
+from .item_reference import ItemReference
 from .world_board import WorldBoardReport, WorldBoardConfirmation
 from .quest_progress import QuestProgress
 from .reference_translation import ReferenceTranslation

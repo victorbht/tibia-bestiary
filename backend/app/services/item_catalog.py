@@ -1,0 +1,74 @@
+"""Shared, source-labelled item references. No player progress is used as a drop source."""
+import json,re
+from functools import lru_cache
+from pathlib import Path
+from datetime import datetime,timezone,timedelta
+from urllib.parse import quote
+from urllib.request import Request,urlopen
+from sqlmodel import select
+from app.models import ItemReference
+from app.services.item_market import canonical_item_name
+from app.services.item_relevance import item_relevance,_IMBUEMENT_GROUPS
+from app.services.delivery_tasks import DELIVERY_TASKS
+from app.services.quest_catalog import QUESTS
+from app.services.boss_details import plain_wiki
+
+CATALOG=json.loads((Path(__file__).resolve().parents[1]/'data/item_catalog.json').read_text())
+EQUIPMENT={canonical_item_name(i['name']):i for i in CATALOG['items']}
+NAMES={canonical_item_name(n):n for n in [*DELIVERY_TASKS,*[n for names in _IMBUEMENT_GROUPS.values()for n in names],*[i['name']for i in CATALOG['items']]]}
+
+@lru_cache(maxsize=2048)
+def quest_links(name):
+    key=canonical_item_name(name);links=[]
+    for q in QUESTS:
+        mentions=[m for m in q['milestones'] if re.search(r'(?<!\w)'+re.escape(key)+r'(?!\w)',m['requirement'].casefold())]
+        if mentions: links.append({'name':q['name'],'slug':q['slug'],'source_url':q['source_url'],'relation':'mentioned_in_checklist','details':[m['requirement']for m in mentions]})
+        elif (seed:=EQUIPMENT.get(key)) and re.search(r'(?<!\w)'+re.escape(q['name'].split(' · ')[0].removeprefix('The ').casefold())+r' quest\b',seed.get('notes','').casefold()):
+            links.append({'name':q['name'],'slug':q['slug'],'source_url':seed['source_url'],'relation':'mentioned_in_reference','details':['A referência deste item menciona esta quest. Consulte a fonte para distinguir requisito, recompensa ou outro uso.']})
+    return links
+
+def safe_notes(raw):
+    value=(plain_wiki(raw)or'')[:600]
+    return None if any(token in value for token in ('{{','}}','[[',']]')) else value or None
+
+def item_summary(name):
+    equipment=EQUIPMENT.get(canonical_item_name(name))
+    return {'name':name,'equipment':equipment,'tags':item_relevance(name)}
+
+def search_catalog(session,q='',kind='all',offset=0,limit=24):
+    names=dict(NAMES)
+    for key,name in session.exec(select(ItemReference.item_name,ItemReference.display_name)).all():names[key]=name
+    needle=canonical_item_name(q);rows=[]
+    for key,name in sorted(names.items()):
+        if needle and needle not in key:continue
+        row=item_summary(name)
+        if kind=='equipment' and not row['equipment']:continue
+        if kind=='imbuement' and not any(t['key']=='imbuement'for t in row['tags']):continue
+        if kind=='quest' and not any(t['key']=='weekly_task'for t in row['tags']) and not quest_links(name):continue
+        rows.append(row)
+    return {'items':rows[offset:offset+limit],'total':len(rows),'offset':offset,'limit':limit,'equipment_count':len(EQUIPMENT),'checked_at':CATALOG['checked_at']}
+
+def details(session,name):
+    key=canonical_item_name(name);seed=EQUIPMENT.get(key)
+    if seed:
+        return {**item_summary(seed['name']),'dropped_by':seed['dropped_by'],'quests':quest_links(seed['name']),'notes':safe_notes(seed['notes']),'source_url':seed['source_url'],'checked_at':seed['checked_at'],'source_updated_at':seed['source_updated_at'],'coverage':'partial'}
+    cached=session.get(ItemReference,key)
+    if cached and cached.checked_at.replace(tzinfo=timezone.utc)>datetime.now(timezone.utc)-timedelta(days=7):return json.loads(cached.payload_json)
+    old=json.loads(cached.payload_json)if cached else None
+    session.rollback()
+    try:
+        req=Request('https://tibiadata.bytewizards.de/api/v1/items/'+quote(name,safe=''),headers={'User-Agent':'TibiaTracker/1.0','Accept':'application/json'})
+        with urlopen(req,timeout=12)as response:data=json.load(response)
+        if canonical_item_name(str(data.get('name','')))!=key:raise ValueError('Referência de outro item.')
+        attrs={a['key']:a.get('value')for a in data.get('additionalAttributes',{}).get('entries',[])if isinstance(a,dict)and'key'in a}
+        drops=data.get('droppedBy')or[]
+        result={**item_summary(data['name']),'dropped_by':[n for n in drops if isinstance(n,str)and len(n)<=150],'quests':quest_links(data['name']),'notes':safe_notes(attrs.get('notes')),'source_url':'https://tibia.fandom.com/wiki/'+quote(data['name'].replace(' ','_'),safe=''),'checked_at':datetime.now(timezone.utc).isoformat(),'source_updated_at':data.get('lastUpdated'),'coverage':'partial'}
+        from sqlalchemy.dialects.postgresql import insert as pg_insert
+        from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+        insert=pg_insert if session.bind.dialect.name=='postgresql'else sqlite_insert
+        values={'item_name':key,'display_name':data['name'],'payload_json':json.dumps(result,ensure_ascii=False),'checked_at':datetime.now(timezone.utc)}
+        session.execute(insert(ItemReference).values(**values).on_conflict_do_update(index_elements=['item_name'],set_=values));session.commit()
+        return result
+    except (OSError,ValueError,TypeError,KeyError):
+        if old:return {**old,'stale':True}
+        return {**item_summary(NAMES.get(key,name)),'dropped_by':[],'quests':quest_links(name),'notes':None,'source_url':None,'checked_at':None,'source_updated_at':None,'coverage':'unavailable'}

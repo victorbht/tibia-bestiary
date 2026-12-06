@@ -1,4 +1,5 @@
 import CharacterEquipment from './CharacterEquipment';
+import ItemCatalog from './ItemCatalog';
 import HuntEquipmentAdvice from './HuntEquipmentAdvice';
 import type {CharacterEquipment as Equipment} from './equipment.mjs';
 import CharacterSkillSummary from './CharacterSkillSummary';
@@ -810,6 +811,9 @@ function App() {
   const [partyShareOpen, setPartyShareOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
   const [equipmentOpen,setEquipmentOpen]=useState(false);
+  const [itemCatalogOpen,setItemCatalogOpen]=useState(false);
+  const [catalogueItem,setCatalogueItem]=useState<string|undefined>();
+  useEffect(()=>{const open=(event:Event)=>{setCatalogueItem((event as CustomEvent<{name?:string}>).detail?.name);setItemCatalogOpen(true)};window.addEventListener('tracker:open-item-catalog',open);return()=>window.removeEventListener('tracker:open-item-catalog',open)},[]);
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
@@ -1270,6 +1274,7 @@ function App() {
     else if (id === "stamina") setStaminaOpen(true);
     else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
+    else if (id === "item-catalog") {setCatalogueItem(undefined);setItemCatalogOpen(true);}
     else if (id === "equipment") setEquipmentOpen(true);
     else if (id === "characters") setCharacterManagerOpen(true);
     else if (id === "export") openExportDialog();
@@ -1531,6 +1536,7 @@ function App() {
       {plannerTarget && (
         <HuntPlannerDialog
           characterProfile={selectedCharacter}
+          onEquipmentSaved={equipment=>{if(selectedCharacter)applyCharacterChange({...selectedCharacter,equipment})}}
           characterId={selectedCharacterId}
           item={plannerTarget}
           favorite={favoriteIds.has(plannerTarget.creature_id)} onFavorite={() => void toggleObjective(plannerTarget)}
@@ -1585,6 +1591,7 @@ function App() {
           {toast.message}
         </button>
       )}
+    {itemCatalogOpen && <Dialog title="Catálogo de itens" onClose={()=>setItemCatalogOpen(false)}><ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/></Dialog>}
     </main></QuestAccessProvider>
   );
 }
@@ -2844,12 +2851,14 @@ function ProgressBar({ value, stages = [] }: { value: number; stages?: number[] 
 }
 
 function HuntPlannerDialog({
+  onEquipmentSaved,
   characterProfile,
   characterId,
   item,
   onClose,
   favorite, favoriteDisabled, onFavorite,
 }: {
+  onEquipmentSaved:(value:Equipment)=>void;
   characterProfile?: Character|null;
   characterId: number | null;
   item: BestiaryItem;
@@ -2919,7 +2928,7 @@ function HuntPlannerDialog({
 
                 <MapSpotButton slug={spot.slug} mapped={spot.map_point}/><QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
 
-                {characterProfile && <HuntEquipmentAdvice key={`${characterId}-${spot.slug}`} characterId={characterProfile.id} spotSlug={spot.slug} equipment={characterProfile.equipment??{}} request={api}/>}
+                {characterProfile && <HuntEquipmentAdvice key={`${characterId}-${spot.slug}-${characterProfile.level}-${characterProfile.vocation}`} characterId={characterProfile.id} spotSlug={spot.slug} equipment={characterProfile.equipment??{}} request={api} onEquipmentSaved={onEquipmentSaved}/>}
                 <div className="planner-creatures">
                   {spot.creatures.map((creature) => (
                     <div className={`planner-creature ${creature.useful ? "useful" : ""}`} key={creature.creature_id}>

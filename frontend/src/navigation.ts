@@ -19,6 +19,7 @@ export const navigation:NavGroup[]=[
  ]},
  {id:'world',label:'Mundo de Tibia',icon:'map',items:[{id:'world-board',label:'World Board',icon:'users',onlineOnly:true,keywords:'world changes mini mudanças mundo quadro comunidade yasir'},{id:'today',label:'Hoje em Tibia',icon:'clock',keywords:'boostados rashid criatura boss dia'},{id:'world-map',label:'Mapa interativo',icon:'map',keywords:'mapa cidades regiões andares localização coordenadas respawn'}]},
  {id:'tools',label:'Itens e ferramentas',icon:'archive',items:[
+  {id:'item-catalog',label:'Catálogo de itens',icon:'archive',keywords:'equipamentos drops criaturas boss quests usos imbuements produtos banco dados'},
   {id:'loot',label:'Itens coletados',icon:'archive',needsCharacter:true,keywords:'loot npc market djinn rashid'},
   {id:'imbuements',label:'Comparar imbuements',icon:'sparkles',keywords:'scroll gold token calculadora custo'},
   {id:'party-share',label:'Exp share',icon:'calculator',keywords:'party grupo experiência exp níveis compartilhar calculadora share xp'},

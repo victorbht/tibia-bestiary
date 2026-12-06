@@ -1,0 +1,61 @@
+import json
+from test_online import online,headers
+from app.services.item_catalog import EQUIPMENT,quest_links
+from app.services.equipment_options import equipment_options
+from app.models import Character,ItemReference
+from sqlmodel import Session,select
+
+
+def test_catalog_is_shared_paginated_and_references_are_explicit(online):
+    assert online.get('/items').status_code==401
+    result=online.get('/items?kind=equipment&limit=10',headers=headers())
+    assert result.status_code==200
+    assert result.json()['total']==83 and len(result.json()['items'])==10
+    assert online.get('/items?limit=101',headers=headers()).status_code==422
+    assert online.get('/items?q=ornate%20chestplate',headers=headers('bob')).json()['items'][0]['equipment']['level']==200
+    detail=online.get('/items/details?name=Ornate%20Chestplate',headers=headers()).json()
+    assert detail['dropped_by']==['Jaul'] and detail['source_url'].startswith('https://tibia.fandom.com/wiki/')
+    assert quest_links('Butterfly Ring')[0]['slug']=='threatened-dreams'
+    assert quest_links('Invented item')==[]
+    assert any(q['slug']=='grimvale'and q['relation']=='mentioned_in_reference'for q in quest_links('Foxtail Amulet'))
+
+
+def test_profile_restrictions_and_temporary_items_are_enforced():
+    knight=equipment_options(Character(name='K',level=150,vocation='Elite Knight'))
+    assert not knight['missing_profile']
+    assert all(i['level']<=150 and (not i['vocations'] or 'knight'in i['vocations'])and not i['temporary']for i in knight['items'])
+    assert not any(i['name']=='Ornate Chestplate'for i in knight['items'])
+    high=equipment_options(Character(name='K',level=200,vocation='Elite Knight'))
+    assert any(i['name']=='Ornate Chestplate'for i in high['items'])
+    assert not any(i['name']=='Gnome Helmet'for i in high['items'])
+    assert equipment_options(Character(name='Unknown',level=200))['missing_profile']
+    assert equipment_options(Character(name='Unknown',vocation='Knight'))['items']==[]
+
+
+def test_price_edits_are_owned_and_keep_world_and_timestamps(online):
+    online.patch('/characters/1',headers=headers(),json={'world':'Yubra'})
+    result=online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'Zaoan Helmet','unit_price':0}]})
+    assert result.status_code==200,result.text
+    p=result.json()['equipment']['prices'][0];assert p['world']=='Yubra'and p['unit_price']==0 and p['updated_at']
+    assert online.put('/characters/1/equipment-prices',headers=headers('bob'),json={'prices':[]}).status_code==404
+    online.patch('/characters/1',headers=headers(),json={'world':'Antica'})
+    online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'Zaoan Helmet','unit_price':100}]})
+    prices=online.get('/characters/1/equipment-options',headers=headers()).json()['prices'];assert len(prices)==2
+    assert online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'fake','unit_price':100}]}).status_code==422
+    online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'Zaoan Helmet','unit_price':None}]})
+    assert len(online.get('/characters/1/equipment-options',headers=headers()).json()['prices'])==1
+
+
+def test_external_item_details_are_cached_shared_and_never_take_drops_from_player_hunts(online,monkeypatch):
+    from app.services import item_catalog
+    calls=[]
+    class Response:
+        def __enter__(self):return self
+        def __exit__(self,*args):pass
+        def read(self):return json.dumps({'name':'Green Dragon Leather','droppedBy':['Dragon'],'additionalAttributes':{'entries':[]}}).encode()
+    monkeypatch.setattr(item_catalog,'urlopen',lambda *a,**k:(calls.append(1)or Response()))
+    path='/items/details?name=Green%20Dragon%20Leather'
+    first=online.get(path,headers=headers()).json();second=online.get(path,headers=headers('bob')).json()
+    assert first==second and first['dropped_by']==['Dragon']and len(calls)==1
+    assert any(t['key']=='imbuement'for t in first['tags'])
+    assert online.get('/items?q=green%20dragon%20leather',headers=headers()).json()['items']

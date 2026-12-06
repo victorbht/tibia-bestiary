@@ -1,0 +1,2602 @@
+{
+  "checked_at": "2026-12-06",
+  "source": "TibiaData / TibiaWiki",
+  "items": [
+    {
+      "name": "Zaoan Helmet",
+      "slot": "head",
+      "level": 0,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 9,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Draken Abomination",
+        "Draken Elite",
+        "Ethershreck",
+        "Ghastly Dragon",
+        "Hatebreeder",
+        "Lizard Chosen",
+        "Lizard Gate Guardian",
+        "The Voice of Ruin"
+      ],
+      "notes": "Part of the Zaoan Set. It is better than the Demon Helmet, since the Demon Helmet has one armor value more, which blocks 0.7 damage on average, while the Zaoan Helmet has 5% protection against Physical Damage, which blocks at least 1 damage.  \nIf a creature hits an average of 100 damage every hit, Demon Helmet will reduce the damage with a minimum of 4.8 and a maximum of 8.5 while Zaoan Helmet will reduce it with a minimum of 4.3 and maximum of 7.6 with an additional of 5%. \nIn the end, Zaoan Helmet will reduce the damage by 9min and 12max compared to Demon helmet with 5 min and 9 max.  \nDwarv",
+      "source_url": "https://tibia.fandom.com/wiki/Zaoan_Helmet",
+      "source_updated_at": "2026-09-23T03:00:36.850163",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Demon Helmet",
+      "slot": "head",
+      "level": 0,
+      "vocations": [],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Lloyd",
+        "Madareth"
+      ],
+      "notes": "It has been superseded by the Zaoan Helmet. The Demon Helmet is also a very good helmet for Mages who want to prioritize defense. \nObtainable in the Demon Helmet Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Demon_Helmet",
+      "source_updated_at": "2026-04-06T12:22:34.425108",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Terra Helmet",
+      "slot": "head",
+      "level": 230,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 9,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0,
+        "earth": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +2, club fighting +2, axe fighting +2",
+      "dropped_by": [
+        "Duke Krule",
+        "Sir Baeloc",
+        "Earl Osam",
+        "Count Vlarkorth",
+        "Lord Azaram"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Terra_Helmet",
+      "source_updated_at": "2026-09-23T03:00:33.337969",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Cobra Hood",
+      "slot": "head",
+      "level": 270,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 9,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +1, club fighting +1, axe fighting +1",
+      "dropped_by": [
+        "Scarlett Etzel",
+        "Guard Captain Quaid",
+        "Ugly Monster"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Cobra_Hood",
+      "source_updated_at": "2026-04-06T12:22:30.886416",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Falcon Coif",
+      "slot": "head",
+      "level": 300,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "fire": 10.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2, shielding +2",
+      "dropped_by": [
+        "Grand Commander Soeren",
+        "Grand Master Oberon"
+      ],
+      "notes": "This is one of the few helmets that can be worn by Knights which can be imbued with up to Tier 2 Epiphany (Magic Level boost) imbuements. It's also one of the few helmets available for Paladins with this property.",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Coif",
+      "source_updated_at": "2026-04-06T12:22:39.496745",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Lion Spangenhelm",
+      "slot": "head",
+      "level": 230,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 7,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "earth": 5.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2",
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "This helmet can be imbued with Basic and Intricate Epiphany (Magic Level bonus), but not with Powerful Epiphany.",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Spangenhelm",
+      "source_updated_at": "2026-04-06T12:22:50.093192",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Spiritthorn Helmet",
+      "slot": "head",
+      "level": 400,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 12,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 6.0,
+        "energy": 10.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +3, axe fighting +3, club fighting +3, 13 damage reflection",
+      "dropped_by": [
+        "Magma Bubble",
+        "Plunder Patriarch"
+      ],
+      "notes": "Part of the Spiritthorn Set. It is a possible reward of the Primal Ordeal Quest, which guarantees one random item from the Primal Set through the Hazard System.\n\nIt has Damage Reflection, and is one of the few helmets for Knights that can be imbued with up to Tier 2 Epiphany (Magic Level boost).",
+      "source_url": "https://tibia.fandom.com/wiki/Spiritthorn_Helmet",
+      "source_updated_at": "2026-09-23T03:00:31.335647",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Gnome Helmet",
+      "slot": "head",
+      "level": 200,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 8,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "energy": 8.0,
+        "ice": -2.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [
+        "The Count of the Core"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Gnome_Helmet",
+      "source_updated_at": "2026-04-13T03:00:19.84063",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Yalahari Mask",
+      "slot": "head",
+      "level": 80,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 5,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [],
+      "notes": "Is part of the Yalahari Set. Obtained through the In Service of Yalahar Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Yalahari_Mask",
+      "source_updated_at": "2026-09-23T03:00:36.656725",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Gill Gugel",
+      "slot": "head",
+      "level": 150,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 5,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 6.0,
+        "fire": -6.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [],
+      "notes": "Part of the Gill Set",
+      "source_url": "https://tibia.fandom.com/wiki/Gill_Gugel",
+      "source_updated_at": "2026-04-06T12:22:41.546929",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Dark Whispers",
+      "slot": "head",
+      "level": 180,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 7,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "ice": 3.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2",
+      "dropped_by": [
+        "The Nightmare Beast"
+      ],
+      "notes": "This helmet can be imbued with Basic Epiphany (Magic Level bonus), but not with Intricate or Powerful Epiphany.",
+      "source_url": "https://tibia.fandom.com/wiki/Dark_Whispers",
+      "source_updated_at": "2026-04-06T12:22:33.403424",
+      "checked_at": "2026-12-06",
+      "category": "Helmets"
+    },
+    {
+      "name": "Dwarven Armor",
+      "slot": "body",
+      "level": 0,
+      "vocations": [],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It's a very rare armor because the item required to obtain the armor can only be looted in a specific place. This armor can block the same physical damage as Magic Plate Armor but only if you get physical hits of 119 or more, so you will have to fight stronger monsters to make this armor block as good as Magic Plate Armor. Part of the Dwarven Set.\nObtainable through Sam's Old Backpack Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Dwarven_Armor",
+      "source_updated_at": "2026-04-06T12:22:34.383499",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Prismatic Armor",
+      "slot": "body",
+      "level": 120,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 15,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "speed +15",
+      "dropped_by": [],
+      "notes": "Part of the Prismatic Set. Best blocking (physical) armor for paladins.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Armor",
+      "source_updated_at": "2026-09-23T03:00:30.325949",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Ornate Chestplate",
+      "slot": "body",
+      "level": 200,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 16,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 8.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "shielding +3",
+      "dropped_by": [
+        "Jaul"
+      ],
+      "notes": "Part of the Ornate Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Ornate_Chestplate",
+      "source_updated_at": "2026-05-04T03:00:35.118328",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Lion Plate",
+      "slot": "body",
+      "level": 270,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 17,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 6.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +3, club fighting +3, axe fighting +3",
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Plate",
+      "source_updated_at": "2026-04-06T12:22:49.513991",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Falcon Plate",
+      "slot": "body",
+      "level": 300,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 18,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 12.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "shielding +4",
+      "dropped_by": [
+        "Grand Canon Dominus",
+        "Grand Chaplain Gaunder",
+        "Grand Master Oberon"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Plate",
+      "source_updated_at": "2026-04-06T12:22:37.63741",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Spiritthorn Armor",
+      "slot": "body",
+      "level": 400,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 20,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 13.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +4, axe fighting +4, club fighting +4, 19 damage reflection",
+      "dropped_by": [
+        "Magma Bubble",
+        "Plunder Patriarch"
+      ],
+      "notes": "Part of the Spiritthorn Set. It is a possible reward of the Primal Ordeal Quest, which guarantees one random item from the Primal Set through the Hazard System.\n\nIt has Damage Reflection.",
+      "source_url": "https://tibia.fandom.com/wiki/Spiritthorn_Armor",
+      "source_updated_at": "2026-09-23T03:00:35.385608",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Ghost Chestplate",
+      "slot": "body",
+      "level": 230,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 17,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2",
+      "dropped_by": [
+        "The Fear Feaster",
+        "The Pale Worm"
+      ],
+      "notes": "Very popular armor due its versality and relatively low price. It is not uncommon for paladins to keep few of them imbued with different elemental protections.",
+      "source_url": "https://tibia.fandom.com/wiki/Ghost_Chestplate",
+      "source_updated_at": "2026-04-06T12:22:42.88125",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Embrace of Nature",
+      "slot": "body",
+      "level": 220,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 16,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "ice": 11.0,
+        "energy": -3.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +4",
+      "dropped_by": [
+        "Count Vlarkorth",
+        "Duke Krule",
+        "Earl Osam",
+        "Lord Azaram"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Embrace_of_Nature",
+      "source_updated_at": "2026-04-06T12:22:36.831333",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Living Armor",
+      "slot": "body",
+      "level": 180,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 13,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 12.0,
+        "fire": -5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [
+        "Plagueroot"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Living_Armor",
+      "source_updated_at": "2026-04-06T12:22:49.863631",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Depth Lorica",
+      "slot": "body",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 16,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 5.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [
+        "Jaul"
+      ],
+      "notes": "Part of the Depth Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Depth_Lorica",
+      "source_updated_at": "2026-04-06T12:22:32.402223",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Gnome Armor",
+      "slot": "body",
+      "level": 200,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 17,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "energy": 8.0,
+        "physical": 4.0,
+        "ice": -2.0
+      },
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [
+        "Ancient Spawn of Morgathla",
+        "The Baron from Below"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Gnome_Armor",
+      "source_updated_at": "2026-04-06T12:22:44.212953",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Master Archer's Armor",
+      "slot": "body",
+      "level": 100,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 15,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [],
+      "notes": "Obtainable in The Inquisition Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Master_Archer%27s_Armor",
+      "source_updated_at": "2026-04-06T12:22:51.747703",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Royal Draken Mail",
+      "slot": "body",
+      "level": 100,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 16,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "shielding +3",
+      "dropped_by": [],
+      "notes": "Obtained through the Wrath of the Emperor Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Royal_Draken_Mail",
+      "source_updated_at": "2026-09-23T03:00:32.059191",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Glooth Cape",
+      "slot": "body",
+      "level": 40,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 9,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 5.0,
+        "fire": -5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Devourer",
+        "Glooth Anemone",
+        "Glooth Bandit",
+        "Glooth Fairy",
+        "Lisa",
+        "Tremor Worm"
+      ],
+      "notes": "Part of the Glooth Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Glooth_Cape",
+      "source_updated_at": "2026-04-06T12:22:43.926375",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Dream Shroud",
+      "slot": "body",
+      "level": 180,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 12,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "energy": 10.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +3",
+      "dropped_by": [
+        "Alptramun"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Dream_Shroud",
+      "source_updated_at": "2026-04-06T12:22:34.139934",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Toga Mortis",
+      "slot": "body",
+      "level": 220,
+      "vocations": [
+        "sorcerer"
+      ],
+      "armor": 16,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 6.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [
+        "King Zelos"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Toga_Mortis",
+      "source_updated_at": "2026-09-23T03:00:40.924955",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Frostmind Raiment",
+      "slot": "body",
+      "level": 200,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 15,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "ice": 8.0,
+        "energy": -8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [],
+      "notes": "Can be bought from Cledwyn for 100 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Frostmind_Raiment",
+      "source_updated_at": "2026-04-06T12:22:41.084568",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Earthmind Raiment",
+      "slot": "body",
+      "level": 200,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 15,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 8.0,
+        "fire": -8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [],
+      "notes": "Can be bought from Cledwyn for 100 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Earthmind_Raiment",
+      "source_updated_at": "2026-04-06T12:22:35.584651",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Firemind Raiment",
+      "slot": "body",
+      "level": 200,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 15,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "fire": 8.0,
+        "ice": -8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [],
+      "notes": "Can be bought from Cledwyn for 100 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Firemind_Raiment",
+      "source_updated_at": "2026-04-06T12:22:38.967324",
+      "checked_at": "2026-12-06",
+      "category": "Armors"
+    },
+    {
+      "name": "Zaoan Legs",
+      "slot": "legs",
+      "level": 0,
+      "vocations": [],
+      "armor": 8,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Battlemaster Zunzu",
+        "Draken Abomination",
+        "Draken Elite",
+        "Draken Spellweaver",
+        "Draken Warmaster",
+        "Ethershreck",
+        "Fazzrah",
+        "Ghastly Dragon",
+        "Hatebreeder",
+        "Lizard Chosen",
+        "Lizard Gate Guardian",
+        "Lizard High Guard",
+        "Lizard Zaogun",
+        "Memory of a Lizard"
+      ],
+      "notes": "Part of the Zaoan Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Zaoan_Legs",
+      "source_updated_at": "2026-04-06T12:22:43.471848",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Dwarven Legs",
+      "slot": "legs",
+      "level": 0,
+      "vocations": [],
+      "armor": 7,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "They have the same armor as Plate Legs but are 1 oz lighter and also improves physical resistance whilst worn. This legs can block the same physical damage as Golden Legs but only if you gets physical hits of 67 or more, so you will have to fight stronger monsters to make this legs block as good as Golden Legs. Part of the Dwarven Set.\nObtainable through {{Spoiler Section|The Hidden City of Beregar Quest|The Royal Rescue",
+      "source_url": "https://tibia.fandom.com/wiki/Dwarven_Legs",
+      "source_updated_at": "2026-04-06T12:22:29.000218",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Ornate Legs",
+      "slot": "legs",
+      "level": 185,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 8,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Jaul",
+        "Obujos"
+      ],
+      "notes": "Part of the Ornate Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Ornate_Legs",
+      "source_updated_at": "2026-04-06T12:22:37.859666",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Fabulous Legs",
+      "slot": "legs",
+      "level": 225,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 9,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 4.0,
+        "fire": 2.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2, sword fighting +2, axe fighting +2, club fighting +2",
+      "dropped_by": [
+        "The Unwelcome",
+        "The Pale Worm"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Fabulous_Legs",
+      "source_updated_at": "2026-04-06T12:22:30.149853",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Falcon Greaves",
+      "slot": "legs",
+      "level": 300,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 7.0,
+        "ice": 7.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3, sword fighting +3, club fighting +3, axe fighting +3",
+      "dropped_by": [
+        "Grand Master Oberon",
+        "Preceptor Lazare"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Greaves",
+      "source_updated_at": "2026-04-06T12:22:30.416555",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Prismatic Legs",
+      "slot": "legs",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 8,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2",
+      "dropped_by": [],
+      "notes": "Part of the Prismatic Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Legs",
+      "source_updated_at": "2026-04-06T12:22:38.690851",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Gill Legs",
+      "slot": "legs",
+      "level": 150,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 7,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 8.0,
+        "fire": -8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +1",
+      "dropped_by": [],
+      "notes": "Part of the Gill Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Gill_Legs",
+      "source_updated_at": "2026-04-06T12:22:30.666571",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Soulshanks",
+      "slot": "legs",
+      "level": 400,
+      "vocations": [
+        "sorcerer"
+      ],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 10.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +3",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulshanks",
+      "source_updated_at": "2026-04-06T12:22:40.435749",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Soulstrider",
+      "slot": "legs",
+      "level": 400,
+      "vocations": [
+        "druid"
+      ],
+      "armor": 10,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "fire": 10.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +3",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulstrider",
+      "source_updated_at": "2026-04-06T12:22:40.66056",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Soulful Legs",
+      "slot": "legs",
+      "level": 180,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": 8,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "holy": 8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +1",
+      "dropped_by": [
+        "The Pale Worm",
+        "The Unwelcome"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Soulful_Legs",
+      "source_updated_at": "2026-04-06T12:22:40.201718",
+      "checked_at": "2026-12-06",
+      "category": "Legs"
+    },
+    {
+      "name": "Guardian Boots",
+      "slot": "feet",
+      "level": 70,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": 3,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0,
+        "holy": -2.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Ethershreck",
+        "Ghastly Dragon",
+        "Hatebreeder",
+        "The Blazing Time Guardian",
+        "The Time Guardian"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Guardian_Boots",
+      "source_updated_at": "2026-04-06T12:22:34.249388",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Depth Calcei",
+      "slot": "feet",
+      "level": 150,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 3,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "speed -5",
+      "dropped_by": [
+        "Jaul"
+      ],
+      "notes": "Part of the Depth Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Depth_Calcei",
+      "source_updated_at": "2026-04-06T12:22:29.764839",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Prismatic Boots",
+      "slot": "feet",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 3,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 3.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "speed +15",
+      "dropped_by": [],
+      "notes": "Part of the Prismatic Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Boots",
+      "source_updated_at": "2026-04-06T12:22:39.466456",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Winged Boots",
+      "slot": "feet",
+      "level": 220,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": 2,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 7.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "speed +15, distance fighting +1",
+      "dropped_by": [
+        "Bragrumol",
+        "Mozradek",
+        "Urmahlullu the Weakened",
+        "Xogixath"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Winged_Boots",
+      "source_updated_at": "2026-04-06T12:22:44.662676",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Frostflower Boots",
+      "slot": "feet",
+      "level": 270,
+      "vocations": [
+        "knight"
+      ],
+      "armor": 3,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0,
+        "ice": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Timira the Many-Headed"
+      ],
+      "notes": "It's part of the Naga Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Frostflower_Boots",
+      "source_updated_at": "2026-04-09T03:00:10.890069",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Pair of Soft Boots",
+      "slot": "feet",
+      "level": 0,
+      "vocations": [],
+      "armor": 0,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "240 minutes (regeneration effect)",
+      "charges": null,
+      "bonuses": "faster regeneration",
+      "dropped_by": [],
+      "notes": "Obtained through the Pits of Inferno Quest. When the boots get completely used, they become a pair of Worn Soft Boots.\n\nThese boots increase your Mana and Hitpoints Regeneration for 240 minutes (4 hours) by the rate of 3 HP and 12 MP per 6 seconds (0.5 HP and 2 MP / s), which means they recover 28800 MP and 7200 HP in total (for all vocations). Very useful when hunting or making runes, specially in resting areas as health and mana gained are also doubled (6 HP and 24 mana every 6 seconds) if the reward streak is 6 or higher. As a higher level option for hunts, Void Boots have the same regenera",
+      "source_url": "https://tibia.fandom.com/wiki/Pair_of_Soft_Boots",
+      "source_updated_at": "2026-04-06T12:22:37.919041",
+      "checked_at": "2026-12-06",
+      "category": "Boots"
+    },
+    {
+      "name": "Ornate Shield",
+      "slot": "offhand",
+      "level": 130,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 47,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Jaul",
+        "Tanjis"
+      ],
+      "notes": "Part of the Ornate Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Ornate_Shield",
+      "source_updated_at": "2026-06-17T03:00:18.03729",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Gnome Shield",
+      "slot": "offhand",
+      "level": 200,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": null,
+      "defense": 50,
+      "defense_modifier": null,
+      "protections": {
+        "energy": 8.0,
+        "physical": 6.0,
+        "ice": -2.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "shielding +2",
+      "dropped_by": [
+        "Ancient Spawn of Morgathla",
+        "The Baron from Below",
+        "The Count of the Core",
+        "The Duke of the Depths"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Gnome_Shield",
+      "source_updated_at": "2026-06-17T03:00:12.489815",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Lion Shield",
+      "slot": "offhand",
+      "level": 250,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 51,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 7.0,
+        "earth": 10.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Shield",
+      "source_updated_at": "2026-06-17T03:00:14.741016",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Falcon Escutcheon",
+      "slot": "offhand",
+      "level": 300,
+      "vocations": [
+        "knight",
+        "paladin"
+      ],
+      "armor": null,
+      "defense": 52,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 7.0,
+        "fire": 15.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It was once a Falcon Shield.\n \nIn order to create this item, you'll need the following items:\n\n* One {{Ilink|Falcon Shield",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Escutcheon",
+      "source_updated_at": "2026-06-17T03:00:11.783718",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Soulbastion",
+      "slot": "offhand",
+      "level": 400,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 55,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 10.0,
+        "death": 10.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulbastion",
+      "source_updated_at": "2026-06-17T03:00:23.931713",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Prismatic Shield",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 49,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 4.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "shielding +2",
+      "dropped_by": [],
+      "notes": "Part of the Prismatic Set.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Shield",
+      "source_updated_at": "2026-06-17T03:00:19.105399",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Mastermind Shield",
+      "slot": "offhand",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": 49,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Angry Demon",
+        "Annihilon",
+        "Brachiodemon",
+        "Demon",
+        "Falcon Knight",
+        "Falcon Paladin",
+        "Ferumbras",
+        "Ferumbras Mortal Shell",
+        "Ghazbaran",
+        "Golgordan",
+        "Grand Canon Dominus",
+        "Grand Chaplain Gaunder",
+        "Grand Commander Soeren",
+        "Hellflayer",
+        "Juggernaut",
+        "Latrivan",
+        "Morgaroth",
+        "Orshabaal",
+        "Preceptor Lazare",
+        "Rhindeer",
+        "Terofar",
+        "Vexclaw",
+        "Zavarash",
+        "Zulazza the Corruptor"
+      ],
+      "notes": "Part of the Rare Set. It is quoted in Legendary Curses IX.I (Book) and Legendary Curses IX.II (Book).",
+      "source_url": "https://tibia.fandom.com/wiki/Mastermind_Shield",
+      "source_updated_at": "2026-06-17T03:00:15.170149",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Shield of Corruption",
+      "slot": "offhand",
+      "level": 80,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 47,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +3",
+      "dropped_by": [
+        "Draken Abomination",
+        "Soul of Dragonking Zyrtarch",
+        "The Sinister Hermit (Blue)",
+        "The Souldespoiler"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Shield_of_Corruption",
+      "source_updated_at": "2026-06-17T03:00:21.783933",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Spellbook of Dark Mysteries",
+      "slot": "offhand",
+      "level": 80,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": 26,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +3",
+      "dropped_by": [
+        "Ferumbras",
+        "Ferumbras Mortal Shell",
+        "Ghazbaran",
+        "Hellgorak",
+        "Horadron",
+        "Prince Drazzak"
+      ],
+      "notes": "It increases your Magic Level by 3. It's no longer obtained through The Demon Oak Quest.\nObtainable through The Inquisition Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Spellbook_of_Dark_Mysteries",
+      "source_updated_at": "2026-12-06T03:00:20.434758",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Umbral Master Spellbook",
+      "slot": "offhand",
+      "level": 250,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": 32,
+      "defense_modifier": null,
+      "protections": {
+        "earth": 5.0,
+        "fire": 5.0,
+        "ice": 5.0,
+        "energy": 5.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [
+        "Gaz'haragoth"
+      ],
+      "notes": "Forged through Umbral Creation.",
+      "source_url": "https://tibia.fandom.com/wiki/Umbral_Master_Spellbook",
+      "source_updated_at": "2026-12-06T03:00:25.090017",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Shoulder Plate",
+      "slot": "offhand",
+      "level": 180,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": 34,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0,
+        "earth": 6.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +3",
+      "dropped_by": [
+        "Malofur Mangrinder"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Shoulder_Plate",
+      "source_updated_at": "2026-12-06T03:00:19.159604",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Spirit Guide",
+      "slot": "offhand",
+      "level": 180,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": 28,
+      "defense_modifier": null,
+      "protections": {
+        "energy": 6.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [
+        "Faceless Bane"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Spirit_Guide",
+      "source_updated_at": "2026-12-06T03:00:22.060172",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Lion Spellbook",
+      "slot": "offhand",
+      "level": 220,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": 32,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "ice": 7.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4",
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Spellbook",
+      "source_updated_at": "2026-12-06T03:00:11.754966",
+      "checked_at": "2026-12-06",
+      "category": "Shields"
+    },
+    {
+      "name": "Werewolf Amulet",
+      "slot": "neck",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Black Vixen",
+        "Bloodback",
+        "Darkfang",
+        "Feroxa",
+        "Feroxa (Gloom Wolf)",
+        "Owin (Creature)",
+        "Shadowpelt",
+        "Sharpclaw",
+        "Werebadger",
+        "Werebear",
+        "Wereboar",
+        "Werefox"
+      ],
+      "notes": "It can be enchanted with Moonlight Crystals to get an Enchanted Werewolf Amulet.",
+      "source_url": "https://tibia.fandom.com/wiki/Werewolf_Amulet",
+      "source_updated_at": "2026-12-06T03:01:55.23799",
+      "checked_at": "2026-12-06",
+      "category": "Light Sources"
+    },
+    {
+      "name": "Foxtail Amulet",
+      "slot": "neck",
+      "level": 100,
+      "vocations": [],
+      "armor": 2,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "Reward of the {{Spoiler Section|Grimvale Quest|The Curse Spreads",
+      "source_url": "https://tibia.fandom.com/wiki/Foxtail_Amulet",
+      "source_updated_at": "2026-07-05T03:01:32.494819",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Garlic Necklace",
+      "slot": "neck",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "150",
+      "bonuses": null,
+      "dropped_by": [
+        "Arachnophobica",
+        "Blightwalker",
+        "Burster Spectre",
+        "Ekatrix",
+        "Exotic Bat",
+        "Novice of the Cult",
+        "Witch",
+        "Yaga the Crone"
+      ],
+      "notes": "Reduces Life Drain by 20%. A useful item to significantly reduce life drain attacks such as the Frost Dragons smoke wave and Demons life drain beam, among others.\nEspecially useful while hunting cults, since most of the damage you take comes from Life Drain.\n\nItem obtained in Ghoul Room Quest, Ornamented Shield Quest, Triangle Tower Quest, Troll Cave Quest, and The Rookie Guard Quest. \nThree of these are needed to weaken The Count, and one is needed in Blood Brothers Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Garlic_Necklace",
+      "source_updated_at": "2026-07-05T03:01:32.918969",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Platinum Amulet",
+      "slot": "neck",
+      "level": 0,
+      "vocations": [],
+      "armor": 2,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Angry Demon",
+        "Arachnophobica",
+        "Black Vixen",
+        "Brimstone Bug",
+        "Burster Spectre",
+        "Crystal Spider",
+        "Darkfang",
+        "Demon",
+        "Demon Outcast",
+        "Druid's Apparition",
+        "Energuardian of Tales",
+        "Enlightened of the Cult",
+        "Ferumbras",
+        "Ghazbaran",
+        "Giant Spider",
+        "Hand of Cursed Fate",
+        "Hemming",
+        "Latrivan",
+        "Lich",
+        "Mamma Longlegs",
+        "Memory of a Shaper",
+        "Morgaroth",
+        "Nightstalker",
+        "Orshabaal",
+        "Rage Squid",
+        "Sharpclaw",
+        "Spitter",
+        "Sulphur Scuttler",
+        "The Hungerer",
+        "The Old Widow",
+        "Twisted Shaper",
+        "Vexclaw",
+        "Vile Grandmaster",
+        "Werebadger",
+        "Werefox",
+        "Werewolf"
+      ],
+      "notes": "Reward in Behemoth Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Platinum_Amulet",
+      "source_updated_at": "2026-07-05T03:01:39.588312",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Necklace of the Deep",
+      "slot": "neck",
+      "level": 120,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "50",
+      "bonuses": null,
+      "dropped_by": [
+        "Arachnophobica",
+        "Deathling Scout",
+        "Deathling Spellsinger",
+        "Deepling Master Librarian",
+        "Deepling Spellsinger",
+        "Flimsy Lost Soul",
+        "Irgix the Flimsy"
+      ],
+      "notes": "Consider using this item in any situation when you can not avoid strong beams dealing Life Drain damage, like during The Annihilator Quest or if being trapped by Frazzlemaws and Guzzlemaws.",
+      "source_url": "https://tibia.fandom.com/wiki/Necklace_of_the_Deep",
+      "source_updated_at": "2026-07-05T03:01:38.077454",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Protection Amulet",
+      "slot": "neck",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 6.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "250",
+      "bonuses": null,
+      "dropped_by": [
+        "Brutus Bloodbeard",
+        "Burster Spectre",
+        "Cobra Assassin",
+        "Countess Sorrow",
+        "Cursed Ape",
+        "Cursed Book",
+        "Enlightened of the Cult",
+        "Ghazbaran",
+        "Golgordan",
+        "Grandfather Tridian",
+        "Hairman the Huge",
+        "Hand of Cursed Fate",
+        "Ink Blob",
+        "Kongra",
+        "Latrivan",
+        "Lethal Lissy",
+        "Massive Earth Elemental",
+        "Nightstalker",
+        "Orc Warlord",
+        "Orshabaal",
+        "Tzumrah the Dazzler",
+        "Undead Elite Gladiator",
+        "Undead Gladiator",
+        "Ushuriel",
+        "Valkyrie",
+        "Warlord Ruzad",
+        "Werehyaena Shaman",
+        "Zomba",
+        "Shrieking Cry-Stal"
+      ],
+      "notes": "Reduces Physical Damage by exactly 6%, rounded '''up''' to the nearest whole number.",
+      "source_url": "https://tibia.fandom.com/wiki/Protection_Amulet",
+      "source_updated_at": "2026-07-05T03:01:40.094753",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Elven Amulet",
+      "slot": "neck",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 5.0,
+        "fire": 5.0,
+        "earth": 5.0,
+        "energy": 5.0,
+        "ice": 5.0,
+        "holy": 5.0,
+        "death": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "50",
+      "bonuses": null,
+      "dropped_by": [
+        "Arachnophobica",
+        "Burning Gladiator",
+        "Burster Spectre",
+        "Crazed Winter Rearguard",
+        "Crazed Winter Vanguard",
+        "Crypt Warden",
+        "Cursed Prospector",
+        "Dharalion",
+        "Elf Arcanist",
+        "Lamassu",
+        "Memory of an Elf",
+        "Sabretooth (Creature)",
+        "Tremendous Tyrant"
+      ],
+      "notes": "Reduces fire, earth, ice, energy, death, holy and physical damage by exactly 5%, rounded '''up''' to the next whole number. This amulet is good to wear in environments where you receive several different types of damage.\n\nObtainable in Deeper Fibula Quest, Time Ring Quest and To Blind the Enemy Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Elven_Amulet",
+      "source_updated_at": "2026-07-05T03:01:28.052713",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Prismatic Necklace",
+      "slot": "neck",
+      "level": 150,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 10.0,
+        "energy": 15.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "750",
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "Reward from the Warzone 2 chest of the Bigfoot's Burden Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Necklace",
+      "source_updated_at": "2026-07-05T03:01:39.870836",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Pendulet",
+      "slot": "neck",
+      "level": 180,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "You can recharge it at Cledwyn for 2 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Pendulet",
+      "source_updated_at": "2026-07-05T03:01:39.310436",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Sleep Shawl",
+      "slot": "neck",
+      "level": 180,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "You can recharge it at Cledwyn for 2 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Sleep_Shawl",
+      "source_updated_at": "2026-07-05T03:01:43.819976",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Rainbow Necklace",
+      "slot": "neck",
+      "level": 220,
+      "vocations": [],
+      "armor": 2,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "fire": 6.0,
+        "ice": -5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Urmahlullu the Weakened"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Rainbow_Necklace",
+      "source_updated_at": "2026-04-06T12:24:25.327958",
+      "checked_at": "2026-12-06",
+      "category": "Amulets and Necklaces"
+    },
+    {
+      "name": "Prismatic Ring",
+      "slot": "ring",
+      "level": 120,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 10.0,
+        "energy": 8.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "60 minutes",
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It lasts 1 hour. \nCan be obtained as reward of the  Bigfoot's Burden Quest in Warzone 3.",
+      "source_url": "https://tibia.fandom.com/wiki/Prismatic_Ring",
+      "source_updated_at": "2026-07-05T03:01:44.938425",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Ring of Red Plasma",
+      "slot": "ring",
+      "level": 100,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "30 minutes",
+      "charges": null,
+      "bonuses": "sword fighting +3, club fighting +3, axe fighting +3",
+      "dropped_by": [
+        "Ahau",
+        "Alptramun",
+        "Anomaly",
+        "Brain Squid",
+        "Breach Brood",
+        "Burster",
+        "Cobra Scout",
+        "Count Vlarkorth",
+        "Distorted Phantom",
+        "Dread Intruder",
+        "Dreadful Disruptor",
+        "Duke Krule",
+        "Earl Osam",
+        "Eradicator",
+        "Essence of Malice",
+        "Izcandar Champion of Summer",
+        "Izcandar Champion of Winter",
+        "Izcandar the Banished",
+        "King Zelos",
+        "Lord Azaram",
+        "Malofur Mangrinder",
+        "Many Faces",
+        "Maxxenius",
+        "Neferi the Spy",
+        "Outburst",
+        "Plagueroot",
+        "Reality Reaver",
+        "Realityquake",
+        "Rupture",
+        "Sir Baeloc",
+        "Sorcerer's Apparition",
+        "Sparkion",
+        "Sulphur Spouter",
+        "The Last Lore Keeper",
+        "The Nightmare Beast",
+        "The Scourge of Oblivion",
+        "The Source of Corruption",
+        "The Unarmored Voidborn",
+        "Usurper Commander",
+        "World Devourer"
+      ],
+      "notes": "It can be sold for the full price to the NPC even if used, as long as it does not disappear when used completely.",
+      "source_url": "https://tibia.fandom.com/wiki/Ring_of_Red_Plasma",
+      "source_updated_at": "2026-07-05T03:01:46.349325",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Ring of Green Plasma",
+      "slot": "ring",
+      "level": 100,
+      "vocations": [
+        "sorcerer",
+        "druid"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "30 minutes",
+      "charges": null,
+      "bonuses": "magic level +2, faster Regeneration",
+      "dropped_by": [
+        "Ahau",
+        "Alptramun",
+        "Anomaly",
+        "Brachiodemon",
+        "Brain Squid",
+        "Breach Brood",
+        "Burster",
+        "Count Vlarkorth",
+        "Distorted Phantom",
+        "Dread Intruder",
+        "Dreadful Disruptor",
+        "Duke Krule",
+        "Earl Osam",
+        "Eradicator",
+        "Essence of Malice",
+        "Izcandar Champion of Summer",
+        "Izcandar Champion of Winter",
+        "Izcandar the Banished",
+        "Katex Blood Tongue",
+        "King Zelos",
+        "Lord Azaram",
+        "Malofur Mangrinder",
+        "Maxxenius",
+        "Outburst",
+        "Plagueroot",
+        "Reality Reaver",
+        "Realityquake",
+        "Rupture",
+        "Sir Baeloc",
+        "Sister Hetai",
+        "Sorcerer's Apparition",
+        "Sparkion",
+        "Srezz Yellow Eyes",
+        "The Nightmare Beast",
+        "The Scourge of Oblivion",
+        "The Unarmored Voidborn",
+        "Utua Stone Sting",
+        "World Devourer",
+        "Yirkas Blue Scales"
+      ],
+      "notes": "Increases your Mana and Hitpoints Regeneration for 30 minutes by the rate of 1 HP and 4 MP per 6 seconds, which means it recovers 1200 MP and 300 HP in total. It can be sold for the full price to the NPC even if used, as long as it does not disappear when used completely.",
+      "source_url": "https://tibia.fandom.com/wiki/Ring_of_Green_Plasma",
+      "source_updated_at": "2026-07-05T03:01:45.587214",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Ring of Blue Plasma",
+      "slot": "ring",
+      "level": 100,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "30 minutes",
+      "charges": null,
+      "bonuses": "distance fighting +3, magic level +1",
+      "dropped_by": [
+        "Ahau",
+        "Alptramun",
+        "Amenef the Burning",
+        "Anomaly",
+        "Arachnophobica",
+        "Brain Squid",
+        "Breach Brood",
+        "Burster",
+        "Capricious Phantom",
+        "Cave Chimera",
+        "Count Vlarkorth",
+        "Crazed Summer Rearguard",
+        "Distorted Phantom",
+        "Dread Intruder",
+        "Duke Krule",
+        "Earl Osam",
+        "Eradicator",
+        "Essence of Malice",
+        "Freakish Lost Soul",
+        "Guard Captain Quaid",
+        "Izcandar Champion of Summer",
+        "Izcandar Champion of Winter",
+        "Izcandar the Banished",
+        "King Zelos",
+        "Lord Azaram",
+        "Malofur Mangrinder",
+        "Maxxenius",
+        "Mould Phantom",
+        "Outburst",
+        "Paladin's Apparition",
+        "Pirat Bombardier",
+        "Plagueroot",
+        "Reality Reaver",
+        "Realityquake",
+        "Rupture",
+        "Sir Baeloc",
+        "Sorcerer's Apparition",
+        "Soul-Broken Harbinger",
+        "Sparkion",
+        "The Nightmare Beast",
+        "The Scourge of Oblivion",
+        "The Unarmored Voidborn",
+        "Usurper Commander",
+        "Venerable Girtablilu",
+        "Vibrant Phantom",
+        "World Devourer",
+        "Dreadful Disruptor"
+      ],
+      "notes": "It can be sold for the full price to the NPC even if used, as long as it does not disappear when used completely.",
+      "source_url": "https://tibia.fandom.com/wiki/Ring_of_Blue_Plasma",
+      "source_updated_at": "2026-07-05T03:01:45.154892",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Blister Ring",
+      "slot": "ring",
+      "level": 220,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "You can recharge it at Cledwyn for 2 Silver Tokens.",
+      "source_url": "https://tibia.fandom.com/wiki/Blister_Ring",
+      "source_updated_at": "2026-07-05T03:01:38.399769",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Butterfly Ring",
+      "slot": "ring",
+      "level": 50,
+      "vocations": [],
+      "armor": 2,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 3.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Dark Carnisylvan",
+        "Lavaworm",
+        "Mercurial Menace",
+        "Nymph",
+        "Pixie",
+        "Swan Maiden",
+        "Undertaker"
+      ],
+      "notes": "Very easily obtained ring with permanent 2 armor and 3% death protection.\nObtained in the Threatened Dreams Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Butterfly_Ring",
+      "source_updated_at": "2026-04-06T12:24:25.60324",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Ring of Souls",
+      "slot": "ring",
+      "level": 200,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": "2 hours",
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "Brain Head",
+        "The Pale Worm"
+      ],
+      "notes": "When equipped, it looks like this: File:Ring of Souls (Equipped).gif.\n\nOnce depleted, it can be recharged for 2 Silver Tokens by Cledwyn.",
+      "source_url": "https://tibia.fandom.com/wiki/Ring_of_Souls",
+      "source_updated_at": "2026-04-06T12:24:34.946291",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Might Ring",
+      "slot": "ring",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 20.0,
+        "fire": 20.0,
+        "earth": 20.0,
+        "energy": 20.0,
+        "ice": 20.0,
+        "holy": 20.0,
+        "death": 20.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "20",
+      "bonuses": null,
+      "dropped_by": [
+        "Angry Demon",
+        "Ashmunrah",
+        "Brain Squid",
+        "Cult Believer",
+        "Cult Enforcer",
+        "Cult Scholar",
+        "Demon",
+        "Demon Outcast",
+        "Diamond Servant",
+        "Diamond Servant Replica",
+        "Energetic Book",
+        "Energuardian of Tales",
+        "Ghazbaran",
+        "Golgordan",
+        "Hero",
+        "Knowledge Elemental",
+        "Latrivan",
+        "Memory of a Hero",
+        "Morgaroth",
+        "Orshabaal",
+        "Rage Squid",
+        "Roaring Lion",
+        "Sight of Surrender",
+        "Ushuriel",
+        "Vexclaw",
+        "Vicious Squire",
+        "Worker Golem",
+        "Yielothax",
+        "Zarabustor"
+      ],
+      "notes": "The damage reduction is 20%, rounded '''up''' to the nearest whole number.\n\nYou can obtain one through the Ornamented Shield Quest or as a reward from the Lightbearer event when 10 basins are lit.",
+      "source_url": "https://tibia.fandom.com/wiki/Might_Ring",
+      "source_updated_at": "2026-07-05T03:01:44.440588",
+      "checked_at": "2026-12-06",
+      "category": "Rings"
+    },
+    {
+      "name": "Sun Catcher",
+      "slot": "extra",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "fire": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It looks the same as a Shining Sun Catcher. \nThere is also a dark version of this item: {{Ilink|Dark Sun Catcher",
+      "source_url": "https://tibia.fandom.com/wiki/Sun_Catcher",
+      "source_updated_at": "2026-12-06T03:06:02.205595",
+      "checked_at": "2026-12-06",
+      "category": "Quest Items"
+    },
+    {
+      "name": "Moon Mirror",
+      "slot": "extra",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "death": 5.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It looks the same as a Lit Moon Mirror. \nThere is also an unlit version of this item: {{Ilink|Dark Moon Mirror",
+      "source_url": "https://tibia.fandom.com/wiki/Moon_Mirror",
+      "source_updated_at": "2026-12-06T03:04:30.926007",
+      "checked_at": "2026-12-06",
+      "category": "Quest Items"
+    },
+    {
+      "name": "Starlight Vial",
+      "slot": "extra",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "It looks the same as a Gleaming Starlight Vial. \nThere is also an empty version of this item: {{Ilink|Empty Starlight Vial",
+      "source_url": "https://tibia.fandom.com/wiki/Starlight_Vial",
+      "source_updated_at": "2026-12-06T03:05:54.052538",
+      "checked_at": "2026-12-06",
+      "category": "Quest Items"
+    },
+    {
+      "name": "Bone Fiddle",
+      "slot": "extra",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "You can play it like a Musical Instrument. Either Green Notes Effect {{Ilink|Green Notes Effect",
+      "source_url": "https://tibia.fandom.com/wiki/Bone_Fiddle",
+      "source_updated_at": "2026-04-06T12:24:16.074093",
+      "checked_at": "2026-12-06",
+      "category": "Light Sources"
+    },
+    {
+      "name": "Rainbow Torch",
+      "slot": "extra",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "When used it will light up {{Ilink|Lit Rainbow Torch",
+      "source_url": "https://tibia.fandom.com/wiki/Rainbow_Torch",
+      "source_updated_at": "2026-12-06T03:02:39.725215",
+      "checked_at": "2026-12-06",
+      "category": "Party Items"
+    }
+  ]
+}

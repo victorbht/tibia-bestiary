@@ -41,8 +41,16 @@ class EquipmentSet(BaseModel):
         if weapon and offhand and weapon.enabled and offhand.enabled and offhand.offhand_kind=='quiver' and weapon.hands!=2:
             raise ValueError('Confira a arma de duas mãos para usar aljava.')
         return self
+class EquipmentPrice(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    name:str=Field(min_length=1,max_length=120)
+    world:str=Field(min_length=1,max_length=100)
+    unit_price:StrictInt=Field(ge=0,le=1_000_000_000_000)
+    updated_at:str=Field(min_length=1,max_length=60)
+
 class CharacterEquipment(BaseModel):
     model_config = ConfigDict(extra='forbid')
+    prices:list[EquipmentPrice]=Field(default_factory=list,max_length=1000)
     active_id: str | None = None
     sets: list[EquipmentSet] = Field(default_factory=list,max_length=8)
     @model_validator(mode='after')
@@ -51,3 +59,10 @@ class CharacterEquipment(BaseModel):
         if len(ids)!=len(set(ids)): raise ValueError('Conjuntos duplicados.')
         if self.active_id is not None and self.active_id not in ids: raise ValueError('Conjunto ativo inexistente.')
         return self
+
+class EquipmentPriceEdit(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    name:str=Field(min_length=1,max_length=120)
+    unit_price:StrictInt|None=Field(default=None,ge=0,le=1_000_000_000_000)
+class EquipmentPriceInput(BaseModel):
+    prices:list[EquipmentPriceEdit]=Field(max_length=120)

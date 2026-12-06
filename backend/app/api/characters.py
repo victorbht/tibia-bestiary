@@ -5,6 +5,7 @@ from sqlmodel import Session, select
 from app.database import begin_character_write, get_session
 from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress, SnapshotImport, ProgressChange, CharacterGoal, HuntObjective, ChallengeParticipant, WeeklyHuntTarget, ItemMarketPrice, DailyGoalRule, BossObjective
 from app.schemas.common import CharacterCreate, CharacterUpdate
+from app.schemas.equipment import EquipmentPriceInput
 
 router = APIRouter(prefix="/characters", tags=["characters"])
 
@@ -134,3 +135,34 @@ def equipment_advice(character_id: int, spot_slug: str, session: Session = Depen
     result=advice_for_spot(spot_slug)
     if result is None: raise HTTPException(404,"Local não encontrado.")
     return result
+
+
+@router.get("/{character_id}/equipment-options")
+def character_equipment_options(character_id:int,session:Session=Depends(get_session)):
+    character=session.get(Character,character_id)
+    if character is None:raise HTTPException(404,"Personagem não encontrado.")
+    from app.services.equipment_options import equipment_options
+    return equipment_options(character)
+
+@router.put("/{character_id}/equipment-prices")
+def character_equipment_prices(character_id:int,payload:EquipmentPriceInput,session:Session=Depends(get_session)):
+    from datetime import datetime,timezone
+    from app.services.item_catalog import EQUIPMENT
+    from app.services.item_market import canonical_item_name
+    begin_character_write(session)
+    character=session.get(Character,character_id)
+    if character is None:raise HTTPException(404,"Personagem não encontrado.")
+    world=(character.world or '').strip()
+    if not world:raise HTTPException(422,"Informe o mundo do personagem antes de cadastrar preços.")
+    equipment=dict(character.equipment or {})
+    prices={(canonical_item_name(p['name']),p['world'].casefold()):p for p in equipment.get('prices',[])}
+    for entry in payload.prices:
+        key=canonical_item_name(entry.name)
+        if key not in EQUIPMENT:raise HTTPException(422,"Item fora do catálogo de equipamentos.")
+        price_key=(key,world.casefold())
+        if entry.unit_price is None:prices.pop(price_key,None)
+        else:prices[price_key]={'name':EQUIPMENT[key]['name'],'world':world,'unit_price':entry.unit_price,'updated_at':datetime.now(timezone.utc).isoformat()}
+    if len(prices)>1000:raise HTTPException(422,"Limite de preços atingido.")
+    equipment['prices']=list(prices.values());character.equipment=equipment
+    session.add(character);session.commit();session.refresh(character)
+    return character

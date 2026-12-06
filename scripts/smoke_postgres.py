@@ -31,6 +31,10 @@ with TestClient(app) as client:
     saved_equipment=client.patch(f'/characters/{character_id}',headers=headers,json={'equipment':equipment})
     assert saved_equipment.status_code==200,saved_equipment.text
     assert client.get(f'/characters/{character_id}',headers=headers).json()['equipment']['sets'][0]['slots']['body']['protections']=={'physical':8}
+    price_response=client.put(f'/characters/{character_id}/equipment-prices',headers=headers,json={'prices':[{'name':'Zaoan Helmet','unit_price':100000}]})
+    assert price_response.status_code==200,price_response.text
+    assert price_response.json()['equipment']['prices'][0]['world']=='Yubra'
+    assert client.get('/items?kind=equipment',headers=headers).json()['total']==83
     assert client.patch(f'/characters/{character_id}',headers=headers,json={'skills':{'magic_level':92}}).json()['skills']=={'magic_level':92,'shielding':50}
 
     path = f"/characters/{character_id}"
@@ -196,3 +200,23 @@ with Session(engine) as session:
     assert cached_translations(session,source,())[translation_key(source['strategy'],())]=='Ataque uma vez.'
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='referencetranslation' AND n.nspname='tracker'")).scalar() is True
 print('PostgreSQL: persistent public translation cache, idempotent saves and RLS passed')
+
+
+# Shared public item references use a schema-aware PostgreSQL upsert, not player loot.
+from app.services import item_catalog
+import json
+class ItemSource:
+    def __enter__(self):return self
+    def __exit__(self,*args):pass
+    def read(self):return json.dumps({'name':'Green Dragon Leather','droppedBy':['Dragon'],'additionalAttributes':{'entries':[]}}).encode()
+original_item_fetch=item_catalog.urlopen
+item_catalog.urlopen=lambda *args,**kwargs:ItemSource()
+try:
+    with Session(engine) as session:
+        reference=item_catalog.details(session,'Green Dragon Leather')
+        assert reference['dropped_by']==['Dragon']
+        assert item_catalog.details(session,'Green Dragon Leather')==reference
+        assert session.execute(text("SELECT count(*) FROM tracker.itemreference WHERE item_name='green dragon leather'")).scalar()==1
+        assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='itemreference' AND n.nspname='tracker'")).scalar() is True
+finally:item_catalog.urlopen=original_item_fetch
+print('PostgreSQL: shared item reference cache, persistent prices and RLS passed')
