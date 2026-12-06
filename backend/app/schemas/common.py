@@ -1,7 +1,10 @@
+from app.schemas.character_profile import Gender, CharacterSkills
 from pydantic import BaseModel, Field, StrictInt, StrictBool
 
 
 class CharacterCreate(BaseModel):
+    gender: Gender | None = None
+    skills: CharacterSkills = Field(default_factory=CharacterSkills)
     guild_public: StrictBool = True
     name: str = Field(min_length=1)
     world: str | None = None
@@ -10,6 +13,8 @@ class CharacterCreate(BaseModel):
 
 
 class CharacterUpdate(BaseModel):
+    gender: Gender | None = None
+    skills: CharacterSkills | None = None
     name: str | None = Field(default=None, min_length=1)
     world: str | None = None
     level: int | None = Field(default=None, ge=0)

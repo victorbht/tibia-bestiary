@@ -45,6 +45,10 @@ def _init_postgres() -> None:
             for column in ("is_main", "badges_public"):
                 if column not in columns:
                     connection.execute(text(f'ALTER TABLE tracker."character" ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT FALSE'))
+            if 'gender' not in columns:
+                connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN gender VARCHAR'))
+            if 'skills' not in columns:
+                connection.execute(text("ALTER TABLE tracker.\"character\" ADD COLUMN skills JSON NOT NULL DEFAULT '{}'"))
         SQLModel.metadata.create_all(connection)
         if "target_kills" not in {column["name"] for column in inspect(connection).get_columns("communitychallenge", schema="tracker")}:
             connection.execute(text('ALTER TABLE tracker.communitychallenge ADD COLUMN target_kills INTEGER NOT NULL DEFAULT 0'))
@@ -100,6 +104,8 @@ def ensure_schema_updates() -> None:
 
     character_columns = {column["name"] for column in inspector.get_columns("character")}
     character_required_columns = {
+        "gender": "VARCHAR",
+        "skills": "JSON NOT NULL DEFAULT '{}'",
         "owner_id": "VARCHAR",
         "is_main": "BOOLEAN NOT NULL DEFAULT 0",
         "guild_public": "BOOLEAN NOT NULL DEFAULT 0",

@@ -1,3 +1,5 @@
+import CharacterSkillSummary from './CharacterSkillSummary';
+import {skillDefinitions, genderLabel, type CharacterSkills} from './characterProfile.mjs';
 import WorldBoard, {WorldBoardNotice} from './WorldBoard';
 import DashboardSummary from './DashboardSummary';
 const CharacterShareCard = React.lazy(() => import('./CharacterShareCard'));
@@ -102,6 +104,8 @@ const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 type Character = {
+  gender?: "male"|"female"|null;
+  skills?: CharacterSkills;
   id: number;
   is_main?: boolean;
   name: string;
@@ -1519,6 +1523,7 @@ function App() {
 
       {plannerTarget && (
         <HuntPlannerDialog
+          characterProfile={selectedCharacter}
           characterId={selectedCharacterId}
           item={plannerTarget}
           favorite={favoriteIds.has(plannerTarget.creature_id)} onFavorite={() => void toggleObjective(plannerTarget)}
@@ -1634,6 +1639,8 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
         body: JSON.stringify({
           name, world: String(form.get("world") ?? "").trim() || null,
           level: Number(form.get("level")), vocation: form.get("vocation") || null,
+          gender: form.get('gender') || null,
+          skills: Object.fromEntries(skillDefinitions.map(({key})=>{const value=String(form.get(`skill_${key}`)??'').trim();return [key,value===''?null:Number(value)]})),
           ...(!editing && online ? {guild_public: form.get("guild_public") === "on"} : {}),
         }),
       });
@@ -1678,6 +1685,8 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
           {editing?.vocation && !vocations.includes(editing.vocation) && <option>{editing.vocation}</option>}
           {vocations.map(vocation => <option key={vocation}>{vocation}</option>)}
         </select></label>
+        <label>Gênero do personagem<select name="gender" defaultValue={editing?.gender??''}><option value="">Não informado</option><option value="male">Masculino</option><option value="female">Feminino</option></select><small className="home-support">Define o avatar do card. Não altera a vocação nem o progresso.</small></label>
+        <details className="character-skills-form" open={!!editing&&Object.keys(editing.skills??{}).length>0}><summary>Skills do personagem <span>opcional</span></summary><p className="home-support">Informe os valores base, sem bônus temporários ou de equipamentos. Deixe vazio o que não souber.</p><div>{skillDefinitions.map(({key,label})=><label key={key}>{label}<input name={`skill_${key}`} type="number" min="0" max="1000" step="1" defaultValue={editing?.skills?.[key]??''} placeholder="Não informado"/></label>)}</div><small className="home-support">As skills registradas são uma referência do personagem. Ainda não alteram a ordem das hunts nem estimam XP ou segurança.</small></details>
         {!editing && online && <label className="visibility-choice"><span><input type="checkbox" name="guild_public" defaultChecked disabled={busy}/> Personagem público na comunidade</span><small>Outros usuários poderão ver seu progresso e compará-lo. Desmarque para criar um personagem privado. Você pode alterar isso em Configurações.</small></label>}
         <div className="dialog-actions">
           <button type="button" disabled={busy} onClick={() => { setEditing(null); setCreating(false); setError(""); }}>Cancelar</button>
@@ -1690,7 +1699,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
         </div>
         {characters.length === 0 ? <p>Nenhum personagem cadastrado.</p> : <div className="preview-list">
           {[...characters].sort((a, b) => Number(!!b.is_main) - Number(!!a.is_main)).map(character => <div className={`preview-row character-manager-row ${character.id === activeId ? "is-active" : ""}`} key={character.id}>
-            <div><strong className="character-heading"><VocationIcon vocation={character.vocation} />{character.name}</strong><div className="character-badges">{character.is_main && <span><Star size={12} fill="currentColor" /> Principal</span>}{character.id === activeId && <span>Em uso</span>}</div><span>{character.world || "Sem mundo"} · Nível {character.level || "-"}</span><div className="character-vocation-label">{character.vocation || "Vocação não informada"}</div></div>
+            <div><strong className="character-heading"><VocationIcon vocation={character.vocation} />{character.name}</strong><div className="character-badges">{character.is_main && <span><Star size={12} fill="currentColor" /> Principal</span>}{character.id === activeId && <span>Em uso</span>}</div><span>{character.world || "Sem mundo"} · Nível {character.level || "-"}</span><div className="character-vocation-label">{character.vocation || "Vocação não informada"} · {genderLabel(character.gender)}</div><CharacterSkillSummary vocation={character.vocation} skills={character.skills}/></div>
             <div className="dialog-actions">
               <button type="button" className="small-button" disabled={busy || character.id === activeId} onClick={() => onSelect(character.id)}>Usar personagem</button>
               {!character.is_main && <button type="button" className="small-button character-main-button" disabled={busy} onClick={() => void makeMain(character)}><Star size={13} /> Tornar principal</button>}
@@ -1854,7 +1863,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   </section></div>;
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
-    const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
+    const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
     return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">
@@ -2828,11 +2837,13 @@ function ProgressBar({ value, stages = [] }: { value: number; stages?: number[] 
 }
 
 function HuntPlannerDialog({
+  characterProfile,
   characterId,
   item,
   onClose,
   favorite, favoriteDisabled, onFavorite,
 }: {
+  characterProfile?: Character|null;
   characterId: number | null;
   item: BestiaryItem;
   onClose: () => void;
@@ -2868,7 +2879,7 @@ function HuntPlannerDialog({
         {!characterId && <p className="online-note">Exibindo sugestões gerais, sem considerar o progresso de um personagem.</p>}
         <div className="planner-creature-summary"><CreatureAvatar item={item} /><div><strong>{item.name}</strong><p>{formatNumber(item.kills)} / {formatNumber(item.kills_required)} kills · {item.charm_points} Charm Points</p><ProgressBar value={item.progress_percent} stages={stagesFor(item)} /></div></div>
         {planner?.suggestions.some(spot=>spot.map_point)&&<button type="button" className="secondary" onClick={()=>openWorldMap({creatureName:item.name})}><MapPin size={15}/> Buscar esta criatura no mapa</button>}
-        <nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button><button type="button" aria-pressed={detailTab === "drops"} onClick={()=>setDetailTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>
+        {characterProfile&&<CharacterSkillSummary vocation={characterProfile.vocation} skills={characterProfile.skills} planning/>}<nav className="online-segments creature-detail-tabs" aria-label="Detalhes da criatura"><button type="button" aria-pressed={detailTab === "hunts"} onClick={() => setDetailTab("hunts")}><MapPin size={15}/> Hunts sugeridas</button><button type="button" aria-pressed={detailTab === "damage"} onClick={() => setDetailTab("damage")}><ShieldCheck size={15}/> Danos recebidos</button><button type="button" aria-pressed={detailTab === "drops"} onClick={()=>setDetailTab("drops")}><Archive size={15}/> Drops relevantes</button></nav>
         {detailTab === "drops" && <CreatureDrops creatureId={item.creature_id} load={loadCreatureDrops} base={API_BASE}/>}
         {detailTab === "damage" && <CreatureCombatDetails creatureId={item.creature_id} load={loadCreatureCombat}/>}
         {detailTab === "hunts" && <>

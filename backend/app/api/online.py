@@ -1,3 +1,4 @@
+from app.schemas.character_profile import Gender, CharacterSkills
 import hashlib
 import json
 import os
@@ -223,6 +224,8 @@ def membership(member_id: int, payload: MembershipUpdate, request: Request, sess
 
 
 class SnapshotCharacter(BaseModel):
+    gender: Gender | None = None
+    skills: CharacterSkills = Field(default_factory=CharacterSkills)
     name: str = Field(min_length=1, max_length=100)
     world: str | None = Field(default=None, max_length=100)
     level: int = Field(default=0, ge=0, le=100000)

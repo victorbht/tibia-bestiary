@@ -1,3 +1,4 @@
+import {genderLabel} from './characterProfile.mjs';
 import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -195,7 +196,7 @@ function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: numbe
 
 type ImportPreview = {
   name: string; entries: number; valid_kills: number; exported_at: string;
-  character: { name: string; world: string | null; level: number; vocation: string | null };
+  character: { name: string; world: string | null; level: number; vocation: string | null;gender?:string|null };
   summary: { creatures: number; creatures_started: number; completed: number; animus_masteries?: number; echo_wardens: number; charm_points: number; bosses: number; boss_points: number };
   unknown: { name: string }[];
 };
@@ -353,7 +354,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <header className="account-dialog-header"><div><span className="online-eyebrow">IMPORTAÇÃO OFFLINE</span><h2>Confira seu personagem</h2><p>Nada foi importado ainda.</p></div><button className="online-icon" aria-label="Fechar prévia da importação" disabled={busy} onClick={() => setPreviewOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content import-preview-content">
         {error && <p role="alert" className="online-alert error">{error}</p>}
-        <div className="import-character"><VocationIcon vocation={preview.character.vocation} size="md" /><div><h3>{preview.character.name}</h3><p><MapPin size={13} /> {preview.character.world || "Mundo não informado"} <span>·</span> Nível {preview.character.level || "—"}</p><small>{preview.character.vocation || "Vocação não informada"}</small></div><span className="online-badge">Novo personagem</span></div>
+        <div className="import-character"><VocationIcon vocation={preview.character.vocation} size="md" /><div><h3>{preview.character.name}</h3><p><MapPin size={13} /> {preview.character.world || "Mundo não informado"} <span>·</span> Nível {preview.character.level || "—"}</p><small>{preview.character.vocation || "Vocação não informada"} · {genderLabel(preview.character.gender)}</small></div><span className="online-badge">Novo personagem</span></div>
         <div className="import-preview-metrics">
           <div><ShieldCheck size={19} /><strong>{preview.summary.creatures_started.toLocaleString("pt-BR")}</strong><span>Criaturas com kills</span><small>{preview.summary.completed.toLocaleString("pt-BR")} completas</small></div>
           <div><Sparkles size={19} /><strong>{preview.summary.charm_points.toLocaleString("pt-BR")}</strong><span>Charm Points</span><small>Incluindo Echo Warden</small></div>

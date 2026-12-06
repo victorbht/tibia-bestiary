@@ -7,3 +7,5 @@ const themes={
  unknown:{index:null,bg:'#14231c',panel:'#1d3126',border:'#3b5545',accent:'#b5d994',muted:'#b4c7b9',title:'#f4f5ed'}
 };
 export function vocationCardTheme(vocation){const name=String(vocation??'').trim().replace(/\s+/g,' ').toLowerCase();const family=({'knight':'knight','elite knight':'knight','paladin':'paladin','royal paladin':'paladin','sorcerer':'sorcerer','master sorcerer':'sorcerer','druid':'druid','elder druid':'druid','monk':'monk','exalted monk':'monk'})[name]??'unknown';return {...themes[family],family};}
+
+export function vocationAvatar(vocation,gender){const theme=vocationCardTheme(vocation);return theme.index!==null&&(gender==='male'||gender==='female')?{column:theme.index,row:gender==='female'?1:0,label:gender==='female'?'feminino':'masculino'}:null;}

@@ -1,15 +1,16 @@
 import {useEffect,useMemo,useRef,useState, type Ref} from 'react';
 import {BookOpenCheck,Check,Crown,Download,Gem,Ghost,Share2,ShieldCheck,Skull,Sparkles,Trophy} from 'lucide-react';
-import portraits from './assets/characters/vocation-portraits.png?inline';
-import {vocationCardTheme} from './vocationCardTheme.mjs';
+import portraits from './assets/characters/vocation-gender-portraits.png?inline';
+import {primarySkill} from './characterProfile.mjs';
+import {vocationCardTheme,vocationAvatar} from './vocationCardTheme.mjs';
 import {vocationIdentity} from './VocationIcon';
 import {cardFileName,cardText,type CharacterSummary} from './characterSummary.mjs';
 import {characterCardPng} from './characterCardExport';
 const number=(n:number)=>n.toLocaleString('pt-BR');
-export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,showQuests=true,svgRef}:{data:CharacterSummary;date:string;showWorld?:boolean;showLevel?:boolean;showQuests?:boolean;svgRef?:Ref<SVGSVGElement>}){
- const vocation=vocationIdentity(data.vocation),Icon=vocation.icon,theme=vocationCardTheme(data.vocation);
+export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,showQuests=true,showSkills=false,svgRef}:{data:CharacterSummary;date:string;showWorld?:boolean;showLevel?:boolean;showQuests?:boolean;showSkills?:boolean;svgRef?:Ref<SVGSVGElement>}){
+ const vocation=vocationIdentity(data.vocation),Icon=vocation.icon,theme=vocationCardTheme(data.vocation),avatar=vocationAvatar(data.vocation,data.gender),skill=primarySkill(data.vocation,data.skills);
  const percent=data.bestiaryPercent.toLocaleString('pt-BR',{maximumFractionDigits:1}),radius=91,circumference=2*Math.PI*radius;
- const facts=[showWorld?data.world:null,showLevel&&data.level>0?`Nível ${number(data.level)}`:null,vocation.label].filter(Boolean).join(' · ');
+ const facts=[showWorld?data.world:null,showLevel&&data.level>0?`Nível ${number(data.level)}`:null,vocation.label,showSkills&&skill?`${skill.label} ${skill.value}`:null].filter(Boolean).join(' · ');
  const tiles=[{label:'Charm Points',value:data.charmPoints,icon:Sparkles,color:'#ecd38b',note:'Bestiary + Echo'},
  {label:'Boss Points',value:data.bossPoints,icon:Trophy,color:'#ecd38b',note:'Bosstiary'},
  {label:'Echo Wardens',value:data.echoWardens,icon:Ghost,color:'#d0b4eb',note:'Primeiras vitórias'},
@@ -23,7 +24,7 @@ export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,sh
   <text x="48" y="133" fill={theme.title} fontSize={data.name.length>28?34:50} fontWeight="700">{cardText(data.name,44)}</text><text x="50" y="173" fill={theme.muted} fontSize="19">{cardText(facts,88)}</text>
   <rect x="1048" y="54" width="76" height="76" rx="18" fill={theme.panel} stroke={theme.border}/><Icon x={1066} y={72} width={40} height={40} stroke={theme.accent}/>
   <rect x="48" y="210" width="304" height="438" rx="14" fill={theme.panel}/>
-  {theme.index!==null?<svg x="52" y="214" width="296" height="430" viewBox={`${theme.index*434.4} 0 434.4 724`} preserveAspectRatio="xMidYMid slice" overflow="hidden" role="img" aria-label={`Avatar de ${vocation.label}`}><image href={portraits} width="2172" height="724"/></svg>:<Icon x={120} y={350} width={160} height={160} stroke={theme.accent}/>}
+  {avatar?<svg x="52" y="214" width="296" height="430" viewBox={`${avatar.column*307.2} ${avatar.row*512} 307.2 512`} preserveAspectRatio="xMidYMid slice" overflow="hidden" role="img" aria-label={`Avatar ${avatar?.label} de ${vocation.label}`}><image href={portraits} width="1536" height="1024"/></svg>:<Icon x={120} y={350} width={160} height={160} stroke={theme.accent}/>}
   <rect x="48" y="210" width="304" height="438" rx="14" fill="none" stroke={vocation.promoted?'#e3c780':theme.border} strokeWidth={vocation.promoted?3:1}/>
   {vocation.promoted&&<g><rect x="162" y="197" width="76" height="35" rx="12" fill={theme.bg} stroke="#e3c780"/><Crown x={185} y={201} width={30} height={25} stroke="#e3c780"/></g>}
   <rect x="374" y="210" width="290" height="438" rx="18" fill={theme.panel}/>
@@ -36,16 +37,17 @@ export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,sh
  </svg>;
 }
 export default function CharacterShareCard({data,onClose}:{data:CharacterSummary;onClose:()=>void}){
- const [date]=useState(()=>new Date().toISOString());const [world,setWorld]=useState(true),[level,setLevel]=useState(true),[quests,setQuests]=useState(data.questsCompleted!==null);
+ const [date]=useState(()=>new Date().toISOString());const [world,setWorld]=useState(true),[level,setLevel]=useState(true),[quests,setQuests]=useState(data.questsCompleted!==null),[skills,setSkills]=useState(false);
+ const primary=primarySkill(data.vocation,data.skills);
  const svg=useRef<SVGSVGElement>(null);const [ready,setReady]=useState<{key:string;blob:Blob}|null>(null),[error,setError]=useState(''),[sharing,setSharing]=useState(false),[downloaded,setDownloaded]=useState(false);
- const key=JSON.stringify([data,world,level,quests]);const current=ready?.key===key?ready.blob:null;
+ const key=JSON.stringify([data,world,level,quests,skills]);const current=ready?.key===key?ready.blob:null;
  useEffect(()=>{let stopped=false;setError('');setDownloaded(false);if(svg.current)void characterCardPng(svg.current).then(blob=>{if(!stopped)setReady({key,blob})}).catch(err=>{if(!stopped)setError(err instanceof Error?err.message:'Não foi possível gerar a imagem.')});return()=>{stopped=true}},[key]);
  const file=useMemo(()=>current?new File([current],cardFileName(data.name,date),{type:'image/png'}):null,[current,data.name,date]);
  let nativeShare=false;try{nativeShare=!!file&&!!navigator.canShare?.({files:[file]})}catch{/* Download remains available. */}
  function download(){if(!file)return;const url=URL.createObjectURL(file);const link=document.createElement('a');link.href=url;link.download=file.name;document.body.append(link);link.click();link.remove();window.setTimeout(()=>URL.revokeObjectURL(url),10000);setDownloaded(true)}
  async function share(){if(!file)return;setSharing(true);setError('');try{await navigator.share({files:[file],title:`${data.name} · Tibia Tracker`})}catch(err){if(!(err instanceof DOMException&&err.name==='AbortError'))setError('O compartilhamento não ficou disponível. Baixe a imagem para enviar pelo aplicativo que preferir.')}finally{setSharing(false)}}
- return <div className="character-share-content"><p className="home-support">Revise o conteúdo antes de compartilhar. A imagem não altera a privacidade do personagem.</p><div className="character-share-options" aria-label="Conteúdo do card"><label><input type="checkbox" checked={world} onChange={e=>setWorld(e.target.checked)}/> Mostrar mundo</label><label><input type="checkbox" checked={level} onChange={e=>setLevel(e.target.checked)}/> Mostrar nível</label><label><input type="checkbox" checked={quests} disabled={data.questsCompleted===null} onChange={e=>setQuests(e.target.checked)}/> Mostrar quests</label></div>
- <div className="character-share-preview"><CharacterCardArtwork data={data} date={date} showWorld={world} showLevel={level} showQuests={quests} svgRef={svg}/></div>
+ return <div className="character-share-content"><p className="home-support">Revise o conteúdo antes de compartilhar. A imagem não altera a privacidade do personagem.</p><div className="character-share-options" aria-label="Conteúdo do card"><label><input type="checkbox" checked={world} onChange={e=>setWorld(e.target.checked)}/> Mostrar mundo</label><label><input type="checkbox" checked={level} onChange={e=>setLevel(e.target.checked)}/> Mostrar nível</label><label><input type="checkbox" checked={quests} disabled={data.questsCompleted===null} onChange={e=>setQuests(e.target.checked)}/> Mostrar quests</label><label><input type="checkbox" checked={skills} disabled={!primary} onChange={e=>setSkills(e.target.checked)}/> Mostrar skill principal</label></div>{!data.gender&&<p className="home-support">Defina o gênero em Gerenciar personagens para usar um avatar ilustrado. Enquanto isso, o card usa o símbolo da vocação.</p>}
+ <div className="character-share-preview"><CharacterCardArtwork data={data} date={date} showWorld={world} showLevel={level} showQuests={quests} showSkills={skills} svgRef={svg}/></div>
  {error&&<p role="alert" className="form-error">{error}</p>}{downloaded&&<p className="form-success" role="status"><Check size={15}/> Imagem pronta para enviar.</p>}
  <div className="dialog-actions"><button type="button" onClick={download} disabled={!file||sharing}><Download size={17}/>{file?'Baixar PNG':'Preparando imagem…'}</button>{nativeShare&&<button type="button" className="secondary" onClick={()=>void share()} disabled={sharing}><Share2 size={17}/>{sharing?'Abrindo…':'Compartilhar imagem'}</button>}<button className="small-button" type="button" onClick={onClose} disabled={sharing}>Fechar</button></div><small className="home-support">1200 × 800 px · PNG. Você pode enviar a imagem no WhatsApp, Discord ou outra plataforma.</small></div>;
 }

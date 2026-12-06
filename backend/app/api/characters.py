@@ -23,6 +23,8 @@ def _validate_name(session: Session, name: str, character_id: int | None = None)
 def create_character(payload: CharacterCreate, request: Request, session: Session = Depends(get_session)):
     begin_character_write(session)
     character = Character(
+        gender=payload.gender,
+        skills=payload.skills.model_dump(exclude_none=True),
         owner_id=request.state.owner_id,
         guild_public=bool(request.state.owner_id) and payload.guild_public,
         is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None,
@@ -74,6 +76,17 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
     if not character:
         raise HTTPException(status_code=404, detail="Character not found")
 
+    if 'gender' in payload.model_fields_set:
+        character.gender=payload.gender
+    if 'skills' in payload.model_fields_set:
+        if payload.skills is None:
+            character.skills={}
+        else:
+            updated=dict(character.skills or {})
+            for key,value in payload.skills.model_dump(exclude_unset=True).items():
+                if value is None:updated.pop(key,None)
+                else:updated[key]=value
+            character.skills=updated
     if payload.name is not None and payload.name.strip() != character.name:
         character.name = _validate_name(session, payload.name, character_id)
     if "world" in payload.model_fields_set:

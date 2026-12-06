@@ -1,5 +1,6 @@
 from typing import Optional
 from sqlmodel import SQLModel, Field
+from sqlalchemy import Column, JSON, text
 
 
 class Character(SQLModel, table=True):
@@ -12,3 +13,6 @@ class Character(SQLModel, table=True):
     world: Optional[str] = Field(default=None, index=True)
     level: int = Field(default=0, index=True)
     vocation: Optional[str] = Field(default=None, index=True)
+
+    gender: Optional[str] = None
+    skills: dict[str,int|None] = Field(default_factory=dict, sa_column=Column(JSON, nullable=False, server_default=text("'{}'")))
