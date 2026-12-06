@@ -31,6 +31,7 @@ export const navigation:NavGroup[]=[
   {id:'bazaar',label:'Comparar Bazar (beta)',icon:'users',needsCharacter:true,keywords:'bazaar leilão'},
  ]},
  {id:'data',label:'Personagens e dados',icon:'user',items:[
+  {id:'equipment',label:'Equipamentos e proteção',icon:'shield',needsCharacter:true,keywords:'set conjunto armadura defesa resistência itens imbuements'},
   {id:'characters',label:'Gerenciar personagens',icon:'user',keywords:'main principal trocar editar criar excluir vocação'},
   {id:'offline-import',label:'Importar progresso offline',icon:'upload',onlineOnly:true,keywords:'json backup'},
   {id:'export',label:'Exportar JSON',icon:'download',needsCharacter:true,keywords:'backup baixar'},

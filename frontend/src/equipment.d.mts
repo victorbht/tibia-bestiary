@@ -1,0 +1,10 @@
+export type Element='physical'|'earth'|'fire'|'death'|'energy'|'holy'|'ice';
+export type Slot='head'|'body'|'legs'|'feet'|'weapon'|'offhand'|'neck'|'ring'|'extra';
+export type EquipmentItem={name:string;enabled:boolean;armor:number|null;defense:number|null;defense_modifier:number|null;hands:1|2;offhand_kind:'shield'|'spellbook'|'quiver';protections:Partial<Record<Element,number>>;protections_confirmed:boolean};
+export type EquipmentSet={id:string;name:string;slots:Partial<Record<Slot,EquipmentItem>>};
+export type CharacterEquipment={active_id?:string|null;sets?:EquipmentSet[]};
+export const equipmentSlots:[Slot,string][];
+export const protectionElements:[Element,string][];
+export const protectionImbuements:Partial<Record<Element,string>>;
+export function equipmentTotals(set:EquipmentSet|undefined):{armor:number;unknownArmor:number;unknownProtections:number;protections:Record<Element,number>;count:number;defenses:{slot:string;name:string;defense:number;modifier:number|null}[]};
+export function parseEquipmentLook(text:string):EquipmentItem;

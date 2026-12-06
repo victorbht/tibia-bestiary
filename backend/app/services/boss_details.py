@@ -1,4 +1,5 @@
 """Read-only creature and boss reference data, cached for one hour; never changes progress."""
+from app.services.equipment_attacks import attack_elements
 from functools import lru_cache
 import html
 import json
@@ -62,6 +63,7 @@ def normalize_details(payload, name):
     resistances, uncertain = normalize_resistances(structured)
     return {
         "name": name,
+        "attack_elements": attack_elements(info.get("maxDamage")),
         "hitpoints": payload.get("hitpoints"), "experience": payload.get("experience"),
         "location": plain_wiki(info.get("location")),
         "strategy": plain_wiki(info.get("strategy")),

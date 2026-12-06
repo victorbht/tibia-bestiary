@@ -14,5 +14,6 @@ class Character(SQLModel, table=True):
     level: int = Field(default=0, index=True)
     vocation: Optional[str] = Field(default=None, index=True)
 
+    equipment: dict = Field(default_factory=dict, sa_column=Column(JSON, nullable=False, server_default=text("'{}'")))
     gender: Optional[str] = None
     skills: dict[str,int|None] = Field(default_factory=dict, sa_column=Column(JSON, nullable=False, server_default=text("'{}'")))

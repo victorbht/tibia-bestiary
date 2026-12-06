@@ -23,6 +23,7 @@ def _validate_name(session: Session, name: str, character_id: int | None = None)
 def create_character(payload: CharacterCreate, request: Request, session: Session = Depends(get_session)):
     begin_character_write(session)
     character = Character(
+        equipment=payload.equipment.model_dump(),
         gender=payload.gender,
         skills=payload.skills.model_dump(exclude_none=True),
         owner_id=request.state.owner_id,
@@ -76,6 +77,8 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
     if not character:
         raise HTTPException(status_code=404, detail="Character not found")
 
+    if 'equipment' in payload.model_fields_set:
+        character.equipment=payload.equipment.model_dump() if payload.equipment else {}
     if 'gender' in payload.model_fields_set:
         character.gender=payload.gender
     if 'skills' in payload.model_fields_set:
@@ -120,3 +123,14 @@ def delete_character(character_id: int, session: Session = Depends(get_session))
     session.delete(character)
     session.commit()
     return {"deleted_id": character_id}
+
+
+@router.get("/{character_id}/equipment-advice/{spot_slug}")
+def equipment_advice(character_id: int, spot_slug: str, session: Session = Depends(get_session)):
+    if session.get(Character,character_id) is None:
+        raise HTTPException(404,"Personagem não encontrado.")
+    session.rollback()  # Release the read connection before external reference requests.
+    from app.services.equipment_advice import advice_for_spot
+    result=advice_for_spot(spot_slug)
+    if result is None: raise HTTPException(404,"Local não encontrado.")
+    return result

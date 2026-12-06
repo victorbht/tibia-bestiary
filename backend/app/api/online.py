@@ -223,7 +223,10 @@ def membership(member_id: int, payload: MembershipUpdate, request: Request, sess
     return {"id": member.id, "active": member.active}
 
 
+from app.schemas.equipment import CharacterEquipment
+
 class SnapshotCharacter(BaseModel):
+    equipment: CharacterEquipment = Field(default_factory=CharacterEquipment)
     gender: Gender | None = None
     skills: CharacterSkills = Field(default_factory=CharacterSkills)
     name: str = Field(min_length=1, max_length=100)

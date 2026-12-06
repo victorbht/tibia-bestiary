@@ -27,6 +27,10 @@ with TestClient(app) as client:
     profile=client.patch(f'/characters/{character_id}',headers=headers,json={'gender':'female','skills':{'magic_level':91,'shielding':50}})
     assert profile.status_code==200,profile.text
     assert profile.json()['gender']=='female' and profile.json()['skills']=={'magic_level':91,'shielding':50}
+    equipment={'active_id':'smoke','sets':[{'id':'smoke','name':'Smoke set','slots':{'body':{'name':'Test armor','armor':15,'protections':{'physical':8},'protections_confirmed':True}}}]}
+    saved_equipment=client.patch(f'/characters/{character_id}',headers=headers,json={'equipment':equipment})
+    assert saved_equipment.status_code==200,saved_equipment.text
+    assert client.get(f'/characters/{character_id}',headers=headers).json()['equipment']['sets'][0]['slots']['body']['protections']=={'physical':8}
     assert client.patch(f'/characters/{character_id}',headers=headers,json={'skills':{'magic_level':92}}).json()['skills']=={'magic_level':92,'shielding':50}
 
     path = f"/characters/{character_id}"
@@ -136,7 +140,7 @@ with TestClient(app) as client:
     assert client.delete(path, headers=headers).status_code == 200
 with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM tracker.bestiaryprogress WHERE animus_mastery IS NULL")).scalar() == 0
-    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='character' AND column_name IN ('gender','skills')")).scalar()==2
+    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='character' AND column_name IN ('gender','skills','equipment')")).scalar()==3
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
@@ -160,6 +164,7 @@ with engine.begin() as connection:
     connection.execute(text('ALTER TABLE tracker.communitychallenge DROP COLUMN target_kills'))
     connection.execute(text('ALTER TABLE tracker."character" DROP COLUMN gender'))
     connection.execute(text('ALTER TABLE tracker."character" DROP COLUMN skills'))
+    connection.execute(text('ALTER TABLE tracker."character" DROP COLUMN equipment'))
     connection.execute(text('DROP TABLE tracker.weeklyhunttarget'))
     connection.execute(text('ALTER TABLE tracker.bestiaryprogress DROP COLUMN animus_mastery'))
     connection.execute(text('ALTER TABLE tracker.huntimport DROP COLUMN analyser_data_json'))
@@ -167,7 +172,7 @@ with engine.begin() as connection:
 init_db()
 with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM tracker.bestiaryprogress WHERE animus_mastery IS NULL")).scalar() == 0
-    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='character' AND column_name IN ('gender','skills')")).scalar()==2
+    assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='character' AND column_name IN ('gender','skills','equipment')")).scalar()==3
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardreport' AND n.nspname='tracker'")).scalar() is True

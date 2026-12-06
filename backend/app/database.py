@@ -45,6 +45,8 @@ def _init_postgres() -> None:
             for column in ("is_main", "badges_public"):
                 if column not in columns:
                     connection.execute(text(f'ALTER TABLE tracker."character" ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT FALSE'))
+            if 'equipment' not in columns:
+                connection.execute(text("ALTER TABLE tracker.\"character\" ADD COLUMN equipment JSON NOT NULL DEFAULT '{}'"))
             if 'gender' not in columns:
                 connection.execute(text('ALTER TABLE tracker."character" ADD COLUMN gender VARCHAR'))
             if 'skills' not in columns:
@@ -104,6 +106,7 @@ def ensure_schema_updates() -> None:
 
     character_columns = {column["name"] for column in inspector.get_columns("character")}
     character_required_columns = {
+        "equipment": "JSON NOT NULL DEFAULT '{}'",
         "gender": "VARCHAR",
         "skills": "JSON NOT NULL DEFAULT '{}'",
         "owner_id": "VARCHAR",

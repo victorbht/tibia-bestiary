@@ -1,3 +1,6 @@
+import CharacterEquipment from './CharacterEquipment';
+import HuntEquipmentAdvice from './HuntEquipmentAdvice';
+import type {CharacterEquipment as Equipment} from './equipment.mjs';
 import CharacterSkillSummary from './CharacterSkillSummary';
 import {skillDefinitions, genderLabel, type CharacterSkills} from './characterProfile.mjs';
 import WorldBoard, {WorldBoardNotice} from './WorldBoard';
@@ -104,6 +107,7 @@ const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 type Character = {
+  equipment?: Equipment;
   gender?: "male"|"female"|null;
   skills?: CharacterSkills;
   id: number;
@@ -805,6 +809,7 @@ function App() {
   const [staminaOpen, setStaminaOpen] = useState(false);
   const [partyShareOpen, setPartyShareOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
+  const [equipmentOpen,setEquipmentOpen]=useState(false);
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
@@ -1265,6 +1270,7 @@ function App() {
     else if (id === "stamina") setStaminaOpen(true);
     else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
+    else if (id === "equipment") setEquipmentOpen(true);
     else if (id === "characters") setCharacterManagerOpen(true);
     else if (id === "export") openExportDialog();
     else if (id === "changes") setChangesOpen(true);
@@ -1300,6 +1306,7 @@ function App() {
         </section>
       </aside>
 
+        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>setEquipmentOpen(false)}><CharacterEquipment key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
         {characterManagerOpen && (
           <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
         )}
@@ -2912,6 +2919,7 @@ function HuntPlannerDialog({
 
                 <MapSpotButton slug={spot.slug} mapped={spot.map_point}/><QuestAccessBadge spotSlug={spot.slug}/><p className="planner-notes">{spot.access_notes}</p>
 
+                {characterProfile && <HuntEquipmentAdvice key={`${characterId}-${spot.slug}`} characterId={characterProfile.id} spotSlug={spot.slug} equipment={characterProfile.equipment??{}} request={api}/>}
                 <div className="planner-creatures">
                   {spot.creatures.map((creature) => (
                     <div className={`planner-creature ${creature.useful ? "useful" : ""}`} key={creature.creature_id}>
