@@ -1,3 +1,4 @@
+import WorldBoard, {WorldBoardNotice} from './WorldBoard';
 import DashboardSummary from './DashboardSummary';
 const CharacterShareCard = React.lazy(() => import('./CharacterShareCard'));
 import {characterSummary, type CharacterSummary} from './characterSummary.mjs';
@@ -707,7 +708,7 @@ function App() {
   const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
   const [homeOpen, setHomeOpen] = useState(true);
-  const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses" | "today">("summary");
+  const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses" | "today" | "worldboard">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [preferencesOpen, setPreferencesOpen] = useState(false);
   const [faqOpen, setFaqOpen] = useState(false);
@@ -1230,19 +1231,20 @@ function App() {
     });
   }
 
-  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
-    if (["today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
-    if (["today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
-    if (["today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
+    if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
+    if (["world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["world-board","today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
     else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
     else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
+    else if (id === "world-board") {setDashboardSection("worldboard");setHomeOpen(true);}
     else if (id === "today") {setDashboardSection("today");setHomeOpen(true);}
     else if (id === "dashboard") {setDashboardSection("summary");setHomeOpen(true);}
     else if (id === "evolution") {setDashboardSection("progress");setHomeOpen(true);}
@@ -1317,7 +1319,7 @@ function App() {
         {worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
-          <HomeDashboard section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
+          <HomeDashboard onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
             bossRows={bosstiary} bossObjectiveIds={bossObjectiveIds} onBossDetails={setBossDetailTarget}
             classes={classProgressRows}
@@ -1802,9 +1804,10 @@ function BossObjectivesPanel({ rows, favoriteIds, onDetails, onCatalog }: { rows
   </section>;
 }
 
-function HomeDashboard({ section, onSection, character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
-  section: "summary" | "progress" | "objectives" | "bosses" | "today";
-  onSection: (section: "summary" | "progress" | "objectives" | "bosses" | "today") => void;
+function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loading, overall, dashboard, bossDashboard, rows, classes, dailyKills, dailyError, onManage, onHunt, onHistory, onDaily, onStamina, onPlan, onCatalog, onBosses, onClasses, onBoostCreature, onBoostBoss, onImport, onCompare, onStatus, onClass, onChanges, onObjectives, favoriteVersion, onImbuements, bossRows, bossObjectiveIds, onBossDetails }: {
+  onWorldBoardHelp:()=>void;
+  section: "summary" | "progress" | "objectives" | "bosses" | "today" | "worldboard";
+  onSection: (section: "summary" | "progress" | "objectives" | "bosses" | "today" | "worldboard") => void;
   character: Character | null; loading: boolean; overall: Omit<ClassProgress, "name">;
   dashboard: Dashboard | null; bossDashboard: BosstiaryDashboard | null; rows: BestiaryItem[];
   classes: ClassProgress[];
@@ -1820,6 +1823,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
   onObjectives: () => void; favoriteVersion: number;
   bossRows: BosstiaryItem[]; bossObjectiveIds: ReadonlySet<number>; onBossDetails: (item: BosstiaryItem) => void;
 }) {
+  const onlineBoard=useOnline();
   const questAccess=useQuestAccess();
   const [share,setShare]=useState<{id:number;data:CharacterSummary}|null>(null);
   const [goals, setGoals] = useState<CharacterGoals | null>(null);
@@ -1838,6 +1842,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
     .sort((a, b) => a.remaining_kills - b.remaining_kills || a.name.localeCompare(b.name)).slice(0, 3);
   const goal = goals?.daily_valid_kills ?? 0;
   const goalPercent = goal > 0 ? Math.min(100, ((dailyKills ?? 0) / goal) * 100) : 0;
+  if(section==="worldboard") return <WorldBoard key={character?.id??"none"} character={character} online={!!onlineBoard} request={api} onHelp={onWorldBoardHelp} renderDialog={(content,close)=><Dialog title="World Board · conferir registro" onClose={close}>{content}</Dialog>}/>;
   if(section==="today") return <div className="home-dashboard"><div className="section-page-heading"><h3>Hoje em Tibia</h3><button className="secondary" onClick={()=>onSection("summary")}>Dashboard</button></div><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily load={loadDailyRashid}/></div>;
   if (!character) return <div className="home-dashboard"><section className="home-empty home-card">
     <span className="home-symbol"><ShieldCheck size={32} /></span>
@@ -1850,7 +1855,7 @@ function HomeDashboard({ section, onSection, character, loading, overall, dashbo
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
     const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
-    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
+    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{onlineBoard&&<WorldBoardNotice world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">
     {<div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}

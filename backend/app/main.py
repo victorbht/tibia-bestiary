@@ -139,6 +139,8 @@ app.include_router(progress_history_router)
 app.include_router(evolution_router)
 app.include_router(hunt_objectives_router)
 app.include_router(quest_access_router)
+from app.api.world_board import router as world_board_router
+app.include_router(world_board_router)
 from app.api.world_map import router as world_map_router, personal_router as personal_map_router
 app.include_router(world_map_router)
 app.include_router(personal_map_router)

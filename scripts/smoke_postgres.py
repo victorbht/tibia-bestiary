@@ -19,7 +19,7 @@ online_auth.provider_request = lambda *args, **kwargs: {
     "id": "pg-test-user", "email": "admin@example.test", "email_confirmed_at": "2026-01-01"}
 headers = {"Authorization": "Bearer test"}
 with TestClient(app) as client:
-    result = client.post("/characters", headers=headers, json={"name": "Postgres Smoke Test"})
+    result = client.post("/characters", headers=headers, json={"name": "Postgres Smoke Test", "world": "Yubra"})
     assert result.status_code == 200, result.text
     character_id = result.json()["id"]
     assert result.json()["is_main"] is True
@@ -41,9 +41,17 @@ with TestClient(app) as client:
     assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
-    assert achievements.json()["total"] == 67
+    assert achievements.json()["total"] == 68
     assert achievements.json()["secret_locked"] == 12
     assert not any(item["secret"] for item in achievements.json()["items"])
+    from datetime import datetime, timezone
+    board_input={"character_id":character_id,"text":"Oriental ships sighted! A trader for exotic creature products may currently be visiting Carlin, Ankrahmun or Liberty Bay.","observed_at":datetime.now(timezone.utc).isoformat()}
+    assert client.post("/online/world-board/preview",headers=headers,json=board_input).status_code==200
+    board=client.post("/online/world-board",headers=headers,json={**board_input,"world":"Yubra","share_author":True})
+    assert board.status_code==200,board.text
+    assert client.get("/online/world-board?world=Yubra",headers=headers).json()["latest"]["current"] is True
+    assert next(b for b in client.get("/online/achievements",headers=headers).json()["items"] if b["id"]=="world_board_first")["unlocked"] is True
+
     assert client.put(path + "/hunt-planner/weekly/targets", headers=headers, json={"creature_ids": [1]}).status_code == 200
     assert client.get(path + "/hunt-planner/weekly", headers=headers).json()["selected_ids"] == [1]
     assert client.get(path + "/world-map", headers=headers).json()["weekly_ids"] == [1]
@@ -115,6 +123,7 @@ with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='character' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardreport' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.weeklyhunttarget")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.itemmarketprice")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM tracker.bossobjective")).scalar() == 0
@@ -140,6 +149,7 @@ with Session(engine) as session:
     assert session.execute(text("SELECT count(*) FROM tracker.bestiaryprogress WHERE animus_mastery IS NULL")).scalar() == 0
     assert session.execute(text("SELECT count(*) FROM information_schema.columns WHERE table_schema='tracker' AND table_name='huntimport' AND column_name='analyser_data_json'")).scalar() == 1
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyhunttarget' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='worldboardreport' AND n.nspname='tracker'")).scalar() is True
 with engine.connect() as reader:
     reader.execute(text('SELECT id FROM tracker."character" LIMIT 1'))
     reader.execute(text('SELECT id FROM tracker.creature LIMIT 1'))

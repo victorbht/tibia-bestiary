@@ -7,7 +7,7 @@ type Badge = { id: string; family: string; title: string; tier: string; level: n
 type Data = { items: Badge[]; unlocked: number; total: number; secret_locked?: number; secret_unlocked?: number };
 type Api = (path: string) => Promise<any>;
 const number = (value: number) => value.toLocaleString("pt-BR");
-const families = { valid_kills: "Kills válidas", completed: "Bestiary", echo: "Echo Wardens", bosses: "Bosstiary", hunts: "Hunts",
+const families = { community: "Comunidade", valid_kills: "Kills válidas", completed: "Bestiary", echo: "Echo Wardens", bosses: "Bosstiary", hunts: "Hunts",
   explored: "Exploração", classes: "Classes", charm: "Charm Points", boss_points: "Boss Points", streak: "Sequência diária", animus: "Animus Mastery", accesses: "Acessos", quests: "Quests", secret: "Conquistas secretas" };
 
 function useAchievements(api: Api, revision?: unknown) {

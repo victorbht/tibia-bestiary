@@ -1,4 +1,4 @@
-from sqlalchemy import delete
+from sqlalchemy import delete, update
 from app.models import (QuestProgress,BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget,
                         HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress,
                         BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress)
@@ -11,5 +11,7 @@ CHARACTER_DATA_MODELS=(QuestProgress,BossObjective,DailyGoalRule,ItemMarketPrice
 def delete_character_records(session,ids):
     if not ids:
         return
+    from app.models import WorldBoardReport
+    session.execute(update(WorldBoardReport).where(WorldBoardReport.character_id.in_(ids)).values(character_id=None))
     for model in CHARACTER_DATA_MODELS:
         session.execute(delete(model).where(model.character_id.in_(ids)))
