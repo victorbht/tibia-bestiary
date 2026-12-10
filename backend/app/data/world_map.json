@@ -596,6 +596,23 @@
       "source": "https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels",
       "reference_label": "Southern Terramite Tunnels",
       "note": "Entrada alternativa para Southern Terramite Tunnels. Atenção às criaturas fortes no percurso pela floresta. Não representa uma terceira hunt."
+    },
+    {
+      "id": "forsaken-mine",
+      "name": "Forsaken Mine · entrada das quatro rotações",
+      "x": 32653,
+      "y": 31732,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "forsaken-mine-rorcs",
+        "forsaken-mine-forest-furies",
+        "forsaken-mine-cyclopes",
+        "forsaken-mine-lost-dwarves"
+      ],
+      "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
+      "reference_label": "Rorcs or drillworms and lost dwarves",
+      "note": "Entrada comum na superfície. As quatro variantes são alternativas da Mini World Change Forsaken, não quatro salas simultâneas. Confira a composição do dia antes de descer ao segundo subsolo."
     }
   ]
 }

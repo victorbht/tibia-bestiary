@@ -513,3 +513,9 @@ BOSS_REQUIREMENTS['sugar daddy'].extend(['threatened-dreams:feyrist','threatened
 
 for slug in ('candia-chocolate-mines','candia-dessert-dungeons'):
     SPOT_REQUIREMENTS[slug].append('threatened-dreams:feyrist')
+
+# Daily alternatives share an entrance, but do not share simultaneous availability.
+SPOT_CONDITIONS['forsaken-mine-rorcs']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
+SPOT_CONDITIONS['forsaken-mine-forest-furies']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
+SPOT_CONDITIONS['forsaken-mine-cyclopes']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
+SPOT_CONDITIONS['forsaken-mine-lost-dwarves']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']

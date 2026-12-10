@@ -5,7 +5,7 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==44 and len({p['id'] for p in points})==44
+    assert len(points)==45 and len({p['id'] for p in points})==45
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
@@ -14,7 +14,7 @@ def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==37
+    assert data['mapped_spots']==41
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 

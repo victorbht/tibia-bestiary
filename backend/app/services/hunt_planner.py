@@ -35,7 +35,41 @@ DENSITY_WEIGHT = {
 }
 
 
+FORSAKEN_AVAILABILITY = "Free Account. Entrada ao sul de Ab'Dendriel. A Mini World Change Forsaken alterna a ocupação no server save: só uma variante fica disponível por vez. Observe os mobs do segundo subsolo antes de descer. Densidades relativas estimadas."
+
 HUNT_SPOTS: tuple[HuntSpot, ...] = (
+    HuntSpot(
+        slug="forsaken-mine-rorcs", name="Forsaken Mine · Rorcs",
+        location="Sul de Ab'Dendriel", recommended_level="30+ (estimativa conservadora)",
+        access_notes=FORSAKEN_AVAILABILITY,
+        tags=("bestiary", "humanoid", "free account", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Forsaken Mine, variante Rorcs | https://www.tibiawiki.com.br/wiki/Forsaken_Mine | https://tibia.fandom.com/wiki/Forsaken_Mine/Rorcs",
+        creatures=(SpotCreature("Rorc", "principal"),),
+    ),
+    HuntSpot(
+        slug="forsaken-mine-forest-furies", name="Forsaken Mine · Forest Furies e Leaf Golems",
+        location="Sul de Ab'Dendriel", recommended_level="50+ (estimativa conservadora)",
+        access_notes=FORSAKEN_AVAILABILITY,
+        tags=("bestiary", "plant", "free account", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Forsaken Mine, variante Forest Furies | https://www.tibiawiki.com.br/wiki/Forsaken_Mine | https://tibia.fandom.com/wiki/Forsaken_Mine/Forest_Furies",
+        creatures=(SpotCreature("Forest Fury", "alta"), SpotCreature("Leaf Golem", "alta"), SpotCreature("Wilting Leaf Golem", "alta")),
+    ),
+    HuntSpot(
+        slug="forsaken-mine-cyclopes", name="Forsaken Mine · Cyclopes",
+        location="Sul de Ab'Dendriel", recommended_level="40+ (estimativa para Drone e Smith)",
+        access_notes=FORSAKEN_AVAILABILITY,
+        tags=("bestiary", "giant", "free account", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Forsaken Mine, variante Cyclopes | https://www.tibiawiki.com.br/wiki/Forsaken_Mine | https://tibia.fandom.com/wiki/Forsaken_Mine/Cyclopes",
+        creatures=(SpotCreature("Cyclops", "alta"), SpotCreature("Cyclops Drone", "alta"), SpotCreature("Cyclops Smith", "alta")),
+    ),
+    HuntSpot(
+        slug="forsaken-mine-lost-dwarves", name="Forsaken Mine · Lost Dwarves e Drillworms",
+        location="Sul de Ab'Dendriel", recommended_level="130+ (estimativa conservadora)",
+        access_notes=FORSAKEN_AVAILABILITY + " Esta é a composição mais perigosa das quatro; não use a recomendação de level das outras variantes.",
+        tags=("bestiary", "humanoid", "vermin", "free account", "world change", "verified"), confidence="alta",
+        source="TibiaWiki: Forsaken Mine, variante Lost Dwarves | https://www.tibiawiki.com.br/wiki/Forsaken_Mine | https://tibia.fandom.com/wiki/Forsaken_Mine/Lost_Dwarves",
+        creatures=(SpotCreature("Lost Basher", "alta"), SpotCreature("Lost Husher", "alta"), SpotCreature("Lost Thrower", "alta"), SpotCreature("Drillworm", "alta")),
+    ),
     HuntSpot(
         slug="northern-terramite-tunnels",
         name="Northern Terramite Tunnels · Darashia",
