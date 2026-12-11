@@ -40,10 +40,10 @@ def test_price_edits_are_owned_and_keep_world_and_timestamps(online):
     assert online.put('/characters/1/equipment-prices',headers=headers('bob'),json={'prices':[]}).status_code==404
     online.patch('/characters/1',headers=headers(),json={'world':'Antica'})
     online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'Zaoan Helmet','unit_price':100}]})
-    prices=online.get('/characters/1/equipment-options',headers=headers()).json()['prices'];assert len(prices)==2
+    prices=online.get('/characters/1/equipment-options',headers=headers()).json()['prices'];assert len(prices)==1 and prices[0]['world']=='Antica'
     assert online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'fake','unit_price':100}]}).status_code==422
     online.put('/characters/1/equipment-prices',headers=headers(),json={'prices':[{'name':'Zaoan Helmet','unit_price':None}]})
-    assert len(online.get('/characters/1/equipment-options',headers=headers()).json()['prices'])==1
+    assert len(online.get('/characters/1/equipment-options',headers=headers()).json()['prices'])==0
 
 
 def test_external_item_details_are_cached_shared_and_never_take_drops_from_player_hunts(online,monkeypatch):

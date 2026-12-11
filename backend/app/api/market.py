@@ -1,0 +1,55 @@
+from datetime import datetime,timezone,timedelta
+from typing import Annotated
+from pydantic import BaseModel,Field,StrictInt,model_validator
+from fastapi import APIRouter,Depends,Query,HTTPException
+from sqlmodel import Session,select,func
+from app.database import get_session,begin_character_write
+from app.models import Character,MarketObservation,ItemMarketPrice
+from app.services.item_market import canonical_item_name
+router=APIRouter(prefix='/characters/{character_id}/market',tags=['market'])
+Money=Annotated[StrictInt,Field(ge=0,le=1_000_000_000_000)]
+def utc(value):return value.replace(tzinfo=timezone.utc)if value.tzinfo is None else value.astimezone(timezone.utc)
+def asset_key(name):
+    key=canonical_item_name(name)
+    return 'tibia coin'if key in ('tc','tibia coins','tibia coin')else key
+class QuoteInput(BaseModel):
+    name:str=Field(min_length=1,max_length=200)
+    world:str=Field(min_length=2,max_length=100,pattern=r'^[A-Za-z][A-Za-z -]+$')
+    buy_offer:Money|None=None
+    sell_offer:Money|None=None
+    reference_price:Money|None=None
+    observed_at:datetime
+    @model_validator(mode='after')
+    def valid(self):
+        if not self.name.strip()or not self.world.strip():raise ValueError('Informe item e mundo.')
+        if self.observed_at.tzinfo is None:raise ValueError('Data deve incluir fuso horário.')
+        if utc(self.observed_at)>datetime.now(timezone.utc)+timedelta(minutes=5):raise ValueError('Cotação não pode estar no futuro.')
+        if self.buy_offer is None and self.sell_offer is None and self.reference_price is None:raise ValueError('Informe ao menos um valor.')
+        if self.buy_offer is not None and self.sell_offer is not None and self.buy_offer>self.sell_offer:raise ValueError('Oferta de compra não pode superar oferta de venda na mesma observação.')
+        if asset_key(self.name)=='tibia coin'and (self.reference_price is not None or self.buy_offer is None and self.sell_offer is None):raise ValueError('Para TC, registre ofertas de compra e/ou venda em gp por TC.')
+        return self
+
+def require_character(session,cid):
+    character=session.get(Character,cid)
+    if character is None:raise HTTPException(404,'Personagem não encontrado.')
+    return character
+@router.post('/observations',response_model=MarketObservation)
+def save_quote(character_id:int,payload:QuoteInput,session:Session=Depends(get_session)):
+    begin_character_write(session);require_character(session,character_id)
+    row=MarketObservation(character_id=character_id,item_name=asset_key(payload.name),display_name='Tibia Coin'if asset_key(payload.name)=='tibia coin'else' '.join(payload.name.split()),world=' '.join(payload.world.split()),buy_offer=payload.buy_offer,sell_offer=payload.sell_offer,reference_price=payload.reference_price,observed_at=utc(payload.observed_at))
+    session.add(row);session.commit();session.refresh(row);row.observed_at=utc(row.observed_at);row.created_at=utc(row.created_at);return row
+@router.get('/observations')
+def quote_history(character_id:int,name:str=Query(default='',max_length=200),world:str=Query(default='',max_length=100),days:int=Query(default=30,ge=1,le=1825),since:datetime|None=None,until:datetime|None=None,offset:int=Query(default=0,ge=0),limit:int=Query(default=200,ge=1,le=1000),session:Session=Depends(get_session)):
+    character=require_character(session,character_id)
+    end=utc(until)if until else datetime.now(timezone.utc)
+    start=utc(since)if since else end-timedelta(days=days)
+    if since and since.tzinfo is None or until and until.tzinfo is None or start>end:raise HTTPException(422,'Confira datas e fusos do período.')
+    query=select(MarketObservation).where(MarketObservation.character_id==character_id,MarketObservation.observed_at>=start,MarketObservation.observed_at<=end)
+    if name:query=query.where(MarketObservation.item_name==asset_key(name))
+    if world:query=query.where(func.lower(MarketObservation.world)==world.strip().lower())
+    total=session.exec(select(func.count()).select_from(query.subquery())).one()
+    rows=session.exec(query.order_by(MarketObservation.observed_at.desc(),MarketObservation.id.desc()).offset(offset).limit(limit)).all()
+    assets=session.exec(select(MarketObservation.item_name).where(MarketObservation.character_id==character_id).distinct()).all()
+    worlds=session.exec(select(MarketObservation.world).where(MarketObservation.character_id==character_id,MarketObservation.world.is_not(None)).distinct()).all()
+    legacy=session.exec(select(ItemMarketPrice).where(ItemMarketPrice.character_id==character_id)).all()
+    return {'items':[{**r.model_dump(),'observed_at':utc(r.observed_at),'created_at':utc(r.created_at)}for r in rows],'total':total,'offset':offset,'limit':limit,'assets':sorted(set(assets)|{r.item_name for r in legacy}|{'tibia coin'}),'worlds':sorted(set(worlds)|({character.world}if character.world else set())),'character_world':character.world,'legacy_prices':[{'name':r.item_name,'price':r.unit_price,'updated_at':r.updated_at}for r in legacy],'since':start,'until':end}

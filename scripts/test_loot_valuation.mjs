@@ -18,3 +18,13 @@ test('zero is a known price while invalid values are unknown',()=>{
   assert.equal(unitLootValue({unit_market_value:0},'market'),0);
   for(const price of [-1,Infinity,NaN])assert.equal(unitLootValue({unit_market_value:price},'market'),null);
 });
+
+import {highlightLootValues} from '../frontend/src/lootValuation.ts';
+test('value highlights follow edited quantities and preserve task tags',()=>{
+ const task={key:'weekly_task',label:'Task',detail:'',source_url:'https://example.test'};
+ const initial=[{amount:1,unit_npc_value:10000,relevance:[task]},{amount:99,unit_npc_value:1000}];
+ assert.equal(highlightLootValues(initial)[0].relevance.length,2);
+ const edited=highlightLootValues(initial.map((r,i)=>({...r,amount:i?99:0})));
+ assert.deepEqual(edited[0].relevance,[task]);
+ assert.equal(highlightLootValues([{amount:50}])[0].is_relevant,false);
+});

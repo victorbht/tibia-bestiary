@@ -268,7 +268,7 @@ QUESTS=(
   'As seis tumbas sem boss também contam. Salas não confirmam vitórias nem santificação. Bosses regulares: até cinco jogadores; Zelos: até dez. A etapa dos Cobras continua em registro separado.',('blood-brothers:vengoth','white-raven:passage')),
  quest('galthen-lost-queen','Galthen and the Lost Queen',['hunts','bosses','qol'],250,250,'https://tibia.gg/en/wiki/adventures-of-galthen',[
   milestone('crypt','Cripta de Bounac','Após concluir Order of the Lion, investigar Yselda com Kesar e obter o ritual com Lesh, Spectulus e Innkeeper Alphonse.'),
-  milestone('forest','Forest of Life','Avançar pela cripta e confirmar a passagem para Forest of Life.'),
+  milestone('forest','Forest of Life','Avançar pela cripta e confirmar a passagem para Forest of Life.',('forest-of-life-carnisylvans',)),
   milestone('yselda','Megasylvan Yselda','Preparar a sopa com 20 Carnisylvan Fingers, dez Carnisylvan Barks e dois Human Teeth e confirmar a entrada.',bosses=('Megasylvan Yselda',)),
   milestone('shortcut','Atalho de retorno','Após a batalha, confirmar o retorno à superfície e o relato a Kesar.')],
   'City of Gold continua independente. Manter os quatro saplings vivos é condição da recompensa de addon, não da entrada na batalha. Itens, intervalo da recompensa e mecânicas continuam valendo.',('order-lion:drume',)),

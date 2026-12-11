@@ -1,3 +1,4 @@
+from .market_observation import MarketObservation
 from .item_reference import ItemReference
 from .world_board import WorldBoardReport, WorldBoardConfirmation
 from .quest_progress import QuestProgress

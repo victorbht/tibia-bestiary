@@ -39,6 +39,14 @@ FORSAKEN_AVAILABILITY = "Free Account. Entrada ao sul de Ab'Dendriel. A Mini Wor
 
 HUNT_SPOTS: tuple[HuntSpot, ...] = (
     HuntSpot(
+        slug="forest-of-life-carnisylvans", name="Forest of Life · Carnisylvans",
+        location="Bounac, acesso por Edron", recommended_level="400+ (referência; depende da vocação, skills e equipamento)",
+        access_notes="Premium Account. Concluir The Order of the Lion e avançar Adventures of Galthen: Galthen and the Lost Queen até liberar Forest of Life. Acesso pela cripta de Bounac. Respawn com Dark, Poisonous e Hulking Carnisylvans; Saplings são invocados e não representam um respawn independente. No level 470, avalie o tamanho dos pulls e as proteções antes de caçar. Densidades relativas estimadas, sem contagem exata. Não exige completar a batalha de Yselda para começar a explorar a floresta.",
+        tags=("bestiary", "elemental", "premium", "verified"), confidence="alta",
+        source="TibiaWiki: Adventures of Galthen e acesso à Forest of Life | https://www.tibiawiki.com.br/wiki/Adventures_of_Galthen_Quest | https://intibia.com/pt/database/locations/forest-of-life | Level de referência: https://tibiadozero.com.br/hunts/Carnisylvans-EK",
+        creatures=(SpotCreature("Dark Carnisylvan", "alta"), SpotCreature("Poisonous Carnisylvan", "alta"), SpotCreature("Hulking Carnisylvan", "média")),
+    ),
+    HuntSpot(
         slug="forsaken-mine-rorcs", name="Forsaken Mine · Rorcs",
         location="Sul de Ab'Dendriel", recommended_level="30+ (estimativa conservadora)",
         access_notes=FORSAKEN_AVAILABILITY,

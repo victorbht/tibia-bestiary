@@ -613,6 +613,20 @@
       "source": "https://github.com/tibiamaps/tibia-map-data/blob/bceedc3da9c1de0afaed6d356d7a79ef8b876864/data/markers.json",
       "reference_label": "Rorcs or drillworms and lost dwarves",
       "note": "Entrada comum na superfície. As quatro variantes são alternativas da Mini World Change Forsaken, não quatro salas simultâneas. Confira a composição do dia antes de descer ao segundo subsolo."
+    },
+    {
+      "id": "forest-of-life-carnisylvans",
+      "name": "Forest of Life · referência no respawn",
+      "x": 32572,
+      "y": 32445,
+      "z": 13,
+      "kind": "hunt",
+      "spot_slugs": [
+        "forest-of-life-carnisylvans"
+      ],
+      "source": "https://tibiawatch.com/respawns/e34-carnisylvan",
+      "reference_label": "Carnisylvan",
+      "note": "Referência interna no respawn, não entrada de superfície. Acesso por Bounac exige avanço em Adventures of Galthen; não representa rota nem todos os andares."
     }
   ]
 }

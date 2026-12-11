@@ -5,7 +5,7 @@ def vocation_family(value):
     v=' '.join((value or '').lower().split())
     return {'elite knight':'knight','royal paladin':'paladin','master sorcerer':'sorcerer','elder druid':'druid','exalted monk':'monk'}.get(v,v if v in ('knight','paladin','sorcerer','druid','monk')else None)
 
-def equipment_options(character):
+def equipment_options(character,session=None):
     family=vocation_family(character.vocation)
     rows=[]
     for item in EQUIPMENT.values():
@@ -13,4 +13,6 @@ def equipment_options(character):
         if not family or character.level<=0:continue
         if item['level']>character.level or item['vocations']and family not in item['vocations']:continue
         rows.append(item)
-    return {'items':rows,'level':character.level,'vocation':character.vocation,'world':character.world,'prices':(character.equipment or {}).get('prices',[]),'coverage':'catalogue_subset','missing_profile':not family or character.level<=0}
+    from app.services.market_prices import equipment_purchase_prices
+    prices=equipment_purchase_prices(session,character)if session else (character.equipment or {}).get('prices',[])
+    return {'items':rows,'level':character.level,'vocation':character.vocation,'world':character.world,'prices':prices,'coverage':'catalogue_subset','missing_profile':not family or character.level<=0}

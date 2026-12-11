@@ -2948,3 +2948,22 @@ span.quest-access-badge{display:inline-flex;align-items:center;gap:8px;font-weig
 .gear-vulnerable meter::-webkit-meter-optimum-value{background:var(--theme-fg-red-strong,#a32932)}
 
 .gear-suggestions{border:1px solid var(--theme-border-neutral-border,#cfd7d2);border-radius:14px;padding:16px;display:grid;gap:14px;color:var(--theme-fg-neutral-strong,#17201b);background:var(--theme-bg-neutral-surface,#fff)}.gear-suggestions h4{display:flex;align-items:center;gap:8px;margin:0}.gear-result-facts{display:grid;gap:6px;border-radius:12px;background:var(--theme-bg-green-tint,#edf4ef);padding:14px}.gear-result-facts>strong{font-size:1.3rem}.gear-result-items{display:grid;gap:6px}.gear-result-items>div{display:grid;grid-template-columns:100px minmax(0,1fr) auto;gap:10px;align-items:center;border-bottom:1px solid var(--theme-border-neutral-border,#cfd7d2);padding:8px 0}.gear-result-items button{text-align:left;justify-content:flex-start;overflow-wrap:anywhere}.gear-price-editor summary{cursor:pointer;font-weight:700}.gear-price-row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--theme-border-neutral-border,#cfd7d2)}.gear-price-row small{display:block;color:var(--theme-fg-neutral-muted,#526158);font-size:.75rem}.gear-price-editor>input{margin:12px 0}.gear-price-editor>button{margin-top:14px}.item-catalog-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.item-catalog-row{display:flex;justify-content:flex-start;text-align:left;gap:12px;padding:10px;border:1px solid var(--theme-border-neutral-border,#cfd7d2);background:var(--theme-bg-neutral-surface,#fff);color:var(--theme-fg-neutral-strong,#17201b);min-height:76px}.item-catalog-row>span:nth-child(2){flex:1;min-width:0}.item-catalog-row strong,.item-catalog-row small{display:block;overflow-wrap:anywhere}.item-catalog-row small{font-weight:400;color:var(--theme-fg-neutral-muted,#526158);margin-top:4px}.item-catalog-hero{display:flex;align-items:center;gap:14px}.item-catalog-hero h4{font-size:1.4rem;margin:0 0 5px}.item-catalog-stats{display:flex;gap:10px;flex-wrap:wrap}.item-catalog-stats>span{padding:7px 10px;border-radius:8px;background:var(--theme-bg-neutral-tint,#edf1ed)}.item-catalog-relations{display:flex;gap:8px;flex-wrap:wrap}.item-catalog-relations a{display:flex;gap:6px;align-items:center;padding:8px;border:1px solid var(--theme-border-neutral-border,#cfd7d2);border-radius:8px}.item-catalog section>h4{margin-bottom:12px}.item-catalog article>small{display:block;color:var(--theme-fg-neutral-muted,#526158)}@media(max-width:600px){.item-catalog-list{grid-template-columns:1fr}.gear-result-items>div{grid-template-columns:1fr auto}.gear-result-items>div>span{grid-column:1/-1}.gear-price-row{grid-template-columns:minmax(0,1fr) 110px}}
+
+/* Personal market observations */
+.market-console { max-width: 1080px; }
+.market-console>header { display:flex; align-items:center; gap:12px; }
+.market-console h4,.market-console p { margin-top:0; }
+.market-filters { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:16px; }
+.market-filters label { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.market-filters small,.market-chart small { opacity:.8; line-height:1.5; }
+.market-chart { margin:0; padding:16px; border:1px solid var(--theme-border-neutral-default,#cbd5cf); border-radius:14px; }
+.market-chart svg { display:block; width:100%; height:auto; }
+.market-chart figcaption { display:flex; flex-wrap:wrap; gap:12px; margin:8px 0; font-size:.85rem; }
+.market-chart figcaption span { display:inline-flex; align-items:center; gap:6px; }
+.market-chart i { width:10px; height:10px; border-radius:50%; }
+.market-table-wrap { overflow:auto; max-height:330px; }
+.market-table-wrap table { width:100%; border-collapse:collapse; white-space:nowrap; }
+.market-table-wrap th,.market-table-wrap td { padding:10px 14px; text-align:left; border-bottom:1px solid var(--theme-border-neutral-default,#cbd5cf); }
+.market-quote-form { border:1px solid var(--theme-border-neutral-default,#cbd5cf); padding:18px; border-radius:14px; }
+.loot-relevance-tag.loot_value { background:color-mix(in srgb,#b88518 18%,transparent); color:var(--theme-fg-neutral-strong,#17201b); border:1px solid #b88518; }
+@media(max-width:600px) { .market-filters { grid-template-columns:1fr; } .market-chart { padding:8px; } }

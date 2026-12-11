@@ -1,3 +1,4 @@
+from app.services.loot_value_relevance import highlight_loot_values
 import hashlib
 import html
 import json
@@ -459,6 +460,7 @@ def build_loot_item_tracker(session: Session, character_id: int) -> dict:
                 "total_npc_value": int(row["total_amount"]) * unit_npc_value if unit_npc_value else None,
             }
         )
+    items=highlight_loot_values(items,"total_amount")
     items.sort(key=lambda item: (-item["total_amount"], item["name"].casefold()))
 
     return {
@@ -969,8 +971,8 @@ def _adjust_loot_items(items: list[dict], updates: list[dict]) -> list[dict] | N
 def _enrich_hunt_loot(session: Session, character_id: int, items: list[dict]) -> list[dict]:
     values = item_npc_values(session, [row["name"] for row in items])
     user_prices = character_market_prices(session, character_id, [row["name"] for row in items])
-    return [{**row, **values.get(canonical_item_name(row["name"]), {}), **user_prices.get(canonical_item_name(row["name"]), {})}
-            for row in _loot_items_with_relevance(items)]
+    return highlight_loot_values([{**row, **values.get(canonical_item_name(row["name"]), {}), **user_prices.get(canonical_item_name(row["name"]), {})}
+            for row in _loot_items_with_relevance(items)])
 
 
 def update_hunt_loot(session: Session, character_id: int, import_id: int, updates: list[dict]) -> dict | None:

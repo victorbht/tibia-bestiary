@@ -1,0 +1,56 @@
+from datetime import datetime,timezone
+import pytest
+from sqlmodel import select
+from test_online import online,headers
+from app.main import app
+from app.database import get_session
+from app.models import Character,MarketObservation
+from app.services.market_prices import character_market_prices,equipment_purchase_prices
+from app.services.loot_value_relevance import highlight_loot_values
+URL='/characters/1/market/observations'
+def quote(**kwargs):
+    return dict(name='TC',world='Yubra',buy_offer=30000,sell_offer=31000,observed_at=datetime.now(timezone.utc).isoformat(),**kwargs)
+def test_history_private_append_only_and_cleanup(online):
+    assert online.get(URL).status_code==401
+    assert online.get(URL,headers=headers('bob')).status_code==404
+    assert online.post(URL,headers=headers('bob'),json=quote()).status_code==404
+    for value in (quote(),dict(quote(),buy_offer=30500)):
+        response=online.post(URL,headers=headers(),json=value)
+        assert response.status_code==200,response.text
+    rows=online.get(URL+'?name=Tibia%20Coins&world=yubra',headers=headers()).json()
+    assert rows['total']==2 and rows['items'][0]['item_name']=='tibia coin'
+    assert rows['items'][0]['buy_offer']==30500
+    assert rows['items'][0]['observed_at'].endswith('Z') or rows['items'][0]['observed_at'].endswith('+00:00')
+    assert online.get(URL+'?world=Antica',headers=headers()).json()['total']==0
+    assert online.delete('/characters/1',headers=headers()).status_code==200
+    with next(app.dependency_overrides[get_session]()) as s:
+        assert s.exec(select(MarketObservation)).all()==[]
+@pytest.mark.parametrize('change',[{'buy_offer':True},{'sell_offer':1.5},{'reference_price':100},{'buy_offer':32000},{'observed_at':'2026-01-01T00:00:00'},{'observed_at':'2099-01-01T00:00:00Z'},{'world':' '},{'buy_offer':None,'sell_offer':None}])
+def test_invalid_quote(online,change):
+    assert online.post(URL,headers=headers(),json=dict(quote(),**change)).status_code==422
+
+def test_sale_and_purchase_separate_and_world_scoped(online):
+    with next(app.dependency_overrides[get_session]()) as s:
+        char=s.get(Character,1);char.world='Yubra';s.add(char);s.commit()
+    for world,bid,ask in [('Yubra',100,150),('Antica',1000,1500)]:
+        assert online.post(URL,headers=headers(),json=dict(quote(),name='a Terra Helmet',world=world,buy_offer=bid,sell_offer=ask)).status_code==200
+    with next(app.dependency_overrides[get_session]()) as s:
+        assert character_market_prices(s,1,['Terra Helmet'])['terra helmet']['unit_market_value']==100
+        assert equipment_purchase_prices(s,s.get(Character,1))[0]['unit_price']==150
+    assert online.post(URL,headers=headers(),json=dict(quote(),name='Terra Helmet',reference_price=120,buy_offer=100,sell_offer=150)).status_code==200
+    with next(app.dependency_overrides[get_session]()) as s:
+        assert character_market_prices(s,1,['terra helmet'])['terra helmet']['unit_market_value']==120
+
+def test_value_highlights_do_not_create_sale_recommendations():
+    items=highlight_loot_values([{'name':'valuable','amount':2,'unit_npc_value':6000,'relevance':[{'key':'weekly_task'}]},{'name':'unknown','amount':100}])
+    assert [t['key'] for t in items[0]['relevance']]==['weekly_task','loot_value']
+    assert items[0]['estimated_loot_value']==12000
+    assert items[1]['estimated_loot_value'] is None and not items[1]['is_relevant']
+
+def test_carnisylvans_have_verified_hunt_map_and_access():
+    from app.services.hunt_planner import HUNT_SPOTS
+    from app.services.world_map import map_point_for_spot
+    spot=next(s for s in HUNT_SPOTS if s.slug=='forest-of-life-carnisylvans')
+    assert {c.name for c in spot.creatures}=={'Dark Carnisylvan','Poisonous Carnisylvan','Hulking Carnisylvan'}
+    assert 'Galthen' in spot.access_notes
+    assert map_point_for_spot(spot.slug)['z']==13

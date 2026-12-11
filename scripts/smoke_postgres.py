@@ -96,6 +96,13 @@ with TestClient(app) as client:
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
+    from datetime import datetime,timezone
+    quote=client.post(path+'/market/observations',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':50000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
+    assert quote.status_code==200,quote.text
+    large_quote=client.post(path+'/market/observations',headers=headers,json={'name':'Soulwar item','world':'Yubra','reference_price':10_000_000_000,'observed_at':datetime.now(timezone.utc).isoformat()})
+    assert large_quote.status_code==200,large_quote.text
+    quotes=client.get(path+'/market/observations?name=TC',headers=headers)
+    assert quotes.status_code==200 and quotes.json()['total']==1
     market_price = client.put(path + "/hunt-analyser/loot-items/market-price", headers=headers,
         json={"name": "gold coin", "price": 5})
     assert market_price.status_code == 200, market_price.text
@@ -160,6 +167,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='dailygoalrule' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyreminder' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT count(*) FROM tracker.marketobservation")).scalar()==0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='marketobservation' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
 
 # This script only runs against the disposable CI database. Exercise an upgrade,

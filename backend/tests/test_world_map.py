@@ -5,16 +5,16 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==45 and len({p['id'] for p in points})==45
+    assert len(points)==46 and len({p['id'] for p in points})==46
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
-        assert point['source'].startswith(('https://github.com/tibiamaps/','https://www.tibiawiki.com.br/wiki/')) and point['note']
+        assert point['source'].startswith(('https://github.com/tibiamaps/','https://www.tibiawiki.com.br/wiki/','https://tibiawatch.com/respawns/')) and point['note']
     p=map_point_for_spot('warzone-1');assert (p['x'],p['y'],p['z'])==(33013,31880,9)
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==41
+    assert data['mapped_spots']==42
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 
@@ -68,6 +68,7 @@ def test_new_verified_markers_and_source_paths():
     for point in CATALOG['points']:
         if point['kind']=='hunt':
             assert point['source'].endswith('/data/markers.json') or point['source'] in {
+                'https://tibiawatch.com/respawns/e34-carnisylvan',
                 'https://www.tibiawiki.com.br/wiki/Northern_Terramite_Tunnels',
                 'https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels',
             }
