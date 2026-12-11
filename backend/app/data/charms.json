@@ -8,7 +8,9 @@
         600,
         900,
         3000
-      ]
+      ],
+      "description": "Pode causar dano físico em área após abates.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/22.png"
     },
     {
       "name": "Curse",
@@ -16,7 +18,9 @@
         360,
         540,
         1800
-      ]
+      ],
+      "description": "Dano de morte proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/5.png"
     },
     {
       "name": "Divine Wrath",
@@ -24,7 +28,9 @@
         600,
         900,
         3000
-      ]
+      ],
+      "description": "Dano sagrado proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/16.png"
     },
     {
       "name": "Dodge",
@@ -32,7 +38,9 @@
         240,
         360,
         1200
-      ]
+      ],
+      "description": "Pode evitar completamente um ataque.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/8.png"
     },
     {
       "name": "Enflame",
@@ -40,7 +48,9 @@
         400,
         600,
         2000
-      ]
+      ],
+      "description": "Dano de fogo proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/1.png"
     },
     {
       "name": "Freeze",
@@ -48,7 +58,9 @@
         320,
         480,
         1600
-      ]
+      ],
+      "description": "Dano de gelo proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/3.png"
     },
     {
       "name": "Low Blow",
@@ -56,7 +68,9 @@
         800,
         1200,
         4000
-      ]
+      ],
+      "description": "Aumenta a chance de acerto crítico.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/15.png"
     },
     {
       "name": "Overflux",
@@ -64,7 +78,9 @@
         600,
         900,
         3000
-      ]
+      ],
+      "description": "Dano físico baseado na sua mana máxima.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/24.png"
     },
     {
       "name": "Overpower",
@@ -72,7 +88,9 @@
         600,
         900,
         3000
-      ]
+      ],
+      "description": "Dano físico baseado na sua vida máxima.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/23.png"
     },
     {
       "name": "Parry",
@@ -80,7 +98,9 @@
         400,
         600,
         2000
-      ]
+      ],
+      "description": "Pode refletir dano ao agressor.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/7.png"
     },
     {
       "name": "Poison",
@@ -88,7 +108,9 @@
         240,
         360,
         1200
-      ]
+      ],
+      "description": "Dano de terra proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/2.png"
     },
     {
       "name": "Savage Blow",
@@ -96,7 +118,9 @@
         800,
         1200,
         4000
-      ]
+      ],
+      "description": "Aumenta o dano extra dos críticos.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/19.png"
     },
     {
       "name": "Wound",
@@ -104,7 +128,9 @@
         240,
         360,
         1200
-      ]
+      ],
+      "description": "Dano físico proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/0.png"
     },
     {
       "name": "Zap",
@@ -112,7 +138,9 @@
         320,
         480,
         1600
-      ]
+      ],
+      "description": "Dano de energia proporcional à vida da criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/4.png"
     }
   ],
   "minor": [
@@ -122,7 +150,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode aumentar sua velocidade após sofrer ataques.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/9.png"
     },
     {
       "name": "Bless",
@@ -130,7 +160,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Reduz perdas ao morrer para a criatura.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/12.png"
     },
     {
       "name": "Cleanse",
@@ -138,7 +170,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode remover uma condição negativa e conceder imunidade temporária.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/11.png"
     },
     {
       "name": "Cripple",
@@ -146,7 +180,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode paralisar a criatura ao atacá-la.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/6.png"
     },
     {
       "name": "Fatal Hold",
@@ -154,7 +190,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode impedir a fuga da criatura ferida.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/20.png"
     },
     {
       "name": "Gut",
@@ -162,7 +200,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Aumenta a obtenção de produtos de criaturas.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/14.png"
     },
     {
       "name": "Numb",
@@ -170,7 +210,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode paralisar a criatura que ataca você.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/10.png"
     },
     {
       "name": "Scavenge",
@@ -178,7 +220,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Melhora as chances de skinning e dusting.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/13.png"
     },
     {
       "name": "Vampiric Embrace",
@@ -186,7 +230,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Amplia Life Leech de equipamentos compatíveis.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/17.png"
     },
     {
       "name": "Void Inversion",
@@ -194,7 +240,9 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Pode converter Mana Drain recebido em mana.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/21.png"
     },
     {
       "name": "Void’s Call",
@@ -202,7 +250,11 @@
         100,
         150,
         225
-      ]
+      ],
+      "description": "Amplia Mana Leech de equipamentos compatíveis.",
+      "image_url": "https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/18.png"
     }
-  ]
+  ],
+  "effects_source": "https://tibia.gg/en/wiki/charms",
+  "effects_checked_at": "2026-12-11"
 }

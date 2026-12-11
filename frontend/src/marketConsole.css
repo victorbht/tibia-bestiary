@@ -25,3 +25,5 @@
 .market-pulse>.market-panel-title>div{display:grid;gap:5px}.market-pulse>.market-panel-title>div>small{line-height:1.5}
 
 .market-tick>.market-tick-identity{font-size:14px;flex-wrap:nowrap;gap:10px;min-height:38px}.market-tick-identity>strong{min-width:0;overflow-wrap:anywhere}.market-tick-sprite{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:var(--theme-bg-neutral-tint,#edf2ef);color:var(--theme-fg-neutral-muted,#617168)}.market-tick-sprite img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
+
+.market-asset-heading>.market-asset-quote{margin-left:auto;flex-shrink:0}.market-page>.market-asset-heading{flex-wrap:wrap}.market-page>.market-asset-heading>div{flex:1;min-width:160px}@media(max-width:620px){.market-page>.market-asset-heading>.market-asset-quote{width:100%;margin-left:0;justify-content:center;min-height:44px}}

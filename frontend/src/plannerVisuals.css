@@ -33,3 +33,5 @@
 .planning-tools.tool-redesign .talisman-bonus>header { justify-content:flex-start; }
 .technical-export .dialog-actions button.secondary { background:var(--theme-bg-neutral-page,#f4f6f3); color:var(--theme-fg-neutral-strong,#17201b); border:1px solid var(--theme-border-neutral-border,#dce3df); }
 @media(max-width:520px) { .charm-card-grid { grid-template-columns:1fr; } .charm-card {padding:14px;} .charm-card>header {flex-wrap:nowrap;} .tool-stages label>span {min-height:44px;} }
+
+.charm-card .charm-sprite{width:44px;height:44px;flex:0 0 44px}.charm-sprite img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}.charm-card .charm-description{font-size:.82rem;line-height:1.5;color:var(--theme-fg-neutral-muted,#5e7066);margin:0;min-height:2.5em}

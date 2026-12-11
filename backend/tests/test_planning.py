@@ -115,3 +115,11 @@ def test_many_stage_reports_cannot_hide_last_native_consultation(online):
         d=board_payload(s,'Yubra',now)
         assert d['latest']['author_name']=='Original'
         assert len(d['history'])==50 and d['stage_reports']['hive']['current']
+
+def test_every_charm_has_its_own_sprite_and_short_description():
+    from app.services.planning import CHARMS
+    rows=CHARMS['major']+CHARMS['minor']
+    assert len(rows)==25
+    assert all(c['description'] and len(c['description'])<130 for c in rows)
+    assert len({c['image_url']for c in rows})==25
+    assert all(c['image_url'].startswith('https://media.tibia.gg/client/images/ui/images/monster-bonus-effects/')for c in rows)
