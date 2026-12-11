@@ -1,3 +1,4 @@
+import WorldSelect from './WorldSelect';
 import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
@@ -1690,7 +1691,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
       </> : creating || editing ? <form className="dialog-stack" onSubmit={save}>
         <h4>{editing ? `Editar personagem #${editing.id}` : "Novo personagem"}</h4>
         <label>Nome<input name="name" required defaultValue={editing?.name ?? ""} /></label>
-        <label>Mundo<input name="world" defaultValue={editing?.world ?? ""} /></label>
+        <label>Mundo<WorldSelect request={api} name="world" defaultValue={editing?.world ?? ""} emptyLabel="Mundo não informado"/></label>
         <label>Nível<input name="level" type="number" min="0" step="1" defaultValue={editing?.level || ""} /></label>
         <label>Vocação<select name="vocation" defaultValue={editing?.vocation ?? ""}>
           <option value="">Não informada</option>

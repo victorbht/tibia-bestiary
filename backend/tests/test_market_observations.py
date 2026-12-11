@@ -85,3 +85,12 @@ def test_market_reference_assets_are_always_searchable_and_private(online):
     gold=next(a for a in assets if a['name']=='Gold Token')
     assert len(gold['items'])==1 and gold['items'][0]['buy_offer']==30000
     assert next(a for a in assets if a['name']=='Silver Token')['items']==[]
+
+
+def test_followed_worlds_filter_before_pagination(online):
+    for world in ('Antica','Secura','Yubra'):
+        online.post(URL,headers=headers(),json=dict(quote(),world=world))
+    result=online.get(URL+'?worlds=antica&worlds=Secura&limit=1',headers=headers()).json()
+    assert result['total']==2 and len(result['items'])==1
+    assert result['items'][0]['world']in ('Antica','Secura')
+    assert online.get(URL+'?worlds=Nonexistent',headers=headers()).json()['total']==0

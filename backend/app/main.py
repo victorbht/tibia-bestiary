@@ -140,6 +140,8 @@ app.include_router(evolution_router)
 app.include_router(hunt_objectives_router)
 app.include_router(quest_access_router)
 from app.api.items import router as items_router
+from app.services.worlds import router as worlds_router
+app.include_router(worlds_router)
 app.include_router(items_router)
 from app.api.market import router as market_router
 app.include_router(market_router)

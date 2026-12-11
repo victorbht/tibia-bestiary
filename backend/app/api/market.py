@@ -25,7 +25,7 @@ class QuoteInput(BaseModel):
         if self.observed_at.tzinfo is None:raise ValueError('Data deve incluir fuso horário.')
         if utc(self.observed_at)>datetime.now(timezone.utc)+timedelta(minutes=5):raise ValueError('Cotação não pode estar no futuro.')
         if self.buy_offer is None and self.sell_offer is None and self.reference_price is None:raise ValueError('Informe ao menos um valor.')
-        if self.buy_offer is not None and self.sell_offer is not None and self.buy_offer>self.sell_offer:raise ValueError('Oferta de compra não pode superar oferta de venda na mesma observação.')
+        if self.buy_offer is not None and self.sell_offer is not None and self.buy_offer>self.sell_offer:raise ValueError('Oferta de compra não pode ser maior que a de venda: no Tibia, essas ofertas seriam executadas automaticamente.')
         if asset_key(self.name)=='tibia coin'and (self.reference_price is not None or self.buy_offer is None and self.sell_offer is None):raise ValueError('Para TC, registre ofertas de compra e/ou venda em gp por TC.')
         return self
 
@@ -39,12 +39,14 @@ def save_quote(character_id:int,payload:QuoteInput,session:Session=Depends(get_s
     row=MarketObservation(character_id=character_id,item_name=asset_key(payload.name),display_name='Tibia Coin'if asset_key(payload.name)=='tibia coin'else' '.join(payload.name.split()),world=' '.join(payload.world.split()),buy_offer=payload.buy_offer,sell_offer=payload.sell_offer,reference_price=payload.reference_price,observed_at=utc(payload.observed_at))
     session.add(row);session.commit();session.refresh(row);row.observed_at=utc(row.observed_at);row.created_at=utc(row.created_at);return row
 @router.get('/observations')
-def quote_history(character_id:int,name:str=Query(default='',max_length=200),world:str=Query(default='',max_length=100),days:int=Query(default=30,ge=1,le=1825),since:datetime|None=None,until:datetime|None=None,offset:int=Query(default=0,ge=0),limit:int=Query(default=200,ge=1,le=1000),session:Session=Depends(get_session)):
+def quote_history(character_id:int,name:str=Query(default='',max_length=200),world:str=Query(default='',max_length=100),days:int=Query(default=30,ge=1,le=1825),worlds:list[str]=Query(default=[]),since:datetime|None=None,until:datetime|None=None,offset:int=Query(default=0,ge=0),limit:int=Query(default=200,ge=1,le=1000),session:Session=Depends(get_session)):
     character=require_character(session,character_id)
     end=utc(until)if until else datetime.now(timezone.utc)
     start=utc(since)if since else end-timedelta(days=days)
     if since and since.tzinfo is None or until and until.tzinfo is None or start>end:raise HTTPException(422,'Confira datas e fusos do período.')
     query=select(MarketObservation).where(MarketObservation.character_id==character_id,MarketObservation.observed_at>=start,MarketObservation.observed_at<=end)
+    if len(worlds)>100 or any(len(w)>100 for w in worlds):raise HTTPException(422,'Seleção de mundos inválida.')
+    if worlds:query=query.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
     if name:query=query.where(MarketObservation.item_name==asset_key(name))
     if world:query=query.where(func.lower(MarketObservation.world)==world.strip().lower())
     total=session.exec(select(func.count()).select_from(query.subquery())).one()
