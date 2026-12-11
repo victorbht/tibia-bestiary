@@ -728,9 +728,9 @@ function App() {
   const [faqOpen, setFaqOpen] = useState(false);
   const [worldMapOpen,setWorldMapOpen]=useState(()=>window.location.hash.startsWith("#map="));
   const [mapFocus,setMapFocus]=useState<MapFocus>({});
-  useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setMarketOpen(false);setItemCatalogOpen(false);setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
   const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
-  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
   useEffect(() => {const open=()=>{setWorldMapOpen(false);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -777,6 +777,7 @@ function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncingBosses, setSyncingBosses] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [bountyInitialTab,setBountyInitialTab]=useState("ranking");
   const [planningTool,setPlanningTool]=useState<"bounties"|"blessings"|"charms"|null>(null);
   const [exportLoading,setExportLoading]=useState(false);
   const exportRequest=useRef(0);
@@ -822,9 +823,9 @@ function App() {
   const [itemCatalogOpen,setItemCatalogOpen]=useState(false);
   const [marketOpen,setMarketOpen]=useState(false);
   const [marketAsset,setMarketAsset]=useState<string|undefined>();
-  useEffect(()=>{const open=(event:Event)=>{setMarketAsset((event as CustomEvent<{name?:string}>).detail?.name);setMarketOpen(true)};window.addEventListener('tracker:open-market',open);return()=>window.removeEventListener('tracker:open-market',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{setMarketAsset((event as CustomEvent<{name?:string}>).detail?.name);setItemCatalogOpen(false);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setMarketOpen(true)};window.addEventListener('tracker:open-market',open);return()=>window.removeEventListener('tracker:open-market',open)},[]);
   const [catalogueItem,setCatalogueItem]=useState<string|undefined>();
-  useEffect(()=>{const open=(event:Event)=>{setCatalogueItem((event as CustomEvent<{name?:string}>).detail?.name);setItemCatalogOpen(true)};window.addEventListener('tracker:open-item-catalog',open);return()=>window.removeEventListener('tracker:open-item-catalog',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{setCatalogueItem((event as CustomEvent<{name?:string}>).detail?.name);setMarketOpen(false);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setItemCatalogOpen(true)};window.addEventListener('tracker:open-item-catalog',open);return()=>window.removeEventListener('tracker:open-item-catalog',open)},[]);
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
@@ -1236,9 +1237,11 @@ function App() {
     finally { if(seq===exportRequest.current)setExportLoading(false); }
   }
 
-  const activeNavigation = planningTool ?? (worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
+  const activeNavigation = planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
+    if (["item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setItemCatalogOpen(id === "item-catalog");
+    if (["item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setMarketOpen(id === "market");
     if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
     if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
     if (["world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
@@ -1263,7 +1266,7 @@ function App() {
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
     else if (id === "imbuements") setImbuementsOpen(true);
-    else if (id === "bounties" || id === "blessings" || id === "charms") setPlanningTool(id);
+    else if (id === "bounties" || id === "blessings" || id === "charms") {setBountyInitialTab("ranking");setPlanningTool(id);}
     else if (id === "stamina") setStaminaOpen(true);
     else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
@@ -1326,7 +1329,7 @@ function App() {
 
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {marketOpen && selectedCharacterId ? <MarketConsole key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
         ) : homeOpen ? (
           <HomeDashboard onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -1585,10 +1588,8 @@ function App() {
           {toast.message}
         </button>
       )}
-    {itemCatalogOpen && <Dialog title="Catálogo de itens" onClose={()=>setItemCatalogOpen(false)}><ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/></Dialog>}
     {exportLoading && <Dialog title="Preparando ficha técnica" onClose={()=>{exportRequest.current++;setExportLoading(false)}}><CreatureLoading label="Reunindo perfil, progresso e acessos…"/></Dialog>}
-    {planningTool && <Dialog title={planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className="planning-dialog">{planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
-    {marketOpen && selectedCharacterId && <Dialog title="Mercado e Tibia Coins" onClose={()=>setMarketOpen(false)}><MarketConsole key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api}/></Dialog>}
+    {planningTool && <Dialog title={planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className="planning-dialog">{planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties initialTab={bountyInitialTab} key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner onTalisman={()=>{setBountyInitialTab("talisman");setPlanningTool("bounties")}} key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
     </main></QuestAccessProvider>
   );
 }

@@ -34,7 +34,8 @@ with TestClient(app) as client:
     price_response=client.put(f'/characters/{character_id}/equipment-prices',headers=headers,json={'prices':[{'name':'Zaoan Helmet','unit_price':100000}]})
     assert price_response.status_code==200,price_response.text
     assert price_response.json()['equipment']['prices'][0]['world']=='Yubra'
-    assert client.get('/items?kind=equipment',headers=headers).json()['total']==83
+    from app.services.item_catalog import EQUIPMENT
+    assert client.get('/items?kind=equipment',headers=headers).json()['total']==len(EQUIPMENT)
     assert client.patch(f'/characters/{character_id}',headers=headers,json={'skills':{'magic_level':92}}).json()['skills']=={'magic_level':92,'shielding':50}
 
     path = f"/characters/{character_id}"
@@ -115,6 +116,14 @@ with TestClient(app) as client:
     assert quote.status_code==200,quote.text
     large_quote=client.post(path+'/market/observations',headers=headers,json={'name':'Soulwar item','world':'Yubra','reference_price':10_000_000_000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert large_quote.status_code==200,large_quote.text
+    assert client.get(path+'/market/assets?q=Soulshredder',headers=headers).json()['items'][0]['name']=='Soulshredder'
+    assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==50000
+    qid=quote.json()['id']
+    corrected=client.put(path+f'/market/observations/{qid}',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':49000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
+    assert corrected.status_code==200,corrected.text
+    assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==49000
+    sword=client.get('/items?category=Sword%20Weapons&element=ice&classification=4',headers=headers).json()['items']
+    assert any(i['name']=='Soulshredder'for i in sword)
     quotes=client.get(path+'/market/observations?name=TC',headers=headers)
     assert quotes.status_code==200 and quotes.json()['total']==1
     market_price = client.put(path + "/hunt-analyser/loot-items/market-price", headers=headers,

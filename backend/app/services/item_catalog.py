@@ -35,7 +35,7 @@ def item_summary(name):
     equipment=EQUIPMENT.get(canonical_item_name(name))
     return {'name':name,'equipment':equipment,'tags':item_relevance(name)}
 
-def search_catalog(session,q='',kind='all',offset=0,limit=24):
+def search_catalog(session,q='',kind='all',offset=0,limit=24,**filters):
     names=dict(NAMES)
     for key,name in session.exec(select(ItemReference.item_name,ItemReference.display_name)).all():names[key]=name
     needle=canonical_item_name(q);rows=[]
@@ -45,8 +45,28 @@ def search_catalog(session,q='',kind='all',offset=0,limit=24):
         if kind=='equipment' and not row['equipment']:continue
         if kind=='imbuement' and not any(t['key']=='imbuement'for t in row['tags']):continue
         if kind=='quest' and not any(t['key']=='weekly_task'for t in row['tags']) and not quest_links(name):continue
+        eq=row['equipment']
+        active=any(v is not None and v!='' for v in filters.values())
+        if active:
+            if not eq:continue
+            if filters.get('slot') and eq['slot']!=filters['slot']:continue
+            if filters.get('category') and eq.get('category')!=filters['category']:continue
+            if filters.get('vocation') and eq['vocations'] and filters['vocation'] not in eq['vocations']:continue
+            if filters.get('level_min') is not None and eq['level']<filters['level_min']:continue
+            if filters.get('level_max') is not None and eq['level']>filters['level_max']:continue
+            if filters.get('imbue_min') is not None and (eq.get('imbue_slots') is None or eq['imbue_slots']<filters['imbue_min']):continue
+            if filters.get('classification') is not None and eq.get('classification')!=filters['classification']:continue
+            if filters.get('element') and eq.get('elemental_attack',{}).get(filters['element'],0)<=0:continue
+            if filters.get('protection') and eq['protections'].get(filters['protection'],0)<=0:continue
+            if filters.get('attribute') and filters['attribute'].casefold() not in str(eq.get('bonuses')or'').casefold():continue
+            for prop in ('armor','defense','attack'):
+                threshold=filters.get(prop+'_min')
+                if threshold is not None and (eq.get(prop) is None or eq[prop]<threshold):break
+            else:
+                rows.append(row)
+            continue
         rows.append(row)
-    return {'items':rows[offset:offset+limit],'total':len(rows),'offset':offset,'limit':limit,'equipment_count':len(EQUIPMENT),'checked_at':CATALOG['checked_at']}
+    return {'items':rows[offset:offset+limit],'total':len(rows),'offset':offset,'limit':limit,'equipment_count':len(EQUIPMENT),'checked_at':CATALOG['checked_at'],'facets':{'categories':sorted({e['category'] for e in EQUIPMENT.values() if e.get('category')}),'classifications':sorted({e['classification'] for e in EQUIPMENT.values() if e.get('classification') is not None})}}
 
 def details(session,name):
     key=canonical_item_name(name);seed=EQUIPMENT.get(key)

@@ -36,7 +36,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Zaoan_Helmet",
       "source_updated_at": "2026-09-23T03:00:36.850163",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Demon Helmet",
@@ -61,7 +67,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Demon_Helmet",
       "source_updated_at": "2026-04-06T12:22:34.425108",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Terra Helmet",
@@ -94,7 +106,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Terra_Helmet",
       "source_updated_at": "2026-09-23T03:00:33.337969",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Cobra Hood",
@@ -124,7 +142,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Cobra_Hood",
       "source_updated_at": "2026-04-06T12:22:30.886416",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Falcon Coif",
@@ -155,7 +179,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Falcon_Coif",
       "source_updated_at": "2026-04-06T12:22:39.496745",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Lion Spangenhelm",
@@ -185,7 +215,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Lion_Spangenhelm",
       "source_updated_at": "2026-04-06T12:22:50.093192",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Spiritthorn Helmet",
@@ -215,7 +251,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Spiritthorn_Helmet",
       "source_updated_at": "2026-09-23T03:00:31.335647",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Gnome Helmet",
@@ -246,7 +288,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Gnome_Helmet",
       "source_updated_at": "2026-04-13T03:00:19.84063",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Yalahari Mask",
@@ -271,7 +319,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Yalahari_Mask",
       "source_updated_at": "2026-09-23T03:00:36.656725",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Gill Gugel",
@@ -299,7 +353,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Gill_Gugel",
       "source_updated_at": "2026-04-06T12:22:41.546929",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Dark Whispers",
@@ -327,7 +387,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Dark_Whispers",
       "source_updated_at": "2026-04-06T12:22:33.403424",
       "checked_at": "2026-12-06",
-      "category": "Helmets"
+      "category": "Helmets",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Dwarven Armor",
@@ -351,7 +417,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Dwarven_Armor",
       "source_updated_at": "2026-04-06T12:22:34.383499",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Armor",
@@ -378,7 +450,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Armor",
       "source_updated_at": "2026-09-23T03:00:30.325949",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ornate Chestplate",
@@ -406,7 +484,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ornate_Chestplate",
       "source_updated_at": "2026-05-04T03:00:35.118328",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Lion Plate",
@@ -435,7 +519,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Lion_Plate",
       "source_updated_at": "2026-04-06T12:22:49.513991",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Falcon Plate",
@@ -465,7 +555,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Falcon_Plate",
       "source_updated_at": "2026-04-06T12:22:37.63741",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Spiritthorn Armor",
@@ -494,7 +590,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Spiritthorn_Armor",
       "source_updated_at": "2026-09-23T03:00:35.385608",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ghost Chestplate",
@@ -523,7 +625,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ghost_Chestplate",
       "source_updated_at": "2026-04-06T12:22:42.88125",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Embrace of Nature",
@@ -555,7 +663,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Embrace_of_Nature",
       "source_updated_at": "2026-04-06T12:22:36.831333",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Living Armor",
@@ -585,7 +699,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Living_Armor",
       "source_updated_at": "2026-04-06T12:22:49.863631",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Depth Lorica",
@@ -613,7 +733,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Depth_Lorica",
       "source_updated_at": "2026-04-06T12:22:32.402223",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Gnome Armor",
@@ -644,7 +770,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Gnome_Armor",
       "source_updated_at": "2026-04-06T12:22:44.212953",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Master Archer's Armor",
@@ -668,7 +800,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Master_Archer%27s_Armor",
       "source_updated_at": "2026-04-06T12:22:51.747703",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Royal Draken Mail",
@@ -694,7 +832,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Royal_Draken_Mail",
       "source_updated_at": "2026-09-23T03:00:32.059191",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Glooth Cape",
@@ -729,7 +873,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Glooth_Cape",
       "source_updated_at": "2026-04-06T12:22:43.926375",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Dream Shroud",
@@ -758,7 +908,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Dream_Shroud",
       "source_updated_at": "2026-04-06T12:22:34.139934",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Toga Mortis",
@@ -786,7 +942,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Toga_Mortis",
       "source_updated_at": "2026-09-23T03:00:40.924955",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Frostmind Raiment",
@@ -814,7 +976,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Frostmind_Raiment",
       "source_updated_at": "2026-04-06T12:22:41.084568",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Earthmind Raiment",
@@ -842,7 +1010,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Earthmind_Raiment",
       "source_updated_at": "2026-04-06T12:22:35.584651",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Firemind Raiment",
@@ -870,7 +1044,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Firemind_Raiment",
       "source_updated_at": "2026-04-06T12:22:38.967324",
       "checked_at": "2026-12-06",
-      "category": "Armors"
+      "category": "Armors",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Zaoan Legs",
@@ -909,7 +1089,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Zaoan_Legs",
       "source_updated_at": "2026-04-06T12:22:43.471848",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Dwarven Legs",
@@ -933,7 +1119,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Dwarven_Legs",
       "source_updated_at": "2026-04-06T12:22:29.000218",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ornate Legs",
@@ -962,7 +1154,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ornate_Legs",
       "source_updated_at": "2026-04-06T12:22:37.859666",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Fabulous Legs",
@@ -993,7 +1191,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Fabulous_Legs",
       "source_updated_at": "2026-04-06T12:22:30.149853",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Falcon Greaves",
@@ -1024,7 +1228,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Falcon_Greaves",
       "source_updated_at": "2026-04-06T12:22:30.416555",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Legs",
@@ -1050,7 +1260,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Legs",
       "source_updated_at": "2026-04-06T12:22:38.690851",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Gill Legs",
@@ -1078,7 +1294,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Gill_Legs",
       "source_updated_at": "2026-04-06T12:22:30.666571",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Soulshanks",
@@ -1104,7 +1326,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Soulshanks",
       "source_updated_at": "2026-04-06T12:22:40.435749",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Soulstrider",
@@ -1130,7 +1358,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Soulstrider",
       "source_updated_at": "2026-04-06T12:22:40.66056",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Soulful Legs",
@@ -1160,7 +1394,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Soulful_Legs",
       "source_updated_at": "2026-04-06T12:22:40.201718",
       "checked_at": "2026-12-06",
-      "category": "Legs"
+      "category": "Legs",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Guardian Boots",
@@ -1194,7 +1434,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Guardian_Boots",
       "source_updated_at": "2026-04-06T12:22:34.249388",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Depth Calcei",
@@ -1222,7 +1468,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Depth_Calcei",
       "source_updated_at": "2026-04-06T12:22:29.764839",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Boots",
@@ -1248,7 +1500,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Boots",
       "source_updated_at": "2026-04-06T12:22:39.466456",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": 2,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Winged Boots",
@@ -1279,7 +1537,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Winged_Boots",
       "source_updated_at": "2026-04-06T12:22:44.662676",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": 3,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Frostflower Boots",
@@ -1308,7 +1572,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Frostflower_Boots",
       "source_updated_at": "2026-04-09T03:00:10.890069",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Pair of Soft Boots",
@@ -1330,7 +1600,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Pair_of_Soft_Boots",
       "source_updated_at": "2026-04-06T12:22:37.919041",
       "checked_at": "2026-12-06",
-      "category": "Boots"
+      "category": "Boots",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ornate Shield",
@@ -1359,7 +1635,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ornate_Shield",
       "source_updated_at": "2026-06-17T03:00:18.03729",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Gnome Shield",
@@ -1393,7 +1675,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Gnome_Shield",
       "source_updated_at": "2026-06-17T03:00:12.489815",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Lion Shield",
@@ -1423,7 +1711,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Lion_Shield",
       "source_updated_at": "2026-06-17T03:00:14.741016",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Falcon Escutcheon",
@@ -1451,7 +1745,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Falcon_Escutcheon",
       "source_updated_at": "2026-06-17T03:00:11.783718",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Soulbastion",
@@ -1478,7 +1778,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Soulbastion",
       "source_updated_at": "2026-06-17T03:00:23.931713",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Shield",
@@ -1504,7 +1810,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Shield",
       "source_updated_at": "2026-06-17T03:00:19.105399",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Mastermind Shield",
@@ -1551,7 +1863,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Mastermind_Shield",
       "source_updated_at": "2026-06-17T03:00:15.170149",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Shield of Corruption",
@@ -1580,7 +1898,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Shield_of_Corruption",
       "source_updated_at": "2026-06-17T03:00:21.783933",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Spellbook of Dark Mysteries",
@@ -1612,7 +1936,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Spellbook_of_Dark_Mysteries",
       "source_updated_at": "2026-12-06T03:00:20.434758",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Umbral Master Spellbook",
@@ -1644,7 +1974,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Umbral_Master_Spellbook",
       "source_updated_at": "2026-12-06T03:00:25.090017",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Shoulder Plate",
@@ -1674,7 +2010,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Shoulder_Plate",
       "source_updated_at": "2026-12-06T03:00:19.159604",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Spirit Guide",
@@ -1703,7 +2045,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Spirit_Guide",
       "source_updated_at": "2026-12-06T03:00:22.060172",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Lion Spellbook",
@@ -1734,7 +2082,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Lion_Spellbook",
       "source_updated_at": "2026-12-06T03:00:11.754966",
       "checked_at": "2026-12-06",
-      "category": "Shields"
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Werewolf Amulet",
@@ -1769,7 +2123,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Werewolf_Amulet",
       "source_updated_at": "2026-12-06T03:01:55.23799",
       "checked_at": "2026-12-06",
-      "category": "Light Sources"
+      "category": "Light Sources",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Foxtail Amulet",
@@ -1793,7 +2153,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Foxtail_Amulet",
       "source_updated_at": "2026-07-05T03:01:32.494819",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Garlic Necklace",
@@ -1824,7 +2190,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Garlic_Necklace",
       "source_updated_at": "2026-07-05T03:01:32.918969",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Platinum Amulet",
@@ -1883,7 +2255,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Platinum_Amulet",
       "source_updated_at": "2026-07-05T03:01:39.588312",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Necklace of the Deep",
@@ -1913,7 +2291,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Necklace_of_the_Deep",
       "source_updated_at": "2026-07-05T03:01:38.077454",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Protection Amulet",
@@ -1967,7 +2351,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Protection_Amulet",
       "source_updated_at": "2026-07-05T03:01:40.094753",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Elven Amulet",
@@ -2011,7 +2401,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Elven_Amulet",
       "source_updated_at": "2026-07-05T03:01:28.052713",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Necklace",
@@ -2036,7 +2432,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Necklace",
       "source_updated_at": "2026-07-05T03:01:39.870836",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Pendulet",
@@ -2060,7 +2462,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Pendulet",
       "source_updated_at": "2026-07-05T03:01:39.310436",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Sleep Shawl",
@@ -2084,7 +2492,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Sleep_Shawl",
       "source_updated_at": "2026-07-05T03:01:43.819976",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Rainbow Necklace",
@@ -2112,7 +2526,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Rainbow_Necklace",
       "source_updated_at": "2026-04-06T12:24:25.327958",
       "checked_at": "2026-12-06",
-      "category": "Amulets and Necklaces"
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Prismatic Ring",
@@ -2137,7 +2557,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Prismatic_Ring",
       "source_updated_at": "2026-07-05T03:01:44.938425",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ring of Red Plasma",
@@ -2204,7 +2630,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ring_of_Red_Plasma",
       "source_updated_at": "2026-07-05T03:01:46.349325",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ring of Green Plasma",
@@ -2269,7 +2701,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ring_of_Green_Plasma",
       "source_updated_at": "2026-07-05T03:01:45.587214",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ring of Blue Plasma",
@@ -2341,7 +2779,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ring_of_Blue_Plasma",
       "source_updated_at": "2026-07-05T03:01:45.154892",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Blister Ring",
@@ -2363,7 +2807,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Blister_Ring",
       "source_updated_at": "2026-07-05T03:01:38.399769",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Butterfly Ring",
@@ -2395,7 +2845,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Butterfly_Ring",
       "source_updated_at": "2026-04-06T12:24:25.60324",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Ring of Souls",
@@ -2422,7 +2878,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Ring_of_Souls",
       "source_updated_at": "2026-04-06T12:24:34.946291",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Might Ring",
@@ -2482,7 +2944,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Might_Ring",
       "source_updated_at": "2026-07-05T03:01:44.440588",
       "checked_at": "2026-12-06",
-      "category": "Rings"
+      "category": "Rings",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Sun Catcher",
@@ -2506,7 +2974,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Sun_Catcher",
       "source_updated_at": "2026-12-06T03:06:02.205595",
       "checked_at": "2026-12-06",
-      "category": "Quest Items"
+      "category": "Quest Items",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Moon Mirror",
@@ -2530,7 +3004,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Moon_Mirror",
       "source_updated_at": "2026-12-06T03:04:30.926007",
       "checked_at": "2026-12-06",
-      "category": "Quest Items"
+      "category": "Quest Items",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Starlight Vial",
@@ -2552,7 +3032,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Starlight_Vial",
       "source_updated_at": "2026-12-06T03:05:54.052538",
       "checked_at": "2026-12-06",
-      "category": "Quest Items"
+      "category": "Quest Items",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Bone Fiddle",
@@ -2574,7 +3060,13 @@
       "source_url": "https://tibia.fandom.com/wiki/Bone_Fiddle",
       "source_updated_at": "2026-04-06T12:24:16.074093",
       "checked_at": "2026-12-06",
-      "category": "Light Sources"
+      "category": "Light Sources",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     },
     {
       "name": "Rainbow Torch",
@@ -2596,7 +3088,691 @@
       "source_url": "https://tibia.fandom.com/wiki/Rainbow_Torch",
       "source_updated_at": "2026-12-06T03:02:39.725215",
       "checked_at": "2026-12-06",
-      "category": "Party Items"
+      "category": "Party Items",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Bright Sword",
+      "slot": "weapon",
+      "level": 30,
+      "vocations": [],
+      "armor": null,
+      "defense": 30,
+      "defense_modifier": 1,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "The Enraged Thorn Knight"
+      ],
+      "notes": "Can be obtained by completing the Bright Sword Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Bright_Sword",
+      "source_updated_at": "2026-04-06T12:22:30.730415",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 2,
+      "weapon_type": "Sword",
+      "hands": 1,
+      "attack": 36,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Magic Sword",
+      "slot": "weapon",
+      "level": 80,
+      "vocations": [],
+      "armor": null,
+      "defense": 35,
+      "defense_modifier": 3,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [],
+      "notes": "Obtained via the Annihilator Quest.",
+      "source_url": "https://tibia.fandom.com/wiki/Magic_Sword",
+      "source_updated_at": "2026-04-30T03:00:34.365084",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 2,
+      "weapon_type": "Sword",
+      "hands": 1,
+      "attack": 48,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Shiny Blade",
+      "slot": "weapon",
+      "level": 120,
+      "vocations": [],
+      "armor": null,
+      "defense": 35,
+      "defense_modifier": 2,
+      "protections": {},
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +1",
+      "dropped_by": [
+        "Abyssador",
+        "Deathstrike",
+        "Gnomevil",
+        "Melting Frozen Horror"
+      ],
+      "notes": "It looks the same as The Epiphany File:The Epiphany.gif, but in blue.",
+      "source_url": "https://tibia.fandom.com/wiki/Shiny_Blade",
+      "source_updated_at": "2026-09-23T03:00:37.659959",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 2,
+      "weapon_type": "Sword",
+      "hands": 1,
+      "attack": 49,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Gnome Sword",
+      "slot": "weapon",
+      "level": 250,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 29,
+      "defense_modifier": 3,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +1",
+      "dropped_by": [
+        "Ancient Spawn of Morgathla",
+        "The Baron from Below",
+        "The Count of the Core",
+        "The Duke of the Depths"
+      ],
+      "notes": "The Sword is very popular among high level Knights due to its Energy Damage and Energy Resistance.",
+      "source_url": "https://tibia.fandom.com/wiki/Gnome_Sword",
+      "source_updated_at": "2026-04-06T12:22:47.665224",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 3,
+      "weapon_type": "Sword",
+      "hands": 1,
+      "attack": 10,
+      "elemental_attack": {
+        "energy": 41
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Soulshredder",
+      "slot": "weapon",
+      "level": 400,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 35,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +4",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulshredder",
+      "source_updated_at": "2026-09-23T03:00:42.420466",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 4,
+      "weapon_type": "Sword",
+      "hands": 2,
+      "attack": 10,
+      "elemental_attack": {
+        "ice": 47
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Soulcrusher",
+      "slot": "weapon",
+      "level": 400,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 33,
+      "defense_modifier": 3,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "club fighting +4",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulcrusher",
+      "source_updated_at": "2026-09-23T03:00:50.446683",
+      "checked_at": "2026-12-11",
+      "category": "Club Weapons",
+      "classification": 4,
+      "weapon_type": "Club",
+      "hands": 1,
+      "attack": 6,
+      "elemental_attack": {
+        "ice": 46
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Falcon Battleaxe",
+      "slot": "weapon",
+      "level": 300,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 33,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "axe fighting +4",
+      "dropped_by": [
+        "Grand Chaplain Gaunder",
+        "Grand Master Oberon"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Battleaxe",
+      "source_updated_at": "2026-04-06T12:22:49.115766",
+      "checked_at": "2026-12-11",
+      "category": "Axe Weapons",
+      "classification": 4,
+      "weapon_type": "Axe",
+      "hands": 2,
+      "attack": 10,
+      "elemental_attack": {
+        "energy": 47
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Falcon Mace",
+      "slot": "weapon",
+      "level": 300,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 33,
+      "defense_modifier": 3,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "club fighting +3",
+      "dropped_by": [
+        "Grand Chaplain Gaunder",
+        "Grand Master Oberon"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Mace",
+      "source_updated_at": "2026-04-06T12:22:49.67207",
+      "checked_at": "2026-12-11",
+      "category": "Club Weapons",
+      "classification": 4,
+      "weapon_type": "Club",
+      "hands": 1,
+      "attack": 11,
+      "elemental_attack": {
+        "energy": 41
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Lion Longsword",
+      "slot": "weapon",
+      "level": 270,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 31,
+      "defense_modifier": 2,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +3",
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Longsword",
+      "source_updated_at": "2026-04-06T12:22:55.015097",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 4,
+      "weapon_type": "Sword",
+      "hands": 1,
+      "attack": 8,
+      "elemental_attack": {
+        "earth": 44
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Cobra Rod",
+      "slot": "weapon",
+      "level": 220,
+      "vocations": [
+        "druid"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [
+        "Scarlett Etzel",
+        "Gaffir",
+        "Ugly Monster"
+      ],
+      "notes": "It has permanent Life Leech, so it cannot be imbued with Vampirism.",
+      "source_url": "https://tibia.fandom.com/wiki/Cobra_Rod",
+      "source_updated_at": "2026-04-06T12:22:46.306648",
+      "checked_at": "2026-12-11",
+      "category": "Rods",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Cobra Wand",
+      "slot": "weapon",
+      "level": 270,
+      "vocations": [
+        "sorcerer"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +2",
+      "dropped_by": [
+        "Scarlett Etzel",
+        "Gaffir",
+        "Ugly Monster"
+      ],
+      "notes": "This wand cannot be imbued with basic, intricate, or powerful strike (critical hit).",
+      "source_url": "https://tibia.fandom.com/wiki/Cobra_Wand",
+      "source_updated_at": "2026-11-30T03:00:26.444949",
+      "checked_at": "2026-12-11",
+      "category": "Wands",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Falcon Bow",
+      "slot": "weapon",
+      "level": 300,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +2",
+      "dropped_by": [
+        "Grand Canon Dominus",
+        "Grand Commander Soeren",
+        "Grand Master Oberon"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Falcon_Bow",
+      "source_updated_at": "2026-04-06T12:23:09.326566",
+      "checked_at": "2026-12-11",
+      "category": "Bows",
+      "classification": 4,
+      "weapon_type": "Distance",
+      "hands": 2,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Lion Longbow",
+      "slot": "weapon",
+      "level": 270,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +1",
+      "dropped_by": [
+        "Ancient Lion Knight",
+        "Drume"
+      ],
+      "notes": "",
+      "source_url": "https://tibia.fandom.com/wiki/Lion_Longbow",
+      "source_updated_at": "2026-04-06T12:23:11.402097",
+      "checked_at": "2026-12-11",
+      "category": "Bows",
+      "classification": 4,
+      "weapon_type": "Distance",
+      "hands": 2,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Soulbleeder",
+      "slot": "weapon",
+      "level": 400,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulbleeder",
+      "source_updated_at": "2026-04-09T03:00:59.96535",
+      "checked_at": "2026-12-11",
+      "category": "Bows",
+      "classification": 4,
+      "weapon_type": "Distance",
+      "hands": 2,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Soulpiercer",
+      "slot": "weapon",
+      "level": 400,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [],
+      "notes": "Part of the Soul Set. It is a possible reward of the Soul War Quest.\n\nThis item is not dropped by any creatures or bosses but it can be obtained from a Bag You Desire, which can be looted from any enemy or boss in the 5 areas of the Soul War Quest if some conditions are met.",
+      "source_url": "https://tibia.fandom.com/wiki/Soulpiercer",
+      "source_updated_at": "2026-04-09T03:00:58.41259",
+      "checked_at": "2026-12-11",
+      "category": "Crossbows",
+      "classification": 4,
+      "weapon_type": "Distance",
+      "hands": 2,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Razor",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 35,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "sword fighting +4",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Razor",
+      "source_updated_at": "2026-09-23T03:00:36.777144",
+      "checked_at": "2026-12-11",
+      "category": "Sword Weapons",
+      "classification": 4,
+      "weapon_type": "Sword",
+      "hands": 2,
+      "attack": 8,
+      "elemental_attack": {
+        "energy": 50
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Hatchet",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 32,
+      "defense_modifier": 3,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "axe fighting +4",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Hatchet",
+      "source_updated_at": "2026-09-23T03:00:43.747491",
+      "checked_at": "2026-12-11",
+      "category": "Axe Weapons",
+      "classification": 4,
+      "weapon_type": "Axe",
+      "hands": 1,
+      "attack": 8,
+      "elemental_attack": {
+        "fire": 46
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Bludgeon",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 35,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "club fighting +4",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Bludgeon",
+      "source_updated_at": "2026-09-23T03:00:47.666714",
+      "checked_at": "2026-12-11",
+      "category": "Club Weapons",
+      "classification": 4,
+      "weapon_type": "Club",
+      "hands": 2,
+      "attack": 8,
+      "elemental_attack": {
+        "earth": 50
+      },
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Bow",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 3,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "distance fighting +3",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Bow",
+      "source_updated_at": "2026-04-09T03:00:58.87766",
+      "checked_at": "2026-12-11",
+      "category": "Bows",
+      "classification": 4,
+      "weapon_type": "Distance",
+      "hands": 2,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Rod",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "druid"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4, ice magic level +1, earth magic level +1",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Rod",
+      "source_updated_at": "2026-09-23T03:00:30.392183",
+      "checked_at": "2026-12-11",
+      "category": "Rods",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
+    },
+    {
+      "name": "Sanguine Coil",
+      "slot": "weapon",
+      "level": 600,
+      "vocations": [
+        "sorcerer"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "magic level +4, fire magic level +1, energy magic level +1",
+      "dropped_by": [],
+      "notes": "It is part of the Sanguine Set. This item is not dropped directly, but can be looted via a Bag You Covet from any boss in the areas of the Rotten Blood Quest, or through a Crimson Offering.",
+      "source_url": "https://tibia.fandom.com/wiki/Sanguine_Coil",
+      "source_updated_at": "2026-09-23T03:00:34.652925",
+      "checked_at": "2026-12-11",
+      "category": "Wands",
+      "classification": 4,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "attribute_checked_at": "2026-12-11"
     }
   ]
 }

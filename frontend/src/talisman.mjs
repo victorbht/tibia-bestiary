@@ -1,0 +1,2 @@
+export function talismanPercent(key,n){return Math.round((key==='bestiary'?5+n:2.5+Math.min(n,15)*.5+Math.min(Math.max(n-15,0),40)*.25+Math.max(n-55,0)*.1)*100)/100}
+export function talismanUpgrades(key,percent){if(String(percent).trim()==='')return null;const v=Number(percent);if(!Number.isFinite(v))return null;for(let n=0;n<=(key==='bestiary'?95:355);n++)if(Math.abs(talismanPercent(key,n)-v)<.00001)return n;return null}

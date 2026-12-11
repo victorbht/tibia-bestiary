@@ -10,7 +10,7 @@ def test_catalog_is_shared_paginated_and_references_are_explicit(online):
     assert online.get('/items').status_code==401
     result=online.get('/items?kind=equipment&limit=10',headers=headers())
     assert result.status_code==200
-    assert result.json()['total']==83 and len(result.json()['items'])==10
+    assert result.json()['total']==len(EQUIPMENT) and len(result.json()['items'])==10
     assert online.get('/items?limit=101',headers=headers()).status_code==422
     assert online.get('/items?q=ornate%20chestplate',headers=headers('bob')).json()['items'][0]['equipment']['level']==200
     detail=online.get('/items/details?name=Ornate%20Chestplate',headers=headers()).json()
@@ -59,3 +59,18 @@ def test_external_item_details_are_cached_shared_and_never_take_drops_from_playe
     assert first==second and first['dropped_by']==['Dragon']and len(calls)==1
     assert any(t['key']=='imbuement'for t in first['tags'])
     assert online.get('/items?q=green%20dragon%20leather',headers=headers()).json()['items']
+
+def test_equipment_combined_filters_and_missing_values(online):
+    h=headers()
+    rows=online.get('/items?kind=equipment&slot=head&vocation=knight&level_max=230&imbue_min=1&protection=physical',headers=h).json()['items']
+    assert rows and all(r['equipment']['slot']=='head' and r['equipment']['level']<=230 and r['equipment']['protections'].get('physical',0)>0 for r in rows)
+    assert any(r['name']=='Terra Helmet' for r in rows)
+    rows=online.get('/items?category=Sword%20Weapons&element=ice&classification=4&imbue_min=3&attack_min=1',headers=h).json()['items']
+    assert any(r['name']=='Soulshredder' for r in rows)
+    assert all(r['equipment']['elemental_attack'].get('ice',0)>0 and r['equipment']['classification']==4 for r in rows)
+    rows=online.get('/items?attribute=magic%20level',headers=h).json()['items']
+    assert rows and all('magic level' in r['equipment']['bonuses'].lower()for r in rows)
+    assert online.get('/items?level_min=200&level_max=100',headers=h).status_code==422
+    assert online.get('/items?imbue_min=-1',headers=h).status_code==422
+    assert online.get('/items?classification=99',headers=h).status_code==422
+    assert online.get('/items?element=bogus',headers=h).status_code==422

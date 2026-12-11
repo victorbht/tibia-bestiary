@@ -54,3 +54,20 @@ def test_carnisylvans_have_verified_hunt_map_and_access():
     assert {c.name for c in spot.creatures}=={'Dark Carnisylvan','Poisonous Carnisylvan','Hulking Carnisylvan'}
     assert 'Galthen' in spot.access_notes
     assert map_point_for_spot(spot.slug)['z']==13
+
+def test_market_catalog_latest_and_owned_corrections(online):
+    assert online.get('/characters/1/market/assets',headers=headers('bob')).status_code==404
+    items=online.get('/characters/1/market/assets?q=terra%20helmet',headers=headers()).json()['items']
+    assert any(i['name']=='Terra Helmet' for i in items)
+    a=online.post(URL,headers=headers(),json=dict(quote(),world='Yubra')).json()
+    b=online.post(URL,headers=headers(),json=dict(quote(),world='Antica',buy_offer=100,sell_offer=200)).json()
+    online.post(URL,headers=headers(),json=dict(quote(),world='antica',buy_offer=120,sell_offer=210))
+    rows=online.get('/characters/1/market/latest?name=TC',headers=headers()).json()['items']
+    assert len(rows)==2 and next(r for r in rows if r['world'].lower()=='antica')['buy_offer']==120
+    assert online.put(URL+f"/{a['id']}",headers=headers('bob'),json=quote()).status_code==404
+    assert online.put('/characters/2/market/observations/'+str(a['id']),headers=headers('bob'),json=quote()).status_code==404
+    edit=online.put(URL+f"/{a['id']}",headers=headers(),json=dict(quote(),buy_offer=29000))
+    assert edit.status_code==200 and edit.json()['buy_offer']==29000
+    assert online.delete('/characters/2/market/observations/'+str(b['id']),headers=headers('bob')).status_code==404
+    assert online.delete(URL+f"/{b['id']}",headers=headers()).status_code==200
+    assert online.get(URL,headers=headers()).json()['total']==2
