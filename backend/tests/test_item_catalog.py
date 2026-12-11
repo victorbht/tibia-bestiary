@@ -49,6 +49,7 @@ def test_price_edits_are_owned_and_keep_world_and_timestamps(online):
 def test_external_item_details_are_cached_shared_and_never_take_drops_from_player_hunts(online,monkeypatch):
     from app.services import item_catalog
     calls=[]
+    monkeypatch.setitem(item_catalog.REFERENCES,'green dragon leather',{'name':'Green Dragon Leather'})
     class Response:
         def __enter__(self):return self
         def __exit__(self,*args):pass
@@ -87,3 +88,23 @@ def test_expanded_equipment_covers_every_vocation_and_caster_elements(online):
     assert any(i['name']=='Lion Rod' and i['equipment']['damage_type']=='ice' for i in ice_rods)
     monk=EQUIPMENT['soulkamas']
     assert monk['vocations']==['monk'] and monk['hands']==2
+
+def test_shared_index_expands_search_without_inventing_equipment(online):
+    from app.services.item_catalog import REFERENCES
+    assert len(REFERENCES)>=6500
+    for kind,name in [('products','Green Dragon Leather'),('consumables','Strong Mana Potion'),('containers','Backpack'),('valuables','Small Diamond'),('tools','Shovel'),('tokens','Gold Token')]:
+        result=online.get('/items',params={'q':name,'kind':kind},headers=headers()).json()
+        row=next(r for r in result['items']if r['name']==name)
+        assert row['equipment']is None
+        assert row['category'] and row['image_url'].startswith('https://tibiadata.bytewizards.de/api/v1/assets/')
+    response=online.get('/items?kind=equipment',headers=headers()).json()
+    assert response['total']==len(EQUIPMENT)
+    assert response['reference_count']>=6500
+
+def test_snapshot_details_are_available_without_external_request(online,monkeypatch):
+    from app.services import item_catalog
+    def fail(*args,**kwargs):raise AssertionError('Fresh bundled details must not require network')
+    monkeypatch.setattr(item_catalog,'urlopen',fail)
+    row=online.get('/items/details?name=Green%20Dragon%20Leather',headers=headers()).json()
+    assert 'Dragon'in row['dropped_by'] and row['checked_at'] and row['source_url']
+    assert any(t['key']=='imbuement'for t in row['tags'])

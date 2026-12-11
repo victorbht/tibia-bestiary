@@ -36,6 +36,9 @@ with TestClient(app) as client:
     assert price_response.json()['equipment']['prices'][0]['world']=='Yubra'
     from app.services.item_catalog import EQUIPMENT
     assert client.get('/items?kind=equipment',headers=headers).json()['total']==len(EQUIPMENT)
+    assert client.get('/items',headers=headers).json()['reference_count']>=6500
+    assert client.get('/items?kind=products',headers=headers).json()['total']>=900
+    assert client.get('/items?kind=consumables&q=Strong%20Mana%20Potion',headers=headers).json()['items'][0]['name']=='Strong Mana Potion'
     assert client.patch(f'/characters/{character_id}',headers=headers,json={'skills':{'magic_level':92}}).json()['skills']=={'magic_level':92,'shielding':50}
 
     path = f"/characters/{character_id}"
@@ -248,6 +251,8 @@ class ItemSource:
     def __exit__(self,*args):pass
     def read(self):return json.dumps({'name':'Green Dragon Leather','droppedBy':['Dragon'],'additionalAttributes':{'entries':[]}}).encode()
 original_item_fetch=item_catalog.urlopen
+original_item_reference=item_catalog.REFERENCES.get('green dragon leather')
+if original_item_reference:item_catalog.REFERENCES['green dragon leather']={k:v for k,v in original_item_reference.items()if k!='details'}
 item_catalog.urlopen=lambda *args,**kwargs:ItemSource()
 try:
     with Session(engine) as session:
@@ -256,5 +261,7 @@ try:
         assert item_catalog.details(session,'Green Dragon Leather')==reference
         assert session.execute(text("SELECT count(*) FROM tracker.itemreference WHERE item_name='green dragon leather'")).scalar()==1
         assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='itemreference' AND n.nspname='tracker'")).scalar() is True
-finally:item_catalog.urlopen=original_item_fetch
+finally:
+    item_catalog.urlopen=original_item_fetch
+    if original_item_reference:item_catalog.REFERENCES['green dragon leather']=original_item_reference
 print('PostgreSQL: shared item reference cache, persistent prices and RLS passed')

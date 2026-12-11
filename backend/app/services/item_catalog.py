@@ -15,11 +15,19 @@ from app.services.boss_details import plain_wiki
 
 CATALOG=json.loads((Path(__file__).resolve().parents[1]/'data/item_catalog.json').read_text())
 EQUIPMENT={canonical_item_name(i['name']):i for i in CATALOG['items']}
-NAMES={canonical_item_name(n):n for n in ['Tibia Coin','Gold Token','Silver Token',*DELIVERY_TASKS,*[n for names in _IMBUEMENT_GROUPS.values()for n in names],*[i['name']for i in CATALOG['items']]]}
+_REFERENCE_PATH=Path(__file__).resolve().parents[1]/'data/item_references.json'
+REFERENCE_CATALOG=json.loads(_REFERENCE_PATH.read_text())if _REFERENCE_PATH.exists()else {'items':[]}
+REFERENCES={canonical_item_name(i['name']):i for i in REFERENCE_CATALOG['items']}
+ITEM_GROUPS={'products':{'Creature Products'},'consumables':{'Food','Liquids','Runes'},'containers':{'Containers'},'valuables':{'Valuables','Metals'},'tools':{'Tools','Keys','Kitchen Tools','Painting Equipment','Musical Instruments','Taming Items'},'tokens':{'Game Tokens'}}
 
-@lru_cache(maxsize=2048)
+QUEST_REQUIREMENT_TEXT=' '.join(m['requirement']for q in QUESTS for m in q['milestones']).casefold()
+NAMES={canonical_item_name(n):n for n in ['Tibia Coin','Gold Token','Silver Token',*[r['name']for r in REFERENCES.values()],*DELIVERY_TASKS,*[n for names in _IMBUEMENT_GROUPS.values()for n in names],*[i['name']for i in CATALOG['items']]]}
+
+@lru_cache(maxsize=12000)
 def quest_links(name):
     key=canonical_item_name(name);links=[]
+    equipment=EQUIPMENT.get(key)
+    if key not in QUEST_REQUIREMENT_TEXT and 'quest'not in str((equipment or{}).get('notes','')).casefold():return []
     for q in QUESTS:
         mentions=[m for m in q['milestones'] if re.search(r'(?<!\w)'+re.escape(key)+r'(?!\w)',m['requirement'].casefold())]
         if mentions: links.append({'name':q['name'],'slug':q['slug'],'source_url':q['source_url'],'relation':'mentioned_in_checklist','details':[m['requirement']for m in mentions]})
@@ -33,18 +41,20 @@ def safe_notes(raw):
 
 def item_summary(name):
     equipment=EQUIPMENT.get(canonical_item_name(name))
-    return {'name':name,'equipment':equipment,'tags':item_relevance(name)}
+    reference=REFERENCES.get(canonical_item_name(name),{});asset_id=reference.get('image_asset_id')
+    return {'name':name,'equipment':equipment,'tags':item_relevance(name),'category':equipment.get('category')if equipment else reference.get('category'),'image_url':f'https://tibiadata.bytewizards.de/api/v1/assets/{asset_id}'if type(asset_id)is int else None}
 
 def search_catalog(session,q='',kind='all',offset=0,limit=24,**filters):
     names=dict(NAMES)
     for key,name in session.exec(select(ItemReference.item_name,ItemReference.display_name)).all():names[key]=name
     needle=canonical_item_name(q);rows=[]
-    for key,name in sorted(names.items()):
+    for key,name in sorted(names.items(),key=lambda row:(bool(needle)and not row[0].startswith(needle),row[0])):
         if needle and needle not in key:continue
         row=item_summary(name)
         if kind=='equipment' and not row['equipment']:continue
         if kind=='imbuement' and not any(t['key']=='imbuement'for t in row['tags']):continue
-        if kind=='quest' and not any(t['key']=='weekly_task'for t in row['tags']) and not quest_links(name):continue
+        if kind in ITEM_GROUPS and row['category']not in ITEM_GROUPS[kind]and not(kind=='tokens'and key in ('tibia coin','gold token','silver token')):continue
+        if kind=='quest' and row['category']!='Quest Items' and not any(t['key']=='weekly_task'for t in row['tags']) and not quest_links(name):continue
         eq=row['equipment']
         active=any(v is not None and v!='' for v in filters.values())
         if active:
@@ -66,21 +76,31 @@ def search_catalog(session,q='',kind='all',offset=0,limit=24,**filters):
                 rows.append(row)
             continue
         rows.append(row)
-    return {'items':rows[offset:offset+limit],'total':len(rows),'offset':offset,'limit':limit,'equipment_count':len(EQUIPMENT),'checked_at':CATALOG['checked_at'],'facets':{'categories':sorted({e['category'] for e in EQUIPMENT.values() if e.get('category')}),'classifications':sorted({e['classification'] for e in EQUIPMENT.values() if e.get('classification') is not None})}}
+    return {'items':rows[offset:offset+limit],'total':len(rows),'offset':offset,'limit':limit,'equipment_count':len(EQUIPMENT),'reference_count':len(REFERENCES),'checked_at':CATALOG['checked_at'],'facets':{'categories':sorted({e['category'] for e in EQUIPMENT.values() if e.get('category')}),'classifications':sorted({e['classification'] for e in EQUIPMENT.values() if e.get('classification') is not None})}}
 
 def details(session,name):
     key=canonical_item_name(name);seed=EQUIPMENT.get(key)
     if seed:
         return {**item_summary(seed['name']),'dropped_by':seed['dropped_by'],'quests':quest_links(seed['name']),'notes':safe_notes(seed['notes']),'source_url':seed['source_url'],'checked_at':seed['checked_at'],'source_updated_at':seed['source_updated_at'],'coverage':'partial'}
     cached=session.get(ItemReference,key)
-    if cached and cached.checked_at.replace(tzinfo=timezone.utc)>datetime.now(timezone.utc)-timedelta(days=7):return json.loads(cached.payload_json)
     old=json.loads(cached.payload_json)if cached else None
+    if old:old={**old,**item_summary(old.get('name',name))}
+    reference=REFERENCES.get(key,{})
+    snapshot=reference.get('details')
+    if snapshot:
+        seed_result={**item_summary(reference['name']),'dropped_by':snapshot['dropped_by'],'quests':quest_links(reference['name']),'notes':safe_notes(snapshot.get('notes')),'source_url':reference.get('source_url'),'checked_at':snapshot['checked_at'],'source_updated_at':snapshot.get('source_updated_at'),'coverage':'partial'}
+        if old is None or str(old.get('checked_at',''))<snapshot['checked_at']:old=seed_result
+    if old:
+        try:
+            checked=datetime.fromisoformat(old['checked_at'].replace('Z','+00:00')).replace(tzinfo=timezone.utc)
+            if checked>datetime.now(timezone.utc)-timedelta(days=7):return old
+        except (TypeError,ValueError,KeyError):pass
     session.rollback()
     try:
         req=Request('https://tibiadata.bytewizards.de/api/v1/items/'+quote(name,safe=''),headers={'User-Agent':'TibiaTracker/1.0','Accept':'application/json'})
         with urlopen(req,timeout=12)as response:data=json.load(response)
         if canonical_item_name(str(data.get('name','')))!=key:raise ValueError('Referência de outro item.')
-        attrs={a['key']:a.get('value')for a in data.get('additionalAttributes',{}).get('entries',[])if isinstance(a,dict)and'key'in a}
+        attrs={a['key']:a.get('value')for a in ((data.get('additionalAttributes')or{}).get('entries')or[])if isinstance(a,dict)and'key'in a}
         drops=data.get('droppedBy')or[]
         result={**item_summary(data['name']),'dropped_by':[n for n in drops if isinstance(n,str)and len(n)<=150],'quests':quest_links(data['name']),'notes':safe_notes(attrs.get('notes')),'source_url':'https://tibia.fandom.com/wiki/'+quote(data['name'].replace(' ','_'),safe=''),'checked_at':datetime.now(timezone.utc).isoformat(),'source_updated_at':data.get('lastUpdated'),'coverage':'partial'}
         from sqlalchemy.dialects.postgresql import insert as pg_insert
@@ -91,4 +111,4 @@ def details(session,name):
         return result
     except (OSError,ValueError,TypeError,KeyError):
         if old:return {**old,'stale':True}
-        return {**item_summary(NAMES.get(key,name)),'dropped_by':[],'quests':quest_links(name),'notes':None,'source_url':None,'checked_at':None,'source_updated_at':None,'coverage':'unavailable'}
+        return {**item_summary(NAMES.get(key,name)),'dropped_by':[],'quests':quest_links(name),'notes':None,'source_url':reference.get('source_url'),'checked_at':reference.get('checked_at'),'source_updated_at':reference.get('source_updated_at'),'coverage':'unavailable'}
