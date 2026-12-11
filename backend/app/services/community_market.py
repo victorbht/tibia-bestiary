@@ -24,7 +24,7 @@ def backfill_shared_quotes(session):
         MarketObservation.cleared==False,or_(MarketObservation.buy_offer.is_not(None),MarketObservation.sell_offer.is_not(None)),
         Character.owner_id.is_not(None),Character.owner_id!='',Character.owner_id.not_in(select(AccountDeletion.owner_id)))
     statement=insert(SharedMarketQuote).from_select(['observation_id','character_id','owner_id','author_name','shared_at'],rows).on_conflict_do_nothing(index_elements=['observation_id'])
-    return session.execute(statement).rowcount
+    return len(session.execute(statement.returning(SharedMarketQuote.id)).scalars().all())
 
 
 def sharing(session,row,character,value=None,*,remove=False):
