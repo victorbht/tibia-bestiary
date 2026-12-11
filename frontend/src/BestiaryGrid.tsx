@@ -1,5 +1,6 @@
+import BestiaryIndicators from './BestiaryIndicators';
 import type { ReactNode } from 'react';
-import { Check, Gem, Ghost, Pencil, Sparkles, Star } from 'lucide-react';
+import { Check, Ghost, Pencil, Sparkles, Star } from 'lucide-react';
 export type GridCreature = {
   creature_id:number; name:string; image_url?:string|null; bestiary_class?:string|null; difficulty?:string|null;
   kills:number; kills_required:number; remaining_kills:number; progress_percent:number; completed:boolean;
@@ -21,8 +22,7 @@ export default function BestiaryGrid({rows,avatar,progress,onPlan,onEdit,onFavor
     const points=item.echo_warden_charm_points??echoPoints(item);
     return <article role="listitem" key={item.creature_id} className={`bestiary-icon-card ${state}`}>
       <div className="bestiary-icon-tools"><button type="button" className={`bestiary-icon-star ${saved?'saved':''}`} disabled={!canFavorite||favoriteBusy!==null} aria-pressed={saved} aria-label={`${saved?'Remover':'Adicionar'} ${item.name} ${saved?'dos':'aos'} objetivos`} title={canFavorite?(saved?'Remover dos objetivos':'Adicionar aos objetivos'):'Selecione um personagem para salvar objetivos'} onClick={()=>onFavorite(item)}><Star size={15} fill={saved?'currentColor':'none'}/></button>
-        <button type="button" className={`bestiary-icon-echo ${echo?'done':'pending'}`} onClick={()=>onEdit(item)} aria-label={`Echo Warden de ${item.name}: ${echo?'conquistado':'pendente'}. ${points} Charm Points extras. Editar registro.`} title={`Echo Warden ${echo?'conquistado':'pendente'} · +${points} CP · Clique para editar`}><Ghost size={15}/>{echo?<Check size={10}/>:<span>—</span>}</button>
-        <button type="button" className={`bestiary-icon-animus ${item.animus_mastery?'done':'pending'}`} onClick={()=>onEdit(item)} aria-label={`Animus Mastery de ${item.name}: ${item.animus_mastery?'conquistado':'pendente'}. Editar registro.`} title={`Animus Mastery ${item.animus_mastery?`conquistado · +${number(item.animus_xp_bonus??2)}% XP`:'pendente'} · Clique para editar`}><Gem size={15}/>{item.animus_mastery?<Check size={10}/>:<span>—</span>}</button>
+        <BestiaryIndicators item={item}/>
       </div>
       <button type="button" className="bestiary-icon-main" onClick={()=>onPlan(item)} aria-label={`Ver hunts sugeridas de ${item.name}. ${number(item.kills)} de ${number(item.kills_required)} kills. ${item.completed?'Bestiary completo':`Faltam ${number(item.remaining_kills)} kills`}.`} title={`${item.name} · ${item.bestiary_class||'Classe não informada'} · ${item.difficulty||'Dificuldade não informada'}`}>
         <span className="bestiary-icon-sprite">{avatar(item)}</span><strong className="bestiary-icon-name">{item.name}</strong>

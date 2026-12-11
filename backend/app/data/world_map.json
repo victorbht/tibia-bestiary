@@ -627,6 +627,37 @@
       "source": "https://tibiawatch.com/respawns/e34-carnisylvan",
       "reference_label": "Carnisylvan",
       "note": "Referência interna no respawn, não entrada de superfície. Acesso por Bounac exige avanço em Adventures of Galthen; não representa rota nem todos os andares."
+    },
+    {
+      "id": "yalahar-arena-zoo",
+      "name": "Yalahar Arena and Zoo · referência do bairro",
+      "x": 32677,
+      "y": 31231,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "yalahar-arena-ground",
+        "yalahar-arena-upper",
+        "yalahar-zoo-exterior",
+        "yalahar-zoo-elevated"
+      ],
+      "source": "https://tibia.gg/en/wiki/arena-and-zoo-quarter",
+      "reference_label": "Arena and Zoo Quarter",
+      "note": "Referência do bairro no térreo. Não marca entradas individuais nem o circuito dos andares superiores. Escolha a variação interna ou externa da hunt."
+    },
+    {
+      "id": "yalahar-cults",
+      "name": "Yalahar Cults · Research Centre",
+      "x": 32826,
+      "y": 31082,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "yalahar-magician-research-centre"
+      ],
+      "source": "https://tibia.gg/en/wiki/magician-quarter-research-centre",
+      "reference_label": "Magician Quarter / Research Centre",
+      "note": "Referência do Research Centre na superfície, não a sala de Serpent Spawns. Confira a rota antes de descer."
     }
   ]
 }

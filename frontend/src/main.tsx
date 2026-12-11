@@ -1,3 +1,4 @@
+import BestiaryIndicators from './BestiaryIndicators';
 import CharacterEquipment from './CharacterEquipment';
 import MarketConsole from './MarketConsole';
 import {openMarket} from './marketNavigation';
@@ -51,6 +52,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  Pencil,
   ShieldCheck,
   Skull,
   Sparkles,
@@ -2491,17 +2493,15 @@ function CreatureTable({
           </button>
         </div>
       </div>
-      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo e cristal Animus azul: conquistados. Ícones discretos: pendentes. Clique na criatura para ver hunts; use os indicadores para editar.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
+      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo e cristal Animus azul: conquistados. Ícones discretos: pendentes. Clique na criatura para ver hunts; use Editar para atualizar todo o progresso.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
         <thead>
           <tr>
             <SortableTh label="Criatura" sortKey="name" sortState={sortState} onSort={toggleSort} />
-            <SortableTh label="Status" sortKey="status" sortState={sortState} onSort={toggleSort} />
+            
             <SortableTh label="Progresso" sortKey="progress" sortState={sortState} onSort={toggleSort} />
             <SortableTh label="Restante" sortKey="remaining" sortState={sortState} onSort={toggleSort} />
             <SortableTh label="Charm" sortKey="charm" sortState={sortState} onSort={toggleSort} />
-            <th>Echo</th>
-            <th>Animus</th>
-            <th></th>
+            <th aria-label="Editar progresso"></th>
           </tr>
         </thead>
         <tbody>
@@ -2515,19 +2515,14 @@ function CreatureTable({
                     onClick={() => onFavorite(item)}><Star size={18} fill={favoriteIds.has(item.creature_id) ? "currentColor" : "none"} /></button>
                   <button type="button" className="creature-avatar-trigger" onClick={() => onPlan(item)} aria-label={`Ver detalhes de ${item.name}`}><CreatureAvatar item={item} /></button>
                   <div>
-                    <button type="button" className="creature-link" onClick={() => onPlan(item)}>
+                    <div className="bestiary-creature-heading"><button type="button" className="creature-link" onClick={() => onPlan(item)}>
                       {item.name}
-                    </button>
+                    </button><BestiaryIndicators item={item}/></div>
                     <span>
                       <ClassBadge value={item.bestiary_class} /> <DifficultyBadge value={item.difficulty} />
                     </span>
                   </div>
                 </div>
-              </td>
-              <td>
-                <span className={`status-pill ${item.completed ? "complete" : item.kills > 0 ? "progress" : ""}`}>
-                  {item.completed ? "Completo" : item.kills > 0 ? "Em andamento" : "Não iniciado"}
-                </span>
               </td>
               <td>
                 <div className="progress-cell">
@@ -2545,22 +2540,7 @@ function CreatureTable({
                   {item.echo_warden_completed && <span>+{item.echo_warden_charm_points ?? echoWardenPoints(item)}</span>}
                 </div>
               </td>
-              <td>
-                <span className={`echo-pill ${item.echo_warden_completed ? "done" : ""}`}>
-                  <Ghost size={13} /> {item.echo_warden_completed ? `+${item.echo_warden_charm_points ?? echoWardenPoints(item)} CP` : "Pendente"}
-                </span>
-              </td>
-              <td><button type="button" className={`animus-pill ${item.animus_mastery ? "done" : ""}`} onClick={() => onManualUpdate(item)} title="Editar Animus Mastery"><Gem size={14}/>{item.animus_mastery ? `+${formatNumber(item.animus_xp_bonus ?? 2)}% XP` : "Pendente"}</button></td>
-              <td>
-                <div className="row-actions">
-                  <button type="button" className="small-button" onClick={() => onPlan(item)}>
-                    Planejar
-                  </button>
-                  <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
-                    Atualizar
-                  </button>
-                </div>
-              </td>
+              <td><button type="button" className="bestiary-edit-button secondary" onClick={()=>onManualUpdate(item)} aria-label={`Editar kills, Echo Warden e Animus Mastery de ${item.name}`} title="Editar progresso"><Pencil size={17}/></button></td>
             </tr>
           ))}
         </tbody>
@@ -2988,7 +2968,9 @@ function ManualDialog({
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const validKills = kills.trim() !== "" && Number.isSafeInteger(Number(kills)) && Number(kills) >= 0 && Number(kills) <= 2147483647;
   async function save() {
+    if (!validKills) { setError("Informe uma quantidade inteira entre 0 e 2.147.483.647."); return; }
     setSaving(true);
     setError("");
     try {
@@ -3005,9 +2987,9 @@ function ManualDialog({
   }
 
   return (
-    <Dialog title="Atualização manual" onClose={onClose}>
+    <Dialog title="Atualizar Bestiary" onClose={onClose}>
       <div className="dialog-stack">
-        <div className="target-summary">
+        <div className="target-summary bestiary-edit-summary"><CreatureAvatar item={item}/>
           <strong>{item.name}</strong>
           <span>
             atual: {formatNumber(item.kills)} · meta: {formatNumber(item.kills_required)}
@@ -3020,22 +3002,25 @@ function ManualDialog({
           id="manual-kills"
           type="number"
           min="0"
+          max="2147483647"
+          step="1"
           value={kills}
           onChange={(event) => setKills(event.target.value)}
         />
-        <label className="checkbox-row">
+        <ProgressBar value={validKills ? Math.min(100, Number(kills)/item.kills_required*100) : item.progress_percent}/>
+        <div className="bestiary-edit-flags"><label className={`checkbox-row ${echoWardenCompleted ? "selected" : ""}`}>
           <input
             type="checkbox"
             checked={echoWardenCompleted}
             onChange={(event) => setEchoWardenCompleted(event.target.checked)}
           />
-          Echo Warden concluído (+{item.echo_warden_charm_points ?? echoWardenPoints(item)} Charm Points)
+          <Ghost size={19}/> Echo Warden concluído (+{item.echo_warden_charm_points ?? echoWardenPoints(item)} Charm Points)
         </label>
-        <label className="checkbox-row"><input type="checkbox" checked={animusMastery} onChange={event => setAnimusMastery(event.target.checked)}/><Gem size={17}/> Animus Mastery conquistado</label>
+        <label className={`checkbox-row ${animusMastery ? "selected" : ""}`}><input type="checkbox" checked={animusMastery} onChange={event => setAnimusMastery(event.target.checked)}/><Gem size={17}/> Animus Mastery conquistado</label></div>
         <p className="animus-help">Marque após desbloquear no jogo. O bônus de XP vale para esta criatura, independentemente dos kills. Não concede Charm Points.</p>
         {error && <p className="form-error">{error}</p>}
-        <button type="button" onClick={save} disabled={saving}>
-          {saving ? "Salvando" : "Salvar valor absoluto"}
+        <button type="button" onClick={save} disabled={saving || !validKills}>
+          {saving ? "Salvando" : "Salvar progresso"}
         </button>
       </div>
     </Dialog>

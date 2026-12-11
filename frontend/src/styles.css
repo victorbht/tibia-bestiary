@@ -2967,3 +2967,24 @@ span.quest-access-badge{display:inline-flex;align-items:center;gap:8px;font-weig
 .market-quote-form { border:1px solid var(--theme-border-neutral-default,#cbd5cf); padding:18px; border-radius:14px; }
 .loot-relevance-tag.loot_value { background:color-mix(in srgb,#b88518 18%,transparent); color:var(--theme-fg-neutral-strong,#17201b); border:1px solid #b88518; }
 @media(max-width:600px) { .market-filters { grid-template-columns:1fr; } .market-chart { padding:8px; } }
+
+/* Compact Bestiary statuses leave the progress column unobstructed. */
+.bestiary-indicators { display:inline-flex; gap:6px; align-items:center; vertical-align:middle; }
+.bestiary-indicator { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:8px; }
+.bestiary-indicator.pending { opacity:.4; color:var(--theme-fg-neutral-strong,#17201b); }
+.bestiary-indicator.echo.done { color:var(--theme-fg-purple-muted,#77509b); background:var(--theme-bg-purple-tint,#f1e7fc); }
+.bestiary-indicator.animus.done { color:var(--theme-fg-blue-muted,#1d67a6); background:var(--theme-bg-blue-page,#eaf4ff); }
+.bestiary-catalog.layout-list table { width:100%; }
+.bestiary-catalog.layout-list td:nth-child(2) { width:40%; }
+.bestiary-catalog.layout-list .progress-cell { min-width:220px; }
+.bestiary-catalog.layout-list .creature-link { display:inline; }
+.bestiary-catalog.layout-list .bestiary-indicators { margin-right:6px; }
+.bestiary-edit-button { padding:9px; min-width:38px; }
+.bestiary-edit-summary { display:flex; align-items:center; flex-wrap:wrap; gap:12px; }
+.bestiary-edit-flags { display:grid; gap:12px; }
+.bestiary-edit-flags .checkbox-row { border:1px solid var(--theme-border-neutral-default,#cbd5cf); border-radius:12px; padding:14px; }
+.bestiary-edit-flags .selected { background:var(--theme-bg-green-tint,#e6f0ea); }
+@media(max-width:600px) { .bestiary-catalog.layout-list .progress-cell { min-width:160px; } }
+
+.bestiary-creature-heading { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.bestiary-catalog.layout-list table { min-width:700px; }

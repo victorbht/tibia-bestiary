@@ -39,6 +39,38 @@ FORSAKEN_AVAILABILITY = "Free Account. Entrada ao sul de Ab'Dendriel. A Mini Wor
 
 HUNT_SPOTS: tuple[HuntSpot, ...] = (
     HuntSpot(
+        slug="yalahar-arena-ground", name="Yalahar Arena · interior térreo",
+        location="Arena and Zoo Quarter, oeste de Yalahar", recommended_level="40+ (estimativa para o térreo)",
+        access_notes="Gladiators e Mutated Rats no interior térreo. Subir muda a composição e a dificuldade. Acesso a Yalahar; o portão central é um atalho, não a única rota. Densidades relativas estimadas.",
+        tags=("bestiary", "yalahar", "arena", "verified"), confidence="alta",
+        source="https://www.tibiawiki.com.br/index.php?stableid=130397&title=Yalahar_Arena_Quarter | https://tibia.gg/en/wiki/arena-and-zoo-quarter",
+        creatures=(SpotCreature("Gladiator", "alta"),SpotCreature("Mutated Rat", "alta"),),
+    ),
+    HuntSpot(
+        slug="yalahar-arena-upper", name="Yalahar Arena · interior andares superiores",
+        location="Arena and Zoo Quarter, oeste de Yalahar", recommended_level="80+ (estimativa conservadora)",
+        access_notes="Andares superiores com mutantes e gladiadores. Explore andar por andar; os mobs variam entre os pisos. Nightmare Scions inacessíveis não integram este circuito. Acesso a Yalahar; o portão central é um atalho, não a única rota. Densidades relativas estimadas.",
+        tags=("bestiary", "yalahar", "arena", "verified"), confidence="alta",
+        source="https://www.tibiawiki.com.br/index.php?stableid=130397&title=Yalahar_Arena_Quarter | https://tibia.gg/en/wiki/arena-and-zoo-quarter",
+        creatures=(SpotCreature("Barbarian Bloodwalker", "média"),SpotCreature("Undead Gladiator", "alta"),SpotCreature("Mutated Rat", "alta"),SpotCreature("Mutated Bat", "média"),SpotCreature("Mutated Tiger", "média"),),
+    ),
+    HuntSpot(
+        slug="yalahar-zoo-exterior", name="Yalahar Arena · zoológico externo térreo",
+        location="Arena and Zoo Quarter, oeste de Yalahar", recommended_level="25+ (estimativa para o exterior térreo)",
+        access_notes="Circuito externo no térreo do zoológico. Animais dispersos; subir as estruturas leva a criaturas fortes, listadas em outra hunt. Acesso a Yalahar; o portão central é um atalho, não a única rota. Densidades relativas estimadas.",
+        tags=("bestiary", "yalahar", "arena", "verified"), confidence="alta",
+        source="https://www.tibiawiki.com.br/index.php?stableid=130397&title=Yalahar_Arena_Quarter | https://tibia.gg/en/wiki/arena-and-zoo-quarter",
+        creatures=(SpotCreature("Bug", "baixa"),SpotCreature("Terror Bird", "baixa"),SpotCreature("Lion", "baixa"),SpotCreature("Hyaena", "baixa"),SpotCreature("Scorpion", "baixa"),SpotCreature("Cobra", "baixa"),SpotCreature("Bear", "baixa"),SpotCreature("Spider", "baixa"),SpotCreature("Tiger", "baixa"),SpotCreature("Wolf", "baixa"),SpotCreature("Toad", "baixa"),SpotCreature("Centipede", "baixa"),SpotCreature("Troll Champion", "baixa"),SpotCreature("Troll", "baixa"),SpotCreature("Snake", "baixa"),SpotCreature("Crocodile", "baixa"),SpotCreature("Squirrel", "baixa"),SpotCreature("Kongra", "baixa"),SpotCreature("Panda", "baixa"),SpotCreature("Carrion Worm", "baixa"),SpotCreature("Tortoise", "baixa"),SpotCreature("Cave Rat", "baixa"),SpotCreature("Rat", "baixa"),SpotCreature("Crab", "baixa"),SpotCreature("Elephant", "baixa"),SpotCreature("Carniphila", "baixa"),),
+    ),
+    HuntSpot(
+        slug="yalahar-zoo-elevated", name="Yalahar Arena · zoológico áreas elevadas",
+        location="Arena and Zoo Quarter, oeste de Yalahar", recommended_level="120+ (estimativa; varia por setor)",
+        access_notes="Setores elevados separados, não um único pull. A entrada tem elementais, aranhas e wyrms; oeste com Behemoth, noroeste com scarabs e leste com Hydra e Dragon Lord. Acesso a Yalahar; o portão central é um atalho, não a única rota. Densidades relativas estimadas.",
+        tags=("bestiary", "yalahar", "arena", "verified"), confidence="alta",
+        source="https://www.tibiawiki.com.br/index.php?stableid=130397&title=Yalahar_Arena_Quarter | https://tibia.gg/en/wiki/arena-and-zoo-quarter",
+        creatures=(SpotCreature("Massive Earth Elemental", "baixa"),SpotCreature("Giant Spider", "baixa"),SpotCreature("Wyrm", "baixa"),SpotCreature("Ancient Scarab", "baixa"),SpotCreature("Scarab", "baixa"),SpotCreature("Behemoth", "baixa"),SpotCreature("Quara Constrictor", "baixa"),SpotCreature("Dragon Lord", "baixa"),SpotCreature("Hydra", "baixa"),),
+    ),
+    HuntSpot(
         slug="forest-of-life-carnisylvans", name="Forest of Life · Carnisylvans",
         location="Bounac, acesso por Edron", recommended_level="400+ (referência; depende da vocação, skills e equipamento)",
         access_notes="Premium Account. Concluir The Order of the Lion e avançar Adventures of Galthen: Galthen and the Lost Queen até liberar Forest of Life. Acesso pela cripta de Bounac. Respawn com Dark, Poisonous e Hulking Carnisylvans; Saplings são invocados e não representam um respawn independente. No level 470, avalie o tamanho dos pulls e as proteções antes de caçar. Densidades relativas estimadas, sem contagem exata. Não exige completar a batalha de Yselda para começar a explorar a floresta.",
@@ -1255,13 +1287,13 @@ HUNT_SPOTS: tuple[HuntSpot, ...] = (
     ),
     HuntSpot(
         slug="yalahar-magician-research-centre",
-        name="Yalahar Magician Research Centre",
+        name="Yalahar Cults · Magician Research Centre",
         location="Yalahar Magician Quarter",
         recommended_level="70+",
-        access_notes="Centro de investigação com os quatro cultistas; áreas adjacentes têm magos e criaturas mais perigosas.",
+        access_notes="Acesso a Yalahar. Cults no Research Centre do Magician Quarter, com os quatro tipos de cultistas. Evite a sala de Serpent Spawns nos pisos inferiores se o objetivo for o circuito de cultistas; ela não está incluída nesta composição. A recomendação 70+ refere-se aos cultistas, não ao confronto com Serpent Spawns. Densidades relativas estimadas.",
         tags=("bestiary", "solo", "human", "access", "verified"),
         confidence="alta",
-        source="TibiaWiki: Yalahar Magician Quarter",
+        source="TibiaWiki: Magician Quarter / Research Centre | https://tibia.gg/en/wiki/magician-quarter-research-centre | https://www.tibiawiki.com.br/wiki/Yalahar_Magician_Quarter",
         creatures=(
             SpotCreature("Novice of the Cult", "principal"),
             SpotCreature("Acolyte of the Cult", "alta"),

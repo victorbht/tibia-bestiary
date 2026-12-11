@@ -519,3 +519,7 @@ SPOT_CONDITIONS['forsaken-mine-rorcs']=['Mini World Change Forsaken: confirme es
 SPOT_CONDITIONS['forsaken-mine-forest-furies']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
 SPOT_CONDITIONS['forsaken-mine-cyclopes']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
 SPOT_CONDITIONS['forsaken-mine-lost-dwarves']=['Mini World Change Forsaken: confirme esta variante no jogo após o server save. As outras três composições não estão disponíveis ao mesmo tempo.']
+
+# Travel to Yalahar is separate from the optional quarter gate shortcuts.
+for slug in ('yalahar-magician-research-centre','yalahar-arena-ground','yalahar-arena-upper','yalahar-zoo-exterior','yalahar-zoo-elevated'):
+    SPOT_REQUIREMENTS[slug]=['way-yalahar:city']
