@@ -1,10 +1,11 @@
-name: Windows Portable
+name: Windows Portable (suspenso)
+# Desenvolvimento concentrado no serviço online. Sem execução em pushes.
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
 jobs:
   package:
+    # Mantém o empacotamento arquivado, sem executar nem manualmente.
+    if: ${{ false }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

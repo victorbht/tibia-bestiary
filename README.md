@@ -8,11 +8,13 @@ Contas por convite, migracao do progresso offline e perfis publicos opcionais
 estao descritos em [ONLINE.md](ONLINE.md). O modo offline continua sendo o padrao
 do backend local; a imagem Docker exige a configuracao de autenticacao online.
 
-## Versao portatil para Windows
+## Versão portátil para Windows — suspensa
 
-O launcher e o workflow de empacotamento estao preparados. Consulte
-[WINDOWS.md](WINDOWS.md) para gerar o ZIP e para as instrucoes de uso, atualizacao e backup.
-O executavel Windows deve ser gerado no workflow Windows Portable e validado em Windows.
+O desenvolvimento e as publicações estão concentrados no serviço online.
+A geração do executável Windows está suspensa: atualizações do repositório não
+iniciam o empacotamento, e o job manual também está bloqueado.
+O código e as instruções históricas em [WINDOWS.md](WINDOWS.md) foram preservados.
+A instalação do site como aplicativo pelo navegador (PWA) continua disponível.
 
 MVP para controlar Bestiary do Tibia com atualização manual e importação por Hunt Analyser.
 

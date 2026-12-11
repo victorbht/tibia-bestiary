@@ -1,5 +1,7 @@
 # Tibia Bestiary para Windows
 
+> **Versão suspensa.** O foco atual é o serviço online em https://tibiatracker.onrender.com. Não há novas publicações do executável. As instruções abaixo são históricas, para instalações existentes. A instalação do site pelo navegador (PWA) continua disponível.
+
 1. Extraia todo o ZIP para uma pasta no computador.
 2. Abra TibiaBestiary.exe. O navegador abre automaticamente.
 3. Crie seu personagem em Gerenciar personagens.

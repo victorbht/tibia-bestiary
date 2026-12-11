@@ -49,7 +49,8 @@ Para hospedagem gratuita, use Render Free para a aplicacao e PostgreSQL do
 Supabase para persistir os dados. O Render Free perde arquivos locais ao reiniciar:
 nao utilize SQLite nesse ambiente. O backend recusa essa configuracao no Render.
 O Docker mantem o valor SQLite somente para desenvolvimento local com volume.
-O modo offline e a versao Windows continuam usando SQLite normalmente.
+O desenvolvimento local pode continuar usando SQLite. A distribuição do executável
+Windows está suspensa; as publicações e validações ativas priorizam o serviço online.
 
 ## Publicar gratuitamente no Render
 
