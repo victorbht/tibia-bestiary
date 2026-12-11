@@ -9,3 +9,5 @@
 .market-editor input[aria-invalid=true]{border-color:var(--theme-fg-red-muted,#ad454b);box-shadow:0 0 0 1px var(--theme-fg-red-muted,#ad454b)}
 
 .market-watch{border:1px solid var(--theme-border-neutral-border,#dce3df);border-radius:14px;padding:16px;background:var(--theme-bg-neutral-surface,#fff)}.market-watch summary{display:flex;gap:9px;align-items:center;cursor:pointer;font-weight:650}.market-watch summary strong{margin-left:auto;font-size:12px;color:var(--theme-fg-green-strong,#256c56)}.market-watch>div{display:grid;gap:12px;margin-top:16px}.market-watch label{display:grid;gap:7px;max-width:420px}.market-watch-chips{display:flex;flex-wrap:wrap;gap:8px}.market-watch p{margin:0;font-size:12px}.market-watch>div>button{justify-self:start}
+
+.market-world-grid .market-record-actions{display:flex;gap:8px;border-top:1px solid var(--theme-border-neutral-border,#dce3df);padding-top:12px}.market-record-actions>button{flex:1;min-height:42px}.market-table-wrap td:last-child button{min-height:40px;display:inline-flex;align-items:center;gap:6px}.market-delete-action{color:var(--theme-fg-red-muted,#ad454b)!important}
