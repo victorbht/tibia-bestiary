@@ -5,7 +5,7 @@ from urllib.parse import quote
 from sqlalchemy import delete, update
 from sqlmodel import Session, select
 from app.database import begin_character_write
-from app.models import (AccountDeletion, Character, GuildMember, CommunityChallenge, ChallengeParticipant,
+from app.models import (SharedMarketQuote,AccountDeletion, Character, GuildMember, CommunityChallenge, ChallengeParticipant,
                         SnapshotImport, WeeklyReminder)
 from app.services import online_auth
 
@@ -16,6 +16,7 @@ def request_deletion(session: Session, owner_id: str, email: str):
     begin_character_write(session)
     if session.get(AccountDeletion, owner_id) is None:
         session.add(AccountDeletion(owner_id=owner_id))
+    session.execute(delete(SharedMarketQuote).where(SharedMarketQuote.owner_id==owner_id))
     # Block access and sharing immediately, even if the provider is temporarily unavailable.
     session.execute(update(Character).where(Character.owner_id == owner_id).values(guild_public=False,badges_public=False))
     session.execute(delete(GuildMember).where(GuildMember.email == email))

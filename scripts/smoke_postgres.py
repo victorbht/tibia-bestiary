@@ -129,6 +129,13 @@ with TestClient(app) as client:
     corrected=client.put(path+f'/market/observations/{qid}',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':49000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert corrected.status_code==200,corrected.text
     assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==49000
+    assert client.put(path+f'/market/observations/{qid}/sharing',headers=headers,json={'shared':True}).status_code==200
+    shared=client.get(path+'/market/latest?name=TC&scope=community',headers=headers)
+    assert shared.status_code==200,shared.text
+    assert shared.json()['items'][0]['buy_offer']==49000
+    assert shared.json()['items'][0]['reference_price'] is None
+    assert 'owner_id' not in str(shared.json())
+    assert client.get(path+'/market/insights?scope=community',headers=headers).status_code==200
     sword=client.get('/items?category=Sword%20Weapons&element=ice&classification=4',headers=headers).json()['items']
     assert any(i['name']=='Soulshredder'for i in sword)
     quotes=client.get(path+'/market/observations?name=TC',headers=headers)
@@ -198,6 +205,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='weeklyreminder' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.marketobservation")).scalar()==0
+    assert session.execute(text("SELECT count(*) FROM tracker.sharedmarketquote")).scalar()==0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='sharedmarketquote' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='marketobservation' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.characterplanning")).scalar()==0
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='characterplanning' AND n.nspname='tracker'")).scalar() is True
