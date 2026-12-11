@@ -119,6 +119,9 @@ with TestClient(app) as client:
     assert [r['name']for r in client.get(path+'/market/benchmarks',headers=headers).json()['assets']]==['Tibia Coin','Gold Token','Silver Token']
     assert client.get(path+'/market/assets?q=Soulshredder',headers=headers).json()['items'][0]['name']=='Soulshredder'
     assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==50000
+    insights=client.get(path+'/market/insights?worlds=Yubra',headers=headers)
+    assert insights.status_code==200,insights.text
+    assert any(a['key']=='tibia coin'for a in insights.json()['assets'])
     qid=quote.json()['id']
     corrected=client.put(path+f'/market/observations/{qid}',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':49000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert corrected.status_code==200,corrected.text

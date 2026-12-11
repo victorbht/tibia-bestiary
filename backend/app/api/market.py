@@ -97,3 +97,14 @@ def delete_quote(character_id:int,observation_id:int,session:Session=Depends(get
 def market_benchmarks(character_id:int,session:Session=Depends(get_session)):
     require_character(session,character_id)
     return {'assets':[{'name':name,'items':latest_quotes(character_id,name,session)['items']}for name in ('Tibia Coin','Gold Token','Silver Token')]}
+
+@router.get('/insights')
+def market_insights(character_id:int,worlds:list[str]=Query(default=[]),max_age_hours:int=Query(default=24,ge=0,le=720),session:Session=Depends(get_session)):
+    require_character(session,character_id)
+    if len(worlds)>100 or any(len(w)>100 for w in worlds):raise HTTPException(422,'Seleção de mundos inválida.')
+    query=select(MarketObservation.id.label('id'),func.row_number().over(partition_by=(MarketObservation.item_name,func.lower(MarketObservation.world)),order_by=(MarketObservation.observed_at.desc(),MarketObservation.id.desc())).label('rank')).where(MarketObservation.character_id==character_id)
+    if worlds:query=query.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
+    ranked=query.subquery()
+    rows=session.exec(select(MarketObservation).join(ranked,MarketObservation.id==ranked.c.id).where(ranked.c.rank<=2)).all()
+    from app.services.market_insights import analyze
+    return analyze([{**r.model_dump(),'observed_at':utc(r.observed_at).isoformat()}for r in rows],max_age_hours=max_age_hours)
