@@ -658,6 +658,20 @@
       "source": "https://tibia.gg/en/wiki/magician-quarter-research-centre",
       "reference_label": "Magician Quarter / Research Centre",
       "note": "Referência do Research Centre na superfície, não a sala de Serpent Spawns. Confira a rota antes de descer."
+    },
+    {
+      "id": "darashia-deep-desert",
+      "name": "Deep Desert · Sand Vortex de entrada",
+      "x": 33110,
+      "y": 32386,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "darashia-deep-desert"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest",
+      "reference_label": "The Path of Defiances · entrada Deep Desert",
+      "note": "Entrada de superfície pelo Sand Vortex; o circuito fica no subsolo. Cuidado com cercos ao chegar."
     }
   ]
 }

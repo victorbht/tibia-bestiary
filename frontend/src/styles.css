@@ -2988,3 +2988,25 @@ span.quest-access-badge{display:inline-flex;align-items:center;gap:8px;font-weig
 
 .bestiary-creature-heading { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
 .bestiary-catalog.layout-list table { min-width:700px; }
+
+.planning-dialog { width:min(1100px,calc(100vw - 32px)); max-width:1100px; }
+.planning-tools>header { display:flex; gap:12px; align-items:center; }
+.planning-controls { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:14px; }
+.planning-controls label,.planning-charm-grid label { display:flex; flex-direction:column; gap:7px; min-width:0; }
+.planning-total { display:flex; align-items:center; flex-wrap:wrap; justify-content:center; gap:12px; padding:24px; border-radius:16px; background:var(--theme-bg-green-tint,#e6f0ea); }
+.planning-total strong { font-size:2rem; }
+.planning-total span { width:100%; text-align:center; }
+.planning-cost-bars { display:grid; gap:12px; }
+.planning-cost-bars progress,.planning-bonus-grid progress { display:block; width:100%; margin-top:8px; accent-color:var(--theme-fg-green-strong,#26745e); height:9px; }
+.planning-metrics,.planning-bonus-grid,.planning-rank,.planning-charm-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(235px,1fr)); gap:14px; }
+.planning-metrics article,.planning-bonus-grid article,.planning-rank article { display:flex; flex-direction:column; gap:10px; padding:16px; border:1px solid var(--theme-border-neutral-default,#cbd5cf); border-radius:14px; min-width:0; }
+.planning-metrics strong { font-size:1.5rem; }
+.planning-rank header { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+.planning-tools summary { cursor:pointer; padding:10px 0; font-weight:600; }
+.planning-tools details p,.planning-tools small { overflow-wrap:anywhere; line-height:1.5; }
+.planning-charm-grid { padding:12px 0; }
+@media(max-width:600px){.planning-controls,.planning-metrics,.planning-bonus-grid,.planning-rank,.planning-charm-grid{grid-template-columns:1fr}.planning-total strong{font-size:1.7rem}}
+
+.planning-tools a,.world-stages a,.world-board-entries a { color:var(--theme-fg-green-strong,#236e59); text-decoration:underline; text-underline-offset:3px; }
+.world-stages .world-stage-current { border-color:var(--theme-fg-green-strong,#26745e); }
+.world-stages .world-stage-stale { border-style:dashed; }

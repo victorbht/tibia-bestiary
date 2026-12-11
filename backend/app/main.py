@@ -149,5 +149,8 @@ from app.api.world_map import router as world_map_router, personal_router as per
 app.include_router(world_map_router)
 app.include_router(personal_map_router)
 
+from app.api.planning import router as planning_router
+app.include_router(planning_router)
+
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")

@@ -1,7 +1,8 @@
 import json
+from typing import Literal
 from datetime import datetime, timezone, timedelta
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, Field, StrictBool
+from pydantic import BaseModel, Field, StrictBool, StrictInt
 from sqlmodel import Session, select
 from app.api.online import require_online
 from app.database import begin_character_write, get_session
@@ -70,7 +71,7 @@ def publish(payload:PublishInput,request:Request,session:Session=Depends(get_ses
                 'message':'Este conteúdo já foi enviado por você neste dia de jogo. O horário original foi preservado.'}
     # Serialised with other writes; identical retries and rapid submissions cannot farm contributions.
     from app.services.world_board import utc
-    last=session.exec(select(WorldBoardReport).where(WorldBoardReport.owner_id==request.state.owner_id)
+    last=session.exec(select(WorldBoardReport).where(WorldBoardReport.owner_id==request.state.owner_id,~WorldBoardReport.entries_json.contains('"stage-'))
         .order_by(WorldBoardReport.created_at.desc()).limit(1)).first()
     if last and (now-utc(last.created_at)).total_seconds()<60:
         raise HTTPException(429,'Aguarde um minuto antes de enviar outra consulta.')
@@ -134,3 +135,31 @@ def revoke_confirmation(report_id:int,request:Request,session:Session=Depends(ge
     if not vote:raise HTTPException(404,'Você não tem confirmação neste registro.')
     vote.revoked=True;session.add(vote);session.commit()
     return {'message':'Sua confirmação foi retirada.'}
+
+class StageInput(BaseModel):
+    model_config={'extra':'forbid'}
+    character_id:int
+    world:str
+    change:Literal['hive','fiehonja']
+    stage:StrictInt=Field(ge=1,le=3)
+    observed_at:datetime
+    share_author:StrictBool
+
+@router.post('/stages')
+def publish_stage(payload:StageInput,request:Request,session:Session=Depends(get_session)):
+    from app.services.world_board import period,utc,CATALOG
+    begin_character_write(session)
+    char,world=contributor(session,request,payload.character_id)
+    if not payload.share_author:raise HTTPException(422,'Confirme a publicação do personagem e horário.')
+    if world_name(payload.world)!=world:raise HTTPException(409,'Selecione um personagem do mundo observado.')
+    now=datetime.now(timezone.utc)
+    if payload.observed_at.tzinfo is None or not now-timedelta(days=7)<=utc(payload.observed_at)<=now+timedelta(minutes=1):raise HTTPException(422,'Use uma observação real dos últimos sete dias com fuso horário.')
+    key=f'stage-{payload.change}-{payload.stage}';day=period(payload.observed_at)[0]
+    mark=fingerprint(request.state.owner_id,world,day,[CATALOG[key]])
+    existing=session.exec(select(WorldBoardReport).where(WorldBoardReport.fingerprint==mark)).first()
+    if existing:return {'duplicate':True,'report_id':existing.id}
+    last=session.exec(select(WorldBoardReport).where(WorldBoardReport.owner_id==request.state.owner_id,WorldBoardReport.entries_json.contains(f'"stage-{payload.change}-')).order_by(WorldBoardReport.created_at.desc()).limit(1)).first()
+    if last and (now-utc(last.created_at)).total_seconds()<60:raise HTTPException(429,'Aguarde um minuto entre contribuições.')
+    report=WorldBoardReport(world=world,owner_id=request.state.owner_id,character_id=char.id,author_name=char.name,observed_at=payload.observed_at,game_date=day,entries_json=json.dumps([key]),fingerprint=mark,reward_eligible=False)
+    session.add(report);session.commit();session.refresh(report)
+    return {'duplicate':False,'report_id':report.id}

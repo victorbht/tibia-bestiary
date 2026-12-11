@@ -48,6 +48,55 @@ RULES = [
 ]
 CATALOG = {r[0]: {'id':r[0], 'name':r[1], 'location':r[2]} for r in RULES}
 
+# Explicit stage observations are not inferred from native World Board phrases.
+STAGES={
+ 'hive':{'name':'The Hive · Hive Born','location':'Quirefang / Gray Island','source_url':'https://www.tibiawiki.com.br/wiki/Hive_Born_World_Change','stages':{
+  1:'Estágio inicial de tarefas para avançar a ofensiva contra a colmeia.',
+  2:'Torre leste liberada; tarefas do estágio 2 contribuem para a próxima abertura.',
+  3:'Maior abertura da Hive, incluindo torre oeste. Hive Gates ainda exigem liberação pessoal; Ladybug depende deste estágio.'}},
+ 'fiehonja':{'name':'Fiehonja · Deeplings','location':'Quirefang, abaixo de Gray Beach','source_url':'https://www.tibiawiki.com.br/wiki/Deeplings_World_Change','stages':{
+  1:'Fase inicial de cooperação dos Deeplings; confira os guias e tarefas da região.',
+  2:'Fase de entrega de corais. Drowned Library disponível neste estágio; progressão pessoal continua necessária.',
+  3:'Área de Manta Rays e encontros com os guardians; elegibilidade pessoal e rota do boss ainda precisam ser conferidas.'}}
+}
+for change,definition in STAGES.items():
+ for stage,description in definition['stages'].items():
+  key=f'stage-{change}-{stage}'
+  CATALOG[key]={'id':key,'name':f"{definition['name']} · estágio {stage}",'location':definition['location'],'description':description,'source_url':definition['source_url'],'change':change,'stage':stage}
+DESCRIPTIONS={
+ 'fury-gates':'Portal temporário para Fury Hell; confirme a cidade antes de viajar.',
+ 'chakoya-iceberg':'Iceberg temporário com Chakoyas na costa de Tiquanda.',
+ 'poacher-wildlife':'Covil ocupado por animais; a composição difere das outras rotações.',
+ 'poacher-hunters':'Caçadores ocupam o covil. Esta não é a rotação dos lobos espectrais.',
+ 'poacher-hauntings':'Oportunidade de encontrar Gloom Wolf e Ghost Wolf no covil.',
+ 'hive-outpost':'Posto temporário de insetoides perto de Liberty Bay; não indica o estágio da Hive em Quirefang.',
+ 'jungle-camp':'Acampamento temporário em Tiquanda; confira ocupantes e localização.',
+ 'nightmare-coast':'Sandstorm indica acesso às Nightmare Isles pela costa norte de Darama.',
+ 'nightmare-river':'Sandstorm indica acesso às Nightmare Isles pelo rio perto de Drefia.',
+ 'nightmare-tarpits':'Sandstorm indica acesso às Nightmare Isles nos tar pits de Ankrahmun.',
+ 'grimvale':'Lua cheia altera a atividade de Grimvale; requisitos pessoais de bosses continuam valendo.',
+ 'stampede':'Elefantes assustados atravessam Tiquanda durante esta mudança.',
+ 'bank-robbery':'Um roubo afeta o banco indicado pelo jogo; o texto reconhecido não confirma a cidade.',
+ 'nomads':'Acampamento de Nomads no deserto. Confirme qual dos pontos está ocupado.',
+ 'thawing':'O degelo revela flora na região dos Mammoths de Svargrond.',
+ 'river-runs-deep':'Mudança no rio da Zao Steppe, associada à pesca de Sandfish.',
+ 'noodles':'Noodles deixou o castelo de Thais; confira a busca no jogo.',
+ 'oriental-trader':'Yasir pode comprar produtos de criaturas. A cidade precisa ser conferida separadamente.',
+ 'lumberjack':'Lenhadores atuam ao norte de Carlin; observe a área da mudança.',
+ 'fire-from-earth':'Atividade vulcânica em Goroma; a condição do mundo não substitui acessos pessoais.',
+ 'kingsday':'Comemorações em Thais; confira as atividades disponíveis no jogo.',
+ 'down-drain':'Alagamento perto de Outlaw Camp; a rota pode mudar.',
+ 'bored':'Wyda procura entretenimento em Green Claw Swamp.',
+ 'warpath':'Bibby Bloodbath e seu grupo estão em atividade; confirme o local.',
+ 'spider-nest':'Atividade de aranhas associada a Mamma Longlegs; verifique o respawn.',
+ 'devovorga':'Oportunidade ligada às essências de Devovorga em Vengoth.',
+ 'chyllfroest':'Acesso sazonal à ilha gelada; confira a ponte e os requisitos da área.',
+ 'spirit-darama':'Spirit Gate nas montanhas de Darama, com criaturas espectrais.',
+ 'spirit-ghostlands':'Spirit Gate em Ghostlands, com criaturas espectrais.',
+ 'spirit-vengoth':'Spirit Gate em Vengoth, com criaturas espectrais.'}
+for key,description in DESCRIPTIONS.items():
+ CATALOG[key].update(description=description,source_url=SOURCE)
+
 
 def utc(value):
     return value.replace(tzinfo=timezone.utc) if value.tzinfo is None else value.astimezone(timezone.utc)
@@ -109,6 +158,7 @@ def serialize(report, now, admin=False, confirmations=(), owner=None):
             'observed_at':utc(report.observed_at).isoformat(), 'created_at':utc(report.created_at).isoformat(),
             'game_date':report.game_date, 'expires_at':period(utc(report.observed_at))[2].isoformat(),
             'current':report.game_date == period(now)[0] and not report.withdrawn,
+            'report_kind':'stage'if any(key.startswith('stage-')for key in ids)else'board',
             'entries':[CATALOG[key] for key in ids if key in CATALOG], 'withdrawn':report.withdrawn,
             'moderation_reason':report.moderation_reason if report.withdrawn else '',
             'confirmation_count':len({c.owner_id for c in active}),
@@ -120,14 +170,22 @@ def serialize(report, now, admin=False, confirmations=(), owner=None):
 def board_payload(session, world, now, admin=False, owner=None):
     records=session.exec(select(WorldBoardReport).where(WorldBoardReport.world==world)
         .order_by(WorldBoardReport.observed_at.desc(),WorldBoardReport.created_at.desc(),WorldBoardReport.id.desc()).limit(50)).all()
+    history_records=list(records)
+    # Explicit stage reports must never push the last native consultation out of the history window.
+    native=session.exec(select(WorldBoardReport).where(WorldBoardReport.world==world,WorldBoardReport.withdrawn==False,~WorldBoardReport.entries_json.contains('"stage-')).order_by(WorldBoardReport.observed_at.desc(),WorldBoardReport.created_at.desc(),WorldBoardReport.id.desc()).limit(1)).first()
+    stage_rows={}
+    for change in STAGES:
+        row=session.exec(select(WorldBoardReport).where(WorldBoardReport.world==world,WorldBoardReport.withdrawn==False,WorldBoardReport.entries_json.contains(f'"stage-{change}-')).order_by(WorldBoardReport.observed_at.desc(),WorldBoardReport.created_at.desc(),WorldBoardReport.id.desc()).limit(1)).first()
+        if row:stage_rows[change]=row
+    records=list({r.id:r for r in [*records,*([native]if native else []),*stage_rows.values()]}.values())
     confirmations=session.exec(select(WorldBoardConfirmation).where(WorldBoardConfirmation.report_id.in_([r.id for r in records]))).all() if records else []
     by_report={}
     for confirmation in confirmations:by_report.setdefault(confirmation.report_id,[]).append(confirmation)
     def view(report):return serialize(report,now,admin,by_report.get(report.id,()),owner)
-    visible=[r for r in records if not r.withdrawn]
-    latest=visible[0] if visible else None
-    return {'world':world, 'latest':view(latest) if latest else None,
-            'history':[view(r) for r in records], 'next_reset_at':period(now)[2].isoformat(),
+    latest=native
+    stage_reports={key:view(row)for key,row in stage_rows.items()}
+    return {'world':world, 'latest':view(latest) if latest else None,'stage_reports':stage_reports,'stage_catalog':STAGES,
+            'history':[view(r) for r in history_records], 'next_reset_at':period(now)[2].isoformat(),
             'can_moderate':admin, 'source_url':SOURCE, 'community':True,
             'contribution_progress':contribution_progress(session,owner) if owner else None}
 

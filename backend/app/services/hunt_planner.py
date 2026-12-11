@@ -39,6 +39,15 @@ FORSAKEN_AVAILABILITY = "Free Account. Entrada ao sul de Ab'Dendriel. A Mini Wor
 
 HUNT_SPOTS: tuple[HuntSpot, ...] = (
     HuntSpot(
+        slug="darashia-deep-desert", name="Deep Desert · Darashia",
+        location="Subsolo do deserto de Darashia, entrada pelo Sand Vortex (33110, 32386, 7)",
+        recommended_level="300+ (EK; mages/RP 250+ como referência)",
+        access_notes="Entrada pelo Sand Vortex a oeste de Darashia. Ligado à etapa The Path of Defiances da The Secret Library Quest. Não use a conclusão da quest inteira como confirmação do acesso à hunt. Corredores com grupos de undeads podem cercar na chegada. Adapte pulls, skills e equipamento. Furious Scorpions ocupam setores do complexo; Sandcrawlers da entrada não são alvos deste circuito. Densidades relativas estimadas.",
+        tags=("bestiary", "undead", "darashia", "verified"), confidence="alta",
+        source="TibiaWiki: Secret Library, entrada Deep Desert | https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest | https://tibia.gg/pt-br/wiki/deep-desert",
+        creatures=(SpotCreature("Skeleton Elite Warrior", "alta"),SpotCreature("Undead Elite Gladiator", "alta"),SpotCreature("Furious Scorpion", "baixa")),
+    ),
+    HuntSpot(
         slug="yalahar-arena-ground", name="Yalahar Arena · interior térreo",
         location="Arena and Zoo Quarter, oeste de Yalahar", recommended_level="40+ (estimativa para o térreo)",
         access_notes="Gladiators e Mutated Rats no interior térreo. Subir muda a composição e a dificuldade. Acesso a Yalahar; o portão central é um atalho, não a única rota. Densidades relativas estimadas.",

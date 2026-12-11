@@ -166,3 +166,23 @@ def character_equipment_prices(character_id:int,payload:EquipmentPriceInput,sess
     equipment['prices']=list(prices.values());character.equipment=equipment
     session.add(character);session.commit();session.refresh(character)
     return character
+
+@router.get('/{character_id}/technical-sheet')
+def technical_sheet(character_id:int,session:Session=Depends(get_session)):
+    from datetime import datetime,timezone
+    from app.services.bestiary_service import build_bestiary_rows,build_dashboard
+    from app.services.bosstiary_service import build_bosstiary_rows,build_bosstiary_dashboard
+    from app.services.quest_access import checklist
+    from app.models import CharacterPlanning,MarketObservation
+    char=session.get(Character,character_id)
+    if not char:raise HTTPException(404,'Personagem não encontrado.')
+    bestiary=build_bestiary_rows(session,character_id);bosses=build_bosstiary_rows(session,character_id)
+    def owned(model):return [r.model_dump(exclude={'owner_id'})for r in session.exec(select(model).where(model.character_id==character_id)).all()]
+    return {'schema_version':1,'exported_at':datetime.now(timezone.utc),'source':'tibia-bestiary-tracker',
+        'export_type':'character-technical-sheet','character':char.model_dump(exclude={'owner_id'}),
+        'bestiary':{'summary':{**build_dashboard(session,character_id)['summary'],'valid_kills':sum(min(max(r['kills'],0),max(r['kills_required'],0))for r in bestiary),'required_kills':sum(max(r['kills_required'],0)for r in bestiary)},'total_items':len(bestiary),'items':bestiary},
+        'bosstiary':{'summary':build_bosstiary_dashboard(session,character_id)['summary'],'total_items':len(bosses),'items':bosses},
+        'quests_and_access':checklist(session,character_id),'goals':owned(CharacterGoal),'daily_goal_rules':owned(DailyGoalRule),
+        'hunt_objectives':owned(HuntObjective),'boss_objectives':owned(BossObjective),'weekly_targets':owned(WeeklyHuntTarget),
+        'paw_and_fur':owned(PawFurProgress),'planning':owned(CharacterPlanning),'market_observations':owned(MarketObservation),'legacy_market_references':owned(ItemMarketPrice),
+        'scope':'Ficha técnica e progresso atual. Não inclui logs brutos de hunts, histórico de alterações nem dados de autenticação. A importação existente restaura Bestiary/Bosstiary e os campos de perfil suportados; as demais seções são para consulta externa.'}

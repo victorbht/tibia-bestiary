@@ -1,3 +1,4 @@
+import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
 import CharacterEquipment from './CharacterEquipment';
 import MarketConsole from './MarketConsole';
@@ -775,6 +776,9 @@ function App() {
   const [syncing, setSyncing] = useState(false);
   const [syncingBosses, setSyncingBosses] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
+  const [planningTool,setPlanningTool]=useState<"bounties"|"blessings"|"charms"|null>(null);
+  const [exportLoading,setExportLoading]=useState(false);
+  const exportRequest=useRef(0);
   const [exportData, setExportData] = useState<{ text: string; fileName: string } | null>(null);
   const [manualTarget, setManualTarget] = useState<BestiaryItem | null>(null);
   const [bossDetailTarget, setBossDetailTarget] = useState<BosstiaryItem | null>(null);
@@ -835,6 +839,7 @@ function App() {
     setBossDetailTarget(null); setBossObjectiveIds(new Set()); setBossObjectiveBusy(null); bossObjectiveLock.current = false;
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
+    setPlanningTool(null); exportRequest.current++; setExportLoading(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
     setChangesOpen(false); setImbuementsOpen(false); setPartyShareOpen(false);
     setObjectivesOpen(false); setFavoriteIds(new Set()); setFavoritesReady(false); setFavoriteBusy(null);
@@ -1219,38 +1224,18 @@ function App() {
     }
   }
 
-  function openExportDialog() {
+  async function openExportDialog() {
     if (!selectedCharacter) return;
-
-    const exportedAt = new Date().toISOString();
-    const payload = {
-      schema_version: 1,
-      exported_at: exportedAt,
-      source: "tibia-bestiary-tracker",
-      character: selectedCharacter,
-      bestiary: {
-        summary: {
-          ...dashboard?.summary,
-          valid_kills: allBestiaryRows.reduce((total, row) => total + cappedKills(row), 0),
-          required_kills: allBestiaryRows.reduce((total, row) => total + Math.max(row.kills_required, 0), 0),
-        },
-        total_items: allBestiaryRows.length,
-        items: allBestiaryRows,
-      },
-      bosstiary: {
-        summary: bossDashboard?.summary ?? null,
-        total_items: allBosstiaryRows.length,
-        items: allBosstiaryRows,
-      },
-    };
-
-    setExportData({
-      text: JSON.stringify(payload, null, 2),
-      fileName: exportFileName(selectedCharacter.name, exportedAt),
-    });
+    const character=selectedCharacter,seq=++exportRequest.current;
+    setExportLoading(true);
+    try {
+      const payload=await api<{exported_at:string}>(`/characters/${character.id}/technical-sheet`);
+      if(seq===exportRequest.current&&selectedCharacterRef.current===character.id)setExportData({text:JSON.stringify(payload,null,2),fileName:exportFileName(character.name,payload.exported_at)});
+    } catch(error) { if(seq===exportRequest.current)setToast({tone:"error",message:error instanceof Error?error.message:"Não foi possível exportar a ficha."}); }
+    finally { if(seq===exportRequest.current)setExportLoading(false); }
   }
 
-  const activeNavigation = worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary";
+  const activeNavigation = planningTool ?? (worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
     if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
@@ -1277,6 +1262,7 @@ function App() {
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
     else if (id === "imbuements") setImbuementsOpen(true);
+    else if (id === "bounties" || id === "blessings" || id === "charms") setPlanningTool(id);
     else if (id === "stamina") setStaminaOpen(true);
     else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
@@ -1599,6 +1585,8 @@ function App() {
         </button>
       )}
     {itemCatalogOpen && <Dialog title="Catálogo de itens" onClose={()=>setItemCatalogOpen(false)}><ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/></Dialog>}
+    {exportLoading && <Dialog title="Preparando ficha técnica" onClose={()=>{exportRequest.current++;setExportLoading(false)}}><CreatureLoading label="Reunindo perfil, progresso e acessos…"/></Dialog>}
+    {planningTool && <Dialog title={planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className="planning-dialog">{planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
     {marketOpen && selectedCharacterId && <Dialog title="Mercado e Tibia Coins" onClose={()=>setMarketOpen(false)}><MarketConsole key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api}/></Dialog>}
     </main></QuestAccessProvider>
   );
@@ -2255,11 +2243,11 @@ function ExportDialog({ text, fileName, onClose }: { text: string; fileName: str
   }
 
   return (
-    <Dialog title="Exportar Bestiary em JSON" onClose={onClose}>
+    <Dialog title="Exportar ficha completa em JSON" onClose={onClose}>
       <div className="dialog-stack">
         <div className="target-summary">
           <strong>{fileName}</strong>
-          <span>Exportação completa do personagem com timestamp, Bestiary e Bosstiary.</span>
+          <span>Ficha técnica com timestamp, perfil, skills, equipamentos, Bestiary, Bosstiary, quests, acessos e planejamentos. Não inclui logs brutos de hunts; consulte o campo scope do JSON para os limites de reimportação.</span>
         </div>
         <textarea className="export-textarea" readOnly value={text} aria-label="JSON exportado" />
         <div className="dialog-actions">

@@ -1,0 +1,208 @@
+{
+  "source": "https://tibia.gg/en/wiki/charms",
+  "echo_source": "https://www.tibiawiki.com.br/wiki/Cyclopedia",
+  "major": [
+    {
+      "name": "Carnage",
+      "costs": [
+        600,
+        900,
+        3000
+      ]
+    },
+    {
+      "name": "Curse",
+      "costs": [
+        360,
+        540,
+        1800
+      ]
+    },
+    {
+      "name": "Divine Wrath",
+      "costs": [
+        600,
+        900,
+        3000
+      ]
+    },
+    {
+      "name": "Dodge",
+      "costs": [
+        240,
+        360,
+        1200
+      ]
+    },
+    {
+      "name": "Enflame",
+      "costs": [
+        400,
+        600,
+        2000
+      ]
+    },
+    {
+      "name": "Freeze",
+      "costs": [
+        320,
+        480,
+        1600
+      ]
+    },
+    {
+      "name": "Low Blow",
+      "costs": [
+        800,
+        1200,
+        4000
+      ]
+    },
+    {
+      "name": "Overflux",
+      "costs": [
+        600,
+        900,
+        3000
+      ]
+    },
+    {
+      "name": "Overpower",
+      "costs": [
+        600,
+        900,
+        3000
+      ]
+    },
+    {
+      "name": "Parry",
+      "costs": [
+        400,
+        600,
+        2000
+      ]
+    },
+    {
+      "name": "Poison",
+      "costs": [
+        240,
+        360,
+        1200
+      ]
+    },
+    {
+      "name": "Savage Blow",
+      "costs": [
+        800,
+        1200,
+        4000
+      ]
+    },
+    {
+      "name": "Wound",
+      "costs": [
+        240,
+        360,
+        1200
+      ]
+    },
+    {
+      "name": "Zap",
+      "costs": [
+        320,
+        480,
+        1600
+      ]
+    }
+  ],
+  "minor": [
+    {
+      "name": "Adrenaline Burst",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Bless",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Cleanse",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Cripple",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Fatal Hold",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Gut",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Numb",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Scavenge",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Vampiric Embrace",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Void Inversion",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    },
+    {
+      "name": "Void’s Call",
+      "costs": [
+        100,
+        150,
+        225
+      ]
+    }
+  ]
+}

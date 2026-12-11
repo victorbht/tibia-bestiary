@@ -69,6 +69,11 @@ with TestClient(app) as client:
         session.add(WorldBoardConfirmation(report_id=board.json()['report_id'],owner_id='pg-confirming-user',author_name='Postgres Observer',observed_at=datetime.now(timezone.utc),fingerprint='postgres-confirmation'))
         session.commit()
     assert client.get('/online/world-board?world=Yubra',headers=headers).json()['latest']['confirmation_count']==1
+    stage=client.post('/online/world-board/stages',headers=headers,json={'character_id':character_id,'world':'Yubra','change':'hive','stage':3,'observed_at':datetime.now(timezone.utc).isoformat(),'share_author':True})
+    assert stage.status_code==200,stage.text
+    stage_board=client.get('/online/world-board?world=Yubra',headers=headers).json()
+    assert stage_board['stage_reports']['hive']['entries'][0]['stage']==3
+    assert stage_board['latest']['id']==board.json()['report_id']
     personal_board=client.get(f'/online/world-board?world=Yubra&character_id={character_id}',headers=headers)
     assert personal_board.status_code==200,personal_board.text
     assert personal_board.json()['opportunities']['status']=='current'
@@ -96,6 +101,15 @@ with TestClient(app) as client:
     assert client.patch(path + "/bestiary/1", headers=headers, json={"kills": 10}).status_code == 200
     change = client.get(path + "/changes", headers=headers).json()["items"][0]
     assert client.post(path + f"/changes/{change['id']}/undo", headers=headers).status_code == 200
+    bounty=client.post(path+'/planning/bounties/actions',headers=headers,json={'revision':0,'action':'credit','amount':10})
+    assert bounty.status_code==200,bounty.text
+    upgrade=client.post(path+'/planning/bounties/actions',headers=headers,json={'revision':1,'action':'upgrade','bonus':'damage'})
+    assert upgrade.status_code==200 and upgrade.json()['data']['balance']==5,upgrade.text
+    charm=client.put(path+'/planning/charms',headers=headers,json={'revision':0,'major':{'Freeze':1},'minor':{},'promotion_echoes':100})
+    assert charm.status_code==200 and charm.json()['totals']['major_cost']==320,charm.text
+    sheet=client.get(path+'/technical-sheet',headers=headers)
+    assert sheet.status_code==200 and 'quests_and_access' in sheet.json(),sheet.text
+    assert 'owner_id'not in sheet.json()['character']
     from datetime import datetime,timezone
     quote=client.post(path+'/market/observations',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':50000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert quote.status_code==200,quote.text
@@ -169,6 +183,8 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.marketobservation")).scalar()==0
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='marketobservation' AND n.nspname='tracker'")).scalar() is True
+    assert session.execute(text("SELECT count(*) FROM tracker.characterplanning")).scalar()==0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='characterplanning' AND n.nspname='tracker'")).scalar() is True
 print("PostgreSQL: private schema, RLS, owned characters, hunts and profiles passed")
 
 # This script only runs against the disposable CI database. Exercise an upgrade,
