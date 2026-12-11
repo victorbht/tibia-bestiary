@@ -11,4 +11,6 @@ def items(q:str=Query(default='',max_length=120),kind:Literal['all','equipment',
 @router.get('/details')
 def item_detail(name:str=Query(min_length=1,max_length=120),session:Session=Depends(get_session)):
     if not name.strip():raise HTTPException(422,'Informe o nome do item.')
-    return details(session,name)
+    from app.services.item_farming import farming_locations
+    item=details(session,name)
+    return {**item,'farming':farming_locations(session,item.get('dropped_by',[]))}
