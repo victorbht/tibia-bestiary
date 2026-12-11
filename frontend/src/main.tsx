@@ -1,3 +1,4 @@
+import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
 import CharacterEquipment from './CharacterEquipment';
@@ -2244,14 +2245,10 @@ function ExportDialog({ text, fileName, onClose }: { text: string; fileName: str
 
   return (
     <Dialog title="Exportar ficha completa em JSON" onClose={onClose}>
-      <div className="dialog-stack">
-        <div className="target-summary">
-          <strong>{fileName}</strong>
-          <span>Ficha técnica com timestamp, perfil, skills, equipamentos, Bestiary, Bosstiary, quests, acessos e planejamentos. Não inclui logs brutos de hunts; consulte o campo scope do JSON para os limites de reimportação.</span>
-        </div>
-        <textarea className="export-textarea" readOnly value={text} aria-label="JSON exportado" />
+      <div className="dialog-stack technical-export">
+        <TechnicalPreview text={text}/>
         <div className="dialog-actions">
-          <button type="button" onClick={copyToClipboard}>
+          <button type="button" className="secondary" onClick={copyToClipboard}>
             <Copy size={16} />
             Copiar texto
           </button>
@@ -2260,6 +2257,8 @@ function ExportDialog({ text, fileName, onClose }: { text: string; fileName: str
             Baixar .json
           </button>
         </div>
+        <details className="technical-json"><summary><FileText size={15}/> Ver conteúdo JSON</summary><textarea className="export-textarea" readOnly value={text} aria-label="JSON exportado"/></details>
+        <details className="technical-json"><summary>Sobre este arquivo</summary><p>Inclui o perfil, progresso, quests, acessos e planejamentos cadastrados. Não inclui logs brutos de hunts. Consulte o campo scope para os limites de reimportação.</p><small className="technical-filename">{fileName}</small></details>
         {status && <p className="muted compact-empty">{status}</p>}
       </div>
     </Dialog>
