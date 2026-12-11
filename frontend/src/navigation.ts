@@ -18,9 +18,8 @@ export const navigation:NavGroup[]=[
   {id:'weekly',label:'Weekly tasks',icon:'target',needsCharacter:true,keywords:'semanal tarefas'},
   {id:'paw-fur',label:'Paw and Fur',icon:'paw',needsCharacter:true,keywords:'grizzly adams task quest'},
  ]},
- {id:'world',label:'Mundo de Tibia',icon:'map',items:[{id:'world-board',label:'World Board',icon:'users',onlineOnly:true,keywords:'world changes mini mudanças mundo quadro comunidade yasir'},{id:'today',label:'Hoje em Tibia',icon:'clock',keywords:'boostados rashid criatura boss dia'},{id:'world-map',label:'Mapa interativo',icon:'map',keywords:'mapa cidades regiões andares localização coordenadas respawn'}]},
+ {id:'world',label:'Mundo de Tibia',icon:'map',items:[{id:'market',label:'Mercado',icon:'chart',needsCharacter:true,keywords:'preços cotações compra venda histórico ativos gp tc mundos valor market tibia coin gold token silver token'},{id:'world-board',label:'World Board',icon:'users',onlineOnly:true,keywords:'world changes mini mudanças mundo quadro comunidade yasir'},{id:'today',label:'Hoje em Tibia',icon:'clock',keywords:'boostados rashid criatura boss dia'},{id:'world-map',label:'Mapa interativo',icon:'map',keywords:'mapa cidades regiões andares localização coordenadas respawn'}]},
  {id:'tools',label:'Itens e ferramentas',icon:'archive',items:[
-  {id:'market',label:'Mercado e Tibia Coins',icon:'chart',needsCharacter:true,keywords:'preços cotações compra venda histórico ativos gp tc mundos valor market'},
   {id:'item-catalog',label:'Catálogo de itens',icon:'archive',keywords:'equipamentos drops criaturas boss quests usos imbuements produtos banco dados'},
   {id:'loot',label:'Itens coletados',icon:'archive',needsCharacter:true,keywords:'loot npc market djinn rashid'},
   {id:'charms',label:'Charm Planner',icon:'sparkles',needsCharacter:true,keywords:'charm pontos major minor echoes planejar'},
