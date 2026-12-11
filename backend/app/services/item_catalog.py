@@ -15,7 +15,7 @@ from app.services.boss_details import plain_wiki
 
 CATALOG=json.loads((Path(__file__).resolve().parents[1]/'data/item_catalog.json').read_text())
 EQUIPMENT={canonical_item_name(i['name']):i for i in CATALOG['items']}
-NAMES={canonical_item_name(n):n for n in [*DELIVERY_TASKS,*[n for names in _IMBUEMENT_GROUPS.values()for n in names],*[i['name']for i in CATALOG['items']]]}
+NAMES={canonical_item_name(n):n for n in ['Tibia Coin','Gold Token','Silver Token',*DELIVERY_TASKS,*[n for names in _IMBUEMENT_GROUPS.values()for n in names],*[i['name']for i in CATALOG['items']]]}
 
 @lru_cache(maxsize=2048)
 def quest_links(name):
@@ -56,7 +56,7 @@ def search_catalog(session,q='',kind='all',offset=0,limit=24,**filters):
             if filters.get('level_max') is not None and eq['level']>filters['level_max']:continue
             if filters.get('imbue_min') is not None and (eq.get('imbue_slots') is None or eq['imbue_slots']<filters['imbue_min']):continue
             if filters.get('classification') is not None and eq.get('classification')!=filters['classification']:continue
-            if filters.get('element') and eq.get('elemental_attack',{}).get(filters['element'],0)<=0:continue
+            if filters.get('element') and eq.get('elemental_attack',{}).get(filters['element'],0)<=0 and eq.get('damage_type')!=filters['element']:continue
             if filters.get('protection') and eq['protections'].get(filters['protection'],0)<=0:continue
             if filters.get('attribute') and filters['attribute'].casefold() not in str(eq.get('bonuses')or'').casefold():continue
             for prop in ('armor','defense','attack'):

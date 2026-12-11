@@ -1,5 +1,5 @@
 import {test}from'node:test';import assert from'node:assert/strict';
-import {suggestEquipment}from'../frontend/src/equipmentSuggestions.mjs';
+import {suggestEquipment,catalogueEquipment}from'../frontend/src/equipmentSuggestions.mjs';
 const item=(name,slot,fire,extra={})=>({name,slot,protections:{fire},armor:0,temporary:false,...extra});
 const price=(name,unit_price,world='Yubra')=>({name,unit_price,world,updated_at:'2026-12-06'});
 test('budget optimizer finds a joint solution that a greedy item choice misses',()=>{
@@ -34,3 +34,5 @@ test('frontier matches exhaustive search with exact GP costs',()=>{
   assert.equal(r.budget.cost,cost);assert.ok(Math.abs(r.budget.totals.protections.fire-(1-factor)*100)<1e-9);
  }
 });
+
+test('catalogue preserves two-handed weapon information',()=>{assert.equal(catalogueEquipment(item('Soulkamas','weapon',0,{hands:2})).hands,2);assert.equal(catalogueEquipment(item('Shield','offhand',5)).hands,1)});

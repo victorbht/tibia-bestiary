@@ -61,7 +61,8 @@ def market_assets(character_id:int,q:str=Query(default='',max_length=120),sessio
     catalog=search_catalog(session,q,limit=20)['items']
     needle=asset_key(q)
     names={asset_key(r['name']):r['name'] for r in catalog}
-    if not q or needle in 'tibia coin':names['tibia coin']='Tibia Coin'
+    for anchor in ('Tibia Coin','Gold Token','Silver Token'):
+        if not q or needle in asset_key(anchor):names[asset_key(anchor)]=anchor
     own=session.exec(select(MarketObservation.item_name,MarketObservation.display_name).where(MarketObservation.character_id==character_id).distinct()).all()
     for key,name in own:
         if not needle or needle in key:names[key]=name
@@ -89,3 +90,8 @@ def delete_quote(character_id:int,observation_id:int,session:Session=Depends(get
     row=session.get(MarketObservation,observation_id)
     if row is None or row.character_id!=character_id:raise HTTPException(404,'Cotação não encontrada.')
     session.delete(row);session.commit();return {'deleted':True}
+
+@router.get('/benchmarks')
+def market_benchmarks(character_id:int,session:Session=Depends(get_session)):
+    require_character(session,character_id)
+    return {'assets':[{'name':name,'items':latest_quotes(character_id,name,session)['items']}for name in ('Tibia Coin','Gold Token','Silver Token')]}

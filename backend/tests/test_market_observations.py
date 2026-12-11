@@ -71,3 +71,17 @@ def test_market_catalog_latest_and_owned_corrections(online):
     assert online.delete('/characters/2/market/observations/'+str(b['id']),headers=headers('bob')).status_code==404
     assert online.delete(URL+f"/{b['id']}",headers=headers()).status_code==200
     assert online.get(URL,headers=headers()).json()['total']==2
+
+
+def test_market_reference_assets_are_always_searchable_and_private(online):
+    assert online.get('/characters/1/market/benchmarks').status_code==401
+    assert online.get('/characters/1/market/benchmarks',headers=headers('bob')).status_code==404
+    for name in ('Gold Token','Silver Token'):
+        assert any(r['name']==name for r in online.get('/characters/1/market/assets?q='+name,headers=headers()).json()['items'])
+    online.post(URL,headers=headers(),json=dict(quote(),name='Gold Token',buy_offer=30000,sell_offer=31000))
+    online.post('/characters/2/market/observations',headers=headers('bob'),json=dict(quote(),name='Gold Token',buy_offer=1,sell_offer=2))
+    assets=online.get('/characters/1/market/benchmarks',headers=headers()).json()['assets']
+    assert [a['name']for a in assets]==['Tibia Coin','Gold Token','Silver Token']
+    gold=next(a for a in assets if a['name']=='Gold Token')
+    assert len(gold['items'])==1 and gold['items'][0]['buy_offer']==30000
+    assert next(a for a in assets if a['name']=='Silver Token')['items']==[]

@@ -1,7 +1,7 @@
 import {equipmentSlots,equipmentTotals} from './equipment.mjs';
 const key=n=>String(n??'').trim().replace(/\s+/g,' ').toLowerCase();
 const factor=(item,element)=>item?.enabled!==false&&item?.protections_confirmed===true?1-(item.protections?.[element]??0)/100:1;
-export function catalogueEquipment(item){return {name:item.name,enabled:true,armor:item.armor,defense:item.defense,defense_modifier:item.defense_modifier,hands:1,offhand_kind:item.offhand_kind??'shield',protections:item.protections,protections_confirmed:true}}
+export function catalogueEquipment(item){return {name:item.name,enabled:true,armor:item.armor,defense:item.defense,defense_modifier:item.defense_modifier,hands:item.hands??1,offhand_kind:item.offhand_kind??'shield',protections:item.protections,protections_confirmed:true}}
 export function suggestEquipment({items,baseline,element,prices=[],world,budget}){
  const priceMap=new Map(prices.filter(p=>key(p.world)===key(world)).map(p=>[key(p.name),p.unit_price]));
  const baseSlots=baseline?.slots??{}, groups=[];let unpriced=0;

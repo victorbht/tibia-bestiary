@@ -74,3 +74,16 @@ def test_equipment_combined_filters_and_missing_values(online):
     assert online.get('/items?imbue_min=-1',headers=h).status_code==422
     assert online.get('/items?classification=99',headers=h).status_code==422
     assert online.get('/items?element=bogus',headers=h).status_code==422
+
+def test_expanded_equipment_covers_every_vocation_and_caster_elements(online):
+    assert len(EQUIPMENT)>=1300
+    for vocation in ('knight','paladin','sorcerer','druid','monk'):
+        specific=[i for i in EQUIPMENT.values()if vocation in i['vocations']]
+        assert any(i['slot']=='weapon'for i in specific)
+        assert len({i['slot']for i in specific})>=5
+        result=online.get(f'/items?kind=equipment&vocation={vocation}&slot=weapon&limit=100',headers=headers()).json()
+        assert result['total']>0 and all(not r['equipment']['vocations']or vocation in r['equipment']['vocations']for r in result['items'])
+    ice_rods=online.get('/items?category=Rods&element=ice',headers=headers()).json()['items']
+    assert any(i['name']=='Lion Rod' and i['equipment']['damage_type']=='ice' for i in ice_rods)
+    monk=EQUIPMENT['soulkamas']
+    assert monk['vocations']==['monk'] and monk['hands']==2

@@ -116,6 +116,7 @@ with TestClient(app) as client:
     assert quote.status_code==200,quote.text
     large_quote=client.post(path+'/market/observations',headers=headers,json={'name':'Soulwar item','world':'Yubra','reference_price':10_000_000_000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert large_quote.status_code==200,large_quote.text
+    assert [r['name']for r in client.get(path+'/market/benchmarks',headers=headers).json()['assets']]==['Tibia Coin','Gold Token','Silver Token']
     assert client.get(path+'/market/assets?q=Soulshredder',headers=headers).json()['items'][0]['name']=='Soulshredder'
     assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==50000
     qid=quote.json()['id']
