@@ -129,6 +129,12 @@ with TestClient(app) as client:
     corrected=client.put(path+f'/market/observations/{qid}',headers=headers,json={'name':'TC','world':'Yubra','buy_offer':49000,'sell_offer':51000,'observed_at':datetime.now(timezone.utc).isoformat()})
     assert corrected.status_code==200,corrected.text
     assert client.get(path+'/market/latest?name=TC',headers=headers).json()['items'][0]['buy_offer']==49000
+    from app.services.community_market import backfill_shared_quotes
+    os.environ['BESTIARY_MARKET_SHARED']='1'
+    with Session(engine) as shared_session:
+        backfill_shared_quotes(shared_session);shared_session.commit()
+        assert backfill_shared_quotes(shared_session)==0
+        shared_session.commit()
     assert client.put(path+f'/market/observations/{qid}/sharing',headers=headers,json={'shared':True}).status_code==200
     shared=client.get(path+'/market/latest?name=TC&scope=community',headers=headers)
     assert shared.status_code==200,shared.text

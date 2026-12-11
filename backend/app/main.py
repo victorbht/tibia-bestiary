@@ -52,6 +52,12 @@ async def lifespan(app: FastAPI):
                     if row["name"] not in names:
                         session.add(model(**row))
             session.commit()
+    if online_enabled() and get_session not in app.dependency_overrides:
+        from app.services.community_market import backfill_shared_quotes
+        from app.database import engine
+        with Session(engine) as session:
+            backfill_shared_quotes(session)
+            session.commit()
     task = None
     if online_enabled() and get_session not in app.dependency_overrides:
         import asyncio

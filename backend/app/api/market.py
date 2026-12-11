@@ -101,7 +101,7 @@ def delete_quote(character_id:int,observation_id:int,session:Session=Depends(get
     begin_character_write(session);character=require_character(session,character_id)
     row=session.get(MarketObservation,observation_id)
     if row is None or row.character_id!=character_id:raise HTTPException(404,'Cotação não encontrada.')
-    community.sharing(session,row,character,False);session.delete(row);session.commit();return {'deleted':True}
+    community.sharing(session,row,character,False,remove=True);session.delete(row);session.commit();return {'deleted':True}
 
 @router.get('/benchmarks')
 def market_benchmarks(character_id:int,session:Session=Depends(get_session),scope:Literal['personal','community']='personal'):
@@ -130,5 +130,12 @@ def share_quote(character_id:int,observation_id:int,payload:SharingInput,session
     begin_character_write(session);character=require_character(session,character_id)
     row=session.get(MarketObservation,observation_id)
     if row is None or row.character_id!=character_id:raise HTTPException(404,'Cotação não encontrada.')
+    if community.automatic_sharing() and not payload.shared:raise HTTPException(409,'As cotações de compra e venda são comunitárias por configuração do sistema. Para remover um registro incorreto, edite ou exclua a cotação.')
     community.sharing(session,row,character,payload.shared);session.commit()
     return community.personal_rows(session,[row])[0]
+
+
+@router.get('/policy')
+def market_policy(character_id:int,session:Session=Depends(get_session)):
+    require_character(session,character_id)
+    return {'automatic_sharing':community.automatic_sharing()}

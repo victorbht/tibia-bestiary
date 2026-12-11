@@ -1,7 +1,8 @@
+import os
 from datetime import datetime,timezone
 from fastapi import HTTPException
 from sqlmodel import select,func
-from app.models import MarketObservation,SharedMarketQuote
+from app.models import MarketObservation,SharedMarketQuote,Character,AccountDeletion
 from app.services.online_auth import online_enabled
 
 def require_community():
@@ -9,7 +10,26 @@ def require_community():
 
 def utc(value):return value.replace(tzinfo=timezone.utc)if value.tzinfo is None else value.astimezone(timezone.utc)
 
-def sharing(session,row,character,value=None):
+def automatic_sharing():
+    return online_enabled() and os.getenv('BESTIARY_MARKET_SHARED','1')=='1'
+
+
+def backfill_shared_quotes(session):
+    if not automatic_sharing():return 0
+    from sqlalchemy import literal,or_
+    from sqlalchemy.dialects.postgresql import insert as pg_insert
+    from sqlalchemy.dialects.sqlite import insert as sqlite_insert
+    insert=pg_insert if session.bind.dialect.name=='postgresql'else sqlite_insert
+    rows=select(MarketObservation.id,Character.id,Character.owner_id,Character.name,literal(datetime.now(timezone.utc))).join(Character,Character.id==MarketObservation.character_id).where(
+        MarketObservation.cleared==False,or_(MarketObservation.buy_offer.is_not(None),MarketObservation.sell_offer.is_not(None)),
+        Character.owner_id.is_not(None),Character.owner_id!='',Character.owner_id.not_in(select(AccountDeletion.owner_id)))
+    statement=insert(SharedMarketQuote).from_select(['observation_id','character_id','owner_id','author_name','shared_at'],rows).on_conflict_do_nothing(index_elements=['observation_id'])
+    return session.execute(statement).rowcount
+
+
+def sharing(session,row,character,value=None,*,remove=False):
+    if automatic_sharing() and not remove:
+        value=not row.cleared and (row.buy_offer is not None or row.sell_offer is not None)
     shared=session.exec(select(SharedMarketQuote).where(SharedMarketQuote.observation_id==row.id)).first()
     if value is True:
         require_community()

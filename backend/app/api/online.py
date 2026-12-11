@@ -171,7 +171,8 @@ def require_admin(request):
 
 @router.get("/config")
 def config():
-    return {"enabled": online_enabled(), "url": os.getenv("SUPABASE_URL", "") if online_enabled() else "",
+    from app.services.community_market import automatic_sharing
+    return {"enabled": online_enabled(), "market_automatic_sharing": automatic_sharing(), "url": os.getenv("SUPABASE_URL", "") if online_enabled() else "",
             "anon_key": os.getenv("SUPABASE_ANON_KEY", "") if online_enabled() else ""}
 
 

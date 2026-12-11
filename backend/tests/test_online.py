@@ -14,7 +14,7 @@ from app.services import online_auth
 
 @pytest.fixture
 def online(monkeypatch) -> Generator[TestClient, None, None]:
-    for key, value in {"BESTIARY_ONLINE": "1", "SUPABASE_URL": "https://auth.example.test",
+    for key, value in {"BESTIARY_ONLINE": "1", "BESTIARY_MARKET_SHARED": "0", "SUPABASE_URL": "https://auth.example.test",
         "SUPABASE_ANON_KEY": "public-test", "SUPABASE_SERVICE_ROLE_KEY": "private-test",
         "BESTIARY_ADMIN_EMAILS": "admin@example.test"}.items():
         monkeypatch.setenv(key, value)

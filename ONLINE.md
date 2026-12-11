@@ -114,3 +114,7 @@ outro membro nao podem ser apagadas do dispositivo desse membro.
 Testes locais usam respostas simuladas do Supabase para verificar autorizacao,
 privacidade e migracao. Convites reais, SMTP, recuperacao e HTTPS precisam de
 validacao no projeto Supabase configurado antes de disponibilizar aos membros.
+
+### Cotações comunitárias
+
+No serviço online, `BESTIARY_MARKET_SHARED=1` é o padrão: ofertas de compra e venda são publicadas com personagem autor, mundo e data. A inicialização inclui os registros anteriores de forma idempotente, mantendo as datas observadas. Contas em exclusão, personagens sem proprietário, registros removidos e valores apenas de referência pessoal ficam de fora. O campo `reference_price` nunca entra na resposta comunitária. O autor pode corrigir ou excluir suas observações. `BESTIARY_MARKET_SHARED=0` desliga a publicação automática e retorna ao controle individual; não retira contribuições já publicadas. O modo offline não publica cotações.
