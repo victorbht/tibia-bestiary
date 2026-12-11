@@ -23,3 +23,5 @@
 
 .market-trends-details{border-top:1px solid var(--theme-border-neutral-border,#dce3df);padding-top:12px}.market-trends-details summary{cursor:pointer;font-size:13px;color:var(--theme-fg-neutral-muted,#617168)}.market-trends-details .market-trends-grid{margin-top:12px}
 .market-pulse>.market-panel-title>div{display:grid;gap:5px}.market-pulse>.market-panel-title>div>small{line-height:1.5}
+
+.market-tick>.market-tick-identity{font-size:14px;flex-wrap:nowrap;gap:10px;min-height:38px}.market-tick-identity>strong{min-width:0;overflow-wrap:anywhere}.market-tick-sprite{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border-radius:9px;background:var(--theme-bg-neutral-tint,#edf2ef);color:var(--theme-fg-neutral-muted,#617168)}.market-tick-sprite img{width:32px;height:32px;object-fit:contain;image-rendering:pixelated}
