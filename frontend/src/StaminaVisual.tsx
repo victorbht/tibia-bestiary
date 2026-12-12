@@ -2,7 +2,7 @@ import{BatteryCharging,Clock,Pause,Zap}from'lucide-react';
 import{STAMINA_MAX,STAMINA_BONUS_START,staminaRecovery,staminaTime,offlineTime}from'./staminaMath';
 import './staminaVisual.css';
 export default function StaminaVisual({current,target=STAMINA_MAX,delay=0,paused=false,compact=false}:{current:number;target?:number;delay?:number;paused?:boolean;compact?:boolean}){
- const recovery=staminaRecovery(current,target,delay),pct=(value:number)=>`${value/STAMINA_MAX*100}%`;
+ const recovery=staminaRecovery(current,target,Math.min(1440,Math.max(0,delay))),pct=(value:number)=>`${value/STAMINA_MAX*100}%`;
  const phases=[{key:'wait',label:'Espera',minutes:recovery.wait,Icon:Clock},{key:'regular',label:'Até 39h',minutes:recovery.regularOffline,Icon:BatteryCharging},{key:'bonus',label:'Faixa bônus',minutes:recovery.bonusOffline,Icon:Zap}].filter(p=>p.minutes>0);
  return <span className={`stamina-art ${compact?'compact':''} ${paused?'paused':''}`}>
  {!compact&&<span className="stamina-art-caption"><span><BatteryCharging size={15}/>{staminaTime(current)}</span><span>Meta {staminaTime(target)}</span></span>}
