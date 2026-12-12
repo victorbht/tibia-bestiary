@@ -4,10 +4,18 @@ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_
 
 Element = Literal['physical','earth','fire','death','energy','holy','ice']
 Slot = Literal['head','body','legs','feet','weapon','offhand','neck','ring','extra']
+class EquipmentImbuement(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    name: str = Field(min_length=1,max_length=50)
+    rank: StrictInt = Field(ge=1,le=3)
+
 class EquipmentItem(BaseModel):
     model_config = ConfigDict(extra='forbid')
     name: str = Field(min_length=1,max_length=120)
     enabled: StrictBool = True
+    catalog_name: str | None = Field(default=None,min_length=1,max_length=120)
+    tier: StrictInt = Field(default=0,ge=0,le=10)
+    imbuements: list[EquipmentImbuement] = Field(default_factory=list,max_length=3)
     armor: StrictInt | None = Field(default=None,ge=0,le=1000)
     defense: StrictInt | None = Field(default=None,ge=0,le=1000)
     defense_modifier: StrictInt | None = Field(default=None,ge=-100,le=100)
@@ -26,6 +34,26 @@ class EquipmentItem(BaseModel):
         if not self.name.strip(): raise ValueError('Informe o nome do item.')
         if any(not math.isfinite(v) or v < -100 or v > 100 for v in self.protections.values()):
             raise ValueError('Proteções devem estar entre -100 e 100%.')
+        if self.catalog_name:
+            from app.services.item_catalog import EQUIPMENT
+            from app.services.item_market import canonical_item_name
+            from app.services.equipment_customization import customization_options
+            ref=EQUIPMENT.get(canonical_item_name(self.catalog_name))
+            if not ref: raise ValueError('Equipamento não encontrado no catálogo.')
+            options=customization_options(ref)
+            if self.tier>options['max_tier']: raise ValueError('Tier incompatível com a classificação do item.')
+            names=[i.name for i in self.imbuements]
+            if len(names)!=len(set(names)): raise ValueError('Não repita o mesmo imbuement no item.')
+            if len(names)>(ref.get('imbue_slots') or 0): raise ValueError('Quantidade de imbuements excede os slots cadastrados.')
+            if any(n not in options['imbuement_options'] for n in names): raise ValueError('Imbuement incompatível com este equipamento.')
+            self.name=self.catalog_name=ref['name']
+            for key in ('armor','defense','defense_modifier','protections'):
+                setattr(self,key,ref.get(key))
+            self.hands=ref.get('hands') or 1
+            self.offhand_kind=ref.get('offhand_kind') or 'shield'
+            self.protections_confirmed=True
+        elif self.tier or self.imbuements:
+            raise ValueError('Selecione um item do catálogo antes de configurar Tier ou imbuements.')
         return self
 class EquipmentSet(BaseModel):
     model_config = ConfigDict(extra='forbid')
@@ -35,6 +63,12 @@ class EquipmentSet(BaseModel):
     @model_validator(mode='after')
     def valid(self):
         if not self.name.strip(): raise ValueError('Informe o nome do conjunto.')
+        for slot,item in self.slots.items():
+            if item.catalog_name:
+                from app.services.item_catalog import EQUIPMENT
+                from app.services.item_market import canonical_item_name
+                if EQUIPMENT[canonical_item_name(item.catalog_name)]['slot']!=slot:
+                    raise ValueError('Equipamento incompatível com o slot selecionado.')
         weapon=self.slots.get('weapon'); offhand=self.slots.get('offhand')
         if weapon and offhand and weapon.enabled and offhand.enabled and weapon.hands==2 and offhand.offhand_kind!='quiver':
             raise ValueError('Arma de duas mãos não pode ser combinada com escudo ou spellbook ativo.')

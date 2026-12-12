@@ -53,3 +53,39 @@ def test_snapshot_equipment_roundtrip(online):
     result=online.post('/online/imports/confirm',headers=headers(),json={**data,'fingerprint':preview.json()['fingerprint'],'guild_public':False})
     assert result.status_code==200,result.text
     assert result.json()['character']['equipment']['sets'][0]['slots']['body']['protections']=={'physical':8}
+
+def test_catalog_equipment_uses_authoritative_attributes_and_roundtrips_customization(online):
+    value=gear({'body':{'name':'Forged attributes','catalog_name':'Falcon Plate','armor':999,'protections':{'physical':99},'tier':4,'imbuements':[{'name':'Vampirism','rank':3},{'name':'Dragon Hide','rank':2}]}})
+    saved=online.patch('/characters/1',headers=headers(),json={'equipment':value})
+    assert saved.status_code==200,saved.text
+    item=saved.json()['equipment']['sets'][0]['slots']['body']
+    assert item['name']=='Falcon Plate' and item['armor']==18
+    assert item['protections']=={'physical':12} and item['protections_confirmed']
+    assert item['tier']==4 and item['imbuements']==value['sets'][0]['slots']['body']['imbuements']
+    assert online.get('/characters/1',headers=headers()).json()['equipment']==saved.json()['equipment']
+
+@pytest.mark.parametrize('slot,item',[
+    ('head',{'catalog_name':'Zaoan Helmet','tier':3}),
+    ('head',{'catalog_name':'Zaoan Helmet','tier':True}),
+    ('head',{'catalog_name':'Zaoan Helmet','imbuements':[{'name':'Void','rank':1},{'name':'Chop','rank':3}]}),
+    ('body',{'catalog_name':'Falcon Plate','imbuements':[{'name':'Vampirism','rank':1},{'name':'Vampirism','rank':3}]}),
+    ('body',{'catalog_name':'Falcon Plate','imbuements':[{'name':'Void','rank':3}]}),
+    ('offhand',{'catalog_name':'Lion Spellbook','imbuements':[{'name':'Quara Scale','rank':3}]}),
+    ('head',{'catalog_name':'Falcon Plate'}),
+    ('body',{'catalog_name':'Unknown gear'}),
+    ('body',{'tier':1}),
+    ('body',{'catalog_name':'Falcon Plate','imbuements':[{'name':'Vampirism','rank':True}]}),
+])
+def test_catalog_rejects_invalid_customization(slot,item):
+    with pytest.raises(ValidationError):
+        CharacterEquipment.model_validate(gear({slot:{'name':'item',**item}}))
+
+def test_equipment_picker_respects_vocation_level_and_keeps_suggestions_conservative():
+    from types import SimpleNamespace
+    from app.services.equipment_options import equipment_options
+    character=SimpleNamespace(vocation='Elite Knight',level=300,world='Yubra',equipment={})
+    picker=equipment_options(character,picker=True)
+    assert any(i['name']=='Falcon Plate' and i['max_tier']==10 for i in picker['items'])
+    assert all(i['level']<=300 and (not i['vocations'] or 'knight' in i['vocations']) for i in picker['items'])
+    assert all(not i['temporary'] for i in equipment_options(character)['items'])
+    assert any(i['temporary'] for i in picker['items'])

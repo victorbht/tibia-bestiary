@@ -138,11 +138,11 @@ def equipment_advice(character_id: int, spot_slug: str, session: Session = Depen
 
 
 @router.get("/{character_id}/equipment-options")
-def character_equipment_options(character_id:int,session:Session=Depends(get_session)):
+def character_equipment_options(character_id:int,picker:bool=False,session:Session=Depends(get_session)):
     character=session.get(Character,character_id)
     if character is None:raise HTTPException(404,"Personagem não encontrado.")
     from app.services.equipment_options import equipment_options
-    return equipment_options(character,session)
+    return equipment_options(character,session,picker=picker)
 
 @router.put("/{character_id}/equipment-prices")
 def character_equipment_prices(character_id:int,payload:EquipmentPriceInput,session:Session=Depends(get_session)):

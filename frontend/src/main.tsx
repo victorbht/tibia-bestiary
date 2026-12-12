@@ -4,6 +4,8 @@ import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
 import CharacterEquipment from './CharacterEquipment';
+import './collectedItems.css';
+import {TrendingUp} from 'lucide-react';
 import MarketConsole from './MarketConsole';
 import {openMarket} from './marketNavigation';
 import ItemCatalog from './ItemCatalog';
@@ -1312,7 +1314,7 @@ function App() {
         </section>
       </aside>
 
-        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>setEquipmentOpen(false)}><CharacterEquipment key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
+        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>setEquipmentOpen(false)}><CharacterEquipment key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} characterId={selectedCharacter.id} request={api} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
         {characterManagerOpen && (
           <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
         )}
@@ -4110,43 +4112,35 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
   }
 
   return (
-    <Dialog title="Tracker de Itens" onClose={onClose}>
+    <Dialog title="Itens coletados" onClose={onClose}>
       <div className={`dialog-stack wide loot-tracker ${statistics ? "show-statistics" : "compact-statistics"}`}>
         {loading && <CreatureLoading label="Carregando itens..." />}
         {error && <p className="form-error">{error}</p>}
         {data && (
           <>
-            <div className="hunt-summary-grid detail-grid">
-              <span>{formatNumber(data.summary.tracked_item_types)} tipos de item</span>
-              <span>{formatNumber(data.summary.relevant_item_types)} relevantes</span>
-              <span>{formatNumber(data.summary.total_item_quantity)} unidades</span>
-              <span>{formatNumber(data.summary.hunts_with_loot)} hunts com loot</span>
-              <span>{formatDuration(data.summary.total_duration_seconds)}</span>
-              <span>{formatNumber(data.summary.estimated_npc_value)} gps · NPC</span>
-              <span>{formatNumber(data.summary.estimated_market_value ?? 0)} gps · Market informado</span>
-              <span>{data.summary.market_priced_item_types ?? 0} tipos com valor de market</span>
-              <span>{formatNumber(data.summary.priced_item_types)} itens com preço</span>
-              <span>{formatNumber(data.summary.npc_sale_only_item_types)} tipos para venda NPC</span>
-              <span>{formatNumber(data.summary.npc_sale_only_value)} gps em venda direta</span>
+            <div className="collected-overview" aria-label="Resumo dos itens coletados">
+              <article><Archive size={22}/><div><small>Itens diferentes</small><strong>{formatNumber(data.summary.tracked_item_types)}</strong></div></article>
+              <article><Sparkles size={22}/><div><small>Relevantes</small><strong>{formatNumber(data.summary.relevant_item_types)}</strong></div></article>
+              <article><BarChart3 size={22}/><div><small>Hunts com loot</small><strong>{formatNumber(data.summary.hunts_with_loot)}</strong></div></article>
+              <article><TrendingUp size={22}/><div><small>Estimativa em NPC</small><strong>{data.summary.priced_item_types?formatNumber(data.summary.estimated_npc_value):'—'} <small>{data.summary.priced_item_types?'gp':'Sem referência'}</small></strong></div></article>
             </div>
-            <div className="loot-market-reference"><label>Referência da estimativa<select aria-label="Referência de valor dos itens acumulados" value={valuation} onChange={event => setValuation(event.target.value as Valuation)}><option value="npc">Preço de NPC</option><option value="market">Referência de market</option><option value="best">Maior referência disponível</option></select></label><p>Valores de market informados por você, salvos neste personagem. Estimativas antes das taxas; não alteram o loot ou o balance do Hunt Analyser.</p></div>
+            <details className="collected-extra-summary"><summary>Ver totais e cobertura dos preços</summary><div className="hunt-summary-grid detail-grid"><span>{formatNumber(data.summary.total_item_quantity)} unidades coletadas</span><span>{formatDuration(data.summary.total_duration_seconds)} registradas</span><span>{formatNumber(data.summary.estimated_market_value??0)} gp · Market informado</span><span>{data.summary.market_priced_item_types??0} tipos com referência de market</span><span>{formatNumber(data.summary.priced_item_types)} tipos com preço de NPC</span><span>{formatNumber(data.summary.npc_sale_only_value)} gp em itens de venda direta</span></div></details>
+            <div className="collected-search search-box"><Search size={17}/><input value={query} onChange={event=>setQuery(event.target.value)} placeholder="Buscar item coletado" aria-label="Buscar item coletado"/></div>
+            <details className="collected-controls"><summary>Filtros e visualização <span>{valuationLabels[valuation]} · {statistics?'Tabela':'Cards'}</span></summary><div className="dialog-stack">
+            <div className="loot-market-reference"><label>Referência da estimativa<select aria-label="Referência de valor dos itens acumulados" value={valuation} onChange={event => setValuation(event.target.value as Valuation)}><option value="npc">Preço de NPC</option><option value="market">Referência de market</option><option value="best">Maior referência disponível</option></select></label><details><summary>Como estimamos os valores</summary><p>Referências de market salvas neste personagem. Estimativas antes das taxas; não alteram o loot ou o balance do Hunt Analyser.</p></details></div>
             <div className="loot-value-actions">
               <button type="button" onClick={() => void syncNpcValues()} disabled={syncingValues}>
                 <RefreshCw size={16} className={syncingValues ? "spin" : ""} />
                 {syncingValues ? "Consultando preços..." : "Atualizar valores de NPC"}
               </button>
-              <label className="inline-check"><input type="checkbox" checked={statistics} onChange={event => setStatistics(event.target.checked)} /> Estatísticas detalhadas</label>
+              <label className="inline-check"><input type="checkbox" checked={statistics} onChange={event => setStatistics(event.target.checked)} /> Exibir tabela detalhada</label>
               <label className="inline-check">
                 <input type="checkbox" checked={groupByNpc} onChange={(event) => setGroupByNpc(event.target.checked)} />
                 Agrupar pelo melhor comprador
               </label>
             </div>
             <div className="loot-tracker-toolbar">
-              <div className="search-box">
-                <Search size={17} />
-                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar item" />
-              </div>
-              <select value={sort} onChange={(event) => setSort(event.target.value)}>
+              <select aria-label="Ordenar itens coletados" value={sort} onChange={(event) => setSort(event.target.value)}>
                 <option value="quantity">Maior quantidade</option>
                 <option value="rate">Maior quantidade/h</option>
                 <option value="hunts">Mais hunts</option>
@@ -4154,7 +4148,7 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
                 <option value="npc_value">Maior valor estimado</option>
                 <option value="name">Nome A-Z</option>
               </select>
-              <select value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
+              <select aria-label="Uso dos itens coletados" value={relevanceFilter} onChange={(event) => setRelevanceFilter(event.target.value)}>
                 <option value="all">Todos os itens</option>
                 <option value="relevant">Somente relevantes</option>
                 <option value="weekly_task">Delivery Tasks</option>
@@ -4163,9 +4157,18 @@ function LootTrackerDialog({ characterId, onClose }: { characterId: number; onCl
               </select>
             </div>
             <div className="loot-manager-results"><label>Comprador<select aria-label="Comprador dos itens acumulados" value={buyerFilter} onChange={event => setBuyerFilter(event.target.value)}><option value="all">Todos os compradores</option><option value="djinn_green">Djinn verdes · Alesar / Yaman</option><option value="djinn_blue">Djinn azuis · Nah’Bob / Haroun</option>{Array.from(new Set((data.items ?? []).flatMap(item => item.npc_buyers ?? []))).sort().map(name => <option key={name}>{name}</option>)}</select></label><span>{rows.length} tipos · {formatNumber(rows.reduce((sum, item) => sum + ((unitLootValue(item, valuation) ?? 0) * item.total_amount), 0))} gps nos resultados</span><label>Exibir<select aria-label="Itens por página" value={pageSize} onChange={event => setPageSize(Number(event.target.value))}><option>25</option><option>50</option><option>100</option></select></label></div>
+            </div></details>
             {rows.length === 0 ? (
               <p className="empty dark">Nenhum item encontrado no histórico de hunts.</p>
             ) : (
+              !statistics ? <div className="collected-groups">{npcGroups.map(group=><section key={group.name||'all'}>{groupByNpc&&<header className="collected-group-heading"><h4>{group.name}</h4><span>{formatNumber(group.value)} gp nesta página</span></header>}<div className="collected-grid">{group.items.map(item=>{
+                const price=unitLootValue(item,valuation);return <article className="collected-item" key={item.name}>
+                  <header><LootItemAvatar characterId={characterId} name={item.name}/><div><h4>{item.name}</h4><small>{formatNumber(item.hunt_count)} hunts · {item.amount_per_hour==null?'Sem duração registrada':`${formatNumber(item.amount_per_hour)}/h`}</small></div></header>
+                  <div className="collected-item-values"><div><small>Coletados</small><strong>{formatNumber(item.total_amount)} <small>un.</small></strong></div><div><small>Valor estimado</small><strong>{price==null?'Sem referência':`${formatNumber(price*item.total_amount)} gp`}</strong><small>{price==null?'Cadastre uma cotação no Mercado':`${formatNumber(price)} gp/un. · ${valuationLabels[valuation]}`}</small></div></div>
+                  <div className="loot-relevance-list">{item.npc_sale_only&&<span className="loot-relevance-tag npc-sale">Venda NPC</span>}{item.relevance.map(tag=><span key={tag.key} className={`loot-relevance-tag ${tag.key}`} title={tag.detail}>{tag.label}</span>)}</div>
+                  <footer><span title={item.npc_buyers?.join(', ')}>{djinnLabel(item.npc_buyers)||item.npc_buyers?.join(' / ')||'Comprador não cadastrado'}</span><button className="secondary small-button" onClick={()=>openMarket(item.name)}>Ver cotações <ChevronRight size={14}/></button></footer>
+                  <details><summary>Detalhes e usos</summary><div><small>Melhor hunt: {formatNumber(item.max_amount_in_hunt)} un. · Média/hunt: {formatNumber(item.average_per_hunt)}</small><small>Último registro: {formatDateTime(item.last_seen_at)}</small>{item.npc_source_url&&<a href={item.npc_source_url} target="_blank" rel="noreferrer">Consultar compradores NPC</a>}{item.relevance.map(tag=><p key={tag.key}>{tag.source_url?<a href={tag.source_url} target="_blank" rel="noreferrer">{tag.label}</a>:<strong>{tag.label}</strong>} · {tag.detail}</p>)}</div></details>
+                </article>})}</div></section>)}</div> :
               <div className="loot-tracker-table-wrap">
                 <table className="loot-tracker-table">
                   <thead>
