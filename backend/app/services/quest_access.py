@@ -5,6 +5,7 @@ from sqlmodel import select
 from app.database import begin_character_write
 from app.services.world_map import map_point_for_spot
 from app.models import Character,QuestProgress
+from app.services.quest_guide import enrich_guide
 from app.services.quest_catalog import QUESTS,BY_SLUG,MILESTONES,SPOT_REQUIREMENTS,BOSS_REQUIREMENTS,SPOT_CONDITIONS,BOSS_CONDITIONS,COMMUNITY_SOURCE
 
 
@@ -35,10 +36,12 @@ def checklist(session,character_id):
         needed=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],'unlocked':key in unlocked} for key in keys]
         status='unlocked' if all(r['unlocked'] for r in needed) else 'unknown' if all(rows.get(r['quest_slug']) is None for r in needed if not r['unlocked']) else 'pending'
         return {'status':'conditional' if status=='unlocked' and conditions else status,'requirements':needed,'conditions':list(conditions)}
+    spot_access={slug:access(SPOT_REQUIREMENTS.get(slug,()),SPOT_CONDITIONS.get(slug,())) for slug in dict.fromkeys([*SPOT_REQUIREMENTS,*SPOT_CONDITIONS])}
+    boss_access={name:access(BOSS_REQUIREMENTS.get(name,()),BOSS_CONDITIONS.get(name,())) for name in dict.fromkeys([*BOSS_REQUIREMENTS,*BOSS_CONDITIONS])}
+    enrich_guide(items,unlocked,spot_access,boss_access)
     return {'character':{'id':character.id,'name':character.name,'level':character.level},'quests':items,
             'summary':{'quests':len(items),'completed':sum(i['status']=='completed' for i in items),'unlocked':len(unlocked),'milestones':len(MILESTONES)},
-            'spot_access':{slug:access(SPOT_REQUIREMENTS.get(slug,()),SPOT_CONDITIONS.get(slug,())) for slug in dict.fromkeys([*SPOT_REQUIREMENTS,*SPOT_CONDITIONS])},
-            'boss_access':{name:access(BOSS_REQUIREMENTS.get(name,()),BOSS_CONDITIONS.get(name,())) for name in dict.fromkeys([*BOSS_REQUIREMENTS,*BOSS_CONDITIONS])},'community_source':COMMUNITY_SOURCE}
+            'spot_access':spot_access,'boss_access':boss_access,'community_source':COMMUNITY_SOURCE}
 
 
 def save_checklist(session,character_id,slug,status,unlocked):

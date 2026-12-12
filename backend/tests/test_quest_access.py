@@ -744,3 +744,46 @@ def test_candia_regular_hunts_use_island_access_not_final_missions(online):
     assert 'cherry' not in item(data,'threatened-dreams')['unlocked']
     data=put(online,'threatened-dreams',unlocked=['feyrist']).json()
     assert data['spot_access']['candia-dessert-dungeons']['status']=='pending'
+
+
+def test_quest_log_uses_reviewed_parent_entry_without_inventing_game_text(online):
+    from app.services.quest_guide import LOG_REFERENCES
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    barbarian=item(data,'barbarian-test')
+    assert barbarian['quest_log']['name']=='The Ice Islands'
+    assert barbarian['quest_log']['text_kind']=='reference_summary'
+    assert 'Mammoth' in barbarian['milestones'][0]['quest_log']['missions'][-1]
+    for slug,ref in LOG_REFERENCES['quests'].items():
+        q=item(data,slug)
+        assert q['quest_log']['source_url'].startswith('https://')
+        assert set(ref['milestones']) <= {m['slug']for m in q['milestones']}
+        for m in q['milestones']:
+            if m['quest_log']:
+                assert m['quest_log']['missions'] and m['quest_log']['hint']
+                assert 'game_text' not in m['quest_log']
+    assert item(data,'postman')['quest_log']is None
+    for q in data['quests']:
+        for m in q['milestones']:
+            assert len(m['unlocks']['hunts'])==len({h['slug']for h in m['unlocks']['hunts']})
+            assert len(m['unlocks']['bosses'])==len({b['name']for b in m['unlocks']['bosses']})
+    assert all(q['status']=='unknown' and q['unlocked']==[]for q in data['quests'])
+
+
+def test_guide_dependencies_and_unlocks_follow_saved_access_not_quest_log_reference(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    q=item(data,'ice-islands')
+    assert q['dependency_steps'][0]['key']=='barbarian-test:buddel'
+    assert not q['dependency_steps'][0]['unlocked']
+    data=put(online,'barbarian-test',unlocked=['buddel']).json()
+    assert item(data,'ice-islands')['dependency_steps'][0]['unlocked']
+    assert item(data,'ice-islands')['unlocked']==[]
+    data=put(online,'wrath-emperor',unlocked=['deep-banuta']).json()
+    m=next(m for m in item(data,'wrath-emperor')['milestones']if m['slug']=='deep-banuta')
+    target=next(h for h in m['unlocks']['hunts']if h['slug']=='deeper-banuta')
+    assert target['name'] and target['status']=='unknown'
+    data=put(online,'ape-city',unlocked=['banuta']).json()
+    m=next(m for m in item(data,'wrath-emperor')['milestones']if m['slug']=='deep-banuta')
+    assert next(h for h in m['unlocks']['hunts']if h['slug']=='deeper-banuta')['status']=='unlocked'
+    data=put(online,'liquid-black','completed').json()
+    linked=[b for m in item(data,'liquid-black')['milestones']for b in m['unlocks']['bosses']]
+    assert linked and all(b['status']=='conditional'for b in linked)
