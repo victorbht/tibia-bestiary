@@ -7,5 +7,6 @@ export type CharacterEquipment={prices?:EquipmentPrice[];active_id?:string|null;
 export const equipmentSlots:[Slot,string][];
 export const protectionElements:[Element,string][];
 export const protectionImbuements:Partial<Record<Element,string>>;
-export function equipmentTotals(set:EquipmentSet|undefined):{armor:number;unknownArmor:number;unknownProtections:number;protections:Record<Element,number>;count:number;defenses:{slot:string;name:string;defense:number;modifier:number|null}[]};
+export const protectionImbuementRates:Record<string,{element:Element;rates:number[]}>;
+export function equipmentTotals(set:EquipmentSet|undefined):{totalProtections:Record<Element,number>;imbuementProtections:Record<Element,number>;activeImbuements:{slot:string;item:string;name:string;rank:number;element:Element;value:number}[];armor:number;unknownArmor:number;unknownProtections:number;protections:Record<Element,number>;count:number;defenses:{slot:string;name:string;defense:number;modifier:number|null}[]};
 export function parseEquipmentLook(text:string):EquipmentItem;
