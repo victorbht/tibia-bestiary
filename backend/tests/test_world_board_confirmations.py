@@ -77,7 +77,7 @@ def test_badges_count_distinct_days_and_revoke_credit(online):
     setup_world(online)
     for session in app.dependency_overrides[get_session]():seed_history(session)
     data=online.get('/online/achievements',headers=headers()).json();badges={b['id']:b for b in data['items']}
-    assert data['total']==70
+    assert data['total']==80
     assert badges['world_board_sentinel']['unlocked'] and badges['world_board_sentinel']['current']==7
     assert badges['world_board_trusted']['unlocked'] and badges['world_board_trusted']['current']==3
     for session in app.dependency_overrides[get_session]():

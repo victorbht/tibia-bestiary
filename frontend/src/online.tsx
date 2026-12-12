@@ -1,3 +1,4 @@
+import SystemLoading from './SystemLoading';
 import {genderLabel} from './characterProfile.mjs';
 import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -108,6 +109,7 @@ export function OnlineGate({ children }: { children: React.ReactNode }) {
     finally { setBusy(false); }
   }
 
+  if (!ready) return <SystemLoading error={error}/>;
   if (ready && !enabled) return <>{children}</>;
   if (session && member && !passwordMode) return <OnlineContext.Provider value={true}><AdminContext.Provider value={member.is_admin}><div className="online-shell">
     <GuildAccount member={member} onImported={() => window.dispatchEvent(new Event("tracker:characters-changed"))} />

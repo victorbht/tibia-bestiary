@@ -8,6 +8,9 @@ from app.services.quest_catalog import BY_SLUG
 
 
 TRACKS = (
+    ("market_quotes", "Pulso do mercado", "Contribuições comunitárias de itens conhecidos; cada item conta uma vez por dia de registro", (1, 10, 50, 100)),
+    ("market_days", "Pregão aberto", "Dias diferentes com contribuições ao mercado, pelo horário de registro em Brasília", (3, 7, 30)),
+    ("market_assets", "Carteira diversificada", "Itens conhecidos diferentes com ofertas compartilhadas", (5, 25, 100)),
     ("valid_kills", "Rastreador", "Kills válidas", (1000, 10000, 100000, 1000000)),
     ("completed", "Mestre do Bestiary", "Espécies completas", (1, 10, 50, 100, 250)),
     ("echo", "Guardião dos ecos", "Echo Wardens únicos", (1, 5, 25, 100)),
@@ -130,6 +133,8 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
     from app.services.streaks import streak_payload
     ids = session.exec(select(Character.id).where(*scope)).all()
     metrics["streak"] = max((streak_payload(session, cid, added_kills=(projection.get("hunt_valid_kills", 0) if projection and cid == projection["character_id"] else 0))["best"] for cid in ids), default=0)
+    from app.services.market_achievements import market_progress
+    metrics.update(market_progress(session,owner,character_id))
     items = []
     for family, title, label, thresholds in TRACKS:
         for index, target in enumerate(thresholds):

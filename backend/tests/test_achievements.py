@@ -16,7 +16,7 @@ def test_achievements_are_private_and_exclude_overkills(online):
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 5000, "echo_warden_completed": True})
     own = get(online)
     assert own["metrics"] == {"valid_kills": 1000, "completed": 1, "echo": 1, "bosses": 0, "hunts": 0,
-                              "explored": 1, "classes": 0, "charm": 25, "boss_points": 0, "streak": 0, "animus": 0, "quests": 0, "accesses": 0}
+                              "explored": 1, "classes": 0, "charm": 25, "boss_points": 0, "streak": 0, "animus": 0, "quests": 0, "accesses": 0, "market_quotes": 0, "market_days": 0, "market_assets": 0}
     assert own["unlocked"] == 3
     assert get(online, "bob")["unlocked"] == 0
     online.patch("/characters/1/bestiary/1", headers=headers(), json={"kills": 900, "echo_warden_completed": False})
@@ -33,9 +33,9 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
         session.commit()
     data = get(online)
     assert data["metrics"] == {"valid_kills": 800, "completed": 0, "echo": 1, "bosses": 1, "hunts": 1,
-                               "explored": 1, "classes": 0, "charm": 0, "boss_points": 100, "streak": 0, "animus": 0, "quests": 0, "accesses": 0}
-    assert data["total"] == 70
-    assert len({item["id"] for item in data["items"]}) == 58
+                               "explored": 1, "classes": 0, "charm": 0, "boss_points": 100, "streak": 0, "animus": 0, "quests": 0, "accesses": 0, "market_quotes": 0, "market_days": 0, "market_assets": 0}
+    assert data["total"] == 80
+    assert len({item["id"] for item in data["items"]}) == 68
     assert data["secret_locked"] == 12
     assert all(0 <= item["percent"] <= 100 for item in data["items"])
     assert all(item["unlocked"] == (item["current"] >= item["target"]) for item in data["items"])
@@ -89,7 +89,7 @@ def seed_tiny_collection(online, *, split_character=None, final_kills=4):
 
 def test_locked_secrets_never_include_identity_requirements_or_progress(online):
     data = get(online)
-    assert data["total"] == 70 and data["secret_locked"] == 12
+    assert data["total"] == 80 and data["secret_locked"] == 12
     assert data["secret_unlocked"] == 0
     assert not any(item["secret"] for item in data["items"])
     import json

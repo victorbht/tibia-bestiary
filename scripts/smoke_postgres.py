@@ -142,6 +142,9 @@ with TestClient(app) as client:
     assert shared.json()['items'][0]['reference_price'] is None
     assert 'owner_id' not in str(shared.json())
     assert client.get(path+'/market/insights?scope=community',headers=headers).status_code==200
+    market_badges=client.get('/online/achievements',headers=headers)
+    assert market_badges.status_code==200,market_badges.text
+    assert next(b for b in market_badges.json()['items'] if b['id']=='market_quotes_1')['unlocked']
     sword=client.get('/items?category=Sword%20Weapons&element=ice&classification=4',headers=headers).json()['items']
     assert any(i['name']=='Soulshredder'for i in sword)
     quotes=client.get(path+'/market/observations?name=TC',headers=headers)
