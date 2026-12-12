@@ -170,9 +170,11 @@ def require_admin(request):
 
 
 @router.get("/config")
-def config():
+def config(session:Session=Depends(get_session)):
+    from app.models.stamina import StaminaPushConfig
+    push_config=session.get(StaminaPushConfig,1) if online_enabled() else None
     from app.services.community_market import automatic_sharing
-    return {"enabled": online_enabled(), "market_automatic_sharing": automatic_sharing(), "url": os.getenv("SUPABASE_URL", "") if online_enabled() else "",
+    return {"enabled": online_enabled(), "market_automatic_sharing": automatic_sharing(), "stamina_push_ready": bool(push_config and push_config.scheduler_ready), "url": os.getenv("SUPABASE_URL", "") if online_enabled() else "",
             "anon_key": os.getenv("SUPABASE_ANON_KEY", "") if online_enabled() else ""}
 
 

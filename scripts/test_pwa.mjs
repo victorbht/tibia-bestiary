@@ -61,3 +61,14 @@ test('install manifest has real PNG icons in the advertised dimensions',()=>{
  for(const icon of manifest.icons){const bytes=readFileSync(new URL('../frontend/public'+icon.src,import.meta.url));assert.equal(bytes.subarray(1,4).toString(),'PNG');const[size]=icon.sizes.split('x').map(Number);assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size)}
  assert(existsSync(new URL('../frontend/public/icons/apple-touch-icon.png',import.meta.url)));
 });
+
+test('push shows stamina notification and clicking opens only the tracker origin',async()=>{
+ const listeners={},shown=[],opened=[];
+ const self={location:{origin},registration:{showNotification:async(...args)=>shown.push(args)},clients:{matchAll:async()=>[],openWindow:async url=>opened.push(url)},addEventListener:(name,fn)=>listeners[name]=fn};
+ vm.runInNewContext(serviceWorkerSource([],'test'),{self,URL,Number,String});
+ let pending;listeners.push({data:{json:()=>({kind:'stamina',character_id:42,title:'My character',body:'Goal reached',tag:'stamina-42-1'})},waitUntil:p=>pending=p});await pending;
+ assert.equal(shown.length,1);assert.equal(shown[0][1].data.url,'/?stamina=1&stamina_character=42');
+ let closed=false;listeners.notificationclick({notification:{data:{url:'https://evil.test/'},close:()=>closed=true},waitUntil:p=>pending=p});await pending;
+ assert(closed);assert.equal(opened[0],origin+'/?stamina=1');
+ listeners.push({data:{json:()=>({kind:'unknown'})},waitUntil:p=>pending=p});await pending;assert.equal(shown.length,1);
+});

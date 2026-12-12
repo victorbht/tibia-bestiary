@@ -17,6 +17,11 @@ def request_deletion(session: Session, owner_id: str, email: str):
     if session.get(AccountDeletion, owner_id) is None:
         session.add(AccountDeletion(owner_id=owner_id))
     session.execute(delete(SharedMarketQuote).where(SharedMarketQuote.owner_id==owner_id))
+    from app.models.stamina import StaminaDelivery,PushDevice,CharacterStamina
+    device_ids=select(PushDevice.id).where(PushDevice.owner_id==owner_id)
+    session.execute(delete(StaminaDelivery).where(StaminaDelivery.device_id.in_(device_ids)))
+    session.execute(delete(PushDevice).where(PushDevice.owner_id==owner_id))
+    session.execute(update(CharacterStamina).where(CharacterStamina.character_id.in_(select(Character.id).where(Character.owner_id==owner_id))).values(notifications_enabled=False))
     # Block access and sharing immediately, even if the provider is temporarily unavailable.
     session.execute(update(Character).where(Character.owner_id == owner_id).values(guild_public=False,badges_public=False))
     session.execute(delete(GuildMember).where(GuildMember.email == email))

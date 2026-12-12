@@ -1,3 +1,4 @@
+import CharacterStamina from './CharacterStamina';
 import WorldSelect from './WorldSelect';
 import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
@@ -818,6 +819,8 @@ function App() {
   const [pawFurOpen, setPawFurOpen] = useState(false);
   const [imbuementsOpen, setImbuementsOpen] = useState(false);
   const [staminaOpen, setStaminaOpen] = useState(false);
+  useEffect(()=>{const open=()=>setStaminaOpen(true);window.addEventListener('tracker:open-character-stamina',open);return()=>window.removeEventListener('tracker:open-character-stamina',open)},[]);
+  useEffect(()=>{const params=new URLSearchParams(window.location.search);if(params.get('stamina')!=='1'||!characters.length)return;const id=Number(params.get('stamina_character'));if(id&&characters.some(c=>c.id===id))setSelectedCharacterId(id);setStaminaOpen(true);params.delete('stamina');params.delete('stamina_character');window.history.replaceState({},'',window.location.pathname+(params.size?'?'+params.toString():'')+window.location.hash)},[characters]);
   const [partyShareOpen, setPartyShareOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
   const [equipmentOpen,setEquipmentOpen]=useState(false);
@@ -1575,7 +1578,7 @@ function App() {
 
       {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
       {partyShareOpen && <Dialog title="Exp share" onClose={()=>setPartyShareOpen(false)}><PartyShare level={selectedCharacter?.level}/></Dialog>}
-      {staminaOpen && <StaminaDialog onClose={() => setStaminaOpen(false)} />}
+      {staminaOpen && <StaminaDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name??'Personagem'} onClose={() => setStaminaOpen(false)} />}
 
       {exportData && (
         <ExportDialog text={exportData.text} fileName={exportData.fileName} onClose={() => setExportData(null)} />
@@ -1877,7 +1880,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
     const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
-    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
+    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">
     {<div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
@@ -2267,8 +2270,8 @@ function ExportDialog({ text, fileName, onClose }: { text: string; fileName: str
   );
 }
 
-function StaminaDialog({onClose}:{onClose:()=>void}){
- return <Dialog title="Stamina" onClose={onClose}><StaminaCalculator/></Dialog>;
+function StaminaDialog({onClose,characterId,characterName}:{onClose:()=>void;characterId:number|null;characterName:string}){
+ return <Dialog title="Stamina" onClose={onClose}>{characterId?<><CharacterStamina key={characterId} characterId={characterId} name={characterName} request={api}/><details><summary>Calculadora e alarme local (opcional)</summary><StaminaCalculator/></details></>:<StaminaCalculator/>}</Dialog>;
 }
 
 function PriorityList({

@@ -1,3 +1,4 @@
+from app.api.stamina import router as stamina_router
 from contextlib import asynccontextmanager
 import os
 from fastapi.staticfiles import StaticFiles
@@ -58,6 +59,13 @@ async def lifespan(app: FastAPI):
         with Session(engine) as session:
             backfill_shared_quotes(session)
             session.commit()
+    push_task = None
+    if online_enabled() and get_session not in app.dependency_overrides:
+        import asyncio
+        from app.services.stamina_push import configure_scheduler,delivery_worker
+        from app.database import engine
+        await asyncio.to_thread(configure_scheduler,engine)
+        push_task=asyncio.create_task(delivery_worker(engine))
     task = None
     if online_enabled() and get_session not in app.dependency_overrides:
         import asyncio
@@ -67,6 +75,11 @@ async def lifespan(app: FastAPI):
     try:
         yield
     finally:
+        if push_task:
+            import asyncio
+            push_task.cancel()
+            try:await push_task
+            except asyncio.CancelledError:pass
         if task:
             import asyncio
             task.cancel()
@@ -77,6 +90,8 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Tibia Tracker", version="0.1.0", lifespan=lifespan, dependencies=[Depends(authorize)])
+
+app.include_router(stamina_router)
 
 app.add_middleware(
     CORSMiddleware,

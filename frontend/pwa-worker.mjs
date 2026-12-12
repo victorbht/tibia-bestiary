@@ -34,6 +34,24 @@ self.addEventListener('activate', event => {
 self.addEventListener('message', event => {
   if (event.data?.type === 'ACTIVATE_UPDATE') self.skipWaiting();
 });
+self.addEventListener('push',event=>{
+  event.waitUntil((async()=>{
+    let data;try{data=event.data?.json()}catch{return}
+    if(!data||data.kind!=='stamina')return;
+    await self.registration.showNotification(String(data.title||'Stamina · Tibia Tracker'),{body:String(data.body||'Sua meta prevista de stamina foi atingida.'),icon:'/icons/tracker-192.png',badge:'/icons/tracker-192.png',tag:String(data.tag||'stamina'),data:{url:Number.isSafeInteger(data.character_id)&&data.character_id>0?'/?stamina=1&stamina_character='+data.character_id:'/?stamina=1'}});
+  })());
+});
+self.addEventListener('notificationclick',event=>{
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const raw=event.notification.data?.url||'/?stamina=1';
+    let target=new URL(raw,self.location.origin);if(target.origin!==self.location.origin||target.pathname!=='/')target=new URL('/?stamina=1',self.location.origin);
+    const windows=await self.clients.matchAll({type:'window',includeUncontrolled:true});
+    const existing=windows.find(client=>new URL(client.url).origin===self.location.origin);
+    if(existing){await existing.focus();await existing.navigate(target.href);return}
+    await self.clients.openWindow(target.href);
+  })());
+});
 self.addEventListener('fetch', event => {
   const request = event.request, url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== self.location.origin || request.headers.has('authorization')) return;

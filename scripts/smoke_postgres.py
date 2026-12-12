@@ -45,6 +45,32 @@ with TestClient(app) as client:
     assert client.put(path + "/boss-objectives/1", headers=headers).status_code == 200
     assert client.get(path + "/boss-objectives", headers=headers).json() == {"boss_ids": [1]}
     assert client.get(path + "/bestiary", headers=headers).status_code == 200
+    import datetime as dt
+    initial_stamina=client.put(path+'/stamina',headers=headers,json={'minutes':2340,'logout_at':dt.datetime.now(dt.timezone.utc).isoformat()})
+    assert initial_stamina.status_code==200,initial_stamina.text
+    assert initial_stamina.json()['current_minutes']==2340
+    from app.models.stamina import StaminaPushConfig
+    from app.services import stamina_push
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.hazmat.primitives import serialization
+    import base64
+    enc=lambda value:base64.urlsafe_b64encode(value).decode().rstrip('=')
+    point=ec.generate_private_key(ec.SECP256R1()).public_key().public_bytes(serialization.Encoding.X962,serialization.PublicFormat.UncompressedPoint)
+    device=client.post('/online/push/devices',headers=headers,json={'endpoint':'https://fcm.googleapis.com/wp/postgres-test','keys':{'p256dh':enc(point),'auth':enc(b'1234567890123456')}})
+    assert device.status_code==200,device.text
+    with Session(engine)as push_session:
+        cfg=push_session.get(StaminaPushConfig,1);cfg.scheduler_ready=True;push_session.add(cfg);push_session.commit()
+    due_record=client.put(path+'/stamina',headers=headers,json={'minutes':2519,'logout_at':(dt.datetime.now(dt.timezone.utc)-dt.timedelta(minutes=7)).isoformat(),'delay_minutes':0,'notifications_enabled':True,'revision':1})
+    assert due_record.status_code==200,due_record.text
+    previous_sender=stamina_push.send_push
+    stamina_push.send_push=lambda *args:None
+    try:
+        assert stamina_push.dispatch(engine)==1
+        assert stamina_push.dispatch(engine)==0
+    finally:stamina_push.send_push=previous_sender
+    assert client.post(path+'/stamina/login',headers=headers,json={'revision':2}).json()['offline'] is False
+    assert client.delete('/online/push/devices/'+str(device.json()['id']),headers=headers).status_code==200
+
     world_map = client.get("/world-map", headers=headers)
     assert world_map.status_code == 200 and world_map.json()["mapped_spots"] >= 35
     quests = client.put(path + "/quests/travelling-trader", headers=headers, json={"status": "in_progress", "unlocked": ["rashid"]})
@@ -215,6 +241,9 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='itemmarketprice' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.marketobservation")).scalar()==0
     assert session.execute(text("SELECT count(*) FROM tracker.sharedmarketquote")).scalar()==0
+    for stamina_table in ('characterstamina','staminadelivery','pushdevice'):
+        assert session.execute(text(f'SELECT count(*) FROM tracker.{stamina_table}')).scalar()==0
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='staminapushconfig' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='sharedmarketquote' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid = relnamespace WHERE relname='marketobservation' AND n.nspname='tracker'")).scalar() is True
     assert session.execute(text("SELECT count(*) FROM tracker.characterplanning")).scalar()==0

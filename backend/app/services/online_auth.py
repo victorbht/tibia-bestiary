@@ -36,7 +36,7 @@ def authorize(request: Request, db: Session = Depends(get_session)):
     request.state.is_admin = False
     if not online_enabled():
         return
-    if request.url.path in ("/health", "/online/config") or "/item-sprites/" in request.url.path:
+    if request.url.path in ("/health", "/online/config", "/internal/stamina/dispatch") or "/item-sprites/" in request.url.path:
         return
     bearer = request.headers.get("authorization", "")
     if not bearer.startswith("Bearer "):
