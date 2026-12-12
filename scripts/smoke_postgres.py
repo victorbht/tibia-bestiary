@@ -208,7 +208,10 @@ with TestClient(app) as client:
     assert recommendations.json()["goal"] == "xp"
     options = client.get(path + "/hunt-analyser/spots", headers=headers).json()
     assert options
-    spot = options[0]["slug"]
+    # Use a recommendation eligible for this character, not an alphabetical
+    # catalogue entry that may require a seasonal event or a quest access.
+    eligible = {row["slug"] for row in recommendations.json()["spots"]}
+    spot = next(row["slug"] for row in options if row["slug"] in eligible)
     associated = client.patch(path + f"/hunt-analyser/imports/{imported_hunt['id']}/spot", headers=headers, json={"spot_slug": spot})
     assert associated.status_code == 200, associated.text
     observed = client.get(path + "/hunt-planner/recommendations?goal=xp&history_filter=tested", headers=headers)
