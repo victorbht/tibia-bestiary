@@ -62,3 +62,21 @@ def test_new_species_are_resolved_by_the_planner_and_existing_slugs_survive(onli
     spots={s.slug:s for s in HUNT_SPOTS}
     assert {'Cult Scholar','Cult Enforcer'}<={c.name for c in spots['carlin-cults-of-tibia'].creatures}
     assert 'https://' in spots['port-hope-coryms'].source
+
+
+def test_review_keeps_triggered_and_regular_variants_separate():
+    spots={s.slug:s for s in HUNT_SPOTS}
+    regular=spots['radiant-skyhold-regular']
+    devoted=spots['radiant-skyhold-devoted']
+    assert all(not c.name.startswith('Devoted ')for c in regular.creatures)
+    assert all(c.name.startswith('Devoted ')for c in devoted.creatures)
+    assert 'Phosphorus' in devoted.access_notes
+    for slug in ('radiant-skyhold-devoted','edron-mad-mage-servant-waves',
+                 'venore-little-corym-daily','seacrest-renegade-quaras',
+                 'cake-golems-thais','cake-golems-carlin'):
+        assert SPOT_CONDITIONS[slug]
+    renegades={c.name for c in spots['seacrest-renegade-quaras'].creatures}
+    assert len(renegades)==5 and all(n.startswith('Renegade Quara ')for n in renegades)
+    assert 'Island Troll' not in {c.name for c in spots['folda-winter-creatures'].creatures}
+    assert 'Island Troll' in {c.name for c in spots['goroma-island-trolls'].creatures}
+    assert '20 horas' in spots['venore-little-corym-daily'].access_notes

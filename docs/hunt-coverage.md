@@ -2,6 +2,136 @@
 
 Catálogo público auditado: **833 criaturas**. Nenhum dado de personagem foi utilizado.
 
+Nesta segunda rodada: **40 novos locais e 5 revisões**.
+Criaturas sem nenhum local: **121 → 53**.
+Outras **6 criaturas** continuam apenas com referência legada, pendente de validação específica.
+
+Somente locais documentados foram incluídos. Eventos, invasões, transformações e ondas acionadas têm avisos de disponibilidade; não são respawns permanentes. Níveis estimados e densidades relativas estão identificados. Não foram inventadas coordenadas ou taxas de kills/h.
+
+Correção importante: Island Troll foi removido da sugestão de Folda e recebeu referência em Goroma. As variantes regulares e Devoted de Radiant ficam separadas, assim como Renegade Quaras e a fauna normal de Seacrest Grounds.
+
+## Segunda rodada: fontes por local
+
+| Local | Operação | Fontes |
+| --- | --- | --- |
+| Book World · capítulo II | Novo | [Referência 1](https://tibia.gg/en/wiki/book-world) · [Referência 2](https://tibia.gg/en/wiki/between-the-lines) |
+| Book World · capítulo III | Novo | [Referência 1](https://tibia.gg/en/wiki/book-world) · [Referência 2](https://tibia.gg/en/wiki/between-the-lines) |
+| Book World · capítulo IV | Novo | [Referência 1](https://tibia.gg/en/wiki/book-world) · [Referência 2](https://tibia.gg/en/wiki/between-the-lines) |
+| Crumbling Caverns · drakes de tinta | Novo | [Referência 1](https://tibia.gg/en/wiki/crumbling-caverns) · [Referência 2](https://tibia.gg/en/wiki/between-the-lines) |
+| Secret Library · Earth Section | Novo | [Referência 1](https://www.tibiawiki.com.br/index.php?stableid=442495&title=Secret_Library_Earth_Section) |
+| Radiant Skyhold · regulares | Novo | [Referência 1](https://tibia.gg/en/wiki/radiant-skyhold) · [Referência 2](https://tibiapal.com/hunting) |
+| Radiant Skyhold · Devoted (ativação) | Novo | [Referência 1](https://tibia.gg/en/wiki/radiant-skyhold) · [Referência 2](https://www.tibia.com/news/?subtopic=latestnews%27) · [Referência 3](https://tibiarealm.com/news/8935-balanceamento-correcoes-e-alteracoes) |
+| Radiant Ascendancy · regulares | Novo | [Referência 1](https://tibia.gg/en/wiki/radiant-ascendancy) · [Referência 2](https://tibiapal.com/hunting) |
+| Radiant Ascendancy · Devoted (ativação) | Novo | [Referência 1](https://tibia.gg/en/wiki/radiant-ascendancy) · [Referência 2](https://www.tibia.com/news/?subtopic=latestnews%27) · [Referência 3](https://tibiarealm.com/news/8935-balanceamento-correcoes-e-alteracoes) |
+| Ferumbras' Ascendant · Grounds of Plague | Novo | [Referência 1](https://tibia.gg/en/wiki/grounds-of-plague) |
+| Ferumbras' Ascendant · Grounds of Despair | Novo | [Referência 1](https://tibia.gg/en/wiki/grounds-of-despair) |
+| Ferumbras' Ascendant · Grounds of Deceit | Novo | [Referência 1](https://tibia.gg/en/wiki/grounds-of-deceit) |
+| Their Master's Voice · ondas de Servants | Novo | [Referência 1](https://tibia.gg/en/wiki/their-masters-voice-world-change) |
+| Shadowthorn · prisões dos Elf Overseers | Novo | [Referência 1](https://tibia.gg/en/wiki/thornfire-world-change) |
+| Shadowthorn · Thornfire Wolf (incêndio) | Novo | [Referência 1](https://tibia.gg/en/wiki/thornfire-world-change) |
+| Shadowthorn · Crystal Wolf (transformação) | Novo | [Referência 1](https://tibia.gg/en/wiki/thornfire-world-change) |
+| Venore · Feverish Citizens (Swamp Fever) | Novo | [Referência 1](https://tibia.gg/en/wiki/swamp-fever-world-change) |
+| Little Corym's Cave · Sabotage | Novo | [Referência 1](https://tibia.gg/en/wiki/venore-daily-tasks) · [Referência 2](https://www.tibiawiki.com.br/wiki/Little_Corym%27s_Cave) |
+| Arctic Faun's Island · naufrágio | Novo | [Referência 1](https://tibia.gg/en/wiki/arctic-fauns-island) · [Referência 2](https://www.tibiaqa.com/24594/what-is-the-chance-to-land-on-arctic-faun-island) |
+| Isle of Ada · Stag e Imperial | Novo | [Referência 1](https://www.tibiawiki.com.br/wiki/Imperial) · [Referência 2](https://www.tibiaqa.com/38087/where-are-all-the-spawn-locations-of-the-creature-imperial) |
+| Winterberry Cellar · Berrypests (evento) | Novo | [Referência 1](https://tibiawiki.com.br/wiki/Winterberry_Cellar) · [Referência 2](https://www.tibiaqa.com/6796/how-to-participate-in-the-annual-autumn-vintage-event) |
+| Orcsoberfest · superfície | Novo | [Referência 1](https://tibia.gg/en/wiki/orcsoberfest) · [Referência 2](https://www.tibiawiki.com.br/wiki/Secluded_Island_%28Orcsoberfest%29) |
+| Orcsoberfest · cavernas dos Orgers | Novo | [Referência 1](https://tibia.gg/en/wiki/orcsoberfest) · [Referência 2](https://www.tibiawiki.com.br/wiki/Secluded_Island_%28Orcsoberfest%29) |
+| Bewitched · defesa do caldeirão | Novo | [Referência 1](https://tibia.gg/en/wiki/bewitched) |
+| Drefia Vampire Crypts · invasão de The Pale Count | Novo | [Referência 1](https://tibiawiki.com.br/wiki/Categoria%3ACriaturas_de_Invas%C3%B5es_de_Drefia_Vampire_Crypts) · [Referência 2](https://www.tibiaqa.com/22617/which-monsters-can-i-find-during-the-pale-count-raid-on-each-floor) |
+| Murmuring Wilderness · Jungle Moas e Parders | Novo | [Referência 1](https://intibia.com/database/locations/murmuring-wilderness) |
+| Silent Waters · Jungle Moas e Parders | Novo | [Referência 1](https://intibia.com/database/locations/silent-waters) |
+| Bounac · acampamento dos Usurpers | Novo | [Referência 1](https://tibia.gg/en/wiki/bounac) · [Referência 2](https://tibia.gg/en/wiki/the-order-of-the-lion) |
+| Bounac · Agrestic Chickens | Novo | [Referência 1](https://tibia.gg/en/wiki/bounac) · [Referência 2](https://www.tibiawiki.com.br/wiki/Bounac) · [Referência 3](https://tibia.gg/en/wiki/agrestic-chicken) |
+| Swamp Troll Cave · Venore | Novo | [Referência 1](https://tibia.gg/en/wiki/swamp-troll-cave) |
+| Goroma · Island Trolls | Novo | [Referência 1](https://tibia.gg/en/wiki/goroma) · [Referência 2](https://tibia.gg/en/wiki/island-troll) |
+| Vandura Bonelord Cave · Liberty Bay | Novo | [Referência 1](https://tibia.gg/en/wiki/vandura-bonelord-cave) |
+| Nomad Cave · Arito's Task | Novo | [Referência 1](https://www.tibiawiki.com.br/index.php?stableid=397564&title=Arito%27s_Task_Quest) · [Referência 2](https://tibia.gg/en/wiki/nomad) |
+| Nomads · acampamento feminino ao sul da Ancient Ruins Tomb | Novo | [Referência 1](https://tibia.gg/pt-br/wiki/nomads-mini-world-change) · [Referência 2](https://www.tibiawiki.com.br/index.php?stable=1&title=Nomad_%28Female%29) |
+| The Extension Site · Floating Savants | Novo | [Referência 1](https://tibia.gg/en/wiki/the-extension-site) |
+| Truffels Garden · Mushroom Sniffers | Novo | [Referência 1](https://tibia.gg/en/wiki/truffels-garden) |
+| Foreigner Quarter · Gang Members e animais | Novo | [Referência 1](https://tibia.gg/en/wiki/foreigner-quarter) |
+| Seacrest Grounds · Renegade Quaras | Novo | [Referência 1](https://tibia.gg/en/wiki/the-fire-feathered-serpent-world-change) |
+| A Piece of Cake · Thais | Novo | [Referência 1](https://tibia.gg/en/wiki/a-piece-of-cake) |
+| A Piece of Cake · Carlin | Novo | [Referência 1](https://tibia.gg/en/wiki/a-piece-of-cake) |
+| Darashia Rotworm Caves | Revisão | [Referência 1](https://tibia.gg/en/wiki/darashia-rotworm-caves) |
+| Mother of Scarabs Lair | Revisão | [Referência 1](https://tibia.gg/en/wiki/mother-of-scarabs-lair) |
+| Folda Winter Creatures | Revisão | [Referência 1](https://www.tibiawiki.com.br/wiki/Folda) |
+| Candia - Chocolate Mines | Revisão | [Referência 1](https://tibia.gg/en/wiki/chocolate-mines) · [Referência 2](https://tibia.gg/en/wiki/sugar-cube-worker) |
+| Candia - Dessert Dungeons | Revisão | [Referência 1](https://tibia.gg/en/wiki/dessert-dungeons) |
+
+## Ainda sem local validado
+
+A ausência abaixo significa que a verificação ainda não foi concluída com segurança; não significa que a criatura não tenha respawn no jogo.
+
+- Albino Dragon
+- Butterfly (Blue)
+- Butterfly (Purple)
+- Butterfly (Red)
+- Chocolate Blob
+- Crustacea Gigantica
+- Crypt Defiler
+- Cursed Ape
+- Dire Penguin
+- Draptor
+- Dryad
+- Dwarf Henchman
+- Feversleep
+- Gingerbread Man
+- Goldhanded Cultist
+- Goldhanded Cultist Bride
+- Grave Robber
+- Grynch Clan Goblin
+- Gryphon
+- Haunted Dragon
+- Husky
+- Ice Dragon
+- Ink Splash
+- Jaracal
+- Lost Exile
+- Manta Ray
+- Massive Energy Elemental
+- Midnight Panther
+- Minotaur Invader
+- Modified Gnarlhound
+- Moonspawn Blightspitter
+- Moonspawn Oozecrown
+- Moonstone Excavator
+- Moonstone Overseer
+- Night Harpy
+- Pigeon
+- Raging Fire
+- Redeemed Soul
+- Shock Head
+- Sight of Surrender
+- Skunk
+- Son of Verminor
+- Stone Rhino
+- Sugar Cube
+- Terrified Elephant
+- Troll Guard
+- Undead Cavebear
+- Undead Jester
+- Wafer Paper Butterfly
+- Walker
+- Water Buffalo
+- White Tiger
+- Yeti
+
+## Apenas referência legada
+
+- Goblin Assassin
+- Goblin Leader
+- Goblin Scavenger
+- Quara Constrictor Scout
+- Quara Predator Scout
+- Salamander
+
+## Histórico da primeira rodada
+
+
+Catálogo público auditado: **833 criaturas**. Nenhum dado de personagem foi utilizado.
+
 - 70 novos locais e 7 locais revisados, preservando os slugs antigos.
 - Criaturas sem nenhum local: 290 → 121.
 - Criaturas sem fonte específica: 341 → 134.
@@ -92,150 +222,3 @@ Densidades são estimativas relativas. Níveis sem referência direta estão exp
 | Venore Amazon Camp | Revisado | [Referência 1](https://tibia.gg/en/wiki/venore-amazon-camp) |
 | Yalahar · piratas do Trade Quarter | Revisado | [Referência 1](https://tibia.gg/en/wiki/pirate-corsair) |
 
-## Pendências
-
-A lista abaixo registra lacunas, não locais supostamente inexistentes. Inclui criaturas sazonais, raras, de quest e casos ainda sem uma composição de respawn suficientemente revisada. Nenhum local genérico foi criado para ocultar a ausência de referência.
-
-### Sem nenhum local (121)
-
-- Agrestic Chicken (Bird)
-- Albino Dragon (Dragon)
-- Arctic Faun (Fey)
-- Bane Bringer (Plant)
-- Bellicose Orger (Giant)
-- Berrypest (Vermin)
-- Bluebeak (Inkborn)
-- Bramble Wyrmling (Inkborn)
-- Butterfly (Blue) (Vermin)
-- Butterfly (Purple) (Vermin)
-- Butterfly (Red) (Vermin)
-- Cake Golem (Construct)
-- Cat (Mammal)
-- Chocolate Blob (Slime)
-- Cinder Wyrmling (Inkborn)
-- Cow (Mammal)
-- Cream Blob (Fey)
-- Crusader (Inkborn)
-- Crustacea Gigantica (Aquatic)
-- Crypt Defiler (Human)
-- Crystal Wolf (Magical)
-- Cursed Ape (Undead)
-- Cursed Book (Inkborn)
-- Defiler (Slime)
-- Devoted Radiant Acolyte (Human)
-- Devoted Radiant Inquisitor (Human)
-- Devoted Radiant Paragon (Human)
-- Devoted Radiant Templar (Human)
-- Devoted Radiant Warden (Human)
-- Devoted Radiant Zealot (Human)
-- Diamond Servant (Construct)
-- Dire Penguin (Bird)
-- Dog (Mammal)
-- Draptor (Reptile)
-- Dryad (Fey)
-- Dwarf Henchman (Humanoid)
-- Elf Overseer (Humanoid)
-- Feverish Citizen (Human)
-- Feversleep (Magical)
-- Floating Savant (Demon)
-- Fruit Drop (Fey)
-- Gang Member (Human)
-- Gingerbread Man (Construct)
-- Golden Servant (Construct)
-- Goldhanded Cultist (Human)
-- Goldhanded Cultist Bride (Human)
-- Grave Robber (Human)
-- Grynch Clan Goblin (Humanoid)
-- Gryphon (Magical)
-- Hand of Cursed Fate (Undead)
-- Haunted Dragon (Dragon)
-- Hawk Hopper (Inkborn)
-- Headwalker (Inkborn)
-- Husky (Mammal)
-- Ice Dragon (Dragon)
-- Imperial (Mammal)
-- Ink Blob (Inkborn)
-- Ink Splash (Inkborn)
-- Iron Servant (Construct)
-- Jaracal (Mammal)
-- Jungle Moa (Bird)
-- Lion Hydra (Inkborn)
-- Little Corym Charlatan (Humanoid)
-- Loricate Orger (Giant)
-- Lost Exile (Humanoid)
-- Manta Ray (Aquatic)
-- Massive Energy Elemental (Elemental)
-- Midnight Panther (Magical)
-- Minotaur Invader (Humanoid)
-- Modified Gnarlhound (Mammal)
-- Moonspawn Blightspitter (Plant)
-- Moonspawn Oozecrown (Plant)
-- Moonstone Excavator (Human)
-- Moonstone Overseer (Human)
-- Mushroom Sniffer (Mammal)
-- Night Harpy (Bird)
-- Nightfiend (Demon)
-- Nomad (Basic) (Human)
-- Nomad (Female) (Human)
-- Orger (Giant)
-- Phantasm (Magical)
-- Pigeon (Bird)
-- Radiant Acolyte (Human)
-- Radiant Inquisitor (Human)
-- Radiant Paragon (Human)
-- Radiant Templar (Human)
-- Radiant Warden (Human)
-- Radiant Zealot (Human)
-- Raging Fire (Elemental)
-- Redeemed Soul (Magical)
-- Renegade Quara Constrictor (Aquatic)
-- Renegade Quara Hydromancer (Aquatic)
-- Renegade Quara Mantassin (Aquatic)
-- Renegade Quara Pincher (Aquatic)
-- Renegade Quara Predator (Aquatic)
-- Roast Pork (Mammal)
-- Shell Drake (Inkborn)
-- Shock Head (Magical)
-- Sight of Surrender (Magical)
-- Skunk (Mammal)
-- Son of Verminor (Slime)
-- Stag (Mammal)
-- Stone Rhino (Mammal)
-- Sugar Cube (Fey)
-- Sugar Cube Worker (Fey)
-- Terrified Elephant (Mammal)
-- Thornfire Wolf (Magical)
-- Troll Guard (Humanoid)
-- Truffle (Fey)
-- Truffle Cook (Fey)
-- Undead Cavebear (Undead)
-- Undead Jester (Undead)
-- Usurper Archer (Human)
-- Usurper Knight (Human)
-- Usurper Warlock (Human)
-- Vicious Manbat (Undead)
-- Wafer Paper Butterfly (Vermin)
-- Walker (Construct)
-- Water Buffalo (Mammal)
-- White Tiger (Mammal)
-- Yeti (Mammal)
-
-### Somente referência antiga genérica (13)
-
-- Gazer
-- Goblin
-- Goblin Assassin
-- Goblin Leader
-- Goblin Scavenger
-- Island Troll
-- Larva
-- Quara Constrictor Scout
-- Quara Predator Scout
-- Rotworm
-- Salamander
-- Silver Rabbit
-- Slug
-
-## Reproduzir a auditoria
-
-Execute `PYTHONPATH=backend backend/.venv311/bin/python scripts/audit_hunt_coverage.py` na raiz do repositório. O relatório usa somente `backend/catalog.json` e as definições locais de hunt.

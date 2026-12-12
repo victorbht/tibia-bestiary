@@ -1663,22 +1663,22 @@ def test_personalized_hunt_goals_validate_and_allow_untested_exploration(client)
 
 
 def test_candia_planner_returns_regular_creatures_and_respects_completion(client):
-    names=['Candy Horror','Nibblemaw','Honey Elemental','Angry Sugar Fairy','Candy Floss Elemental','Goggle Cake']
+    names=['Candy Horror','Nibblemaw','Honey Elemental','Angry Sugar Fairy','Candy Floss Elemental','Goggle Cake','Fruit Drop','Sugar Cube Worker','Cream Blob','Truffle','Truffle Cook']
     with next(app.dependency_overrides[get_session]()) as session:
         for index,name in enumerate(names,100):
             session.add(Creature(id=index,name=name,kills_required=2500,charm_points=50))
         session.commit()
     mines=client.get('/characters/1/hunt-planner/100').json()
     spot=next(s for s in mines['suggestions'] if s['slug']=='candia-chocolate-mines')
-    assert {c['name'] for c in spot['creatures']}==set(names[:3])
-    assert spot['missing_from_catalog']==[] and spot['useful_creatures_count']==3
+    assert {c['name'] for c in spot['creatures']}==set(names[:3]+names[6:8])
+    assert spot['missing_from_catalog']==[] and spot['useful_creatures_count']==5
     assert all(c['is_target']==(c['name']=='Candy Horror') for c in spot['creatures'])
     assert client.patch('/characters/1/bestiary/102',json={'kills':2500}).status_code==200
     spot=next(s for s in client.get('/characters/1/hunt-planner/100').json()['suggestions'] if s['slug']=='candia-chocolate-mines')
-    assert spot['useful_creatures_count']==2
+    assert spot['useful_creatures_count']==4
     assert next(c for c in spot['creatures'] if c['name']=='Honey Elemental')['completed']
     desserts=client.get('/characters/1/hunt-planner/103').json()
     spot=next(s for s in desserts['suggestions'] if s['slug']=='candia-dessert-dungeons')
-    assert {c['name'] for c in spot['creatures']}==set(names[3:])
-    assert spot['missing_from_catalog']==[] and spot['useful_creatures_count']==3
+    assert {c['name'] for c in spot['creatures']}==set(names[3:6]+[names[6]]+names[8:])
+    assert spot['missing_from_catalog']==[] and spot['useful_creatures_count']==7
     assert all('Sugar Daddy'!=c['name'] and 'Sugar Mommy'!=c['name'] for c in spot['creatures'])
