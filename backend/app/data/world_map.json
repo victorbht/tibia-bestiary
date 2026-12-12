@@ -1,5 +1,5 @@
 {
-  "reviewed_at": "2026-12-06",
+  "reviewed_at": "2026-12-12",
   "points": [
     {
       "id": "edron-vampire-crypt",
@@ -672,6 +672,132 @@
       "source": "https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest",
       "reference_label": "The Path of Defiances · entrada Deep Desert",
       "note": "Entrada de superfície pelo Sand Vortex; o circuito fica no subsolo. Cuidado com cercos ao chegar."
+    },
+    {
+      "id": "reference-falcon-bastion",
+      "name": "Falcon Bastion · referência",
+      "x": 33369,
+      "y": 31341,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "falcon-bastion"
+      ],
+      "source": "https://tibia.gg/en/wiki/falcon-bastion",
+      "reference_label": "Falcon Bastion",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-abdendriel-elf-cave",
+      "name": "Ab'Dendriel Elf Cave · referência",
+      "x": 32646,
+      "y": 31619,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "abdendriel-elf-cave"
+      ],
+      "source": "https://tibia.gg/en/wiki/abdendriel-elf-cave",
+      "reference_label": "Ab'Dendriel Elf Cave",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-cormaya-dwarf-cave",
+      "name": "Cormaya Dwarf Cave · referência",
+      "x": 33345,
+      "y": 32027,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "cormaya-dwarf-cave"
+      ],
+      "source": "https://tibia.gg/en/wiki/cormaya-dwarf-cave",
+      "reference_label": "Cormaya Dwarf Cave",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-tiquanda-dwarf-cave",
+      "name": "Tiquanda/Dwarf Cave · referência",
+      "x": 32978,
+      "y": 32661,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "tiquanda-dwarf-cave"
+      ],
+      "source": "https://tibia.gg/en/wiki/tiquanda-dwarf-cave",
+      "reference_label": "Tiquanda/Dwarf Cave",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-zao-fire-dragon-dojo",
+      "name": "Fire Dragon Dojo · referência",
+      "x": 33181,
+      "y": 31202,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "zao-fire-dragon-dojo"
+      ],
+      "source": "https://tibia.gg/en/wiki/fire-dragon-dojo",
+      "reference_label": "Fire Dragon Dojo",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-inukaya-chakoyas",
+      "name": "Inukaya · referência",
+      "x": 32483,
+      "y": 31109,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "inukaya-chakoyas"
+      ],
+      "source": "https://tibia.gg/en/wiki/inukaya",
+      "reference_label": "Inukaya",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-edron-old-fortress",
+      "name": "Old Fortress · referência",
+      "x": 33224,
+      "y": 31652,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "edron-old-fortress"
+      ],
+      "source": "https://tibia.gg/en/wiki/old-fortress",
+      "reference_label": "Old Fortress",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-carlin-amazon-camp",
+      "name": "Carlin Amazon Camp · referência",
+      "x": 32422,
+      "y": 31605,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "carlin-amazon-camp"
+      ],
+      "source": "https://tibia.gg/en/wiki/carlin-amazon-camp",
+      "reference_label": "Carlin Amazon Camp",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-venore-amazon-camp",
+      "name": "Venore Amazon Camp · referência",
+      "x": 32853,
+      "y": 31924,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "venore-amazon-camp"
+      ],
+      "source": "https://tibia.gg/en/wiki/venore-amazon-camp",
+      "reference_label": "Venore Amazon Camp",
+      "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
     }
   ]
 }

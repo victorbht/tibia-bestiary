@@ -523,3 +523,14 @@ SPOT_CONDITIONS['forsaken-mine-lost-dwarves']=['Mini World Change Forsaken: conf
 # Travel to Yalahar is separate from the optional quarter gate shortcuts.
 for slug in ('yalahar-magician-research-centre','yalahar-arena-ground','yalahar-arena-upper','yalahar-zoo-exterior','yalahar-zoo-elevated'):
     SPOT_REQUIREMENTS[slug]=['way-yalahar:city']
+
+
+# Access conditions for the source-labelled hunt expansion. These do not infer completion.
+import json as _hunt_json
+from pathlib import Path as _HuntPath
+_hunt_expansion=_hunt_json.loads((_HuntPath(__file__).resolve().parents[1]/'data/hunt_spot_expansion.json').read_text(encoding='utf-8'))
+for _row in (*_hunt_expansion['spots'],*_hunt_expansion['updates']):
+    if _row.get('requirements'):
+        SPOT_REQUIREMENTS.setdefault(_row['slug'],[]).extend(r for r in _row['requirements'] if r not in SPOT_REQUIREMENTS.get(_row['slug'],[]))
+    if _row.get('conditions'):
+        SPOT_CONDITIONS.setdefault(_row['slug'],[]).extend(_row['conditions'])

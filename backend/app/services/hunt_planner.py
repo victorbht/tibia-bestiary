@@ -3534,6 +3534,17 @@ HUNT_SPOTS += (
 )
 
 
+# Source-labelled expansion, reviewed independently from the legacy beta entries.
+import json as _json
+from pathlib import Path as _Path
+HUNT_CATALOG_EXPANSION = _json.loads((_Path(__file__).resolve().parents[1] / 'data/hunt_spot_expansion.json').read_text(encoding='utf-8'))
+def _expanded_spot(row):
+    fields={k:v for k,v in row.items() if k not in ('conditions','requirements')}
+    return HuntSpot(**{**fields,'tags':tuple(fields['tags']),'creatures':tuple(SpotCreature(**c) for c in fields['creatures'])})
+_reviewed_spots={row['slug']:_expanded_spot(row) for row in HUNT_CATALOG_EXPANSION['updates']}
+HUNT_SPOTS=tuple(_reviewed_spots.get(spot.slug,spot) for spot in HUNT_SPOTS)+tuple(_expanded_spot(row) for row in HUNT_CATALOG_EXPANSION['spots'])
+
+
 def suggest_hunt_spots(session: Session, character_id: int | None, creature_id: int | None, *,
                        creatures_data: list | None = None, progress_data: list | None = None) -> dict | None:
     if character_id is not None and session.get(Character, character_id) is None:

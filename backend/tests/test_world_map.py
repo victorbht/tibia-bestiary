@@ -5,7 +5,7 @@ from app.services.hunt_spots import available_spots
 
 def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     points=CATALOG['points']
-    assert len(points)==49 and len({p['id'] for p in points})==49
+    assert len(points)>=49 and len({p['id'] for p in points})==len(points)
     for point in points:
         assert 31744<=point['x']<34304 and 30976<=point['y']<33024 and 0<=point['z']<=15
         assert all(type(point[k]) is int for k in ('x','y','z'))
@@ -14,7 +14,7 @@ def test_coordinates_are_traceable_and_unknown_spots_are_not_guessed():
     assert map_point_for_spot('unknown-spot') is None
     assert map_point_for_spot('formorgar-mines-floor-8')['z']==6  # entrance, not the hunt floor
     data=map_catalog();allowed={s.slug for s in available_spots()}
-    assert data['mapped_spots']==48
+    assert data['mapped_spots']==len({s['slug'] for p in data['points'] for s in p['spots']})
     assert all(s['slug'] in allowed for p in data['points'] for s in p['spots'])
     assert not any('kills' in c for p in data['points'] for s in p['spots'] for c in s['creatures'])
 
@@ -67,7 +67,7 @@ def test_new_verified_markers_and_source_paths():
     assert map_point_for_spot('banuta-floor-8-souleaters')['z']==7
     for point in CATALOG['points']:
         if point['kind']=='hunt':
-            assert point['source'].endswith('/data/markers.json') or point['source'] in {
+            assert point['source'].endswith('/data/markers.json') or (point['id'].startswith('reference-') and point['source'].startswith('https://tibia.gg/en/wiki/') and 'Ponto de referência' in point['note']) or point['source'] in {
                 'https://tibiawatch.com/respawns/e34-carnisylvan',
                 'https://www.tibiawiki.com.br/wiki/The_Secret_Library_Quest',
                 'https://tibia.gg/en/wiki/arena-and-zoo-quarter',

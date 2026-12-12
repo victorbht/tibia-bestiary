@@ -1,0 +1,2526 @@
+{
+  "reviewed_at": "2026-12-12",
+  "attribution": "Referências factuais de TibiaWiki via TibiaGG (CC BY-SA 3.0), Intibia e fontes identificadas por local. Textos de acesso e densidades são curadoria do tracker; não há previsão de XP/h ou segurança.",
+  "spots": [
+    {
+      "slug": "falcon-bastion",
+      "name": "Falcon Bastion · fortaleza e subsolos",
+      "location": "Zao, Falcon Bastion, acesso pela rota de Farmine",
+      "recommended_level": "400+ (estimativa conservadora; varia por vocação e piso)",
+      "access_notes": "Premium. Avançar na investigação Order of the Falcon para atravessar as barreiras necessárias. Acesso à fortaleza não confirma acesso à sala de Oberon. Bosses da ordem e criaturas sem Bestiary ficam separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/falcon-bastion | https://intibia.com/pt/database/locations/falcon-bastion",
+      "creatures": [
+        {
+          "name": "Falcon Knight",
+          "density": "alta"
+        },
+        {
+          "name": "Falcon Paladin",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira as barreiras da Order of the Falcon e o piso pretendido; entrar na fortaleza não libera automaticamente Oberon."
+      ]
+    },
+    {
+      "slug": "cobra-bastion",
+      "name": "Cobra Bastion · fortaleza",
+      "location": "Southern Darama, sudoeste de Darashia",
+      "recommended_level": "400+ (estimativa conservadora; mude os pulls conforme a vocação)",
+      "access_notes": "Premium. Os três tipos de Cobra ocupam vários andares. A rota e as salas internas dependem da etapa da Order of the Cobra. Frasco de veneno e mecânicas de enfraquecimento exigem preparo próprio; não são presumidos. Scarlett e mini-bosses ficam fora da fauna regular. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/cobra-bastion | https://intibia.com/pt/database/locations/cobra-bastion",
+      "creatures": [
+        {
+          "name": "Cobra Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Cobra Assassin",
+          "density": "alta"
+        },
+        {
+          "name": "Cobra Vizier",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira os portões e sua etapa na Order of the Cobra. Acesso ao respawn não significa acesso à Scarlett."
+      ]
+    },
+    {
+      "slug": "poh-bulltaur-lair",
+      "name": "Bulltaur Lair · Plains of Havoc",
+      "location": "Plains of Havoc, subsolo da área dos Bulltaurs",
+      "recommended_level": "400+ (referência geral; avaliação por vocação)",
+      "access_notes": "Premium. Respawn nos pisos -1 e -2. Entrada pela área de descarte indicada na rota de Plains of Havoc. Alchemists, Brutes e Forgepriests são fauna regular; a lista não representa um encontro de boss. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/bulltaur-lair | https://intibia.com/pt/database/locations/bulltaur-lair",
+      "creatures": [
+        {
+          "name": "Bulltaur Alchemist",
+          "density": "alta"
+        },
+        {
+          "name": "Bulltaur Brute",
+          "density": "alta"
+        },
+        {
+          "name": "Bulltaur Forgepriest",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "issavi-salt-caves-bashmus",
+      "name": "Salt Caves · Bashmus",
+      "location": "Kilmaresh, cavernas de sal ao sul de Issavi",
+      "recommended_level": "400+ (estimativa; Bashmus podem exigir preparo maior)",
+      "access_notes": "Premium. Atravesse a ponte de Issavi e siga a rota para Salt Caves. Bashmus e Juvenile Bashmus compartilham o complexo. Não extrapole a referência de level para pulls grandes. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/salt-caves | https://intibia.com/pt/database/locations/salt-caves",
+      "creatures": [
+        {
+          "name": "Bashmu",
+          "density": "alta"
+        },
+        {
+          "name": "Juvenile Bashmu",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "issavi-ruins-of-nuur",
+      "name": "Ruins of Nuur · Girtablilus",
+      "location": "Ruins of Nuur, Kilmaresh",
+      "recommended_level": "300+ (referência geral; avalie a vocação)",
+      "access_notes": "Premium. Circuito regular das ruínas com Girtablilu Warriors e Venerable Girtablilus. Amenef the Burning é encontro separado e não integra a sugestão. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/ruins-of-nuur",
+      "creatures": [
+        {
+          "name": "Girtablilu Warrior",
+          "density": "alta"
+        },
+        {
+          "name": "Venerable Girtablilu",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "marapur-naga-temple",
+      "name": "Temple of the Moon Goddess · Nagas",
+      "location": "Subsolos do Temple of the Moon Goddess, Marapur",
+      "recommended_level": "400+ (referência geral; depende da vocação)",
+      "access_notes": "Premium e acesso a Marapur. Os pisos -1 e -2 possuem Naga Warriors, Naga Archers e Makaras. Entrar na área de hunt não confirma o acesso ao encontro com Timira. Confira as etapas de Within the Tides antes de visitar o templo. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/temple-of-the-moon-goddess | https://intibia.com/database/locations/temple-of-the-moon-goddess",
+      "creatures": [
+        {
+          "name": "Naga Warrior",
+          "density": "alta"
+        },
+        {
+          "name": "Naga Archer",
+          "density": "alta"
+        },
+        {
+          "name": "Makara",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao templo na etapa atual de Within the Tides; a batalha de Timira é separada."
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "marapur-great-pearl-fan-reef",
+      "name": "Great Pearl Fan Reef · tartarugas e Foam Stalkers",
+      "location": "Recife Great Pearl Fan Reef, Marapur",
+      "recommended_level": "350+ (referência da área)",
+      "access_notes": "Premium e acesso a Marapur. Área submersa; equipe proteção de mergulho e confira a rota antes de entrar. A fauna regular considerada são Two-Headed Turtles e Foam Stalkers; a variante Venerable e a sala de Timira não são presumidas como respawn comum. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/great-pearl-fan-reef",
+      "creatures": [
+        {
+          "name": "Two-Headed Turtle",
+          "density": "alta"
+        },
+        {
+          "name": "Foam Stalker",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Área submersa: confira o equipamento de mergulho e a etapa de acesso."
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "port-hope-netherworld",
+      "name": "Netherworld · Lost Souls",
+      "location": "Netherworld, acesso pela região de Port Hope",
+      "recommended_level": "350+ (referência geral; andares profundos exigem mais preparo)",
+      "access_notes": "Premium. Confira o portal e a etapa de Feaster of Souls. Flimsy e Mean Lost Souls aparecem nos circuitos; Freakish Lost Souls ficam nas partes mais profundas. Não inclui bosses nem criaturas de suas salas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/netherworld",
+      "creatures": [
+        {
+          "name": "Flimsy Lost Soul",
+          "density": "alta"
+        },
+        {
+          "name": "Mean Lost Soul",
+          "density": "alta"
+        },
+        {
+          "name": "Freakish Lost Soul",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao portal na Feaster of Souls e o andar escolhido."
+      ]
+    },
+    {
+      "slug": "venore-brain-grounds",
+      "name": "Brain Grounds · Lost Souls",
+      "location": "Brain Grounds, acesso pela região de Venore",
+      "recommended_level": "350+ (referência geral; andares profundos exigem mais preparo)",
+      "access_notes": "Premium. Confira o portal e a etapa de Feaster of Souls. Flimsy e Mean Lost Souls aparecem nos circuitos; Freakish Lost Souls ficam nas partes mais profundas. Não inclui bosses nem criaturas de suas salas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/brain-grounds",
+      "creatures": [
+        {
+          "name": "Flimsy Lost Soul",
+          "density": "alta"
+        },
+        {
+          "name": "Mean Lost Soul",
+          "density": "alta"
+        },
+        {
+          "name": "Freakish Lost Soul",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao portal na Feaster of Souls e o andar escolhido."
+      ]
+    },
+    {
+      "slug": "edron-barren-drift-prospectors",
+      "name": "Barren Drift · Prospectors",
+      "location": "Barren Drift, complexo da Feaster of Souls em Edron",
+      "recommended_level": "350+ (referência geral)",
+      "access_notes": "Premium. Cursed e Evil Prospectors são os alvos regulares deste circuito. Progresso na Feaster of Souls e entrada do portal devem ser conferidos; Thaian e sua sala não entram na composição. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/barren-drift",
+      "creatures": [
+        {
+          "name": "Cursed Prospector",
+          "density": "alta"
+        },
+        {
+          "name": "Evil Prospector",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao portal da Feaster of Souls."
+      ]
+    },
+    {
+      "slug": "tiquanda-sunken-temple-deathlings",
+      "name": "Sunken Temple · Deathlings",
+      "location": "Sunken Temple, Tiquanda",
+      "recommended_level": "300+ (estimativa conservadora; referência da fonte 250+)",
+      "access_notes": "Premium. Deathling Scouts e Spellsingers ocupam o complexo; Deepling Warriors são secundários. Confirme a entrada do templo na rota da Secret Library. Não exige presumir a quest inteira concluída. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/sunken-temple",
+      "creatures": [
+        {
+          "name": "Deathling Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Deathling Spellsinger",
+          "density": "alta"
+        },
+        {
+          "name": "Deepling Warrior",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao Sunken Temple e a preparação para a área submersa."
+      ]
+    },
+    {
+      "slug": "quirefang-deathlings",
+      "name": "Ancient Ancestorial Grounds · Deathlings",
+      "location": "Ancient Ancestorial Grounds, Quirefang",
+      "recommended_level": "400+ (referência de hunt solo; varia por vocação)",
+      "access_notes": "Premium. Alternativa aos Deathlings de Tiquanda, acessível pela rota de Gray Beach e Quirefang. Scouts e Spellsingers são os alvos regulares; Brokul e sua sala não integram o circuito. Confira a rota e a proteção de mergulho. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas; fontes consultadas em 12/12/2026 | https://intibia.com/hunts/g1c2Q/sorcerer-deathlings",
+      "creatures": [
+        {
+          "name": "Deathling Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Deathling Spellsinger",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a rota por Quirefang e as condições de acesso à área submersa."
+      ]
+    },
+    {
+      "slug": "issavi-kilmaresh-catacombs",
+      "name": "Kilmaresh Catacombs · Gladiators",
+      "location": "Catacumbas de Kilmaresh, Issavi",
+      "recommended_level": "350+ (referência geral)",
+      "access_notes": "Premium. Black Sphinx Acolytes, Burning Gladiators e Priestesses dividem as catacumbas. Sphinx e Crypt Warden aparecem em setores do complexo; não misture a sala de Sister Hetai com o circuito de hunt. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/kilmaresh-catacombs",
+      "creatures": [
+        {
+          "name": "Black Sphinx Acolyte",
+          "density": "alta"
+        },
+        {
+          "name": "Burning Gladiator",
+          "density": "alta"
+        },
+        {
+          "name": "Priestess of the Wild Sun",
+          "density": "alta"
+        },
+        {
+          "name": "Sphinx",
+          "density": "média"
+        },
+        {
+          "name": "Crypt Warden",
+          "density": "média"
+        }
+      ]
+    },
+    {
+      "slug": "venore-corym-mines-stonerefiners",
+      "name": "Corym Mines · Stonerefiners",
+      "location": "Corym Mines, sob Venore Corym Cave",
+      "recommended_level": "80+ (referência para EK; mages/RP 60+ na fonte)",
+      "access_notes": "Área Free Account. Stonerefiners ocupam a área de mineração mais profunda; o percurso passa por Coryms. Invisibilidade não é garantia de segurança contra todos os perigos do caminho. Não some todos os andares da caverna como um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/corym-mines",
+      "creatures": [
+        {
+          "name": "Stonerefiner",
+          "density": "principal"
+        },
+        {
+          "name": "Corym Charlatan",
+          "density": "baixa"
+        },
+        {
+          "name": "Corym Skirmisher",
+          "density": "baixa"
+        },
+        {
+          "name": "Corym Vanguard",
+          "density": "baixa"
+        },
+        {
+          "name": "Tarantula",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "antrum-of-the-fallen",
+      "name": "Antrum of the Fallen · Too Hot to Handle",
+      "location": "Complexo de Kazordoon, setor Antrum of the Fallen",
+      "recommended_level": "400+ (estimativa conservadora; fonte 350+)",
+      "access_notes": "Premium. Confira o desbloqueio do setor em Too Hot to Handle. Os três alvos listados são da fauna regular desta área; invocações, mecânicas e bosses da quest foram separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/antrum-of-the-fallen",
+      "creatures": [
+        {
+          "name": "Afflicted Strider",
+          "density": "alta"
+        },
+        {
+          "name": "Blemished Spawn",
+          "density": "alta"
+        },
+        {
+          "name": "Eyeless Devourer",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a etapa de Too Hot to Handle que libera este setor."
+      ]
+    },
+    {
+      "slug": "grotto-of-the-lost",
+      "name": "Grotto of the Lost · Too Hot to Handle",
+      "location": "Complexo de Kazordoon, setor Grotto of the Lost",
+      "recommended_level": "400+ (estimativa conservadora; fonte 350+)",
+      "access_notes": "Premium. Confira o desbloqueio do setor em Too Hot to Handle. Os três alvos listados são da fauna regular desta área; invocações, mecânicas e bosses da quest foram separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/grotto-of-the-lost",
+      "creatures": [
+        {
+          "name": "Lavafungus",
+          "density": "alta"
+        },
+        {
+          "name": "Lavaworm",
+          "density": "alta"
+        },
+        {
+          "name": "Streaked Devourer",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a etapa de Too Hot to Handle que libera este setor."
+      ]
+    },
+    {
+      "slug": "dwelling-of-the-forgotten",
+      "name": "Dwelling of the Forgotten · Too Hot to Handle",
+      "location": "Complexo de Kazordoon, setor Dwelling of the Forgotten",
+      "recommended_level": "400+ (estimativa conservadora; fonte 350+)",
+      "access_notes": "Premium. Confira o desbloqueio do setor em Too Hot to Handle. Os três alvos listados são da fauna regular desta área; invocações, mecânicas e bosses da quest foram separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/dwelling-of-the-forgotten",
+      "creatures": [
+        {
+          "name": "Cave Chimera",
+          "density": "alta"
+        },
+        {
+          "name": "Tremendous Tyrant",
+          "density": "alta"
+        },
+        {
+          "name": "Varnished Diremaw",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a etapa de Too Hot to Handle que libera este setor."
+      ]
+    },
+    {
+      "slug": "soul-war-claustrophobic-inferno",
+      "name": "Soul War · Claustrophobic Inferno",
+      "location": "Zarganash, setor Claustrophobic Inferno",
+      "recommended_level": "600+ (equipe; referência geral, não recomendação solo)",
+      "access_notes": "Premium e acesso a Zarganash após Feaster of Souls. Hunt de alto risco, recomendada para equipe preparada. Goshnar’s Taints alteram a dificuldade; confira suas penalidades antes de entrar. Não inclui os bosses de Goshnar nem os adds exclusivos de suas salas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/claustrophobic-inferno | https://tibia.gg/en/wiki/soul-war",
+      "creatures": [
+        {
+          "name": "Brachiodemon",
+          "density": "alta"
+        },
+        {
+          "name": "Infernal Demon",
+          "density": "alta"
+        },
+        {
+          "name": "Infernal Phantom",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Exige acesso a Zarganash / Feaster of Souls. Confira os Taints ativos da Soul War."
+      ]
+    },
+    {
+      "slug": "soul-war-mirrored-nightmare",
+      "name": "Soul War · Mirrored Nightmare",
+      "location": "Zarganash, setor Mirrored Nightmare",
+      "recommended_level": "600+ (equipe; referência geral, não recomendação solo)",
+      "access_notes": "Premium e acesso a Zarganash após Feaster of Souls. Hunt de alto risco, recomendada para equipe preparada. Goshnar’s Taints alteram a dificuldade; confira suas penalidades antes de entrar. Não inclui os bosses de Goshnar nem os adds exclusivos de suas salas. Apparitions surgem da transformação de Mirror Images; a vocação de quem ataca influencia a transformação. Não são cinco respawns independentes garantidos. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/mirrored-nightmare | https://tibia.gg/en/wiki/soul-war",
+      "creatures": [
+        {
+          "name": "Distorted Phantom",
+          "density": "alta"
+        },
+        {
+          "name": "Many Faces",
+          "density": "alta"
+        },
+        {
+          "name": "Druid's Apparition",
+          "density": "média"
+        },
+        {
+          "name": "Knight's Apparition",
+          "density": "média"
+        },
+        {
+          "name": "Monk's Apparition",
+          "density": "média"
+        },
+        {
+          "name": "Paladin's Apparition",
+          "density": "média"
+        },
+        {
+          "name": "Sorcerer's Apparition",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Exige acesso a Zarganash / Feaster of Souls. Confira os Taints ativos da Soul War."
+      ]
+    },
+    {
+      "slug": "soul-war-ebb-and-flow",
+      "name": "Soul War · Ebb and Flow",
+      "location": "Zarganash, setor Ebb and Flow",
+      "recommended_level": "600+ (equipe; referência geral, não recomendação solo)",
+      "access_notes": "Premium e acesso a Zarganash após Feaster of Souls. Hunt de alto risco, recomendada para equipe preparada. Goshnar’s Taints alteram a dificuldade; confira suas penalidades antes de entrar. Não inclui os bosses de Goshnar nem os adds exclusivos de suas salas. A dinâmica de água modifica a movimentação; prepare a equipe para as mudanças do cenário. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/ebb-and-flow | https://tibia.gg/en/wiki/soul-war",
+      "creatures": [
+        {
+          "name": "Bony Sea Devil",
+          "density": "alta"
+        },
+        {
+          "name": "Capricious Phantom",
+          "density": "alta"
+        },
+        {
+          "name": "Turbulent Elemental",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Exige acesso a Zarganash / Feaster of Souls. Confira os Taints ativos da Soul War."
+      ]
+    },
+    {
+      "slug": "soul-war-furious-crater",
+      "name": "Soul War · Furious Crater",
+      "location": "Zarganash, setor Furious Crater",
+      "recommended_level": "600+ (equipe; referência geral, não recomendação solo)",
+      "access_notes": "Premium e acesso a Zarganash após Feaster of Souls. Hunt de alto risco, recomendada para equipe preparada. Goshnar’s Taints alteram a dificuldade; confira suas penalidades antes de entrar. Não inclui os bosses de Goshnar nem os adds exclusivos de suas salas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/furious-crater | https://tibia.gg/en/wiki/soul-war",
+      "creatures": [
+        {
+          "name": "Cloak of Terror",
+          "density": "alta"
+        },
+        {
+          "name": "Courage Leech",
+          "density": "alta"
+        },
+        {
+          "name": "Vibrant Phantom",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Exige acesso a Zarganash / Feaster of Souls. Confira os Taints ativos da Soul War."
+      ]
+    },
+    {
+      "slug": "soul-war-rotten-wasteland",
+      "name": "Soul War · Rotten Wasteland",
+      "location": "Zarganash, setor Rotten Wasteland",
+      "recommended_level": "600+ (equipe; referência geral, não recomendação solo)",
+      "access_notes": "Premium e acesso a Zarganash após Feaster of Souls. Hunt de alto risco, recomendada para equipe preparada. Goshnar’s Taints alteram a dificuldade; confira suas penalidades antes de entrar. Não inclui os bosses de Goshnar nem os adds exclusivos de suas salas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/rotten-wasteland | https://tibia.gg/en/wiki/soul-war",
+      "creatures": [
+        {
+          "name": "Branchy Crawler",
+          "density": "alta"
+        },
+        {
+          "name": "Mould Phantom",
+          "density": "alta"
+        },
+        {
+          "name": "Rotten Golem",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Exige acesso a Zarganash / Feaster of Souls. Confira os Taints ativos da Soul War."
+      ]
+    },
+    {
+      "slug": "gnomprona-sparkling-pools",
+      "name": "Gnomprona · Sparkling Pools",
+      "location": "Gnomprona, setor Sparkling Pools",
+      "recommended_level": "600+ (equipe; referência geral)",
+      "access_notes": "Premium. Confira a passagem da Primal Ordeal e o Hazard Level do grupo. A composição considera os alvos regulares do setor; salas de bosses, Primal Pack Beasts e outros adds de mecânica não entram. Os alvos se distribuem por pisos e trechos, não em um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/sparkling-pools",
+      "creatures": [
+        {
+          "name": "Emerald Tortoise",
+          "density": "alta"
+        },
+        {
+          "name": "Gore Horn",
+          "density": "alta"
+        },
+        {
+          "name": "Gorerilla",
+          "density": "alta"
+        },
+        {
+          "name": "Hulking Prehemoth",
+          "density": "alta"
+        },
+        {
+          "name": "Sabretooth (Creature)",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira acesso à Gnomprona e Hazard Level ativo; a dificuldade aumenta com o Hazard."
+      ]
+    },
+    {
+      "slug": "gnomprona-crystal-enigma",
+      "name": "Gnomprona · Crystal Enigma",
+      "location": "Gnomprona, setor Crystal Enigma",
+      "recommended_level": "600+ (equipe; referência geral)",
+      "access_notes": "Premium. Confira a passagem da Primal Ordeal e o Hazard Level do grupo. A composição considera os alvos regulares do setor; salas de bosses, Primal Pack Beasts e outros adds de mecânica não entram. Os alvos se distribuem por pisos e trechos, não em um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/crystal-enigma",
+      "creatures": [
+        {
+          "name": "Headpecker",
+          "density": "alta"
+        },
+        {
+          "name": "Mantosaurus",
+          "density": "alta"
+        },
+        {
+          "name": "Mercurial Menace",
+          "density": "alta"
+        },
+        {
+          "name": "Noxious Ripptor",
+          "density": "alta"
+        },
+        {
+          "name": "Shrieking Cry-Stal",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira acesso à Gnomprona e Hazard Level ativo; a dificuldade aumenta com o Hazard."
+      ]
+    },
+    {
+      "slug": "gnomprona-monster-graveyard",
+      "name": "Gnomprona · Monster Graveyard",
+      "location": "Gnomprona, setor Monster Graveyard",
+      "recommended_level": "600+ (equipe; referência geral)",
+      "access_notes": "Premium. Confira a passagem da Primal Ordeal e o Hazard Level do grupo. A composição considera os alvos regulares do setor; salas de bosses, Primal Pack Beasts e outros adds de mecânica não entram. Os alvos se distribuem por pisos e trechos, não em um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/monster-graveyard",
+      "creatures": [
+        {
+          "name": "Nighthunter",
+          "density": "alta"
+        },
+        {
+          "name": "Stalking Stalk",
+          "density": "alta"
+        },
+        {
+          "name": "Sulphider",
+          "density": "alta"
+        },
+        {
+          "name": "Sulphur Spouter",
+          "density": "alta"
+        },
+        {
+          "name": "Undertaker",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira acesso à Gnomprona e Hazard Level ativo; a dificuldade aumenta com o Hazard."
+      ]
+    },
+    {
+      "slug": "rotten-blood-darklight-core",
+      "name": "Rotten Blood · Darklight Core",
+      "location": "Complexo Rotten Blood, setor Darklight Core",
+      "recommended_level": "1000+ (estimativa conservadora para equipe experiente)",
+      "access_notes": "Premium. Área de dificuldade extrema; confira o acesso e as mecânicas de contaminação da Rotten Blood. A lista inclui somente fauna regular: Bloodjaws, totens e bosses ficam fora. Não use este nível como garantia de segurança. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/darklight-core-location",
+      "creatures": [
+        {
+          "name": "Darklight Matter",
+          "density": "alta"
+        },
+        {
+          "name": "Darklight Source",
+          "density": "alta"
+        },
+        {
+          "name": "Darklight Striker",
+          "density": "alta"
+        },
+        {
+          "name": "Walking Pillar",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira os requisitos e penalidades atuais da Rotten Blood antes de entrar."
+      ]
+    },
+    {
+      "slug": "rotten-blood-putrefactory",
+      "name": "Rotten Blood · Putrefactory",
+      "location": "Complexo Rotten Blood, setor Putrefactory",
+      "recommended_level": "1000+ (estimativa conservadora para equipe experiente)",
+      "access_notes": "Premium. Área de dificuldade extrema; confira o acesso e as mecânicas de contaminação da Rotten Blood. A lista inclui somente fauna regular: Bloodjaws, totens e bosses ficam fora. Não use este nível como garantia de segurança. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/putrefactory",
+      "creatures": [
+        {
+          "name": "Meandering Mushroom",
+          "density": "alta"
+        },
+        {
+          "name": "Oozing Carcass",
+          "density": "alta"
+        },
+        {
+          "name": "Rotten Man-Maggot",
+          "density": "alta"
+        },
+        {
+          "name": "Sopping Carcass",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira os requisitos e penalidades atuais da Rotten Blood antes de entrar."
+      ]
+    },
+    {
+      "slug": "unhallowed-crypt",
+      "name": "Unhallowed Crypt",
+      "location": "Subsolos da Unhallowed Crypt, região de Ab'Dendriel",
+      "recommended_level": "1000+ (estimativa conservadora; equipe experiente)",
+      "access_notes": "Premium. Creepy Crawlers, Crypt Constructs e Crypt Fiends são os alvos desta cripta. Confira o acesso e o piso na referência; não extrapole uma rota de boss para toda a área de hunt. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/unhallowed-crypt",
+      "creatures": [
+        {
+          "name": "Creepy Crawler",
+          "density": "alta"
+        },
+        {
+          "name": "Crypt Construct",
+          "density": "alta"
+        },
+        {
+          "name": "Crypt Fiend",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira no guia atual os requisitos de entrada e o setor da cripta."
+      ]
+    },
+    {
+      "slug": "bounacean-lion-crypt-warriors",
+      "name": "Bounacean Lion · Crypt Warriors",
+      "location": "Cripta Bounacean Lion, Bounac",
+      "recommended_level": "350+ (referência geral)",
+      "access_notes": "Premium. Confira a abertura da cripta na Royal Bounacean Advisor Outfits Quest. Crypt Warriors são o alvo regular; o acesso ao castelo ou à Forest of Life não confirma esta passagem. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/bounacean-lion",
+      "creatures": [
+        {
+          "name": "Crypt Warrior",
+          "density": "principal"
+        }
+      ],
+      "conditions": [
+        "Confira a etapa da Royal Bounacean Advisor Outfits Quest que libera a cripta."
+      ]
+    },
+    {
+      "slug": "zao-fire-dragon-dojo",
+      "name": "Fire Dragon Dojo · Lizard Chosens",
+      "location": "Fire Dragon Dojo, Zao, região de Farmine",
+      "recommended_level": "140+ (referência para EK; varia por vocação)",
+      "access_notes": "Premium. Confira o acesso à região de Zao e o estágio da rota do dojo. Circuito específico de Lizard Chosens; não inclui os mobs de toda Razachai nem presume acesso ao Inner Sanctum. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/fire-dragon-dojo",
+      "creatures": [
+        {
+          "name": "Lizard Chosen",
+          "density": "principal"
+        }
+      ],
+      "conditions": [
+        "Confira os acessos de Zao necessários para chegar ao Fire Dragon Dojo."
+      ]
+    },
+    {
+      "slug": "abdendriel-elf-cave",
+      "name": "Ab'Dendriel Elf Cave",
+      "location": "Caverna de elfos de Ab'Dendriel",
+      "recommended_level": "25+ (referência geral)",
+      "access_notes": "Área Free Account. Elf Scouts e Arcanists ocupam a caverna junto dos Elves; não confundir com a condição de Thornfire em Shadowthorn. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/abdendriel-elf-cave",
+      "creatures": [
+        {
+          "name": "Elf",
+          "density": "principal"
+        },
+        {
+          "name": "Elf Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Elf Arcanist",
+          "density": "média"
+        },
+        {
+          "name": "Snake",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "cormaya-dwarf-cave",
+      "name": "Cormaya Dwarf Cave",
+      "location": "Cormaya, região de Edron",
+      "recommended_level": "35+ (referência geral)",
+      "access_notes": "Premium. Diferencie os pisos iniciais dos setores com Guards e Geomancers. A lista representa o complexo, não um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/cormaya-dwarf-cave",
+      "creatures": [
+        {
+          "name": "Dwarf",
+          "density": "alta"
+        },
+        {
+          "name": "Dwarf Soldier",
+          "density": "alta"
+        },
+        {
+          "name": "Dwarf Guard",
+          "density": "média"
+        },
+        {
+          "name": "Dwarf Geomancer",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "tiquanda-dwarf-cave",
+      "name": "Tiquanda Dwarf Cave",
+      "location": "Tiquanda, caverna dos anões",
+      "recommended_level": "45+ (referência conservadora; varia por vocação)",
+      "access_notes": "Premium. Diferencie os pisos iniciais dos setores com Guards e Geomancers. A lista representa o complexo, não um único pull. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/tiquanda-dwarf-cave",
+      "creatures": [
+        {
+          "name": "Dwarf",
+          "density": "alta"
+        },
+        {
+          "name": "Dwarf Soldier",
+          "density": "alta"
+        },
+        {
+          "name": "Dwarf Guard",
+          "density": "média"
+        },
+        {
+          "name": "Dwarf Geomancer",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "mintwallin-city",
+      "name": "Mintwallin · cidade dos minotauros",
+      "location": "Mintwallin, via Ancient Temple de Thais",
+      "recommended_level": "35+ (referência geral; atenção aos Mages)",
+      "access_notes": "Área Free Account. Circuito da cidade com Minotaurs, Guards, Archers e Mages. Leve corda e planeje a saída pelo Ancient Temple. Os setores de Dragon e Giant Spider e os Cults of Tibia são alternativas separadas, não parte obrigatória deste circuito. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/mintwallin | https://intibia.com/pt/database/locations/mintwallin",
+      "creatures": [
+        {
+          "name": "Minotaur",
+          "density": "principal"
+        },
+        {
+          "name": "Minotaur Archer",
+          "density": "alta"
+        },
+        {
+          "name": "Minotaur Guard",
+          "density": "alta"
+        },
+        {
+          "name": "Minotaur Mage",
+          "density": "média"
+        }
+      ]
+    },
+    {
+      "slug": "carlin-amazon-camp",
+      "name": "Carlin Amazon Camp",
+      "location": "Acampamento de amazonas ao norte de Carlin",
+      "recommended_level": "15+ (estimativa conservadora)",
+      "access_notes": "Área Free Account. Alternativa ao acampamento de Venore, com Amazons e Valkyries e animais secundários. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/carlin-amazon-camp",
+      "creatures": [
+        {
+          "name": "Amazon",
+          "density": "principal"
+        },
+        {
+          "name": "Valkyrie",
+          "density": "média"
+        },
+        {
+          "name": "Bear",
+          "density": "baixa"
+        },
+        {
+          "name": "Spider",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "venore-corym-cave",
+      "name": "Venore Corym Cave · Coryms",
+      "location": "Caverna de Coryms de Venore",
+      "recommended_level": "40+ (referência geral)",
+      "access_notes": "Área Free Account. Circuito dos três Coryms. Stonerefiners ficam na mineração mais profunda, cadastrada separadamente. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/venore-corym-cave",
+      "creatures": [
+        {
+          "name": "Corym Charlatan",
+          "density": "alta"
+        },
+        {
+          "name": "Corym Skirmisher",
+          "density": "alta"
+        },
+        {
+          "name": "Corym Vanguard",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "inukaya-chakoyas",
+      "name": "Inukaya · Chakoyas",
+      "location": "Inukaya, Hrodmir, região de Svargrond",
+      "recommended_level": "30+ (referência geral)",
+      "access_notes": "Premium. Confira a rota pela região de Hrodmir; não confunda os Chakoyas regulares de Inukaya com a aparição de quest em Nibelor. Penguins, Polar Bears e Winter Wolves são secundários. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/inukaya",
+      "creatures": [
+        {
+          "name": "Chakoya Toolshaper",
+          "density": "alta"
+        },
+        {
+          "name": "Chakoya Tribewarden",
+          "density": "alta"
+        },
+        {
+          "name": "Chakoya Windcaller",
+          "density": "alta"
+        },
+        {
+          "name": "Penguin",
+          "density": "baixa"
+        },
+        {
+          "name": "Polar Bear",
+          "density": "baixa"
+        },
+        {
+          "name": "Winter Wolf",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "port-hope-chakoya-iceberg",
+      "name": "Chakoya Iceberg · world change",
+      "location": "Costa noroeste de Tiquanda, ao norte de Port Hope",
+      "recommended_level": "25+ (estimativa conservadora; fonte 15+)",
+      "access_notes": "Premium. Disponível SOMENTE quando a Mini World Change Chakoya Iceberg / Tip of the Iceberg estiver ativa. Chakoyas ocupam os andares e subsolos; a Frost Giantess fica no topo. Cartography 101 usa o local, mas não é requisito geral da hunt. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/chakoya-iceberg | https://www.tibiawiki.com.br/wiki/Chakoya_Iceberg",
+      "creatures": [
+        {
+          "name": "Chakoya Toolshaper",
+          "density": "alta"
+        },
+        {
+          "name": "Chakoya Tribewarden",
+          "density": "alta"
+        },
+        {
+          "name": "Chakoya Windcaller",
+          "density": "alta"
+        },
+        {
+          "name": "Polar Bear",
+          "density": "baixa"
+        },
+        {
+          "name": "Frost Giantess",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Disponível somente com Chakoya Iceberg / Tip of the Iceberg ativa no mundo."
+      ]
+    },
+    {
+      "slug": "tiquanda-trapwood-dworcs",
+      "name": "Trapwood · cavernas dos Dworcs",
+      "location": "Subsolos de Trapwood, ao sul de Port Hope",
+      "recommended_level": "30+ (estimativa conservadora)",
+      "access_notes": "Premium. Entradas e armadilhas espalhadas pela costa sul de Trapwood levam aos Dworcs. Leve corda e arma para romper cercas; os atacantes à distância conseguem atingir através delas. Este circuito é subterrâneo e não soma toda a fauna de superfície. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/tiquanda-trapwood | https://tibia.fandom.com/wiki/Tiquanda/Trapwood",
+      "creatures": [
+        {
+          "name": "Dworc Fleshhunter",
+          "density": "alta"
+        },
+        {
+          "name": "Dworc Venomsniper",
+          "density": "alta"
+        },
+        {
+          "name": "Dworc Voodoomaster",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "tiquanda-dworc-camp-world-change",
+      "name": "Dworc Camp · Jungle Camp",
+      "location": "Acampamento Jungle Camp, Tiquanda",
+      "recommended_level": "30+ (estimativa conservadora)",
+      "access_notes": "Premium. Alternativa de superfície somente quando a variante de Dworcs da Mini World Change Jungle Camp estiver presente. Oodok Witchmaster é um boss e não é presumido como alvo regular. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/dworc-camp",
+      "creatures": [
+        {
+          "name": "Dworc Fleshhunter",
+          "density": "alta"
+        },
+        {
+          "name": "Dworc Venomsniper",
+          "density": "alta"
+        },
+        {
+          "name": "Dworc Voodoomaster",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira se Jungle Camp está na variante de Dworcs; o acampamento não é permanente."
+      ]
+    },
+    {
+      "slug": "oramond-glooth-bandit-hideouts",
+      "name": "Glooth Bandit Hideouts · leste e oeste",
+      "location": "Esconderijos de Glooth Bandits, Rathleton / Oramond",
+      "recommended_level": "200+ (estimativa conservadora; varia por vocação)",
+      "access_notes": "Premium. Requer 300 pontos de votação de Rathleton para a passagem usual. Glooth Bandits e Brigands dividem os esconderijos leste e oeste. O respawn sul requer também a missão Glooth Bandits e não é presumido acessível; a rota por Glooth Tower é outra hunt. Confira o piso e a entrada antes de descer. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/glooth-bandit-hideouts | https://tibia.fandom.com/wiki/Glooth_Bandit_Hideouts",
+      "creatures": [
+        {
+          "name": "Glooth Bandit",
+          "density": "alta"
+        },
+        {
+          "name": "Glooth Brigand",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira os 300 pontos de votação de Rathleton e a passagem para os esconderijos."
+      ]
+    },
+    {
+      "slug": "secret-library-energy",
+      "name": "Secret Library · Energy Section",
+      "location": "Secret Library, setor de energia",
+      "recommended_level": "600+ (equipe; estimativa conservadora)",
+      "access_notes": "Premium. Requer liberar a entrada da Secret Library pela quest correspondente. Acesso via Isle of the Kings / monastério; confira a passagem com Scythe no monumento. Bosses da biblioteca são encontros separados. Fauna dos pisos de energia; não mistura a composição de Fire e Ice. Flying Books e Biting Books são secundários, não garantem a mesma densidade dos Energetic Books. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas; fontes consultadas em 12/12/2026 | https://intibia.com/pt/database/locations/secret-library-energy-section",
+      "creatures": [
+        {
+          "name": "Energetic Book",
+          "density": "alta"
+        },
+        {
+          "name": "Brain Squid",
+          "density": "alta"
+        },
+        {
+          "name": "Knowledge Elemental",
+          "density": "alta"
+        },
+        {
+          "name": "Energuardian of Tales",
+          "density": "média"
+        },
+        {
+          "name": "Biting Book",
+          "density": "baixa"
+        },
+        {
+          "name": "Flying Book",
+          "density": "baixa"
+        }
+      ],
+      "requirements": [
+        "secret-library:library"
+      ]
+    },
+    {
+      "slug": "secret-library-ice",
+      "name": "Secret Library · Ice Section",
+      "location": "Secret Library, setor de gelo",
+      "recommended_level": "600+ (equipe; estimativa conservadora)",
+      "access_notes": "Premium. Requer liberar a entrada da Secret Library pela quest correspondente. Acesso via Isle of the Kings / monastério; confira a passagem com Scythe no monumento. Bosses da biblioteca são encontros separados. Icecold Books e Squid Wardens são centrais; Animated Feathers integram o setor. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas; fontes consultadas em 12/12/2026 | https://intibia.com/pt/database/locations/ice-library | https://tibiawatch.com/creatures/Animated%20Feather",
+      "creatures": [
+        {
+          "name": "Icecold Book",
+          "density": "alta"
+        },
+        {
+          "name": "Squid Warden",
+          "density": "alta"
+        },
+        {
+          "name": "Animated Feather",
+          "density": "média"
+        }
+      ],
+      "requirements": [
+        "secret-library:library"
+      ]
+    },
+    {
+      "slug": "secret-library-fire",
+      "name": "Secret Library · Fire Section",
+      "location": "Secret Library, setor de fogo",
+      "recommended_level": "600+ (equipe; referência geral)",
+      "access_notes": "Premium. Requer liberar a entrada da Secret Library pela quest correspondente. Acesso via Isle of the Kings / monastério; confira a passagem com Scythe no monumento. Bosses da biblioteca são encontros separados. Burning Books e Rage Squids são centrais; Guardians of Tales são secundários. O balcão do Flying Book é um desvio com respawn pequeno, não uma concentração dos livros. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas; fontes consultadas em 12/12/2026 | https://intibia.com/pt/database/locations/fire-library | https://www.tibiaqa.com/37990/what-are-all-the-spots-where-i-can-find-a-flying-book | https://tibiawatch.com/creatures/Guardian%20of%20Tales",
+      "creatures": [
+        {
+          "name": "Burning Book",
+          "density": "alta"
+        },
+        {
+          "name": "Rage Squid",
+          "density": "alta"
+        },
+        {
+          "name": "Guardian of Tales",
+          "density": "média"
+        },
+        {
+          "name": "Flying Book",
+          "density": "baixa"
+        }
+      ],
+      "requirements": [
+        "secret-library:library"
+      ]
+    },
+    {
+      "slug": "ferumbras-hell-hub",
+      "name": "Ferumbras' Ascendant · Hell Hub",
+      "location": "Complexo Ferumbras' Ascendant, Hell Hub",
+      "recommended_level": "500+ (estimativa conservadora; equipe recomendada)",
+      "access_notes": "Premium. Confira a entrada de Ferumbras' Ascendant e o acesso ao Hell Hub. Demon, Grimeleech, Hellflayer e Vexclaw são fauna regular; esta sugestão não agrega os sete selos nem a sala final. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/hell-hub",
+      "creatures": [
+        {
+          "name": "Demon",
+          "density": "média"
+        },
+        {
+          "name": "Grimeleech",
+          "density": "alta"
+        },
+        {
+          "name": "Hellflayer",
+          "density": "alta"
+        },
+        {
+          "name": "Vexclaw",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao Hell Hub em Ferumbras' Ascendant e a rota de saída."
+      ]
+    },
+    {
+      "slug": "nargor-pirate-settlement",
+      "name": "Nargor · acampamento dos piratas",
+      "location": "Nargor, Shattered Isles",
+      "recommended_level": "60+ (estimativa conservadora)",
+      "access_notes": "Premium. Requer liberar a viagem para Nargor na The Shattered Isles. Marauders, Cutthroats, Buccaneers e Corsairs ocupam os setores de piratas; a caverna de mortos-vivos é cadastrada separadamente. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/nargor",
+      "creatures": [
+        {
+          "name": "Pirate Marauder",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Cutthroat",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Buccaneer",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Corsair",
+          "density": "média"
+        }
+      ],
+      "requirements": [
+        "shattered-isles:nargor",
+        "shattered-isles:meriana"
+      ]
+    },
+    {
+      "slug": "zao-razachai-lizard-districts",
+      "name": "Razachai · setores dos lizards",
+      "location": "Razachai, Zao, setores urbanos dos lizards",
+      "recommended_level": "200+ (estimativa conservadora; varia por piso)",
+      "access_notes": "Premium. Exige avançar na Wrath of the Emperor para alcançar os setores desejados. Os lizards se distribuem pela cidade e seus subsolos; esta lista não significa que todos dividam um único piso. Draken Walls, Inner Sanctum, bosses e salas do Imperador são circuitos distintos. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/razachai",
+      "creatures": [
+        {
+          "name": "Lizard Legionnaire",
+          "density": "alta"
+        },
+        {
+          "name": "Lizard High Guard",
+          "density": "alta"
+        },
+        {
+          "name": "Lizard Dragon Priest",
+          "density": "alta"
+        },
+        {
+          "name": "Lizard Zaogun",
+          "density": "média"
+        },
+        {
+          "name": "Lizard Chosen",
+          "density": "média"
+        },
+        {
+          "name": "Lizard Magistratus",
+          "density": "baixa"
+        },
+        {
+          "name": "Lizard Noble",
+          "density": "baixa"
+        },
+        {
+          "name": "Lancer Beetle",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira as passagens de Razachai abertas na sua etapa de Wrath of the Emperor."
+      ]
+    },
+    {
+      "slug": "ingol-deeper",
+      "name": "Deeper Ingol · mutantes dos subsolos",
+      "location": "Subsolos de Ingol, acesso pela ilha via Cormaya",
+      "recommended_level": "600+ (referência conservadora; RP 500+ em rotas específicas)",
+      "access_notes": "Premium. Confira o acesso da The Cradle of Monsters e a rota a partir de Hawkhurst, em Cormaya. Os mutantes se distribuem pelos pisos -1 a -5; Harpies não aparecem no piso -5 na referência. Não confunda a composição profunda com a superfície. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas; fontes consultadas em 12/12/2026 | https://intibia.com/es/database/locations/deeper-ingol | https://www.tibiawiki.com.br/wiki/Deeper_Ingol",
+      "creatures": [
+        {
+          "name": "Boar Man",
+          "density": "alta"
+        },
+        {
+          "name": "Carnivostrich",
+          "density": "alta"
+        },
+        {
+          "name": "Liodile",
+          "density": "alta"
+        },
+        {
+          "name": "Harpy",
+          "density": "média"
+        },
+        {
+          "name": "Rhindeer",
+          "density": "média"
+        },
+        {
+          "name": "Crape Man",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira os acessos e o piso pretendido na The Cradle of Monsters."
+      ]
+    },
+    {
+      "slug": "isle-of-evil-animals",
+      "name": "Isle of Evil · animais corrompidos",
+      "location": "Isle of Evil, região de Yalahar",
+      "recommended_level": "150+ (estimativa conservadora; varie a rota por andar)",
+      "access_notes": "Premium. Liberar a viagem e as etapas da The Isle of Evil Quest. As espécies se distribuem pela ilha e os andares; não são um único grupo. Bosses como Evil Mastermind, Doctor Perhaps e outros encontros da quest não entram nesta lista. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/isle-of-evil",
+      "creatures": [
+        {
+          "name": "Berserker Chicken",
+          "density": "alta"
+        },
+        {
+          "name": "Demon Parrot",
+          "density": "alta"
+        },
+        {
+          "name": "Doom Deer",
+          "density": "alta"
+        },
+        {
+          "name": "Evil Sheep",
+          "density": "alta"
+        },
+        {
+          "name": "Evil Sheep Lord",
+          "density": "média"
+        },
+        {
+          "name": "Hot Dog",
+          "density": "alta"
+        },
+        {
+          "name": "Infernal Frog",
+          "density": "alta"
+        },
+        {
+          "name": "Killer Rabbit",
+          "density": "alta"
+        },
+        {
+          "name": "Vampire Pig",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o estágio da The Isle of Evil Quest e as passagens abertas."
+      ]
+    },
+    {
+      "slug": "norcferatu-dungeons",
+      "name": "Norcferatu Dungeons",
+      "location": "Complexo Norcferatu, região acessada por Yalahar",
+      "recommended_level": "550+ (referência geral; equipe e piso fazem diferença)",
+      "access_notes": "Premium. Confira o acesso e o setor no guia da quest. Os seis alvos são fauna regular do setor; Vladrukh, Blind Monstrosity e Blood Totems não foram tratados como respawns comuns. A fortaleza e os dungeons são alternativas de circuito, não o mesmo local. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/norcferatu-dungeons",
+      "creatures": [
+        {
+          "name": "Dworc Shadowstalker",
+          "density": "alta"
+        },
+        {
+          "name": "Gloom Maw",
+          "density": "alta"
+        },
+        {
+          "name": "Norcferatu Heartless",
+          "density": "alta"
+        },
+        {
+          "name": "Norcferatu Nightweaver",
+          "density": "alta"
+        },
+        {
+          "name": "Orclops Bloodbreaker",
+          "density": "alta"
+        },
+        {
+          "name": "Varg",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao setor Norcferatu e as mecânicas da área."
+      ]
+    },
+    {
+      "slug": "norcferatu-fortress",
+      "name": "Norcferatu Fortress",
+      "location": "Complexo Norcferatu, região acessada por Yalahar",
+      "recommended_level": "550+ (referência geral; equipe e piso fazem diferença)",
+      "access_notes": "Premium. Confira o acesso e o setor no guia da quest. Os seis alvos são fauna regular do setor; Vladrukh, Blind Monstrosity e Blood Totems não foram tratados como respawns comuns. A fortaleza e os dungeons são alternativas de circuito, não o mesmo local. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/norcferatu-fortress",
+      "creatures": [
+        {
+          "name": "Dworc Shadowstalker",
+          "density": "alta"
+        },
+        {
+          "name": "Gloom Maw",
+          "density": "alta"
+        },
+        {
+          "name": "Norcferatu Heartless",
+          "density": "alta"
+        },
+        {
+          "name": "Norcferatu Nightweaver",
+          "density": "alta"
+        },
+        {
+          "name": "Orclops Bloodbreaker",
+          "density": "alta"
+        },
+        {
+          "name": "Varg",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao setor Norcferatu e as mecânicas da área."
+      ]
+    },
+    {
+      "slug": "podzilla-rootthings",
+      "name": "Podzilla · Rootthings",
+      "location": "Podzilla, setores de Rootthings, Oramond",
+      "recommended_level": "600+ (referência geral da área)",
+      "access_notes": "Premium. Avance na Podzilla Quest para liberar o setor. Rootthings são os alvos de terra deste circuito; as Quaras do Bottom e a sala de The Rootkraken são separadas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/podzilla-location",
+      "creatures": [
+        {
+          "name": "Rootthing Amber Shaper",
+          "density": "alta"
+        },
+        {
+          "name": "Rootthing Bug Tracker",
+          "density": "alta"
+        },
+        {
+          "name": "Rootthing Nutshell",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a etapa da Podzilla Quest que abre o setor de Rootthings."
+      ]
+    },
+    {
+      "slug": "podzilla-bottom-quaras",
+      "name": "Podzilla Bottom · Quaras",
+      "location": "Podzilla Bottom, Oramond",
+      "recommended_level": "600+ (referência geral da área)",
+      "access_notes": "Premium. Confira a passagem para o Bottom na Podzilla Quest e a preparação para a área submersa. Looter, Plunderer e Raider são as Quaras deste circuito; não representam os Rootthings da superfície. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/podzilla-location | https://tibia.gg/en/wiki/quara-looter | https://tibia.gg/en/wiki/quara-raider | https://tibia.gg/en/wiki/quara-plunderer",
+      "creatures": [
+        {
+          "name": "Quara Looter",
+          "density": "alta"
+        },
+        {
+          "name": "Quara Plunderer",
+          "density": "alta"
+        },
+        {
+          "name": "Quara Raider",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso a Podzilla Bottom e o equipamento de mergulho."
+      ]
+    },
+    {
+      "slug": "asura-vaults-true-asuras",
+      "name": "Asura Vaults · True Asuras",
+      "location": "Asura Vaults, setor profundo das Asuras",
+      "recommended_level": "500+ (estimativa conservadora; equipe recomendada)",
+      "access_notes": "Premium. Confira a rota e a liberação de The Lament / The Lost Brother. True Asuras são muito mais perigosas que as versões de Asura Palace. Hellhounds e Hellspawns são secundários; esta lista não é a composição da hunt de Palace. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/asura-vaults",
+      "creatures": [
+        {
+          "name": "True Dawnfire Asura",
+          "density": "alta"
+        },
+        {
+          "name": "True Frost Flower Asura",
+          "density": "alta"
+        },
+        {
+          "name": "True Midnight Asura",
+          "density": "alta"
+        },
+        {
+          "name": "Hellhound",
+          "density": "média"
+        },
+        {
+          "name": "Hellspawn",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira a passagem para Asura Vaults na sua etapa de acesso; não presuma acesso por já caçar no Palace."
+      ]
+    },
+    {
+      "slug": "marapur-forbidden-gardens",
+      "name": "Forbidden Gardens · True Asuras",
+      "location": "Forbidden Gardens, Marapur",
+      "recommended_level": "600+ (estimativa conservadora; referência de nível não confirmada na página)",
+      "access_notes": "Premium e acesso a Marapur. Confira as passagens de Shards of a Broken Moon. Este setor possui True Dawnfire e True Feverbloom Asuras; não soma os monstros de Asura Citadel nem os bosses. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/forbidden-gardens",
+      "creatures": [
+        {
+          "name": "True Dawnfire Asura",
+          "density": "alta"
+        },
+        {
+          "name": "True Feverbloom Asura",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a liberação dos Forbidden Gardens em Shards of a Broken Moon."
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "marapur-asura-citadel",
+      "name": "Asura Citadel",
+      "location": "Asura Citadel, Marapur",
+      "recommended_level": "600+ (estimativa conservadora; referência de nível não confirmada na página)",
+      "access_notes": "Premium e acesso a Marapur. Confira a passagem de Shards of a Broken Moon. True Frost Flower e True Midnight Asuras compartilham o setor com Iceplume Striders, Silverfrost Sentinels e Winged Jaracals. The Moonsnow Magnolia é encontro separado. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/asura-citadel",
+      "creatures": [
+        {
+          "name": "True Frost Flower Asura",
+          "density": "alta"
+        },
+        {
+          "name": "True Midnight Asura",
+          "density": "alta"
+        },
+        {
+          "name": "Iceplume Strider",
+          "density": "alta"
+        },
+        {
+          "name": "Silverfrost Sentinel",
+          "density": "alta"
+        },
+        {
+          "name": "Winged Jaracal",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a liberação de Asura Citadel em Shards of a Broken Moon."
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "rotten-blood-gloom-pillars",
+      "name": "Rotten Blood · Gloom Pillars",
+      "location": "Complexo Rotten Blood, setor Gloom Pillars",
+      "recommended_level": "1000+ (estimativa conservadora; equipe experiente)",
+      "access_notes": "Premium. Confira o acesso e as penalidades de contaminação da Rotten Blood. A composição é do setor indicado; bosses, Bloodjaws e totens de mecânica ficam fora. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/gloom-pillars",
+      "creatures": [
+        {
+          "name": "Converter",
+          "density": "alta"
+        },
+        {
+          "name": "Darklight Construct",
+          "density": "alta"
+        },
+        {
+          "name": "Darklight Emitter",
+          "density": "alta"
+        },
+        {
+          "name": "Wandering Pillar",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira os requisitos e penalidades atuais da Rotten Blood antes de entrar."
+      ]
+    },
+    {
+      "slug": "rotten-blood-jaded-roots",
+      "name": "Rotten Blood · Jaded Roots",
+      "location": "Complexo Rotten Blood, setor Jaded Roots",
+      "recommended_level": "1000+ (estimativa conservadora; equipe experiente)",
+      "access_notes": "Premium. Confira o acesso e as penalidades de contaminação da Rotten Blood. A composição é do setor indicado; bosses, Bloodjaws e totens de mecânica ficam fora. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/jaded-roots",
+      "creatures": [
+        {
+          "name": "Bloated Man-Maggot",
+          "density": "alta"
+        },
+        {
+          "name": "Mycobiontic Beetle",
+          "density": "alta"
+        },
+        {
+          "name": "Oozing Corpus",
+          "density": "alta"
+        },
+        {
+          "name": "Sopping Corpus",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira os requisitos e penalidades atuais da Rotten Blood antes de entrar."
+      ]
+    },
+    {
+      "slug": "nimmersatt-breeding-ground",
+      "name": "Nimmersatt's Breeding Ground",
+      "location": "Nimmersatt's Breeding Ground, Zao",
+      "recommended_level": "400+ (referência geral)",
+      "access_notes": "Premium. Confira o acesso ao criadouro e o piso pretendido. Dragolisks, Mega Dragons e Wardragons são os alvos regulares. Bosses e Dragon Packs não integram esta sugestão. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/nimmersatts-breeding-ground",
+      "creatures": [
+        {
+          "name": "Dragolisk",
+          "density": "alta"
+        },
+        {
+          "name": "Mega Dragon",
+          "density": "alta"
+        },
+        {
+          "name": "Wardragon",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso ao Nimmersatt's Breeding Ground e o circuito escolhido."
+      ]
+    },
+    {
+      "slug": "iksupan-waterways",
+      "name": "Iksupan Waterways",
+      "location": "Iksupan, setor Iksupan Waterways",
+      "recommended_level": "400+ (referência geral)",
+      "access_notes": "Premium. Confira os acessos de City of Gold, parte II, na Adventures of Galthen. Mitmah Scouts e Seers são os alvos regulares; Cursed Apes de ritual e o encontro com Mitmah Vanguard ficam separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/iksupan-waterways",
+      "creatures": [
+        {
+          "name": "Mitmah Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Mitmah Seer",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira as passagens da parte II de City of Gold; a entrada de Iksupan sozinha não confirma este setor."
+      ]
+    },
+    {
+      "slug": "iksupan-last-stand",
+      "name": "Iksupan Last Stand",
+      "location": "Iksupan, setor Iksupan Last Stand",
+      "recommended_level": "400+ (referência geral)",
+      "access_notes": "Premium. Confira os acessos de City of Gold, parte II, na Adventures of Galthen. Mitmah Scouts e Seers são os alvos regulares; Cursed Apes de ritual e o encontro com Mitmah Vanguard ficam separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/iksupan-last-stand",
+      "creatures": [
+        {
+          "name": "Mitmah Scout",
+          "density": "alta"
+        },
+        {
+          "name": "Mitmah Seer",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira as passagens da parte II de City of Gold; a entrada de Iksupan sozinha não confirma este setor."
+      ]
+    },
+    {
+      "slug": "roshamuul-prison",
+      "name": "Roshamuul Prison · circuito regular",
+      "location": "Prisão de Roshamuul",
+      "recommended_level": "350+ (estimativa conservadora; equipe e andar fazem diferença)",
+      "access_notes": "Premium. Os pisos da prisão têm composições e riscos diferentes. Este circuito reúne a fauna regular do complexo para planejar os andares; não significa um único pull. Não inclui Gaz'haragoth, Omrafir nem outros bosses e adds. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/roshamuul-prison",
+      "creatures": [
+        {
+          "name": "Demon Outcast",
+          "density": "principal"
+        },
+        {
+          "name": "Blightwalker",
+          "density": "alta"
+        },
+        {
+          "name": "Betrayed Wraith",
+          "density": "média"
+        },
+        {
+          "name": "Dark Torturer",
+          "density": "média"
+        },
+        {
+          "name": "Hellhound",
+          "density": "média"
+        },
+        {
+          "name": "Juggernaut",
+          "density": "média"
+        },
+        {
+          "name": "Lost Soul",
+          "density": "média"
+        },
+        {
+          "name": "Nightmare",
+          "density": "média"
+        },
+        {
+          "name": "Plaguesmith",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira os andares e o tamanho dos grupos antes de entrar na prisão."
+      ]
+    },
+    {
+      "slug": "moonfall-parders",
+      "name": "Moonfall · Parders",
+      "location": "Moonfall, Marapur",
+      "recommended_level": "150+ (estimativa conservadora para uma rota seletiva)",
+      "access_notes": "Premium e acesso a Marapur. Parder é o alvo deste circuito. Não se trata do templo de Nagas nem de uma soma da fauna de toda a ilha. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/moonfall",
+      "creatures": [
+        {
+          "name": "Parder",
+          "density": "principal"
+        }
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "azzilon-castle",
+      "name": "Azzilon Castle",
+      "location": "Azzilon, setor Azzilon Castle",
+      "recommended_level": "600+ (estimativa conservadora; confira a vocação e os acessos)",
+      "access_notes": "Premium. Confira a abertura do setor em No Rest for the Wicked. A fauna considerada são os Inferniarchs regulares, sem bosses, Imp Minions ou formas de Rotrender das batalhas. Castelo e catacumbas são alternativas distintas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/azzilon-castle",
+      "creatures": [
+        {
+          "name": "Brinebrute Inferniarch",
+          "density": "alta"
+        },
+        {
+          "name": "Broodrider Inferniarch",
+          "density": "alta"
+        },
+        {
+          "name": "Gorger Inferniarch",
+          "density": "alta"
+        },
+        {
+          "name": "Sineater Inferniarch",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o estágio de No Rest for the Wicked e o setor acessível."
+      ]
+    },
+    {
+      "slug": "azzilon-catacombs",
+      "name": "Azzilon Catacombs",
+      "location": "Azzilon, setor Azzilon Catacombs",
+      "recommended_level": "600+ (estimativa conservadora; confira a vocação e os acessos)",
+      "access_notes": "Premium. Confira a abertura do setor em No Rest for the Wicked. A fauna considerada são os Inferniarchs regulares, sem bosses, Imp Minions ou formas de Rotrender das batalhas. Castelo e catacumbas são alternativas distintas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/azzilon-catacombs",
+      "creatures": [
+        {
+          "name": "Brinebrute Inferniarch",
+          "density": "alta"
+        },
+        {
+          "name": "Hellhunter Inferniarch",
+          "density": "alta"
+        },
+        {
+          "name": "Spellreaper Inferniarch",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o estágio de No Rest for the Wicked e o setor acessível."
+      ]
+    },
+    {
+      "slug": "edron-otherworld-stabilizing",
+      "name": "Otherworld · Edron (Stabilizing)",
+      "location": "Entrada do Otherworld na região de Edron",
+      "recommended_level": "150+ (referência para EK; mages/RP 120+ na fonte)",
+      "access_notes": "Premium. Confira o portal de Edron e a condição atual do Otherworld / Opticording Sphere. Stabilizing Dread Intruders e Reality Reavers são os alvos regulares; Dreadful Disruptor não foi incluído como alvo garantido. Não confunda com as variantes Instable e comuns. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/otherworld-edron",
+      "creatures": [
+        {
+          "name": "Stabilizing Dread Intruder",
+          "density": "alta"
+        },
+        {
+          "name": "Stabilizing Reality Reaver",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira se o portal de Edron está acessível e a variante atual do Otherworld."
+      ]
+    },
+    {
+      "slug": "percht-island-seasonal",
+      "name": "Percht Island · evento sazonal",
+      "location": "Percht Island, acesso pela região de Gray Beach",
+      "recommended_level": "100+ (estimativa conservadora; fonte 80+)",
+      "access_notes": "Premium. EXCLUSIVO DA ABERTURA SAZONAL DE PERCHT ISLAND. Confirme a disponibilidade e a rota no evento antes de viajar. Animated Snowmen, Baleful Bunnies, Perchts e Schiachs são os alvos regulares; The Percht Queen e seus minions são encontros separados. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/percht-island",
+      "creatures": [
+        {
+          "name": "Animated Snowman",
+          "density": "alta"
+        },
+        {
+          "name": "Baleful Bunny",
+          "density": "alta"
+        },
+        {
+          "name": "Percht",
+          "density": "alta"
+        },
+        {
+          "name": "Schiach",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Disponível somente durante a abertura sazonal de Percht Island; confira o evento no mundo."
+      ]
+    },
+    {
+      "slug": "forsaken-crypt",
+      "name": "Forsaken Crypt",
+      "location": "Região de Ab'Dendriel, Forsaken Crypt",
+      "recommended_level": "1000+ (estimativa conservadora; referência de nível não confirmada na página)",
+      "access_notes": "Premium. Área de dificuldade elevada; confira a passagem e os requisitos atuais da cripta. A lista inclui apenas alvos regulares, sem bosses e adds de salas separadas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/forsaken-crypt",
+      "creatures": [
+        {
+          "name": "Crypt Mage",
+          "density": "alta"
+        },
+        {
+          "name": "Cyclursus",
+          "density": "alta"
+        },
+        {
+          "name": "Roaming Dread",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira no guia atual o acesso e as mecânicas desta cripta."
+      ]
+    },
+    {
+      "slug": "forgotten-crypt",
+      "name": "Forgotten Crypt",
+      "location": "Região de Ab'Dendriel, Forgotten Crypt",
+      "recommended_level": "1000+ (estimativa conservadora; referência de nível não confirmada na página)",
+      "access_notes": "Premium. Área de dificuldade elevada; confira a passagem e os requisitos atuais da cripta. A lista inclui apenas alvos regulares, sem bosses e adds de salas separadas. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/forgotten-crypt",
+      "creatures": [
+        {
+          "name": "Crypt Construct",
+          "density": "alta"
+        },
+        {
+          "name": "Haunted Hunter",
+          "density": "alta"
+        },
+        {
+          "name": "Walking Dread",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira no guia atual o acesso e as mecânicas desta cripta."
+      ]
+    },
+    {
+      "slug": "bloodfire-gorge",
+      "name": "Bloodfire Gorge · Raubritters",
+      "location": "Bloodfire Gorge, Roshamuul",
+      "recommended_level": "600+ (estimativa conservadora; confira o setor)",
+      "access_notes": "Premium. Raubritter Chasteners, Marksmen e Skirmishers são os alvos regulares desta área. Confira a passagem e o preparo para a região; Stag Bastion e Darkfire Gorge são locais distintos. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/bloodfire-gorge",
+      "creatures": [
+        {
+          "name": "Raubritter Chastener",
+          "density": "alta"
+        },
+        {
+          "name": "Raubritter Marksman",
+          "density": "alta"
+        },
+        {
+          "name": "Raubritter Skirmisher",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a passagem e as condições atuais de Bloodfire Gorge."
+      ]
+    }
+  ],
+  "updates": [
+    {
+      "slug": "edron-old-fortress",
+      "name": "Old Fortress · Heroes",
+      "location": "Old Fortress, norte de Edron",
+      "recommended_level": "100+ (estimativa conservadora para o complexo)",
+      "access_notes": "Premium. Heroes, Vicious Squires e Renegade Knights são os alvos centrais; Blood Priests, Bonebeasts e Undead Gladiators ocupam setores do complexo. Avance por andar. Não confunda com a Hero Cave antiga e suas salas de Demons. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/old-fortress",
+      "creatures": [
+        {
+          "name": "Hero",
+          "density": "principal"
+        },
+        {
+          "name": "Vicious Squire",
+          "density": "alta"
+        },
+        {
+          "name": "Renegade Knight",
+          "density": "alta"
+        },
+        {
+          "name": "Blood Priest",
+          "density": "média"
+        },
+        {
+          "name": "Bonebeast",
+          "density": "média"
+        },
+        {
+          "name": "Undead Gladiator",
+          "density": "média"
+        },
+        {
+          "name": "Necromancer",
+          "density": "baixa"
+        },
+        {
+          "name": "Lich",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "venore-amazon-camp",
+      "name": "Venore Amazon Camp",
+      "location": "Green Claw Swamp, noroeste de Venore",
+      "recommended_level": "15+ (referência geral)",
+      "access_notes": "Área Free Account. Amazons e Valkyries são centrais; Hunters, Witches e undeads ficam em setores do acampamento. Xenia é invasão e não é tratada como fauna regular. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/venore-amazon-camp",
+      "creatures": [
+        {
+          "name": "Amazon",
+          "density": "principal"
+        },
+        {
+          "name": "Valkyrie",
+          "density": "alta"
+        },
+        {
+          "name": "Witch",
+          "density": "baixa"
+        },
+        {
+          "name": "Hunter",
+          "density": "baixa"
+        },
+        {
+          "name": "Ghoul",
+          "density": "baixa"
+        },
+        {
+          "name": "Mummy",
+          "density": "baixa"
+        },
+        {
+          "name": "Poacher",
+          "density": "baixa"
+        },
+        {
+          "name": "Lion",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "port-hope-coryms",
+      "name": "Tiquanda Corym Cave · Port Hope",
+      "location": "Sul de Port Hope, margem sul do rio",
+      "recommended_level": "50+ (referência para EK; adapte à vocação)",
+      "access_notes": "Premium. Os três Coryms ocupam os andares -1 a -3. Alternativa à caverna de Venore. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/tiquanda-corym-cave | https://intibia.com/database/locations/tiquanda-corym-cave",
+      "creatures": [
+        {
+          "name": "Corym Charlatan",
+          "density": "alta"
+        },
+        {
+          "name": "Corym Skirmisher",
+          "density": "alta"
+        },
+        {
+          "name": "Corym Vanguard",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "banuta-apes",
+      "name": "Banuta · andares dos macacos",
+      "location": "Banuta, Tiquanda, nordeste de Port Hope",
+      "recommended_level": "50+ (referência para EK; varia por vocação)",
+      "access_notes": "Premium. Circuito dos macacos nos setores superiores de Banuta; não soma os guardiões e serpentes dos subsolos profundos. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/banuta",
+      "creatures": [
+        {
+          "name": "Kongra",
+          "density": "principal"
+        },
+        {
+          "name": "Sibang",
+          "density": "alta"
+        },
+        {
+          "name": "Merlkin",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "darashia-werehyaenas",
+      "name": "Hyaena Lairs · Werehyaenas",
+      "location": "Norte de Darashia, pisos -3 e -4 das Hyaena Lairs",
+      "recommended_level": "200+ (referência geral)",
+      "access_notes": "Premium. Werehyaenas e Shamans são os alvos centrais. A investigação de Grimvale é separada da conclusão da quest inteira. Liches são secundários do complexo. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/hyaena-lairs | https://intibia.com/pt/database/locations/hyaena-lairs",
+      "creatures": [
+        {
+          "name": "Werehyaena",
+          "density": "principal"
+        },
+        {
+          "name": "Werehyaena Shaman",
+          "density": "alta"
+        },
+        {
+          "name": "Lich",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "carlin-cults-of-tibia",
+      "name": "Carlin Cults · Forbidden Temple",
+      "location": "Forbidden Temple, Carlin",
+      "recommended_level": "100+ (referência geral)",
+      "access_notes": "Confira a etapa The Humans de Cults of Tibia e os requisitos de entrada do templo. Cult Enforcers e Scholars são regulares junto dos Believers e cavaleiros. Bosses e pilares da sala de Essence of Malice não fazem parte da hunt. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/forbidden-temple-carlin",
+      "creatures": [
+        {
+          "name": "Cult Believer",
+          "density": "principal"
+        },
+        {
+          "name": "Cult Enforcer",
+          "density": "alta"
+        },
+        {
+          "name": "Cult Scholar",
+          "density": "alta"
+        },
+        {
+          "name": "Renegade Knight",
+          "density": "média"
+        },
+        {
+          "name": "Vicious Squire",
+          "density": "média"
+        },
+        {
+          "name": "Vile Grandmaster",
+          "density": "média"
+        }
+      ]
+    },
+    {
+      "slug": "yalahar-pirates",
+      "name": "Yalahar · piratas do Trade Quarter",
+      "location": "Trade Quarter, Yalahar",
+      "recommended_level": "60+ (estimativa conservadora)",
+      "access_notes": "Premium e acesso a Yalahar. Circuito dos piratas comuns do Trade Quarter; não misture com Pirate Quartermasters e outros oficiais de Goroma ou Aragonia. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki: referência via TibiaGG (CC BY-SA 3.0); fontes consultadas em 12/12/2026 | https://tibia.gg/en/wiki/pirate-corsair",
+      "creatures": [
+        {
+          "name": "Pirate Marauder",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Cutthroat",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Buccaneer",
+          "density": "alta"
+        },
+        {
+          "name": "Pirate Corsair",
+          "density": "média"
+        }
+      ]
+    }
+  ]
+}
