@@ -1,3 +1,4 @@
+import {StaminaAlarmProvider} from './StaminaAlarm';
 import ReconnectButton from './ReconnectButton';
 import {createContext,useContext,useEffect,useRef,useState} from 'react';
 import type {ReactNode} from 'react';
@@ -32,7 +33,7 @@ export function PwaProvider({children}:{children:ReactNode}){
   return()=>{stopped=true;window.removeEventListener('load',start);document.removeEventListener('visibilitychange',check);navigator.serviceWorker.removeEventListener('controllerchange',changed);registration?.removeEventListener('updatefound',watch);for(const worker of workers)worker.removeEventListener('statechange',onWorkerState)};
  },[]);
  async function install(){if(!prompt)return;const pending=prompt;setPrompt(null);try{await pending.prompt();const choice=await pending.userChoice;if(choice.outcome==='accepted')setInstalled(true)}catch{/* The browser can revoke or dismiss a prompt. */}}
- return <PwaContext.Provider value={{installed,canInstall:!!prompt,offlineReady,failed,install}}>{children}{(!connected||waiting)&&<aside className="pwa-status" aria-label="Estado do aplicativo" role="status">{waiting?<><RefreshCw size={19}/><div><strong>Uma nova versão está pronta</strong><small>Conclua seus preenchimentos antes de atualizar.</small></div><button type="button" onClick={()=>{reloadRequested.current=true;waiting.postMessage({type:'ACTIVATE_UPDATE'})}}>Atualizar e recarregar</button></>:<><WifiOff size={19}/><div><strong>Sem conexão com a internet</strong><small>{offlineReady?'Exp share e stamina continuam disponíveis.':'Reconecte-se para acessar seus dados.'}</small></div><ReconnectButton/>{offlineReady&&<a href="/offline.html">Abrir ferramentas</a>}</>}</aside>}</PwaContext.Provider>;
+ return <StaminaAlarmProvider><PwaContext.Provider value={{installed,canInstall:!!prompt,offlineReady,failed,install}}>{children}{(!connected||waiting)&&<aside className="pwa-status" aria-label="Estado do aplicativo" role="status">{waiting?<><RefreshCw size={19}/><div><strong>Uma nova versão está pronta</strong><small>Conclua seus preenchimentos antes de atualizar.</small></div><button type="button" onClick={()=>{reloadRequested.current=true;waiting.postMessage({type:'ACTIVATE_UPDATE'})}}>Atualizar e recarregar</button></>:<><WifiOff size={19}/><div><strong>Sem conexão com a internet</strong><small>{offlineReady?'Exp share e stamina continuam disponíveis.':'Reconecte-se para acessar seus dados.'}</small></div><ReconnectButton/>{offlineReady&&<a href="/offline.html">Abrir ferramentas</a>}</>}</aside>}</PwaContext.Provider></StaminaAlarmProvider>;
 }
 export function InstallAppCard(){
  const{installed,canInstall,offlineReady,failed,install}=useContext(PwaContext);
