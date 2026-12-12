@@ -1,5 +1,104 @@
 # Revisão de cobertura de hunts — 12/12/2026
 
+## Terceira rodada: revisão das 53 pendências
+
+Catálogo público: **833 criaturas**. Foram adicionados **51 locais**, cobrindo **52 das 53 criaturas que não tinham nenhum local cadastrado**. O catálogo passa a ter **392 locais com fonte específica**. Nenhum dado de personagem foi consultado ou alterado.
+
+Os locais são documentados por TibiaWiki (BR e EN), TibiaGG, Intibia, TibiaPal e guias identificados. Fontes de servidores alternativos não foram utilizadas. Densidades permanecem estimativas relativas, sem promessa de kills/h ou quantidade por volta. Níveis sem referência direta são identificados como estimativas; não garantem segurança. Não foram inventadas coordenadas.
+
+### Pendência mantida: Jaracal
+
+As referências indicam Marapur e descrevem o habitat, mas não confirmam um circuito específico de caça. A página de Emerald Gardens da Intibia não lista Jaracal. A criatura não foi adicionada ao respawn por dedução do texto do Bestiary. Também não foi confundida com **Winged Jaracal**, espécie distinta.
+
+Fontes consultadas: [Jaracal / TibiaGG](https://tibia.gg/en/wiki/jaracal), [Emerald Gardens / Intibia](https://intibia.com/database/locations/emerald-gardens), [discussão de criaturas sem localização / TibiaWiki BR](https://www.tibiawiki.com.br/wiki/Usu%C3%A1rio_Discuss%C3%A3o%3ALioks).
+
+### Condições que mudam a disponibilidade
+
+- Horestis: Crypt Defiler e Grave Robber na fase **sem maldição**; separado do circuito com maldição ativa.
+- The First Dragon: Ice Dragon e Haunted Dragon em andares separados, somente com evento e acesso liberados; bosses excluídos.
+- Iksupan: Cursed Apes obtidos pela transformação do ritual de Sacred Waters, fora da arena de Ahau.
+- Redeemed Soul: depende de Sacred Antler Talisman e desaparece rapidamente; não é uma criatura permanente de caverna.
+- Raging Fire: ondas da prova de lava de Hero of Rathleton, com tempo limitado.
+- Fiehonja: Manta Rays no estágio 3 da world change.
+- Dark Grounds: abertura temporária por progresso coletivo de Soothing Bad Dreams.
+- Night Harpy: distribuição muda entre ninhos durante o dia e áreas externas à noite.
+- Walker: pontos de respawn variável; Minotaur Invader na invasão de Minotaurs, em sugestão separada.
+- Yeti, Draptor, Dire Penguin, Midnight Panther, Undead Cavebear, Crustacea Gigantica e Albino Dragon: checagens raras sinalizadas, sem previsão de próxima aparição.
+- Natal, Month of Pranks e invasões de Dryads: condicionados ao evento / invasão local.
+
+### Fontes por local adicionado
+
+| Local | Fontes |
+| --- | --- |
+| Thalassara · Moonspawns e Moonstones | [Referência 1](https://intibia.com/pt/database/locations/thalassara-surroundings) |
+| Moonstone Crater · Excavators | [Referência 1](https://www.tibiawiki.com.br/index.php?title=Moonstone_Crater) |
+| Candia · criaturas pacíficas | [Referência 1](https://tibia.fandom.com/wiki/Candia) · [Referência 2](https://tibia.gg/en/wiki/candia) |
+| Roshamuul Mines · Feversleeps | [Referência 1](https://tibia.gg/en/wiki/roshamuul-mines) · [Referência 2](https://www.tibiawiki.com.br/index.php?stableid=159051&title=Roshamuul_Mines) |
+| Roshamuul Cistern · Feversleeps | [Referência 1](https://tibia.gg/en/wiki/roshamuul-cistern) · [Referência 2](https://tibia.gg/en/wiki/roshamuul-quest) |
+| Lower Roshamuul · busca de Shock Heads | [Referência 1](https://tibia.gg/en/wiki/lower-roshamuul) · [Referência 2](https://tibia.gg/en/wiki/shock-head) |
+| Horestis Tomb · sem maldição | [Referência 1](https://tibia.gg/en/wiki/horestis-tomb) · [Referência 2](https://www.tibiabr.com/15432/locais-para-completar-o-bestiario/) |
+| The First Dragon · Ice Dragon | [Referência 1](https://tibia.gg/en/wiki/the-first-dragon-quest) · [Referência 2](https://www.tibiawiki.com.br/wiki/The_First_Dragon%27s_Lair) |
+| The First Dragon · Haunted Dragon | [Referência 1](https://tibia.gg/en/wiki/the-first-dragon-quest) · [Referência 2](https://www.tibiawiki.com.br/wiki/The_First_Dragon%27s_Lair) |
+| Secret Service · Dwarf Henchmen | [Referência 1](https://tibia.gg/en/wiki/secret-service) |
+| Dangerous Depths · Lost Exiles | [Referência 1](https://tibia.gg/en/wiki/dangerous-depths) · [Referência 2](https://tibia.gg/en/wiki/gnome-deep-hub) |
+| Astral Shaper Ruins · Stone Rhino | [Referência 1](https://tibia.gg/en/wiki/astral-shaper-ruins) · [Referência 2](https://intibia.com/database/locations/astral-shaper-boss-dungeon) · [Referência 3](https://www.tibiaqa.com/7948/how-to-tame-a-stone-rhino) |
+| Venore · Pigeons | [Referência 1](https://tibia.gg/en/wiki/streets-of-venore) |
+| Gardens of Night · Pigeons | [Referência 1](https://tibia.gg/en/wiki/gardens-of-night) |
+| Kilmaresh Mountains · Gryphons | [Referência 1](https://tibia.gg/en/wiki/kilmaresh-mountains) · [Referência 2](https://tibia.gg/en/wiki/gryphon) |
+| Meriana · borboletas da superfície | [Referência 1](https://intibia.com/database/locations/meriana) |
+| Silvertides · Butterfly Purple | [Referência 1](https://intibia.com/database/locations/silvertides) |
+| Fenrock Dragon Lair · Albino Dragon raro | [Referência 1](https://tibia.gg/en/wiki/fenrock-dragon-lair) · [Referência 2](https://tibia.gg/en/wiki/albino-dragon) |
+| Calassa · Crustacea Gigantica raro | [Referência 1](https://tibia.gg/en/wiki/calassa) · [Referência 2](https://tibia.gg/en/wiki/crustacea-gigantica) |
+| Lich Hell · Undead Cavebear raro | [Referência 1](https://tibia.gg/en/wiki/lich-hell) · [Referência 2](https://www.tibiawiki.com.br/Undead_Cavebear) · [Referência 3](https://www.tibiawiki.com.br/index.php?stableid=140970&title=Lich_Hell) |
+| Tiquanda · checagem de Midnight Panther | [Referência 1](https://www.tibiawiki.com.br/index.php?stableid=401819&title=Midnight_Panther) |
+| Stampede · Terrified Elephants | [Referência 1](https://tibiaatlas.com/entry/terrified-elephant?lang=en) · [Referência 2](https://tibia.gg/en/wiki/terrified-elephant) |
+| Natal · Grynch Clan Goblins em Thais | [Referência 1](https://www.tibiawiki.com.br/wiki/Grynch_Clan_Goblin) · [Referência 2](https://www.tibiawiki.com.br/wiki/Invas%C3%B5es_de_Eventos) |
+| Natal · Grynch Clan Goblins em Carlin | [Referência 1](https://www.tibiawiki.com.br/wiki/Grynch_Clan_Goblin) · [Referência 2](https://www.tibiawiki.com.br/wiki/Invas%C3%B5es_de_Eventos) |
+| Month of Pranks · Undead Jester em Thais | [Referência 1](https://tibia.gg/en/wiki/undead-jester) · [Referência 2](https://intibia.com/pt/database/events/types/month-of-pranks) |
+| Month of Pranks · Undead Jester em Venore | [Referência 1](https://tibia.gg/en/wiki/undead-jester) · [Referência 2](https://intibia.com/pt/database/events/types/month-of-pranks) |
+| Dryad Gardens · invasões | [Referência 1](https://www.tibiawiki.com.br/wiki/Dryad) |
+| Venore Swamp · Water Buffalo | [Referência 1](https://tibia.gg/en/wiki/water-buffalo) · [Referência 2](https://www.youtube.com/watch?v=c1UXURx2Fdg) |
+| MoTA · Goldhanded Cultists | [Referência 1](https://tibia.gg/en/wiki/museum-of-tibian-arts) · [Referência 2](https://tibia.gg/en/wiki/cults-of-tibia) · [Referência 3](https://www.tibiawiki.com.br/index.php?stableid=412196&title=Cults_of_Tibia_Quest) |
+| Iksupan · Cursed Apes do ritual | [Referência 1](https://tibia.gg/en/wiki/adventures-of-galthen) |
+| Tainted Caves · Redeemed Souls | [Referência 1](https://tibia.gg/en/wiki/the-tainted-souls-quest) · [Referência 2](https://tibia.gg/en/wiki/tainted-caves) |
+| Hero of Rathleton · Raging Fires | [Referência 1](https://tibia.gg/en/wiki/hero-of-rathleton) · [Referência 2](https://tibia.gg/en/wiki/raging-fire) |
+| Dark Grounds · Sight of Surrender | [Referência 1](https://tibia.gg/en/wiki/dark-grounds) · [Referência 2](https://www.tibiaqa.com/24065/how-and-where-is-the-best-way-to-finish-sight-of-surrender-bestiary) |
+| Laboratório de Telas · Modified Gnarlhounds | [Referência 1](https://www.tibiawiki.com.br/wiki/Modified%20Gnarlhound) · [Referência 2](https://tibia.gg/en/articles/online-training-knight) |
+| Nibelor · Huskies e fauna da superfície | [Referência 1](https://tibia.gg/en/wiki/nibelor) · [Referência 2](https://intibia.com/database/locations/nibelor) |
+| Oskayaat · White Tigers | [Referência 1](https://tibia.gg/en/wiki/oskayaat) · [Referência 2](https://www.tibiawiki.com.br/wiki/White_Tiger) |
+| Fiehonja · Manta Rays (estágio 3) | [Referência 1](https://www.tibiawiki.com.br/Manta_Ray) · [Referência 2](https://www.tibiamonk.com/es/monsters/manta-ray) |
+| Carlin · Troll Guards da invasão | [Referência 1](https://www.tibiaqa.com/21045/where-can-i-find-troll-guards) · [Referência 2](https://tibia.fandom.com/wiki/Troll_Guard) |
+| Kingsday · Troll Guards na arena | [Referência 1](https://www.tibiaqa.com/21045/where-can-i-find-troll-guards) |
+| Folda · checagem de Yeti | [Referência 1](https://tibiawiki.com.br/wiki/Yeti) · [Referência 2](https://tibia.gg/en/wiki/yeti) |
+| Formorgar Glacier · Dire Penguin raro | [Referência 1](https://tibia.gg/en/wiki/dire-penguin) · [Referência 2](https://tibiaxp.com/en/monstros/dire-penguin.html) |
+| Tyrsung · Dire Penguin raro | [Referência 1](https://tibia.gg/en/wiki/dire-penguin) · [Referência 2](https://tibia-wiki.com/8.0/en/Monsters/Dire_Penguin) |
+| Dragonblaze Peaks · Draptors da invasão | [Referência 1](https://tibia.gg/en/articles/mounts) · [Referência 2](https://www.tibiaweekly.com.br/ferramentas/boss-tracker/draptor) |
+| Demon Forge · The Vats | [Referência 1](https://tibia.fandom.com/wiki/Demon_Forge) · [Referência 2](https://intibia.com/es/database/creatures/son-of-verminor) |
+| Pits of Inferno · Verminor | [Referência 1](https://www.tibiawiki.com.br/index.php?stableid=290235&title=Son_of_Verminor) |
+| Underground Glooth Factory · Walkers | [Referência 1](https://tibia.gg/en/wiki/underground-glooth-factory) · [Referência 2](https://tibia.fandom.com/wiki/Underground_Glooth_Factory) · [Referência 3](https://tibia.fandom.com/wiki/Walker) |
+| Lower Glooth Factory East · Minotaur Invaders | [Referência 1](https://tibia.gg/en/wiki/oramond-factory-raids) · [Referência 2](https://tibiaatlas.com/entry/minotaur-invader) · [Referência 3](https://www.tibiawiki.com.br/wiki/Minotaur_Invader) |
+| Port Hope Surroundings · Skunks e borboletas | [Referência 1](https://intibia.com/database/locations/port-hope-surroundings) |
+| Stag Bastion · Night Harpies | [Referência 1](https://tibia.gg/en/wiki/stag-bastion) · [Referência 2](https://www.tibiawiki.com.br/index.php?stableid=431503&title=Night_Harpy) |
+| Kha'zeel · Energy Elementals | [Referência 1](https://www.tibiawiki.com.br/wiki/Massive_Energy_Elemental) · [Referência 2](https://www.youtube.com/watch?v=di-4QJ978yI) |
+| Fields of Glory · caverna de Ink Splash | [Referência 1](https://tibia.gg/en/wiki/fields-of-glory) · [Referência 2](https://tibia.gg/en/wiki/ink-splash) · [Referência 3](https://tibia.gg/en/wiki/between-the-lines) · [Referência 4](https://www.tibiawiki.com.br/index.php?stableid=425313&title=Between_the_Lines_Quest) |
+
+### Outras referências legadas ainda pendentes
+
+Não fazem parte das 53 criaturas desta rodada; mantidas para uma auditoria própria:
+
+- Goblin Assassin
+- Goblin Leader
+- Goblin Scavenger
+- Quara Constrictor Scout
+- Quara Predator Scout
+- Salamander
+
+---
+
+# Histórico das rodadas anteriores
+
+# Revisão de cobertura de hunts — 12/12/2026
+
 Catálogo público auditado: **833 criaturas**. Nenhum dado de personagem foi utilizado.
 
 Nesta segunda rodada: **40 novos locais e 5 revisões**.

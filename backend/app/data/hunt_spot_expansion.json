@@ -3463,6 +3463,1411 @@
       "conditions": [
         "Somente durante as invasões da primeira etapa de A Piece of Cake."
       ]
+    },
+    {
+      "slug": "thalassara-surroundings",
+      "name": "Thalassara · Moonspawns e Moonstones",
+      "location": "Arredores de Thalassara / Salgadora",
+      "recommended_level": "400+ (estimativa conservadora; varia com o trecho)",
+      "access_notes": "Premium. Confira o acesso de Make Believe / Shards of a Broken Moon. Os quatro alvos estão documentados nos arredores; são distribuídos pela área e não um único pull. Não inclui as variantes Radiant. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://intibia.com/pt/database/locations/thalassara-surroundings",
+      "creatures": [
+        {
+          "name": "Moonspawn Blightspitter",
+          "density": "alta"
+        },
+        {
+          "name": "Moonspawn Oozecrown",
+          "density": "alta"
+        },
+        {
+          "name": "Moonstone Excavator",
+          "density": "média"
+        },
+        {
+          "name": "Moonstone Overseer",
+          "density": "média"
+        },
+        {
+          "name": "Earth Elemental",
+          "density": "baixa"
+        },
+        {
+          "name": "Snake",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso à região e o trecho que pretende percorrer."
+      ]
+    },
+    {
+      "slug": "moonstone-crater-excavators",
+      "name": "Moonstone Crater · Excavators",
+      "location": "Sul de Salgadora, Marapur",
+      "recommended_level": "400+ (referência do local)",
+      "access_notes": "Premium. Circuito específico de Moonstone Excavators. Não agrega automaticamente os outros Moonstones e Moonspawns dos arredores. Confira o acesso à região antes de viajar. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/index.php?title=Moonstone_Crater",
+      "creatures": [
+        {
+          "name": "Moonstone Excavator",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso à região de Salgadora."
+      ]
+    },
+    {
+      "slug": "candia-friendly-inhabitants",
+      "name": "Candia · criaturas pacíficas",
+      "location": "Superfície habitada de Candia",
+      "recommended_level": "Variável; depende do acesso de Threatened Dreams",
+      "access_notes": "Premium. Liberar Candia na Threatened Dreams. Circuito dos habitantes pacíficos, separado de Chocolate Mines, Dessert Dungeons e bosses. Não é sugestão de farm de loot. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.fandom.com/wiki/Candia | https://tibia.gg/en/wiki/candia",
+      "creatures": [
+        {
+          "name": "Chocolate Blob",
+          "density": "média"
+        },
+        {
+          "name": "Gingerbread Man",
+          "density": "média"
+        },
+        {
+          "name": "Sugar Cube",
+          "density": "média"
+        },
+        {
+          "name": "Wafer Paper Butterfly",
+          "density": "média"
+        },
+        {
+          "name": "Cream Blob",
+          "density": "média"
+        },
+        {
+          "name": "Fruit Drop",
+          "density": "média"
+        },
+        {
+          "name": "Truffle",
+          "density": "média"
+        },
+        {
+          "name": "Sugar Cube Worker",
+          "density": "média"
+        }
+      ],
+      "requirements": [
+        "threatened-dreams:candia"
+      ]
+    },
+    {
+      "slug": "roshamuul-mines-feversleeps",
+      "name": "Roshamuul Mines · Feversleeps",
+      "location": "Minas de Upper Roshamuul",
+      "recommended_level": "450+ (estimativa conservadora)",
+      "access_notes": "Premium. Confira a passagem até Upper Roshamuul. Circuito documentado de Feversleeps e Terrorsleeps; ambos reduzem skills / Magic Level. Não depende de provocar aparições com Dream Nebuliser. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/roshamuul-mines | https://www.tibiawiki.com.br/index.php?stableid=159051&title=Roshamuul_Mines",
+      "creatures": [
+        {
+          "name": "Feversleep",
+          "density": "alta"
+        },
+        {
+          "name": "Terrorsleep",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso a Upper Roshamuul."
+      ]
+    },
+    {
+      "slug": "roshamuul-cistern-feversleeps",
+      "name": "Roshamuul Cistern · Feversleeps",
+      "location": "Cisterna de Upper Roshamuul",
+      "recommended_level": "450+ (estimativa conservadora)",
+      "access_notes": "Premium. Alternativa documentada com Feversleeps e Terrorsleeps. A rota da cisterna é perigosa e labiríntica. As criaturas e transformações da etapa final de Waters of Life não são incluídas como respawn normal. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/roshamuul-cistern | https://tibia.gg/en/wiki/roshamuul-quest",
+      "creatures": [
+        {
+          "name": "Feversleep",
+          "density": "alta"
+        },
+        {
+          "name": "Terrorsleep",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso a Upper Roshamuul e a entrada da cisterna."
+      ]
+    },
+    {
+      "slug": "lower-roshamuul-shock-head",
+      "name": "Lower Roshamuul · busca de Shock Heads",
+      "location": "Superfície de Lower Roshamuul",
+      "recommended_level": "300+ (estimativa conservadora)",
+      "access_notes": "Premium. Shock Heads aparecem de forma esparsa, junto à fauna regular de Lower Roshamuul. Densidade baixa indica distribuição, não chance de invasão. Não há quantidade garantida por volta. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/lower-roshamuul | https://tibia.gg/en/wiki/shock-head",
+      "creatures": [
+        {
+          "name": "Shock Head",
+          "density": "baixa"
+        },
+        {
+          "name": "Frazzlemaw",
+          "density": "alta"
+        },
+        {
+          "name": "Silencer",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "horestis-tomb-without-curse",
+      "name": "Horestis Tomb · sem maldição",
+      "location": "Tumba de Horestis, Ankrahmun, fase sem a maldição",
+      "recommended_level": "60+ (referência para Bestiary da TibiaBR; varia por andar)",
+      "access_notes": "Premium. Crypt Defilers e Grave Robbers fazem parte do circuito da fase sem Horestis Curse. Não misture com a fauna da maldição ativa nem com a sala de Horestis. Os níveis mais profundos exigem preparo adicional. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/horestis-tomb | https://www.tibiabr.com/15432/locais-para-completar-o-bestiario/",
+      "creatures": [
+        {
+          "name": "Crypt Defiler",
+          "density": "média"
+        },
+        {
+          "name": "Grave Robber",
+          "density": "média"
+        },
+        {
+          "name": "Honour Guard",
+          "density": "média"
+        },
+        {
+          "name": "Squidgy Slime",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Disponível com Horestis Curse inativa; confira o estado da tumba."
+      ]
+    },
+    {
+      "slug": "first-dragon-lair-iii",
+      "name": "The First Dragon · Ice Dragon",
+      "location": "The First Dragon's Lair, andar III",
+      "recommended_level": "200+ (referência geral da quest; ajuste ao monstro)",
+      "access_notes": "Premium. EXCLUSIVO DO EVENTO THE FIRST DRAGON. Liberar a entrada com os quatro produtos dos bosses da quest. Esta sugestão cobre o andar de criaturas regulares, antes de Kizar e da alavanca da luta final; não inclui bosses nem adds da arena. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "quest"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/the-first-dragon-quest | https://www.tibiawiki.com.br/wiki/The_First_Dragon%27s_Lair",
+      "creatures": [
+        {
+          "name": "Ice Dragon",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Somente com o evento aberto e a entrada do lair liberada; confira o calendário."
+      ]
+    },
+    {
+      "slug": "first-dragon-lair-iv",
+      "name": "The First Dragon · Haunted Dragon",
+      "location": "The First Dragon's Lair, andar IV",
+      "recommended_level": "200+ (referência geral da quest; ajuste ao monstro)",
+      "access_notes": "Premium. EXCLUSIVO DO EVENTO THE FIRST DRAGON. Liberar a entrada com os quatro produtos dos bosses da quest. Esta sugestão cobre o andar de criaturas regulares, antes de Kizar e da alavanca da luta final; não inclui bosses nem adds da arena. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "quest"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/the-first-dragon-quest | https://www.tibiawiki.com.br/wiki/The_First_Dragon%27s_Lair",
+      "creatures": [
+        {
+          "name": "Haunted Dragon",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Somente com o evento aberto e a entrada do lair liberada; confira o calendário."
+      ]
+    },
+    {
+      "slug": "kazordoon-secret-service-henchmen",
+      "name": "Secret Service · Dwarf Henchmen",
+      "location": "Sala do Mad Technomancer, próxima a Talphion, Kazordoon",
+      "recommended_level": "100+ (estimativa conservadora)",
+      "access_notes": "Premium. Acesso da missão Licence to Kill da Secret Service. Dwarf Henchmen reaparecem muito rapidamente; evite ficar cercado. Mad Technomancer é boss e não integra a lista de farm. A liberação depende da etapa da missão. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/secret-service",
+      "creatures": [
+        {
+          "name": "Dwarf Henchman",
+          "density": "alta"
+        },
+        {
+          "name": "Stone Golem",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso da missão Licence to Kill; não presume Secret Service concluída."
+      ]
+    },
+    {
+      "slug": "dangerous-depths-lost-exiles",
+      "name": "Dangerous Depths · Lost Exiles",
+      "location": "Área dos Dwarves / Home Improvement, Gnome Deep Hub",
+      "recommended_level": "250+ (estimativa conservadora)",
+      "access_notes": "Premium. Região das tarefas de Klom Stonecutter, Warzone 5. Destrua Makeshift Homes próximos ou atraia os Lost Exiles para longe deles: caso alcancem as casas, desaparecem sem abate válido. Não inclui os NPCs Captured Dwarf ou Lost Gnome como alvos. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/dangerous-depths | https://tibia.gg/en/wiki/gnome-deep-hub",
+      "creatures": [
+        {
+          "name": "Lost Exile",
+          "density": "alta"
+        },
+        {
+          "name": "Diremaw",
+          "density": "média"
+        },
+        {
+          "name": "Deepworm",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso a Dangerous Depths e à área dos Dwarves."
+      ]
+    },
+    {
+      "slug": "astral-shaper-ruins-stone-rhino",
+      "name": "Astral Shaper Ruins · Stone Rhino",
+      "location": "Ruínas após o Energy Gate de Halls of Hope",
+      "recommended_level": "250+ (estimativa conservadora para a rota)",
+      "access_notes": "Premium. O Energy Gate requer os seis bosses elementais de Forgotten Knowledge. Stone Rhinos ocupam as ruínas com Shapers; não são Museum Stone Rhinos nem adds da arena do Last Lore Keeper. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/astral-shaper-ruins | https://intibia.com/database/locations/astral-shaper-boss-dungeon | https://www.tibiaqa.com/7948/how-to-tame-a-stone-rhino",
+      "creatures": [
+        {
+          "name": "Stone Rhino",
+          "density": "baixa"
+        },
+        {
+          "name": "Broken Shaper",
+          "density": "alta"
+        },
+        {
+          "name": "Twisted Shaper",
+          "density": "alta"
+        },
+        {
+          "name": "Shaper Matriarch",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Energy Gate liberado após os seis bosses elementais de Forgotten Knowledge."
+      ]
+    },
+    {
+      "slug": "venore-streets-pigeons",
+      "name": "Venore · Pigeons",
+      "location": "Ruas de Venore",
+      "recommended_level": "8+ (estimativa para os alvos; confira o trajeto)",
+      "access_notes": "Free Account. Pigeons estão documentados nas ruas. São encontros dispersos; não há sala ou quantidade por volta confirmada. Não inclui Feverish Citizens como fauna permanente. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/streets-of-venore",
+      "creatures": [
+        {
+          "name": "Pigeon",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "gardens-of-night-pigeons",
+      "name": "Gardens of Night · Pigeons",
+      "location": "Gardens of Night",
+      "recommended_level": "100+ (estimativa conservadora para a fauna do local)",
+      "access_notes": "Confira o acesso aos Gardens of Night. Pigeons compartilham a área com criaturas hostis; o nível se refere ao percurso, não ao pássaro. Não há densidade exata confirmada. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/gardens-of-night",
+      "creatures": [
+        {
+          "name": "Pigeon",
+          "density": "baixa"
+        },
+        {
+          "name": "Priestess",
+          "density": "média"
+        },
+        {
+          "name": "Demon Skeleton",
+          "density": "média"
+        },
+        {
+          "name": "Bog Frog",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira a entrada e os acessos dos Gardens of Night."
+      ]
+    },
+    {
+      "slug": "kilmaresh-mountains-gryphons",
+      "name": "Kilmaresh Mountains · Gryphons",
+      "location": "Montanhas de Kilmaresh",
+      "recommended_level": "250+ (estimativa conservadora para a rota)",
+      "access_notes": "Premium. Gryphons estão documentados nas montanhas. São alvos esparsos em uma região com outras criaturas perigosas. A Gryphon Mask e a Regalia of Suon pertencem ao procedimento de domesticação, não são presumidas como requisito de abate. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/kilmaresh-mountains | https://tibia.gg/en/wiki/gryphon",
+      "creatures": [
+        {
+          "name": "Gryphon",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "meriana-butterflies-surface",
+      "name": "Meriana · borboletas da superfície",
+      "location": "Superfície de Meriana",
+      "recommended_level": "30+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Liberar viagem a Meriana com Sebastian. Red e Blue são documentadas na superfície; cavernas de Gargoyles não fazem parte deste circuito. Não inclui a Butterfly Yellow ausente do catálogo atual. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://intibia.com/database/locations/meriana",
+      "creatures": [
+        {
+          "name": "Butterfly (Blue)",
+          "density": "baixa"
+        },
+        {
+          "name": "Butterfly (Red)",
+          "density": "baixa"
+        },
+        {
+          "name": "Tiger",
+          "density": "média"
+        },
+        {
+          "name": "Crocodile",
+          "density": "média"
+        },
+        {
+          "name": "Parrot",
+          "density": "média"
+        },
+        {
+          "name": "Flamingo",
+          "density": "média"
+        }
+      ],
+      "requirements": [
+        "shattered-isles:meriana"
+      ]
+    },
+    {
+      "slug": "marapur-silvertides-butterflies",
+      "name": "Silvertides · Butterfly Purple",
+      "location": "Costa de Silvertides, Marapur",
+      "recommended_level": "50+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Confira viagem a Marapur. Butterfly Purple, Azure Frog, Parrot, Crocodile e Giant Beaver estão documentados nesta costa. Não agrega Parders ou Nagas de outras regiões. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://intibia.com/database/locations/silvertides",
+      "creatures": [
+        {
+          "name": "Butterfly (Purple)",
+          "density": "baixa"
+        },
+        {
+          "name": "Azure Frog",
+          "density": "média"
+        },
+        {
+          "name": "Parrot",
+          "density": "média"
+        },
+        {
+          "name": "Crocodile",
+          "density": "média"
+        }
+      ],
+      "requirements": [
+        "within-tides:marapur"
+      ]
+    },
+    {
+      "slug": "fenrock-albino-dragon",
+      "name": "Fenrock Dragon Lair · Albino Dragon raro",
+      "location": "Fenrock Dragon Lair",
+      "recommended_level": "150+ (estimativa conservadora)",
+      "access_notes": "Premium. Acesso por Beregar / Fenrock; confira The Hidden City of Beregar. Albino Dragon é uma aparição rara, não um Dragon Lord garantido por circuito. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/fenrock-dragon-lair | https://tibia.gg/en/wiki/albino-dragon",
+      "creatures": [
+        {
+          "name": "Albino Dragon",
+          "density": "baixa"
+        },
+        {
+          "name": "Dragon Lord",
+          "density": "alta"
+        },
+        {
+          "name": "Dragon Lord Hatchling",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso local e a presença da aparição rara / fase especial; o alvo não é garantido."
+      ]
+    },
+    {
+      "slug": "calassa-crustacea-gigantica",
+      "name": "Calassa · Crustacea Gigantica raro",
+      "location": "Calassa, acesso por Liberty Bay",
+      "recommended_level": "150+ (estimativa conservadora)",
+      "access_notes": "Premium. Confira Calassa Quest e Helmet of the Deep / equipamento subaquático. Crustacea Gigantica é rara; não conte com aparição em cada volta. Thul e sua sala ficam fora da sugestão. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/calassa | https://tibia.gg/en/wiki/crustacea-gigantica",
+      "creatures": [
+        {
+          "name": "Crustacea Gigantica",
+          "density": "baixa"
+        },
+        {
+          "name": "Quara Constrictor",
+          "density": "média"
+        },
+        {
+          "name": "Quara Hydromancer",
+          "density": "alta"
+        },
+        {
+          "name": "Quara Pincher",
+          "density": "alta"
+        },
+        {
+          "name": "Quara Predator",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso local e a presença da aparição rara / fase especial; o alvo não é garantido."
+      ]
+    },
+    {
+      "slug": "lich-hell-undead-cavebear",
+      "name": "Lich Hell · Undead Cavebear raro",
+      "location": "Profundezas de Ramoa, Lich Hell",
+      "recommended_level": "90+ (referência do local)",
+      "access_notes": "Premium. Requer Voodoo Master / passagem pela barreira de Goroma; confira rota de Ramoa e Pick. Undead Cavebear aparece em raras invasões, não em respawn contínuo. Necropharus é boss e não integra a fauna regular. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/lich-hell | https://www.tibiawiki.com.br/Undead_Cavebear | https://www.tibiawiki.com.br/index.php?stableid=140970&title=Lich_Hell",
+      "creatures": [
+        {
+          "name": "Undead Cavebear",
+          "density": "baixa"
+        },
+        {
+          "name": "Lich",
+          "density": "alta"
+        },
+        {
+          "name": "Bonebeast",
+          "density": "média"
+        },
+        {
+          "name": "Demon Skeleton",
+          "density": "média"
+        },
+        {
+          "name": "Necromancer",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso local e a presença da aparição rara / fase especial; o alvo não é garantido."
+      ]
+    },
+    {
+      "slug": "tiquanda-midnight-panther",
+      "name": "Tiquanda · checagem de Midnight Panther",
+      "location": "Pontos de aparição de Midnight Panther em Tiquanda",
+      "recommended_level": "80+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Aparição muito rara em três pontos documentados na referência. É uma rota de checagem, sem garantia de encontrar a criatura e sem calendário de spawn previsto pelo tracker. Não há densidade de farm contínuo. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/index.php?stableid=401819&title=Midnight_Panther",
+      "creatures": [
+        {
+          "name": "Midnight Panther",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso local e a presença da aparição rara / fase especial; o alvo não é garantido."
+      ]
+    },
+    {
+      "slug": "shadow-of-banuta-stampede",
+      "name": "Stampede · Terrified Elephants",
+      "location": "Leste de Port Hope, próximo ao shortcut de Deeper Banuta",
+      "recommended_level": "80+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. EXCLUSIVO DE STAMPEDE. Terrified Elephants aparecem durante a mini world change e avançam rapidamente. Não substituem Elephants comuns de Banuta em dias normais. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibiaatlas.com/entry/terrified-elephant?lang=en | https://tibia.gg/en/wiki/terrified-elephant",
+      "creatures": [
+        {
+          "name": "Terrified Elephant",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso local e a presença da aparição rara / fase especial; o alvo não é garantido."
+      ]
+    },
+    {
+      "slug": "christmas-grynch-thais",
+      "name": "Natal · Grynch Clan Goblins em Thais",
+      "location": "Ruas de Thais",
+      "recommended_level": "8+ (estimativa para o alvo; confira o percurso)",
+      "access_notes": "EXCLUSIVO DO EVENTO DE NATAL. A invasão é anunciada para uma cidade específica e dura pouco; não há Goblins garantidos nesta cidade fora da invasão. Confira a mensagem do servidor. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/wiki/Grynch_Clan_Goblin | https://www.tibiawiki.com.br/wiki/Invas%C3%B5es_de_Eventos",
+      "creatures": [
+        {
+          "name": "Grynch Clan Goblin",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente durante a invasão de Natal anunciada para esta cidade."
+      ]
+    },
+    {
+      "slug": "christmas-grynch-carlin",
+      "name": "Natal · Grynch Clan Goblins em Carlin",
+      "location": "Ruas de Carlin",
+      "recommended_level": "8+ (estimativa para o alvo; confira o percurso)",
+      "access_notes": "EXCLUSIVO DO EVENTO DE NATAL. A invasão é anunciada para uma cidade específica e dura pouco; não há Goblins garantidos nesta cidade fora da invasão. Confira a mensagem do servidor. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/wiki/Grynch_Clan_Goblin | https://www.tibiawiki.com.br/wiki/Invas%C3%B5es_de_Eventos",
+      "creatures": [
+        {
+          "name": "Grynch Clan Goblin",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente durante a invasão de Natal anunciada para esta cidade."
+      ]
+    },
+    {
+      "slug": "pranks-undead-jester-thais",
+      "name": "Month of Pranks · Undead Jester em Thais",
+      "location": "Ruas de Thais",
+      "recommended_level": "20+ (estimativa conservadora para o percurso)",
+      "access_notes": "EXCLUSIVO DAS INVASÕES DE UNDEAD JESTER DURANTE MONTH OF PRANKS. Confira o calendário atual e a invasão da cidade; não existe respawn permanente. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/undead-jester | https://intibia.com/pt/database/events/types/month-of-pranks",
+      "creatures": [
+        {
+          "name": "Undead Jester",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente com o evento e a invasão local ativos."
+      ]
+    },
+    {
+      "slug": "pranks-undead-jester-venore",
+      "name": "Month of Pranks · Undead Jester em Venore",
+      "location": "Ruas de Venore",
+      "recommended_level": "20+ (estimativa conservadora para o percurso)",
+      "access_notes": "EXCLUSIVO DAS INVASÕES DE UNDEAD JESTER DURANTE MONTH OF PRANKS. Confira o calendário atual e a invasão da cidade; não existe respawn permanente. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "evento sazonal",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/undead-jester | https://intibia.com/pt/database/events/types/month-of-pranks",
+      "creatures": [
+        {
+          "name": "Undead Jester",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente com o evento e a invasão local ativos."
+      ]
+    },
+    {
+      "slug": "cormaya-dryad-gardens-raids",
+      "name": "Dryad Gardens · invasões",
+      "location": "Dryad Gardens, Cormaya",
+      "recommended_level": "50+ (estimativa conservadora)",
+      "access_notes": "Premium. Dryads fazem raras invasões nos jardins; durante Flower Month também participam de invasões do evento. Não são um respawn permanente e não há data garantida para a próxima aparição. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "invasão",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/wiki/Dryad",
+      "creatures": [
+        {
+          "name": "Dryad",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente durante uma invasão de Dryads nos Dryad Gardens."
+      ]
+    },
+    {
+      "slug": "venore-water-buffalo-raids",
+      "name": "Venore Swamp · Water Buffalo",
+      "location": "Pântanos de Venore",
+      "recommended_level": "30+ (estimativa conservadora para o percurso)",
+      "access_notes": "Free Account. Water Buffalo é registrada como criatura de invasão nos pântanos. É uma busca por aparições, não um respawn fixo. Não há horário de próxima invasão calculado pelo tracker. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "invasão",
+        "respawn raro"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/water-buffalo | https://www.youtube.com/watch?v=c1UXURx2Fdg",
+      "creatures": [
+        {
+          "name": "Water Buffalo",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira a presença da invasão; não há Water Buffalo garantida em cada volta."
+      ]
+    },
+    {
+      "slug": "mota-goldhanded-cultists",
+      "name": "MoTA · Goldhanded Cultists",
+      "location": "Subsolo de Museum of Tibian Arts, rota de Denominator, Thais",
+      "recommended_level": "100+ (referência do museu)",
+      "access_notes": "Premium. Avançar Patron of the Arts / Prosperity de Cults of Tibia até Gareth liberar o piso inferior; a escadaria junto a Denominator leva aos Goldhanded Cultists e Brides. Não confundir com The Extension Site da Secret Library ou criaturas animadas do museu. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/museum-of-tibian-arts | https://tibia.gg/en/wiki/cults-of-tibia | https://www.tibiawiki.com.br/index.php?stableid=412196&title=Cults_of_Tibia_Quest",
+      "creatures": [
+        {
+          "name": "Goldhanded Cultist",
+          "density": "alta"
+        },
+        {
+          "name": "Goldhanded Cultist Bride",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Gareth precisa liberar o piso inferior em Patron of the Arts."
+      ]
+    },
+    {
+      "slug": "iksupan-sacred-waters-cursed-apes",
+      "name": "Iksupan · Cursed Apes do ritual",
+      "location": "Sacred Waters, Iksupan Waterways",
+      "recommended_level": "400+ (estimativa conservadora para a rota)",
+      "access_notes": "Premium. Na etapa Sacred Waters de Adventures of Galthen, usar Ancient Iks Ritual Chalice no balde inicia o ritual. Conduzir Ritualwater até um Empty Basin transforma os Ancient Ugly Monsters em Cursed Apes. Depende de item e execução do ritual; não são respawns independentes nem os adds da sala de Ahau. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest",
+        "respawn acionado"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/adventures-of-galthen",
+      "creatures": [
+        {
+          "name": "Cursed Ape",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Acesso a Sacred Waters e Ancient Iks Ritual Chalice; concluir o ritual para provocar a transformação."
+      ]
+    },
+    {
+      "slug": "tainted-caves-redeemed-souls",
+      "name": "Tainted Caves · Redeemed Souls",
+      "location": "Tainted Caves, Green Claw Swamp, Venore",
+      "recommended_level": "60+ (estimativa conservadora para a rota)",
+      "access_notes": "Free Account. Usar Sacred Antler Talisman nas Tainted Souls durante The Tainted Souls Quest provoca Redeemed Souls. Elas se curam e desaparecem após cerca de 30 segundos: é preciso abatê-las antes disso para Bestiary. Ekatrix e sua arena ficam fora deste circuito. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest",
+        "respawn acionado"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/the-tainted-souls-quest | https://tibia.gg/en/wiki/tainted-caves",
+      "creatures": [
+        {
+          "name": "Redeemed Soul",
+          "density": "média"
+        },
+        {
+          "name": "Tainted Soul",
+          "density": "alta"
+        },
+        {
+          "name": "Gloom Wolf",
+          "density": "média"
+        },
+        {
+          "name": "Witch",
+          "density": "baixa"
+        },
+        {
+          "name": "Toad",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Sacred Antler Talisman e etapa de libertação de almas disponíveis; aparições provocadas."
+      ]
+    },
+    {
+      "slug": "jaccus-raging-fire-lava-trial",
+      "name": "Hero of Rathleton · Raging Fires",
+      "location": "Sala da lava crescente, Jaccus Maxxen's Dungeon",
+      "recommended_level": "300+ (estimativa conservadora; equipe recomendada)",
+      "access_notes": "Premium. Criaturas acionadas durante a prova de lava de Hero of Rathleton. A área encolhe, as ondas têm tempo limitado e os corpos são usados no Crucible. Não são fauna permanente do dungeon e esta sugestão não inclui Jaccus ou adds do boss. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest",
+        "respawn acionado"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/hero-of-rathleton | https://tibia.gg/en/wiki/raging-fire",
+      "creatures": [
+        {
+          "name": "Raging Fire",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Somente na prova de lava de Hero of Rathleton, com acesso às máquinas e à sala."
+      ]
+    },
+    {
+      "slug": "dark-grounds-sights",
+      "name": "Dark Grounds · Sight of Surrender",
+      "location": "Norte do depot de Roshamuul, Dark Grounds",
+      "recommended_level": "500+ (estimativa conservadora; equipe recomendada)",
+      "access_notes": "Premium. O local é aberto temporariamente após o mundo completar as tarefas de Soothing Bad Dreams. Confira a abertura antes de viajar. O circuito contém Sight of Surrender; não inclui toda a fauna de Upper Roshamuul. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/dark-grounds | https://www.tibiaqa.com/24065/how-and-where-is-the-best-way-to-finish-sight-of-surrender-bestiary",
+      "creatures": [
+        {
+          "name": "Sight of Surrender",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Dark Grounds precisa estar aberto pelo progresso coletivo de Soothing Bad Dreams."
+      ]
+    },
+    {
+      "slug": "telas-modified-gnarlhounds",
+      "name": "Laboratório de Telas · Modified Gnarlhounds",
+      "location": "Subsolo do laboratório de Telas, Edron / Stonehome",
+      "recommended_level": "75+ (mínimo da Shadows of Yalahar; confira a etapa de acesso)",
+      "access_notes": "Premium. Liberar o laboratório pela Shadows of Yalahar. Alvos de treino com resistência muito elevada e cura constante; não dão loot nem experiência. Não confundir com Gnarlhounds comuns de Zao. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "quest"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/wiki/Modified%20Gnarlhound | https://tibia.gg/en/articles/online-training-knight",
+      "creatures": [
+        {
+          "name": "Modified Gnarlhound",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Laboratório de Telas liberado pela Shadows of Yalahar."
+      ]
+    },
+    {
+      "slug": "nibelor-huskies-surface",
+      "name": "Nibelor · Huskies e fauna da superfície",
+      "location": "Superfície de Nibelor, Svargrond",
+      "recommended_level": "20+ (referência do local)",
+      "access_notes": "Premium. Confira a passagem com Iskan e a progressão de The Ice Islands. Huskies ficam na superfície, separados dos andares de Crystal Spiders e Ice Golems. Ocyakao é invasão e não integra a lista permanente. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/nibelor | https://intibia.com/database/locations/nibelor",
+      "creatures": [
+        {
+          "name": "Husky",
+          "density": "baixa"
+        },
+        {
+          "name": "Penguin",
+          "density": "média"
+        },
+        {
+          "name": "Polar Bear",
+          "density": "média"
+        },
+        {
+          "name": "Winter Wolf",
+          "density": "média"
+        },
+        {
+          "name": "Silver Rabbit",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira a passagem a Nibelor com Iskan."
+      ]
+    },
+    {
+      "slug": "oskayaat-white-tigers",
+      "name": "Oskayaat · White Tigers",
+      "location": "Selva da superfície de Oskayaat",
+      "recommended_level": "100+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Confira a viagem até Oskayaat. White Tigers são criaturas regulares da superfície; não são White Weretigers nem bosses. As cavernas de werecreatures ficam fora desta sugestão. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/oskayaat | https://www.tibiawiki.com.br/wiki/White_Tiger",
+      "creatures": [
+        {
+          "name": "White Tiger",
+          "density": "média"
+        },
+        {
+          "name": "Tiger",
+          "density": "média"
+        },
+        {
+          "name": "Crocodile",
+          "density": "média"
+        },
+        {
+          "name": "Cobra",
+          "density": "baixa"
+        },
+        {
+          "name": "Parrot",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Confira a passagem para Oskayaat."
+      ]
+    },
+    {
+      "slug": "fiehonja-stage-three-manta-rays",
+      "name": "Fiehonja · Manta Rays (estágio 3)",
+      "location": "Lava Grotto / Fiehonja, Gray Beach",
+      "recommended_level": "200+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Manta Rays aparecem no terceiro estágio da world change de Fiehonja. Confira o estado coletivo e use equipamento subaquático adequado. Não é um respawn garantido nas demais fases e não inclui as arenas dos bosses Deeplings. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/Manta_Ray | https://www.tibiamonk.com/es/monsters/manta-ray",
+      "creatures": [
+        {
+          "name": "Manta Ray",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Somente no estágio 3 de Fiehonja e com acesso à área subaquática."
+      ]
+    },
+    {
+      "slug": "carlin-troll-guard-raid",
+      "name": "Carlin · Troll Guards da invasão",
+      "location": "Noroeste de Carlin, perto do barco para Ice Islands",
+      "recommended_level": "20+ (estimativa conservadora)",
+      "access_notes": "Free Account. Troll Guards aparecem durante a invasão de Trolls ao noroeste de Carlin. Não são um respawn regular de caverna; confira o aviso da invasão. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiaqa.com/21045/where-can-i-find-troll-guards | https://tibia.fandom.com/wiki/Troll_Guard",
+      "creatures": [
+        {
+          "name": "Troll Guard",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente durante a invasão de Trolls ao noroeste de Carlin."
+      ]
+    },
+    {
+      "slug": "thais-kingsday-troll-guards",
+      "name": "Kingsday · Troll Guards na arena",
+      "location": "Knights' Guild Arena, Thais",
+      "recommended_level": "Variável; a arena também pode gerar Dragon Lords e Frost Dragons",
+      "access_notes": "Free Account. Durante Kingsday, uma das possíveis invasões da arena é de Trolls e inclui Troll Guards. O sorteio pode escolher outras criaturas muito mais perigosas; não é adequado ficar esperando sem preparo. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "world change",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiaqa.com/21045/where-can-i-find-troll-guards",
+      "creatures": [
+        {
+          "name": "Troll Guard",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Somente em Kingsday e quando a rodada sorteada da arena for de Trolls."
+      ]
+    },
+    {
+      "slug": "folda-yeti-check",
+      "name": "Folda · checagem de Yeti",
+      "location": "Superfície de Folda, região do buraco de entrada",
+      "recommended_level": "100+ (estimativa conservadora para o percurso)",
+      "access_notes": "Free Account. Yeti faz aparições muito raras perto do ponto documentado. Não é incluído no circuito permanente dos Frost Trolls. O tracker não prevê horário ou chance de aparição. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibiawiki.com.br/wiki/Yeti | https://tibia.gg/en/wiki/yeti",
+      "creatures": [
+        {
+          "name": "Yeti",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Depende de aparição rara / invasão e do acesso local; presença não garantida."
+      ]
+    },
+    {
+      "slug": "formorgar-dire-penguin",
+      "name": "Formorgar Glacier · Dire Penguin raro",
+      "location": "Formorgar Glacier",
+      "recommended_level": "100+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Dire Penguin é uma aparição muito rara, distinta dos Penguins comuns. Confira a rota no glaciar; não há número de alvos ou horário garantido por volta. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/dire-penguin | https://tibiaxp.com/en/monstros/dire-penguin.html",
+      "creatures": [
+        {
+          "name": "Dire Penguin",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Depende de aparição rara / invasão e do acesso local; presença não garantida."
+      ]
+    },
+    {
+      "slug": "tyrsung-dire-penguin",
+      "name": "Tyrsung · Dire Penguin raro",
+      "location": "Ilha de Tyrsung",
+      "recommended_level": "100+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Dire Penguin é uma aparição muito rara na ilha. Confira a passagem de Buddel e os acessos de The Ice Islands. Não há quantidade garantida em cada visita. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/dire-penguin | https://tibia-wiki.com/8.0/en/Monsters/Dire_Penguin",
+      "creatures": [
+        {
+          "name": "Dire Penguin",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Depende de aparição rara / invasão e do acesso local; presença não garantida."
+      ]
+    },
+    {
+      "slug": "zao-dragon-raid-draptors",
+      "name": "Dragonblaze Peaks · Draptors da invasão",
+      "location": "Nordeste de Dragonblaze Peaks, Zao",
+      "recommended_level": "100+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Draptors aparecem durante a invasão de dragões. Não confundir com um respawn permanente de Dragon Lords e não presumir que a invasão esteja ativa. Confira o acesso à região de Zao. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn raro",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/articles/mounts | https://www.tibiaweekly.com.br/ferramentas/boss-tracker/draptor",
+      "creatures": [
+        {
+          "name": "Draptor",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Depende de aparição rara / invasão e do acesso local; presença não garantida."
+      ]
+    },
+    {
+      "slug": "inquisition-vats-verminor",
+      "name": "Demon Forge · The Vats",
+      "location": "The Vats, Demon Forge",
+      "recommended_level": "300+ (estimativa conservadora para a rota)",
+      "access_notes": "Premium. Liberar o selo The Vats pela Inquisition. Son of Verminor é fauna do selo, separado de Latrivan e Golgordan. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.fandom.com/wiki/Demon_Forge | https://intibia.com/es/database/creatures/son-of-verminor",
+      "creatures": [
+        {
+          "name": "Son of Verminor",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a progressão da quest e a entrada deste selo."
+      ]
+    },
+    {
+      "slug": "poi-verminor-throne",
+      "name": "Pits of Inferno · Verminor",
+      "location": "Pits of Plague, trono de Verminor, Pits of Inferno",
+      "recommended_level": "300+ (estimativa conservadora para a rota)",
+      "access_notes": "Premium. Confira os acessos e portas de level da Pits of Inferno. Esta sugestão é do trono de Verminor e não mistura os outros seis tronos. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/index.php?stableid=290235&title=Son_of_Verminor",
+      "creatures": [
+        {
+          "name": "Son of Verminor",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Confira a progressão da quest e a entrada deste selo."
+      ]
+    },
+    {
+      "slug": "underground-factory-walkers",
+      "name": "Underground Glooth Factory · Walkers",
+      "location": "Fábrica subterrânea de Rathleton",
+      "recommended_level": "200+ (estimativa conservadora para o circuito)",
+      "access_notes": "Premium. A entrada pelo Slime Slide requer Citizen, 300 votos de Rathleton. Walkers ocupam pontos de respawn variável, podendo não estar em toda visita. A sugestão não agrega todas as rodadas de invasão nem a fábrica antiga sem conexão direta. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "respawn variável"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/underground-glooth-factory | https://tibia.fandom.com/wiki/Underground_Glooth_Factory | https://tibia.fandom.com/wiki/Walker",
+      "creatures": [
+        {
+          "name": "Walker",
+          "density": "baixa"
+        }
+      ],
+      "conditions": [
+        "Rank Citizen / 300 votos; alvo depende de pontos de respawn variável."
+      ]
+    },
+    {
+      "slug": "factory-minotaur-invaders",
+      "name": "Lower Glooth Factory East · Minotaur Invaders",
+      "location": "Segundo andar da Underground Glooth Factory, lado leste",
+      "recommended_level": "300+ (referência geral das invasões da fábrica)",
+      "access_notes": "Premium. Requer Citizen / 300 votos para a entrada. Minotaur Invaders aparecem nas ondas da invasão de Minotaurs no lado leste, não nas demais rotações de invasões. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified",
+        "invasão"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/oramond-factory-raids | https://tibiaatlas.com/entry/minotaur-invader | https://www.tibiawiki.com.br/wiki/Minotaur_Invader",
+      "creatures": [
+        {
+          "name": "Minotaur Invader",
+          "density": "alta"
+        }
+      ],
+      "conditions": [
+        "Somente durante a invasão de Minotaurs na fábrica leste; confira o estado atual."
+      ]
+    },
+    {
+      "slug": "port-hope-outskirts-small-fauna",
+      "name": "Port Hope Surroundings · Skunks e borboletas",
+      "location": "Arredores de Port Hope",
+      "recommended_level": "35+ (estimativa conservadora para o percurso)",
+      "access_notes": "Premium. Skunks e as três borboletas estão documentados nos arredores. Circuito de fauna dispersa; não indica uma sala conjunta, rota exata ou densidade de farm. Evite entrar nos setores com Hydras sem preparo. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://intibia.com/database/locations/port-hope-surroundings",
+      "creatures": [
+        {
+          "name": "Skunk",
+          "density": "baixa"
+        },
+        {
+          "name": "Butterfly (Blue)",
+          "density": "baixa"
+        },
+        {
+          "name": "Butterfly (Purple)",
+          "density": "baixa"
+        },
+        {
+          "name": "Butterfly (Red)",
+          "density": "baixa"
+        }
+      ]
+    },
+    {
+      "slug": "stag-bastion-night-harpies",
+      "name": "Stag Bastion · Night Harpies",
+      "location": "Stag Bastion, Isle of Ada",
+      "recommended_level": "600+ (estimativa conservadora; equipe recomendada)",
+      "access_notes": "Premium. Confira os acessos de The Order of the Stag. Night Harpies permanecem nos ninhos durante o dia e saem para as áreas externas à noite. Não são um respawn uniforme pela fortaleza; bosses e outras salas não integram esta sugestão. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/stag-bastion | https://www.tibiawiki.com.br/index.php?stableid=431503&title=Night_Harpy",
+      "creatures": [
+        {
+          "name": "Night Harpy",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira o acesso e o ciclo de dia/noite; a distribuição das Harpies muda."
+      ]
+    },
+    {
+      "slug": "ankrahmun-energy-elemental-ledges",
+      "name": "Kha'zeel · Energy Elementals",
+      "location": "Elevações ao norte de Ankrahmun, Kha'zeel Mountains",
+      "recommended_level": "100+ (estimativa conservadora)",
+      "access_notes": "Premium. Subir as elevações junto aos dragon spawns com Levitate ou objetos adequados. Energy Elementals e Massive Energy Elementals ocupam o circuito documentado; não são Greater Energy Elementals da Asura Palace Quest. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://www.tibiawiki.com.br/wiki/Massive_Energy_Elemental | https://www.youtube.com/watch?v=di-4QJ978yI",
+      "creatures": [
+        {
+          "name": "Massive Energy Elemental",
+          "density": "média"
+        },
+        {
+          "name": "Energy Elemental",
+          "density": "alta"
+        }
+      ]
+    },
+    {
+      "slug": "fields-of-glory-ink-splash-cave",
+      "name": "Fields of Glory · caverna de Ink Splash",
+      "location": "Subsolo de Fields of Glory, arredores de Carlin",
+      "recommended_level": "200+ (estimativa conservadora; referência da quest)",
+      "access_notes": "Confira a etapa de Phillip em Between the Lines. Ink Splashes ocupam o subsolo da região, separado da fauna fraca da superfície. Não entrar no ink pool da luta de Inkwing se a intenção for apenas o circuito: Inkwing é boss e Vicious Ink Splash não é tratado como a mesma criatura. Densidades relativas estimadas; não há contagem exata de respawns nem previsão de kills/h.",
+      "tags": [
+        "bestiary",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "Referências verificadas em 12/12/2026 | https://tibia.gg/en/wiki/fields-of-glory | https://tibia.gg/en/wiki/ink-splash | https://tibia.gg/en/wiki/between-the-lines | https://www.tibiawiki.com.br/index.php?stableid=425313&title=Between_the_Lines_Quest",
+      "creatures": [
+        {
+          "name": "Ink Splash",
+          "density": "média"
+        }
+      ],
+      "conditions": [
+        "Confira a entrada da caverna e a etapa de Between the Lines; boss e variante Vicious ficam separados."
+      ]
     }
   ],
   "updates": [

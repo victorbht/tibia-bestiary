@@ -80,3 +80,22 @@ def test_review_keeps_triggered_and_regular_variants_separate():
     assert 'Island Troll' not in {c.name for c in spots['folda-winter-creatures'].creatures}
     assert 'Island Troll' in {c.name for c in spots['goroma-island-trolls'].creatures}
     assert '20 horas' in spots['venore-little-corym-daily'].access_notes
+
+
+def test_remaining_species_review_preserves_phase_and_transformation_boundaries():
+    spots={s.slug:s for s in HUNT_SPOTS}
+    assert {c.name for c in spots['horestis-tomb-without-curse'].creatures}=={
+        'Crypt Defiler','Grave Robber','Honour Guard','Squidgy Slime'}
+    assert 'inativa' in ' '.join(SPOT_CONDITIONS['horestis-tomb-without-curse'])
+    for slug in ('first-dragon-lair-iii','first-dragon-lair-iv',
+                 'iksupan-sacred-waters-cursed-apes','jaccus-raging-fire-lava-trial',
+                 'fiehonja-stage-three-manta-rays','dark-grounds-sights',
+                 'thais-kingsday-troll-guards','factory-minotaur-invaders'):
+        assert SPOT_CONDITIONS[slug]
+    assert {c.name for c in spots['first-dragon-lair-iii'].creatures}=={'Ice Dragon'}
+    assert {c.name for c in spots['first-dragon-lair-iv'].creatures}=={'Haunted Dragon'}
+    assert 'Ritualwater' in spots['iksupan-sacred-waters-cursed-apes'].access_notes
+    assert '30 segundos' in spots['tainted-caves-redeemed-souls'].access_notes
+    assert 'Vicious Ink Splash' not in {c.name for c in spots['fields-of-glory-ink-splash-cave'].creatures}
+    assert 'Greater Energy Elemental' not in {c.name for c in spots['ankrahmun-energy-elemental-ledges'].creatures}
+    assert '300 votos' in spots['underground-factory-walkers'].access_notes
