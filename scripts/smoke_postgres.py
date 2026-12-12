@@ -58,7 +58,7 @@ with TestClient(app) as client:
     assert client.get("/online/weekly-reminder", headers=headers).json()["due"] is False
     achievements = client.get("/online/achievements", headers=headers)
     assert achievements.status_code == 200, achievements.text
-    assert achievements.json()["total"] == 70
+    assert achievements.json()["total"] == 80
     assert achievements.json()["secret_locked"] == 12
     assert not any(item["secret"] for item in achievements.json()["items"])
     from datetime import datetime, timezone
