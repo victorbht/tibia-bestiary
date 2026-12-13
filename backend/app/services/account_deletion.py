@@ -1,4 +1,5 @@
 """Self-service account deletion with a durable, retryable completion queue."""
+from app.models.live_monitor import LiveMonitorPreference
 import asyncio
 import logging
 from urllib.parse import quote
@@ -16,6 +17,7 @@ def request_deletion(session: Session, owner_id: str, email: str):
     begin_character_write(session)
     if session.get(AccountDeletion, owner_id) is None:
         session.add(AccountDeletion(owner_id=owner_id))
+    session.execute(delete(LiveMonitorPreference).where(LiveMonitorPreference.owner_id==owner_id))
     session.execute(update(MarketCollector).where(MarketCollector.created_by==owner_id).values(active=False,created_by=None))
     session.execute(delete(AccountAppearance).where(AccountAppearance.owner_id==owner_id))
     session.execute(delete(SharedMarketQuote).where(SharedMarketQuote.owner_id==owner_id))

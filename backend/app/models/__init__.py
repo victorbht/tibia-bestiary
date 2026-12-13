@@ -1,3 +1,4 @@
+from .live_monitor import LiveMonitorPreference
 from .system_market import MarketCollector, SystemMarketQuote
 from .market_capture_receipt import MarketCaptureReceipt
 from .account_appearance import AccountAppearance
@@ -30,6 +31,7 @@ from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
+    "LiveMonitorPreference",
     "MarketCollector",
     "SystemMarketQuote",
     "MarketCaptureReceipt",

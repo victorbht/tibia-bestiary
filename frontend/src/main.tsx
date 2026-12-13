@@ -1,3 +1,4 @@
+const LiveHuntMonitor=React.lazy(()=>import('./LiveHuntMonitor'));
 import WeeklyHuntComparison from './WeeklyHuntComparison';
 import CharacterStamina from './CharacterStamina';
 import WorldSelect from './WorldSelect';
@@ -120,6 +121,7 @@ type Character = {
   equipment?: Equipment;
   gender?: "male"|"female"|null;
   skills?: CharacterSkills;
+  owner_id?:string|null;
   id: number;
   is_main?: boolean;
   name: string;
@@ -795,6 +797,16 @@ function App() {
   const [bossManualTarget, setBossManualTarget] = useState<BosstiaryItem | null>(null);
   const [plannerTarget, setPlannerTarget] = useState<BestiaryItem | null>(null);
   const [huntOpen, setHuntOpen] = useState(false);
+  const [liveOpen,setLiveOpen]=useState(false);
+  const [huntDraft,setHuntDraft]=useState('');
+  useEffect(()=>{
+    const params=new URLSearchParams(window.location.search);
+    if(params.get('monitor')!=='1'||!characters.length)return;
+    const target=Number(params.get('monitor_character'));
+    if(target&&characters.some(c=>c.id===target))setSelectedCharacterId(target);
+    setLiveOpen(true);params.delete('monitor');params.delete('monitor_character');
+    window.history.replaceState({},'',window.location.pathname+(params.size?'?'+params.toString():'')+window.location.hash);
+  },[characters]);
   const quickHuntEntry = useRef(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -857,6 +869,7 @@ function App() {
     setDashboard(null); setBestiary([]); setBossDashboard(null); setBosstiary([]);
     setBossDetailTarget(null); setBossObjectiveIds(new Set()); setBossObjectiveBusy(null); bossObjectiveLock.current = false;
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
+    setLiveOpen(false);setHuntDraft("");
     setHuntOpen(false); setHistoryOpen(false); setLootTrackerOpen(false); setPawFurOpen(false);
     setPlanningTool(null); exportRequest.current++; setExportLoading(false);
     setDailyKillsOpen(false); setBazaarOpen(false); setPriorityOpen(false); setExportData(null);
@@ -1254,7 +1267,7 @@ function App() {
     finally { if(seq===exportRequest.current)setExportLoading(false); }
   }
 
-  const activeNavigation = planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
+  const activeNavigation = liveOpen?"live-hunt":planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
   function navigateMenu(id: string) {
     setMobileMenuOpen(false);
     if (["item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setItemCatalogOpen(id === "item-catalog");
@@ -1277,6 +1290,7 @@ function App() {
     else if (id === "boss-objectives") {setDashboardSection("bosses");setHomeOpen(true);}
     else if (id === "bestiary" || id === "classes") {setHomeOpen(false);setTrackerMode("bestiary");setViewMode(id === "classes" ? "classes" : "catalog");}
     else if (id === "bosstiary") {setHomeOpen(false);setTrackerMode("bosstiary");}
+    else if (id === "live-hunt") setLiveOpen(true);
     else if (id === "hunt-import") setHuntOpen(true);
     else if (id === "hunt-history") {setHistoryFocus(null);setPreferencesOpen(false);setHistoryOpen(true);}
     else if (id === "weekly") {setObjectiveInitialTab("weekly");setObjectivesOpen(true);}
@@ -1559,11 +1573,13 @@ function App() {
         />
       )}
 
+      {liveOpen&&selectedCharacter&&<Dialog title="Monitor ao vivo · Experimental" className="live-monitor-dialog" onClose={()=>setLiveOpen(false)}><React.Suspense fallback={<CreatureLoading label="Preparando monitor…"/>}><LiveHuntMonitor key={selectedCharacter.id} character={selectedCharacter} baseline={allBestiaryRows} request={api} online={!!online} onClose={()=>setLiveOpen(false)} onReview={text=>{if(selectedCharacterRef.current!==selectedCharacter.id)return;setHuntDraft(text);setLiveOpen(false);setHuntOpen(true)}}/></React.Suspense></Dialog>}
       {huntOpen && selectedCharacterId && (
         <HuntDialog
           characterId={selectedCharacterId}
           characterName={selectedCharacter?.name ?? ""}
-          onClose={() => {setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
+          initialText={huntDraft}
+          onClose={() => {setHuntDraft("");setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
           onImported={async () => {
             setHistoryRevision(value => value + 1);
             await afterProgressChange();
@@ -3434,13 +3450,15 @@ function HuntDialog({
   characterName,
   onClose,
   onImported,
+  initialText,
 }: {
   characterId: number;
   characterName: string;
   onClose: () => void;
   onImported: () => Promise<void>;
+  initialText?:string;
 }) {
-  const [text, setText] = useState("");
+  const [text, setText] = useState(initialText??"");
   const [preview, setPreview] = useState<{
     spot_suggestions?: SpotSuggestion[];
     duplicated: boolean;

@@ -406,3 +406,12 @@ with Session(engine)as session:
     for name in ('marketcollector','systemmarketquote'):
         assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname=:name AND n.nspname='tracker'"),{'name':name}).scalar()is True
 print('PostgreSQL: impersonal collector API, shared history, revocation and RLS passed')
+
+with TestClient(app) as client:
+    assert client.get('/online/live-monitor/preferences',headers=headers).json()=={'layout':'compact'}
+    assert client.patch('/online/live-monitor/preferences',headers=headers,json={'layout':'radial'}).json()=={'layout':'radial'}
+    assert client.get('/online/live-monitor/preferences',headers=headers).json()=={'layout':'radial'}
+    assert client.patch('/online/live-monitor/preferences',headers=headers,json={'layout':'invalid'}).status_code==422
+with Session(engine) as session:
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='livemonitorpreference' AND n.nspname='tracker'")).scalar() is True
+print('PostgreSQL: account live monitor preference persistence and RLS passed')

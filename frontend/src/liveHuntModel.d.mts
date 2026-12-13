@@ -1,0 +1,16 @@
+export type Values=Partial<Record<'duration'|'raw_xp_gain'|'xp_gain'|'raw_xp_hour'|'xp_hour'|'loot'|'supplies'|'balance',number>>;
+export type Session={values:Values;monsters:Record<string,{name:string;kills:number;anchor:number}>;frames:number;lastRead:number|null};
+export type Baseline={name:string;kills:number;kills_required:number;image_url?:string|null};
+export type XP={level:number;percent:number;total:number;remaining:number};
+export const layouts:string[];
+export function numeric(value:unknown,signed?:boolean):number|null;
+export function key(value:string):string;
+export function parseHuntOCR(text:string,confidence?:number):{ok:boolean;error?:string;values?:Values;monsters?:{name:string;kills:number}[];has_kills_header?:boolean};
+export function xpAtLevel(level:number):number;
+export function experienceProgress(total:number):XP|null;
+export function parseCharacterOCR(text:string,confidence?:number):XP|null;
+export function emptySession():Session;
+export function mergeSession(session:Session,reading:ReturnType<typeof parseHuntOCR>,at?:number):{ok:boolean;reset?:boolean;session:Session;error?:string};
+export function observedProgress(session:Session,baseline:Baseline[]):{valid:number;rows:{name:string;kills:number;anchor:number;added:number;valid:number;known:boolean;image_url:string|null;percent:number|null}[]};
+export function reviewText(session:Session,start:string,end:string):string;
+export function demoSession(tick?:number):Session;
