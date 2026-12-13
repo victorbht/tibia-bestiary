@@ -352,11 +352,18 @@ with TestClient(app) as client:
     assert result.status_code==200,result.text
     assert result.json()['imported']==1
     assert client.post('/market/captures',headers=collector_headers,json=batch).json()['duplicates']==1
-    rows=client.get(f'/characters/{character_id}/market/observations?scope=community&world=Deslumbra',headers=headers).json()['items']
+    viewer=client.post('/characters',headers=headers,json={'name':'System Market Viewer','world':'Deslumbra'})
+    assert viewer.status_code==200,viewer.text
+    viewer_id=viewer.json()['id']
+    history=client.get(f'/characters/{viewer_id}/market/observations?scope=community&world=Deslumbra',headers=headers)
+    assert history.status_code==200,history.text
+    rows=history.json()['items']
     assert any(r['source']=='system_capture'and r['author_name']=='Coletor do sistema'for r in rows)
+    assert client.delete(f'/characters/{viewer_id}',headers=headers).status_code==200
     assert client.delete(f'/admin/market/collectors/{collector["id"]}',headers=headers).status_code==200
     assert client.post('/market/captures/check',headers=collector_headers,json=batch).status_code==401
 with Session(engine)as session:
+    assert session.execute(text("SELECT count(*) FROM tracker.systemmarketquote WHERE source_sha256=:hash"),{'hash':'b'*64}).scalar()==1
     for name in ('marketcollector','systemmarketquote'):
         assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname=:name AND n.nspname='tracker'"),{'name':name}).scalar()is True
 print('PostgreSQL: impersonal collector API, shared history, revocation and RLS passed')
