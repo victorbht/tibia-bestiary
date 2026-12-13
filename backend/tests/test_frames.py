@@ -27,17 +27,35 @@ def test_frame_is_shown_only_on_visible_characters(online):
     assert 'metrics' not in profile['character']
 
 
-def test_corrections_remove_frame_without_using_other_characters(monkeypatch):
-    from types import SimpleNamespace
-    from app.services import frames
-    character = SimpleNamespace(id=7, owner_id='owner', frame_id='echo')
-    calls = []
-    metrics = {'echo': 5}
-    def achievements(session, owner, character_id):
-        calls.append((owner, character_id))
-        return {'metrics': metrics}
-    monkeypatch.setattr(frames, 'build_achievements', achievements)
-    assert frames.visible_frame(None, character) == 'echo'
-    metrics['echo'] = 4
-    assert frames.visible_frame(None, character) is None
-    assert calls == [('owner', 7), ('owner', 7)]
+def test_account_frames_share_unlocks_and_selection_across_characters(online):
+    from app.main import app
+    from app.database import get_session
+    from app.models import BestiaryProgress, Creature
+    other = online.post('/characters', headers=headers(), json={'name': 'Other Alice'}).json()['id']
+    with next(app.dependency_overrides[get_session]()) as session:
+        for i in range(5):
+            session.add(Creature(id=100+i, name=f'Echo {i}', kills_required=5, charm_points=5))
+            session.add(BestiaryProgress(character_id=other, creature_id=100+i, kills=5, echo_warden_completed=True))
+        session.commit()
+    path='/online/appearance'
+    assert online.patch(path, headers=headers(), json={'frame_id':'echo'}).json()['selected']=='echo'
+    assert online.get('/online/characters/1/frames', headers=headers()).json()['selected']=='echo'
+    assert online.get(f'/online/characters/{other}/frames', headers=headers()).json()['selected']=='echo'
+    assert online.get(path, headers=headers('bob')).json()['selected'] is None
+    assert online.patch(path, headers=headers('bob'), json={'frame_id':'echo'}).status_code==422
+    online.patch(f'/characters/{other}/bestiary/100', headers=headers(), json={'kills':5,'echo_warden_completed':False})
+    assert online.get(path, headers=headers()).json()['selected'] is None
+
+
+def test_legacy_character_frame_is_preserved_but_badge_consent_is_not_expanded(online):
+    from app.main import app
+    from app.database import get_session
+    from app.models import Character
+    with next(app.dependency_overrides[get_session]()) as session:
+        char=session.get(Character,1);char.frame_id='classic';char.badges_public=True
+        session.add(char);session.commit()
+    record=online.get('/online/appearance',headers=headers()).json()
+    assert record['selected']=='classic'
+    assert record['badges_public'] is False
+    assert online.patch('/online/appearance',headers=headers(),json={'frame_id':None}).json()['selected'] is None
+    assert online.get('/online/appearance',headers=headers()).json()['selected'] is None

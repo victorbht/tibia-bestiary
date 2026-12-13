@@ -43,35 +43,36 @@ def test_achievements_deduplicate_species_bosses_and_identical_hunts(online):
     assert get(online)["metrics"]["valid_kills"] == 600
 
 
-def test_badge_sharing_is_opt_in_owned_and_revoked_with_private_profile(online):
-    endpoint = "/online/characters/1/badges-visibility"
-    assert online.patch(endpoint, headers=headers("bob"), json={"public": True}).status_code == 404
-    assert online.patch(endpoint, headers=headers(), json={"public": True}).status_code == 409
-    assert online.patch(endpoint, headers=headers(), json={"public": "false"}).status_code == 422
+def test_account_badge_sharing_is_opt_in_and_not_toggled_by_character_visibility(online):
+    endpoint = "/online/appearance"
+    assert online.patch(endpoint, headers=headers(), json={"badges_public": "false"}).status_code == 422
+    assert online.patch('/online/characters/1/badges-visibility', headers=headers(), json={"public": True}).status_code == 409
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
     assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
-    assert online.patch(endpoint, headers=headers(), json={"public": True}).status_code == 200
+    assert online.patch(endpoint, headers=headers(), json={"badges_public": True}).status_code == 200
     assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["shared"] is True
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public": False})
     assert online.get("/online/profiles/1", headers=headers("bob")).status_code == 404
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["shared"] is True
+    online.patch(endpoint, headers=headers(), json={"badges_public": False})
     assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
 
 
-def test_public_badges_and_comparisons_never_use_other_characters(online):
+def test_public_badges_use_account_progress_without_exposing_private_characters(online):
     private = online.post("/characters", headers=headers(), json={"name": "Secret Alice", "guild_public":False}).json()["id"]
     online.patch(f"/characters/{private}/bestiary/1", headers=headers(), json={"kills": 1000, "echo_warden_completed": True})
     online.patch("/characters/2/bestiary/1", headers=headers("bob"), json={"kills": 1000, "echo_warden_completed": True})
     for char, who in ((1, "alice"), (2, "bob")):
         online.patch(f"/online/characters/{char}/visibility", headers=headers(who), json={"public": True})
-        online.patch(f"/online/characters/{char}/badges-visibility", headers=headers(who), json={"public": True})
+        online.patch('/online/appearance', headers=headers(who), json={"badges_public": True})
     assert get(online)["unlocked"] == 3
-    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["items"] == []
+    assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]["unlocked"] == 3
     result = online.get("/online/profiles/2/compare?mine=1", headers=headers()).json()["badges"]
-    assert result["mine"]["unlocked"] == 0
+    assert result["mine"]["unlocked"] == 3
     assert result["theirs"]["unlocked"] == 3
     assert all("current" not in item and "percent" not in item for item in result["theirs"]["items"])
-    online.patch("/online/characters/2/badges-visibility", headers=headers("bob"), json={"public": False})
+    online.patch('/online/appearance', headers=headers("bob"), json={"badges_public": False})
     assert online.get("/online/profiles/2/compare?mine=1", headers=headers()).json()["badges"]["theirs"] == {"shared": False}
 
 
@@ -121,20 +122,20 @@ def test_secret_reveals_only_after_hunt_confirmation_and_relocks_after_correctio
     assert not any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
 
 
-def test_secret_account_collections_and_public_profiles_respect_character_scope(online):
+def test_secret_account_collections_are_shared_only_with_account_consent(online):
     private = online.post("/characters", headers=headers(), json={"name": "Private Collection", "guild_public":False}).json()["id"]
     seed_tiny_collection(online, split_character=private, final_kills=5)
     assert any(item["id"] == "secret_tiny_army" for item in get(online)["items"])
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public": True})
-    online.patch("/online/characters/1/badges-visibility", headers=headers(), json={"public": True})
+    online.patch('/online/appearance', headers=headers(), json={"badges_public": True})
     public = online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]
-    assert not any(item["id"] == "secret_tiny_army" for item in public["items"])
+    assert any(item["id"] == "secret_tiny_army" for item in public["items"])
     for creature_id in (100, 101):
         online.patch(f"/characters/1/bestiary/{creature_id}", headers=headers(), json={"kills": 5})
     public = online.get("/online/profiles/1", headers=headers("bob")).json()["badges"]
     assert any(item["id"] == "secret_tiny_army" and item["secret"] for item in public["items"])
     assert all("percent" not in item and "current" not in item for item in public["items"])
-    online.patch("/online/characters/1/badges-visibility", headers=headers(), json={"public": False})
+    online.patch('/online/appearance', headers=headers(), json={"badges_public": False})
     assert online.get("/online/profiles/1", headers=headers("bob")).json()["badges"] == {"shared": False}
 
 

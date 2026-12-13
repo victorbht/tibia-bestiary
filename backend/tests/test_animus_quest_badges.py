@@ -69,20 +69,20 @@ def test_old_feyrist_does_not_award_completed_quest_or_dream_secret(online):
     assert any(b['id']=='secret_dream_doors' for b in data['items'])
 
 
-def test_public_badges_never_borrow_private_character_progress(online):
+def test_public_account_badges_include_private_progress_only_when_opted_in(online):
     private=online.post('/characters',headers=headers(),json={'name':'Private Soul','guild_public':False}).json()['id']
     online.patch(f'/characters/{private}/bestiary/1',headers=headers(),json={'kills':0,'animus_mastery':True})
     save(online,'travelling-trader',char=private)
     assert get(online)['metrics']['animus']==get(online)['metrics']['quests']==1
     assert get(online,'bob')['metrics']['animus']==get(online,'bob')['metrics']['quests']==0
     online.patch('/online/characters/1/visibility',headers=headers(),json={'public':True})
-    online.patch('/online/characters/1/badges-visibility',headers=headers(),json={'public':True})
+    online.patch('/online/appearance',headers=headers(),json={'badges_public':True})
     public=online.get('/online/profiles/1',headers=headers('bob')).json()['badges']
-    assert not any(b['family'] in ('animus','quests','accesses') for b in public['items'])
+    assert all(any(b['family']==family for b in public['items']) for family in ('animus','quests','accesses'))
     save(online,'travelling-trader')
     public=online.get('/online/profiles/1',headers=headers('bob')).json()['badges']
     assert any(b['id']=='quests_1' for b in public['items'])
-    online.patch('/online/characters/1/badges-visibility',headers=headers(),json={'public':False})
+    online.patch('/online/appearance',headers=headers(),json={'badges_public':False})
     assert online.get('/online/profiles/1',headers=headers('bob')).json()['badges']=={'shared':False}
 
 

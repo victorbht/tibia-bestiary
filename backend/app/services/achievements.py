@@ -160,9 +160,10 @@ def build_achievements(session: Session, owner: str, character_id: int | None = 
 
 
 def public_badges(session: Session, character: Character):
-    if not character.guild_public or not character.badges_public:
+    from app.services.frames import appearance
+    if not character.guild_public or not appearance(session, character.owner_id).badges_public:
         return {"shared": False}
-    data = build_achievements(session, character.owner_id, character.id)
+    data = build_achievements(session, character.owner_id)
     fields = ("id", "family", "title", "tier", "level", "label", "target", "secret")
     items = [{key: item[key] for key in fields} for item in data["items"] if item["unlocked"]]
-    return {"shared": True, "items": items, "unlocked": len(items), "total": data["total"]}
+    return {"shared": True, "scope": "account", "items": items, "unlocked": len(items), "total": data["total"]}

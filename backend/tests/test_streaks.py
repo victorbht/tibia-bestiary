@@ -89,7 +89,7 @@ def test_account_and_public_badges_never_merge_partial_characters(online):
     assert online.get('/online/achievements',headers=headers()).json()['metrics']['streak']==2
     assert online.get('/online/achievements',headers=headers('bob')).json()['metrics']['streak']==0
     online.patch('/online/characters/1/visibility',headers=headers(),json={'public':True})
-    online.patch('/online/characters/1/badges-visibility',headers=headers(),json={'public':True})
+    online.patch('/online/appearance',headers=headers(),json={'badges_public':True})
     assert not any(badge['family']=='streak' for badge in online.get('/online/profiles/1',headers=headers('bob')).json()['badges']['items'])
 
 

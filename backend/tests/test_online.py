@@ -245,7 +245,7 @@ def test_account_deletion_requires_explicit_confirmation(online, payload):
 
 
 def test_account_deletion_only_removes_authenticated_owner(online, monkeypatch):
-    from app.models import AccountDeletion, CommunityChallenge, ChallengeParticipant
+    from app.models import AccountAppearance, AccountDeletion, CommunityChallenge, ChallengeParticipant
     from app.models import BestiaryProgress, WeeklyReminder
     with next(app.dependency_overrides[get_session]()) as session:
         session.add_all([BestiaryProgress(character_id=1,creature_id=1,kills=30),
@@ -254,6 +254,8 @@ def test_account_deletion_only_removes_authenticated_owner(online, monkeypatch):
             HuntImport(character_id=2,raw_text='other hunt',content_hash='bob-hunt'),
             WeeklyReminder(owner_id='alice-id'),WeeklyReminder(owner_id='bob-id')])
         session.commit()
+    online.patch("/online/appearance",headers=headers(),json={"frame_id":"classic","badges_public":True})
+    online.patch("/online/appearance",headers=headers("bob"),json={"frame_id":"classic"})
     original = online_auth.provider_request
     calls=[]
     def provider(method,path,**kwargs):
@@ -278,6 +280,8 @@ def test_account_deletion_only_removes_authenticated_owner(online, monkeypatch):
         assert session.get(WeeklyReminder,'alice-id') is None
         assert session.get(WeeklyReminder,'bob-id') is not None
         assert session.get(AccountDeletion,'alice-id') is None
+        assert session.get(AccountAppearance,'alice-id') is None
+        assert session.get(AccountAppearance,'bob-id').frame_id=='classic'
         assert session.exec(select(GuildMember).where(GuildMember.email=='alice@example.test')).first() is None
         challenge=session.get(CommunityChallenge,1)
         assert challenge.cancelled and challenge.owner_id=='deleted-account' and 'Private title' not in challenge.title

@@ -17,7 +17,7 @@ from app.services.bestiary_service import build_bestiary_rows, echo_warden_point
 from app.services.bosstiary_service import build_bosstiary_rows, boss_points_earned
 from app.services.progress_history import record_change
 from app.services.achievements import public_badges
-from app.services.frames import frame_catalog, visible_frame
+from app.services.frames import frame_catalog, visible_frame, appearance
 
 router = APIRouter(prefix="/online", tags=["online"])
 
@@ -78,8 +78,11 @@ def badge_visibility(character_id: int, payload: BadgeVisibilityInput, request: 
     character = session.get(Character, character_id)
     if character is None or character.owner_id != request.state.owner_id:
         raise HTTPException(404, "Personagem não encontrado.")
-    if payload.public and not character.guild_public:
-        raise HTTPException(409, "Torne o personagem público antes de compartilhar seus badges.")
+    if payload.public:
+        raise HTTPException(409, "As badges agora são da conta. Ative o compartilhamento em Configurações → Molduras e badges da conta.")
+    record = appearance(session, request.state.owner_id)
+    record.badges_public = payload.public
+    session.add(record)
     character.badges_public = payload.public
     session.add(character); session.commit()
     return {"id": character.id, "badges_public": character.badges_public}
@@ -100,7 +103,8 @@ def owned_frame_character(character_id, request, session):
 @router.get("/characters/{character_id}/frames")
 def frames(character_id: int, request: Request, session: Session = Depends(get_session)):
     require_online()
-    return frame_catalog(session, owned_frame_character(character_id, request, session))
+    owned_frame_character(character_id, request, session)
+    return frame_catalog(session, request.state.owner_id)
 
 
 @router.patch("/characters/{character_id}/frames")
@@ -108,13 +112,46 @@ def equip_frame(character_id: int, payload: FrameInput, request: Request, sessio
     require_online()
     begin_character_write(session)
     character = owned_frame_character(character_id, request, session)
-    catalog = frame_catalog(session, character)
+    catalog = frame_catalog(session, request.state.owner_id)
     if payload.frame_id is not None and not any(item["id"] == payload.frame_id and item["unlocked"] for item in catalog["items"]):
         raise HTTPException(422, "Moldura inexistente ou ainda não desbloqueada.")
-    character.frame_id = payload.frame_id
-    session.add(character)
+    record = appearance(session, request.state.owner_id)
+    record.frame_id = payload.frame_id
+    session.add(record)
     session.commit()
     return {**catalog, "selected": payload.frame_id}
+
+
+class AppearanceInput(BaseModel):
+    model_config = {"extra": "forbid"}
+    frame_id: str | None = None
+    badges_public: StrictBool | None = None
+
+
+@router.get("/appearance")
+def own_appearance(request: Request, session: Session = Depends(get_session)):
+    require_online()
+    return frame_catalog(session, request.state.owner_id)
+
+
+@router.patch("/appearance")
+def save_appearance(payload: AppearanceInput, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    begin_character_write(session)
+    catalog = frame_catalog(session, request.state.owner_id)
+    record = appearance(session, request.state.owner_id)
+    if 'frame_id' in payload.model_fields_set:
+        if payload.frame_id is not None and not any(item['id'] == payload.frame_id and item['unlocked'] for item in catalog['items']):
+            raise HTTPException(422, "Moldura inexistente ou ainda não desbloqueada.")
+        record.frame_id = payload.frame_id
+    if 'badges_public' in payload.model_fields_set:
+        if payload.badges_public is None:
+            raise HTTPException(422, "Informe se deseja compartilhar as badges.")
+        record.badges_public = payload.badges_public
+    session.add(record)
+    session.commit()
+    return {**catalog, 'selected': record.frame_id if record.frame_id in {i['id'] for i in catalog['items'] if i['unlocked']} else None,
+            'badges_public': record.badges_public}
 
 
 @router.get("/characters")
@@ -126,8 +163,10 @@ def directory(request: Request, session: Session = Depends(get_session)):
     for row in visible:
         if row.owner_id not in representatives or row.is_main:
             representatives[row.owner_id] = row.name
+    frames_by_owner = {owner: visible_frame(session, next(row for row in visible if row.owner_id == owner)) for owner in representatives}
+    sharing_by_owner = {owner: appearance(session, owner).badges_public for owner in representatives}
     return [{"id": row.id, "name": row.name, "world": row.world, "level": row.level,
-             "frame_id": visible_frame(session, row), "vocation": row.vocation, "public": row.guild_public, "badges_public": row.badges_public,
+             "frame_id": frames_by_owner[row.owner_id], "vocation": row.vocation, "public": row.guild_public, "badges_public": sharing_by_owner[row.owner_id],
              "owned": row.owner_id == request.state.owner_id,
              "profile_key": hashlib.sha256(f"community-profile:{row.owner_id}".encode()).hexdigest()[:24],
              "profile_name": representatives[row.owner_id]}
@@ -141,6 +180,13 @@ def visible_character(public_id, request, session):
     ):
         raise HTTPException(404, "Personagem não encontrado.")
     return character
+
+
+@router.get("/profiles/{public_id}/identity")
+def profile_identity(public_id: int, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    character = visible_character(public_id, request, session)
+    return {"frame_id": visible_frame(session, character), "badges": public_badges(session, character)}
 
 
 @router.get("/profiles/{public_id}")
