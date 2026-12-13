@@ -59,3 +59,7 @@ O leitor macOS foi calibrado com capturas reais de TC, Gold Token e Silver Token
 ## Envio de capturas por API — 13/12/2026
 
 Implementados endpoints autenticados de validação e gravação em lote e um uploader local sem interface web. Recebem o JSON do protótipo, preservam a origem da captura e deduplicam por conta/imagem. Revisão de preços atípicos e confirmação são feitas por parâmetros explícitos da API. Documentação: [API de capturas](market-capture-api.md).
+
+## Coletor impessoal — 13/12/2026
+
+Capturas do sistema agora usam credenciais próprias, limitadas por mundo e revogáveis, e tabelas separadas dos personagens. Aparecem no Mercado comunitário como Coletor do sistema, sem badges pessoais. O comando de pasta une OCR e API, mantendo revisão de leituras incertas e de preços atípicos. Não foi provisionada credencial de produção nem automatizada a interação com o jogo. [Operação e autenticação](market-capture-api.md).

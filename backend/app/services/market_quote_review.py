@@ -3,7 +3,7 @@ from datetime import timezone, timedelta
 from statistics import median
 from sqlalchemy import or_
 from sqlmodel import select, func
-from app.models import Character, MarketObservation, SharedMarketQuote
+from app.models import Character, MarketObservation, SharedMarketQuote, SystemMarketQuote
 from app.services.online_auth import online_enabled
 
 WINDOW_DAYS = 30
@@ -27,6 +27,28 @@ def review_quote(session, character, payload, item_key, original=None):
     if original is not None:
         query = query.where(MarketObservation.id != original.id)
     rows = session.exec(query.order_by(MarketObservation.observed_at.desc(), MarketObservation.id.desc()).limit(50)).all()
+    system_rows=_system_rows(session,payload,item_key)
+    rows=sorted([*rows,*system_rows],key=lambda r:utc(r.observed_at),reverse=True)[:50]
+    return _summarize(rows,payload,item_key,original)
+
+
+def _system_rows(session,payload,item_key):
+    from app.services.system_market_feed import query
+    end=utc(payload.observed_at)
+    return session.exec(query(item_key,payload.world,start=end-timedelta(days=WINDOW_DAYS),end=end).order_by(SystemMarketQuote.observed_at.desc(),SystemMarketQuote.id.desc()).limit(50)).all()
+
+
+def review_system_quote(session,payload,item_key):
+    end=utc(payload.observed_at)
+    rows=session.exec(select(MarketObservation).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(
+        MarketObservation.cleared==False,MarketObservation.item_name==item_key,
+        func.lower(MarketObservation.world)==payload.world.lower(),MarketObservation.observed_at<=end,
+        MarketObservation.observed_at>=end-timedelta(days=WINDOW_DAYS)).order_by(MarketObservation.observed_at.desc(),MarketObservation.id.desc()).limit(50)).all()
+    rows=sorted([*rows,*_system_rows(session,payload,item_key)],key=lambda r:utc(r.observed_at),reverse=True)[:50]
+    return _summarize(rows,payload,item_key)
+
+
+def _summarize(rows,payload,item_key,original=None):
     same_identity = original is not None and original.item_name == item_key and (original.world or '').lower() == ' '.join(payload.world.split()).lower()
     warnings = []
     for side, label in (('buy_offer', 'Compra'), ('sell_offer', 'Venda')):

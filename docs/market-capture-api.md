@@ -1,6 +1,16 @@
 # API de cotações por captura
 
-## Contrato e autenticação
+## Coletor do sistema — sem personagem
+
+O fluxo preferencial usa `POST /market/captures/check` e `POST /market/captures`, com `Authorization: Bearer <credencial do coletor>`. Os preços são sempre comunitários, com origem `system_capture` e autoria “Coletor do sistema”. Não pertencem a personagem, não alimentam contribuições pessoais nem badges e permanecem quando um personagem é excluído. O corpo e a validação são os mesmos descritos abaixo. `shared=false` é rejeitado.
+
+Um administrador autenticado pode criar a credencial em `POST /admin/market/collectors`, corpo `{"name":"Coletor Deslumbra","worlds":["Deslumbra"],"expires_in_days":30}`. A resposta mostra o token uma única vez. Guarde-o como `BESTIARY_COLLECTOR_TOKEN` no computador coletor. O banco armazena somente o hash. Validade máxima: 90 dias. A credencial só permite conferir/enviar capturas nos mundos autorizados; não permite ler personagens, conceder conquistas, administrar o sistema ou editar preços. A lista administrativa (`GET /admin/market/collectors`) nunca retorna tokens. `DELETE /admin/market/collectors/{id}` revoga o acesso. Excluir a conta do administrador criador também revoga suas credenciais.
+
+Os registros ficam em tabelas próprias, protegidas por RLS no PostgreSQL. A impressão da imagem é única entre os coletores do sistema, inclusive após troca de credencial. Reenvios com o mesmo conteúdo são ignorados; contexto alterado gera conflito. Um administrador pode retirar um preço incorreto em `DELETE /admin/market/system-quotes/{id}` (ID positivo da cotação do sistema; nas respostas públicas ele é apresentado negativo para evitar colisões). A retirada mantém a impressão e impede recriação por reenvio. Não se altera uma captura silenciosamente.
+
+O Mercado comunitário combina capturas do sistema e contribuições públicas, preservando histórico, paginação, últimas cotações e variações. A revisão do coletor usa somente cotações públicas; não consulta valores privados de jogadores. A interface não exibe criador da credencial, hashes ou IDs internos do coletor.
+
+## Contrato e autenticação do modo pessoal legado
 
 A prévia original é enviada em um envelope `preview`, com `confirmed` e `confirm_unusual` booleanos estritos. `confirmed=true` é obrigatório para gravar. `/check` permite validar sem gravação. O limite é 25 capturas por lote. O servidor exige sessão online autenticada e propriedade do personagem, sem aceitar owner_id informado pelo coletor. O cliente local lê BESTIARY_ACCESS_TOKEN do ambiente; nunca utiliza service_role ou credenciais do jogo. Não segue redirecionamentos para evitar reenviar a autorização a outro destino.
 
@@ -18,4 +28,4 @@ Ao excluir uma observação, a associação do recibo passa a nula: um reenvio r
 
 A observação tem source=market_capture e conserva o observed_at da captura, separado do created_at do servidor. O compartilhamento segue a política comunitária existente e preserva essa origem nas respostas públicas. Hashes e owner_id não são expostos na listagem comunitária. O recebimento pela API não resolve ordenação ou rolagem do cliente: as ofertas continuam sendo somente as visíveis na captura revisada.
 
-Comandos e exemplos em [Leitor macOS](../scripts/market_capture/README.md). O token de sessão expira; uma credencial exclusiva e revogável para coleta contínua fica como melhoria futura, sem ampliar permissões nesta entrega. Não foram criadas chaves administrativas ou credenciais duradouras automaticamente.
+Comandos e exemplos em [Leitor macOS](../scripts/market_capture/README.md). O modo pessoal legado continua disponível por compatibilidade, usando sessão e personagem. O uploader agora usa o coletor impessoal por padrão. Nenhuma credencial de produção foi criada automaticamente.

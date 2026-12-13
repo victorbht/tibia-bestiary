@@ -1,3 +1,4 @@
+from app.services.system_market_feed import order as quote_order
 from datetime import datetime,timezone,timedelta
 from collections import defaultdict
 
@@ -17,7 +18,7 @@ def analyze(rows,now=None,max_age_hours=24):
         if row.get('world'):groups[(row['item_name'],row['world'].casefold())].append(row)
     assets={}
     for (key,_),history in groups.items():
-        history.sort(key=lambda r:(time_value(r['observed_at']),r['id']),reverse=True)
+        history.sort(key=quote_order,reverse=True)
         current=history[0];previous=history[1]if len(history)>1 else None
         market={**current,'buy_change':movement(current,previous,'buy_offer'),'sell_change':movement(current,previous,'sell_offer'),'stale':max_age_hours>0 and time_value(current['observed_at'])<now-timedelta(hours=max_age_hours)}
         item=assets.setdefault(key,{'key':key,'name':current['display_name'],'markets':[]});item['markets'].append(market)

@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from sqlmodel import select,func
 from app.models import MarketObservation,SharedMarketQuote,Character,AccountDeletion
 from app.services.online_auth import online_enabled
+from app.services import system_market_feed as system_feed
 
 def require_community():
     if not online_enabled():raise HTTPException(400,'O compartilhamento de cotações está disponível no serviço online.')
@@ -55,8 +56,11 @@ def base():
     return select(MarketObservation,SharedMarketQuote).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False)
 
 def metadata(session):
-    pairs=session.exec(base()).all()
-    return sorted({r.item_name for r,_ in pairs}|{'tibia coin','gold token','silver token'}),sorted({r.world for r,_ in pairs if r.world})
+    from app.models import SystemMarketQuote
+    require_community()
+    pairs=session.exec(select(MarketObservation.item_name,MarketObservation.world).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False).distinct()).all()
+    pairs+=session.exec(select(SystemMarketQuote.item_name,SystemMarketQuote.world).where(SystemMarketQuote.cleared==False).distinct()).all()
+    return sorted({name for name,_ in pairs}|{'tibia coin','gold token','silver token'}),sorted({world for _,world in pairs if world})
 
 def latest(session,name=None,worlds=None,depth=1):
     require_community()
@@ -65,7 +69,13 @@ def latest(session,name=None,worlds=None,depth=1):
     if worlds:rank=rank.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
     rank=rank.subquery()
     rows=session.exec(base().join(rank,rank.c.public_id==SharedMarketQuote.id).where(rank.c.rank<=depth)).all()
-    return [quote(r,s)for r,s in rows]
+    merged=[quote(r,s)for r,s in rows]+system_feed.latest(session,name,worlds,depth)
+    grouped={}
+    for row in sorted(merged,key=system_feed.order,reverse=True):
+        key=(row['item_name'],row['world'].casefold())
+        group=grouped.setdefault(key,[])
+        if len(group)<depth:group.append(row)
+    return [row for group in grouped.values()for row in group]
 
 def history(session,name,world,worlds,start,end,offset,limit):
     query=base().where(MarketObservation.observed_at>=start,MarketObservation.observed_at<=end)
@@ -73,5 +83,10 @@ def history(session,name,world,worlds,start,end,offset,limit):
     if world:query=query.where(func.lower(MarketObservation.world)==world.strip().lower())
     if worlds:query=query.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
     total=session.exec(select(func.count()).select_from(query.subquery())).one()
-    rows=session.exec(query.order_by(MarketObservation.observed_at.desc(),SharedMarketQuote.id.desc()).offset(offset).limit(limit)).all()
-    return [quote(r,s)for r,s in rows],total
+    rows=session.exec(query.order_by(MarketObservation.observed_at.desc(),SharedMarketQuote.id.desc()).limit(offset+limit)).all()
+    system_query=system_feed.query(name,world,worlds,start,end)
+    total+=session.exec(select(func.count()).select_from(system_query.subquery())).one()
+    from app.models import SystemMarketQuote
+    system_rows=session.exec(system_query.order_by(SystemMarketQuote.observed_at.desc(),SystemMarketQuote.id.desc()).limit(offset+limit)).all()
+    merged=sorted([quote(r,s)for r,s in rows]+[system_feed.quote(r)for r in system_rows],key=system_feed.order,reverse=True)
+    return merged[offset:offset+limit],total

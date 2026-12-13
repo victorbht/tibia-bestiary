@@ -341,3 +341,22 @@ with TestClient(app) as client:
 with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='marketcapturereceipt' AND n.nspname='tracker'")).scalar() is True
 print('PostgreSQL: capture API ingestion, replay deduplication, tombstones, cleanup and RLS passed')
+
+# Impersonal collector quotes use separate tables and remain after character deletion.
+with TestClient(app) as client:
+    credential=client.post('/admin/market/collectors',headers=headers,json={'name':'System smoke','worlds':['Deslumbra']})
+    assert credential.status_code==200,credential.text
+    collector=credential.json();collector_headers={'Authorization':'Bearer '+collector['token']}
+    batch['preview']['captures'][0]['source_sha256']='b'*64
+    result=client.post('/market/captures',headers=collector_headers,json=batch)
+    assert result.status_code==200,result.text
+    assert result.json()['imported']==1
+    assert client.post('/market/captures',headers=collector_headers,json=batch).json()['duplicates']==1
+    rows=client.get(f'/characters/{character_id}/market/observations?scope=community&world=Deslumbra',headers=headers).json()['items']
+    assert any(r['source']=='system_capture'and r['author_name']=='Coletor do sistema'for r in rows)
+    assert client.delete(f'/admin/market/collectors/{collector["id"]}',headers=headers).status_code==200
+    assert client.post('/market/captures/check',headers=collector_headers,json=batch).status_code==401
+with Session(engine)as session:
+    for name in ('marketcollector','systemmarketquote'):
+        assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname=:name AND n.nspname='tracker'"),{'name':name}).scalar()is True
+print('PostgreSQL: impersonal collector API, shared history, revocation and RLS passed')

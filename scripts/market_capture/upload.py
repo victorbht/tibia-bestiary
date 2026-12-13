@@ -18,7 +18,7 @@ class NoRedirect(HTTPRedirectHandler):
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('preview',type=Path)
-    parser.add_argument('--character-id',type=int,required=True)
+    parser.add_argument('--character-id',type=int,help='Modo legado: contribuição pessoal de um personagem.')
     parser.add_argument('--api',default='https://tibiatracker.onrender.com')
     parser.add_argument('--apply',action='store_true',help='Confirma mundo, item, horário e preços e grava o lote.')
     parser.add_argument('--confirm-unusual',action='store_true',help='Confirma diferenças extremas já verificadas pelo operador.')
@@ -28,9 +28,10 @@ def main():
         parser.error('Informe somente a origem da API, sem credenciais, caminho ou parâmetros.')
     if not target.hostname or target.scheme!='https' and not (target.scheme=='http'and target.hostname in ('localhost','127.0.0.1','::1')):
         parser.error('Use HTTPS; HTTP é aceito somente em testes locais.')
-    if args.character_id<1:parser.error('Informe o ID do personagem de destino.')
-    token=os.environ.get('BESTIARY_ACCESS_TOKEN','').strip()
-    if not token:parser.error('Defina BESTIARY_ACCESS_TOKEN com o access token da sua sessão. Não use service_role.')
+    if args.character_id is not None and args.character_id<1:parser.error('Informe o ID do personagem de destino.')
+    token_env='BESTIARY_ACCESS_TOKEN'if args.character_id else'BESTIARY_COLLECTOR_TOKEN'
+    token=os.environ.get(token_env,'').strip()
+    if not token:parser.error(f'Defina {token_env} no ambiente. Não use service_role ou credenciais do jogo.')
     if '\n'in token or '\r'in token:parser.error('Token de acesso inválido.')
     try:
         if args.preview.stat().st_size>1_000_000:parser.error('Prévia excede 1 MB.')
@@ -38,7 +39,8 @@ def main():
     except (OSError,ValueError):parser.error('Não foi possível ler o JSON da prévia.')
     body={'preview':preview,'confirmed':args.apply,'confirm_unusual':args.confirm_unusual}
     suffix=''if args.apply else'/check'
-    url=f'{args.api.rstrip("/")}/characters/{args.character_id}/market/captures{suffix}'
+    prefix=f'/characters/{args.character_id}'if args.character_id else''
+    url=f'{args.api.rstrip("/")}{prefix}/market/captures{suffix}'
     request=Request(url,data=json.dumps(body).encode(),method='POST',headers={
         'Authorization':'Bearer '+token,'Content-Type':'application/json','User-Agent':'TibiaTracker-Capture/1.0'})
     try:
@@ -51,7 +53,7 @@ def main():
         if error.code in (301,302,303,307,308):
             print('A API tentou redirecionar. O token não foi reenviado.',file=sys.stderr)
         elif error.code==401:
-            print('Sessão expirada ou inválida. Renove o access token e tente novamente.',file=sys.stderr)
+            print('Credencial expirada, revogada ou inválida. Renove a credencial correspondente e tente novamente.',file=sys.stderr)
         else:
             try:detail=json.loads(error.read(100_000)).get('detail','Falha na API.')
             except (ValueError,AttributeError):detail='Falha na API.'

@@ -38,6 +38,10 @@ def authorize(request: Request, db: Session = Depends(get_session)):
         return
     if request.url.path in ("/health", "/online/config", "/internal/stamina/dispatch") or "/item-sprites/" in request.url.path:
         return
+    if request.url.path in ("/market/captures", "/market/captures/check"):
+        from app.services.market_collectors import authenticate
+        authenticate(request, db)
+        return
     bearer = request.headers.get("authorization", "")
     if not bearer.startswith("Bearer "):
         raise HTTPException(401, "Entre na sua conta.")

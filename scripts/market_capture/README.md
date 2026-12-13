@@ -36,27 +36,31 @@ Os seis valores foram extraídos pelo leitor e conferidos visualmente nas três 
 
 A prévia pode ser enviada pela API, conforme a seção abaixo. A automação de interação com o cliente não faz parte deste protótipo.
 
-## Envio direto à API — sem botão no site
+## Envio do sistema por API — sem personagem
 
-A API recebe a prévia gerada pelo leitor. Configure `BESTIARY_ACCESS_TOKEN` no ambiente do coletor com o access token da sessão autenticada do tracker. O token é temporário; quando expirar, a chamada falha e precisa ser renovado. Não use a chave administrativa do Supabase ou senhas do Tibia. O script não grava nem imprime o token, e não segue redirecionamentos HTTP.
+Um administrador cria uma credencial de coletor limitada a Deslumbra pela [API administrativa](../../docs/market-capture-api.md). Configure-a no ambiente como `BESTIARY_COLLECTOR_TOKEN`. Não use token do jogo nem chave administrativa do Supabase. A credencial tem validade e pode ser revogada; nenhum segredo é incluído nos relatórios.
 
-Escolha explicitamente o ID do personagem de destino. Por exemplo, substitua 123 pelo ID correto:
+Para validar a prévia existente sem gravar:
 
-    python3 scripts/market_capture/upload.py ./market-preview/preview.json --character-id 123
+    python3 scripts/market_capture/upload.py ./market-preview/preview.json
 
-Sem `--apply`, somente valida o lote; não grava. Depois de conferir a resposta, o comando abaixo confirma item, mundo, horário e preços e registra as capturas:
+Para registrar após conferir mundo, preços e horário:
 
-    python3 scripts/market_capture/upload.py ./market-preview/preview.json --character-id 123 --apply
+    python3 scripts/market_capture/upload.py ./market-preview/preview.json --apply
 
-Esse comando pode ser encadeado pelo próprio coletor após gerar o arquivo. A opção `--apply` é a confirmação explícita via API, sem interface web. Preços atípicos não são confirmados silenciosamente: confira a resposta de revisão e, somente se a diferença for real, acrescente `--confirm-unusual`.
+Os preços entram no Mercado comunitário como **Coletor do sistema**, sem personagem ou conquistas pessoais. A mesma imagem não é duplicada por reenvio, mesmo com outra credencial. Cotação retirada pelo administrador não é recriada por reenvio. HTTP 401 indica credencial inválida, expirada ou revogada; 403 indica mundo não autorizado. O uploader não segue redirecionamentos.
 
-Endpoints:
+## Pasta → leitura → API em um comando
 
-- `POST /characters/{id}/market/captures/check`: validação e diagnóstico sem gravação.
-- `POST /characters/{id}/market/captures`: gravação confirmada em lote.
-- Corpo: `{"preview": <conteúdo de preview.json>, "confirmed": true, "confirm_unusual": false}`.
-- Cabeçalho: `Authorization: Bearer <access token da sessão>`.
+Coloque as capturas já feitas em uma pasta exclusiva do mundo configurado. Mantenha no nome de cada arquivo a data e a hora originais (`YYYY-MM-DD … HH.MM.SS`). O mundo não é detectado na imagem. Para ler a pasta e conferir pela API:
 
-O envio é autenticado e restrito aos personagens da conta. Repetir uma imagem na mesma conta não cria outra cotação, inclusive se selecionar outro personagem seu. Usar a mesma imagem com preços, mundo ou horário diferentes gera conflito e exige editar o registro original. Uma cotação excluída não é recriada por reenvio. Falhas de validação ou revisão impedem a gravação de todo o lote.
+    python3 scripts/market_capture/collect.py ./capturas-deslumbra \
+      --world Deslumbra --output ./market-preview
 
-O servidor valida limites, fuso, data futura, evidências numéricas, confiança mínima e ofertas cruzadas. Nesta versão aceita somente os três itens calibrados. Cotações recebem a origem `market_capture`; compras/vendas seguem a política comunitária existente. Não são enviadas imagens completas nem credenciais do Tibia. O hash serve para deduplicação, não como prova de autenticidade da imagem. O coletor ainda recebe imagens já capturadas; não controla o cliente do jogo.
+Acrescente `--apply` para autorizar o envio das leituras válidas. O comando processa a pasta uma vez e termina; pode ser iniciado manualmente ou chamado por outro processo. Não controla o jogo, não faz capturas nem evita desconexão.
+
+O resultado inclui prévia HTML/JSON, `review.json` com leituras incertas, lotes de até 25 itens e `result-N.json` com as respostas da API. Somente imagens com estado `read` seguem para a API. Os horários e evidências ainda são validados no servidor. Falhas em um lote impedem sua gravação integral, sem desfazer lotes anteriores já concluídos. Retorno 2 sinaliza leituras pendentes ou falhas; retorno 0 sinaliza conclusão sem pendências. Repetir o comando é seguro contra duplicação no servidor.
+
+Preços atípicos ficam pendentes, nunca são aprovados automaticamente pelo comando de pasta. Após conferir a diferença, envie **o lote indicado** com `upload.py --apply --confirm-unusual`. Nenhuma imagem completa é enviada, apenas valores e evidências numéricas. Hashes deduplicam arquivos; não certificam autenticidade da captura. Ordenação e rolagem continuam limitando os preços ao conteúdo visível.
+
+Compatibilidade: `upload.py --character-id ID` mantém o modo pessoal antigo, com `BESTIARY_ACCESS_TOKEN` da sessão. Não é necessário para o coletor do sistema.
