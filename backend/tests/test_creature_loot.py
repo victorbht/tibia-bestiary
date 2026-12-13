@@ -52,3 +52,44 @@ def test_boss_drops_are_resolved_by_boss_id_without_changing_progress(online,mon
     def fail(name):raise ValueError('malformed reference')
     monkeypatch.setattr(creature_loot,'get_creature_loot',fail)
     assert online.get('/bosses/1/drops',headers=headers()).status_code==502
+
+
+def test_rare_flags_and_highlights_do_not_depend_on_tags_prices_or_quantity():
+    result=normalize_loot({'name':'Scarlett Etzel','lootStatistics':[
+        {'itemName':'Cobra Sword','rarity':' VERY-RARE '},
+        {'itemName':'Vampire Teeth','rarity':'rare'},
+        {'itemName':'Ring of Healing','rarity':'semi-rare'},
+        {'itemName':'Gold Coin','chance':'0.01%','rarity':'common'},
+        {'itemName':'Unknown Item','chance':0.001,'rarity':'rare?'},
+        {'itemName':'No Classification','rarity':True}]},'Scarlett Etzel')
+    rows={r['name']:r for r in result['items']}
+    assert rows['Cobra Sword']['is_rare']and rows['Cobra Sword']['rarity_key']=='very rare'
+    assert rows['Vampire Teeth']['is_rare']and rows['Vampire Teeth']['tags']
+    assert not rows['Ring of Healing']['is_rare'] and not rows['Gold Coin']['is_rare']
+    assert rows['Unknown Item']['rarity_key']is None and not rows['Unknown Item']['is_rare']
+    assert not rows['No Classification']['is_rare']
+    assert result['rare_count']==2
+    assert result['highlight_count']==len([r for r in result['items']if r['tags']or r['is_rare']])
+    assert result['highlight_count']<result['relevant_count']+result['rare_count']
+    assert all('chance'not in r for r in result['items'])
+
+
+def test_duplicate_drop_merges_missing_rarity_but_conflicts_are_not_claimed_rare():
+    result=normalize_loot({'name':'Rat','lootStatistics':[
+        {'itemName':'Cobra Hood'}, {'itemName':'cobra hood','rarity':'very rare'},
+        {'itemName':'Cobra Sword','rarity':'rare'}, {'itemName':'cobra sword','rarity':'common'},
+        {'itemName':'Cobra Sword','rarity':'very rare'}]},'Rat')
+    assert len(result['items'])==2 and result['rare_count']==1
+    rows={r['name']:r for r in result['items']}
+    assert rows['Cobra Hood']['is_rare']
+    assert rows['Cobra Sword']['rarity_conflict']and not rows['Cobra Sword']['is_rare']
+
+
+def test_boss_route_exposes_rare_count_and_keeps_untagged_rares(online,monkeypatch):
+    from app.services import creature_loot
+    monkeypatch.setattr(creature_loot,'get_creature_loot',lambda name:normalize_loot({'name':name,'lootStatistics':[{'itemName':'Cobra Sword','rarity':'very rare'}]},name))
+    result=online.get('/bosses/1/drops',headers=headers())
+    assert result.status_code==200,result.text
+    data=result.json();assert data['rare_count']==1 and data['highlight_count']==1
+    assert data['relevant_count']==0 and data['items'][0]['tags']==[]
+    assert online.get('/characters/1/bosstiary',headers=headers()).json()['items'][0]['kills']==0

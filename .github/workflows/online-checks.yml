@@ -24,6 +24,8 @@ jobs:
         with:
           python-version: '3.11'
       - run: pip install -r backend/requirements.txt
+      - name: Test backend
+        run: PYTHONPATH=backend python -m pytest backend/tests -q
       - run: python scripts/smoke_postgres.py
         env:
           BESTIARY_DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tracker_test
