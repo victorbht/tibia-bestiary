@@ -55,3 +55,7 @@ A documentação da API Tibia Market foi validada e foi criado um diagnóstico s
 ## Protótipo de leitura de capturas — 13/12/2026
 
 O leitor macOS foi calibrado com capturas reais de TC, Gold Token e Silver Token em Deslumbra. Gera prévia HTML/JSON com valores e evidências, sem importação ou interação com o jogo. Mundo é informado pelo usuário e horário do nome do arquivo exige conferência. Documentação: [Protótipo de capturas](../scripts/market_capture/README.md). Próxima etapa é a integração da prévia revisável ao Mercado online.
+
+## Envio de capturas por API — 13/12/2026
+
+Implementados endpoints autenticados de validação e gravação em lote e um uploader local sem interface web. Recebem o JSON do protótipo, preservam a origem da captura e deduplicam por conta/imagem. Revisão de preços atípicos e confirmação são feitas por parâmetros explícitos da API. Documentação: [API de capturas](market-capture-api.md).

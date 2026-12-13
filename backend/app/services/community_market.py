@@ -48,7 +48,7 @@ def personal_rows(session,rows):
 def quote(row,shared):
     # Explicit allowlist: never expose owner ids, character ids, source observation
     # ids or personal reference prices, even for private characters.
-    return {'id':shared.id,'item_name':row.item_name,'display_name':row.display_name,'world':row.world,'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'reference_price':None,'cleared':False,'source':'community','author_name':shared.author_name,'observed_at':utc(row.observed_at),'created_at':utc(shared.shared_at),'shared':True}
+    return {'id':shared.id,'item_name':row.item_name,'display_name':row.display_name,'world':row.world,'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'reference_price':None,'cleared':False,'source':'market_capture'if row.source=='market_capture'else'community','author_name':shared.author_name,'observed_at':utc(row.observed_at),'created_at':utc(shared.shared_at),'shared':True}
 
 def base():
     require_community()

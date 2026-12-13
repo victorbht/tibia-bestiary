@@ -1,3 +1,4 @@
+from .market_capture_receipt import MarketCaptureReceipt
 from .account_appearance import AccountAppearance
 from .stamina import CharacterStamina,PushDevice,StaminaDelivery,StaminaPushConfig
 from .shared_market_quote import SharedMarketQuote
@@ -28,6 +29,7 @@ from .weekly_reminder import WeeklyReminder
 from .community_challenge import CommunityChallenge, ChallengeParticipant
 
 __all__ = [
+    "MarketCaptureReceipt",
     "AccountAppearance",
     "WorldBoardReport",
     "WorldBoardConfirmation",

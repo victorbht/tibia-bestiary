@@ -315,3 +315,29 @@ finally:
     item_catalog.urlopen=original_item_fetch
     if original_item_reference:item_catalog.REFERENCES['green dragon leather']=original_item_reference
 print('PostgreSQL: shared item reference cache, persistent prices and RLS passed')
+
+# Capture ingestion is atomic and idempotent on PostgreSQL, including deletion tombstones.
+from datetime import datetime, timezone, timedelta
+from app.services.market_capture import parse_capture
+capture_fixture=json.loads((Path(__file__).resolve().parents[1]/'backend/tests/fixtures/market_capture_anchors.json').read_text())[0]
+with TestClient(app) as client:
+    created=client.post('/characters',headers=headers,json={'name':'Capture API Smoke','world':'Deslumbra'})
+    assert created.status_code==200,created.text
+    capture_cid=created.json()['id']
+    now=datetime.now(timezone.utc)-timedelta(minutes=10)
+    capture=parse_capture(capture_fixture['ocr'])
+    capture.update(source_file='capture.png',source_sha256='a'*64,observed_at=now.isoformat(),timestamp_source='filename_assumed_timezone')
+    batch={'confirmed':True,'preview':{'format':'tibia-market-capture-preview','version':1,'preview_only':True,
+        'world':'Deslumbra','timezone':'America/Sao_Paulo','generated_at':now.isoformat(),'captures':[capture]}}
+    url=f'/characters/{capture_cid}/market/captures'
+    response=client.post(url,headers=headers,json=batch)
+    assert response.status_code==200,response.text
+    assert response.json()['imported']==1
+    assert client.post(url,headers=headers,json=batch).json()['duplicates']==1
+    oid=response.json()['items'][0]['observation_id']
+    assert client.delete(f'/characters/{capture_cid}/market/observations/{oid}',headers=headers).status_code==200
+    assert client.post(url,headers=headers,json=batch).json()['items'][0]['status']=='previously_deleted'
+    assert client.delete(f'/characters/{capture_cid}',headers=headers).status_code==200
+with Session(engine) as session:
+    assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='marketcapturereceipt' AND n.nspname='tracker'")).scalar() is True
+print('PostgreSQL: capture API ingestion, replay deduplication, tombstones, cleanup and RLS passed')

@@ -166,6 +166,8 @@ app.include_router(worlds_router)
 app.include_router(items_router)
 from app.api.market import router as market_router
 app.include_router(market_router)
+from app.api.market_captures import router as market_captures_router
+app.include_router(market_captures_router)
 from app.api.world_board import router as world_board_router
 app.include_router(world_board_router)
 from app.api.world_map import router as world_map_router, personal_router as personal_map_router

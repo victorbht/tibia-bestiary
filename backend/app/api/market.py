@@ -4,7 +4,7 @@ from pydantic import BaseModel,Field,StrictInt,StrictBool,model_validator
 from fastapi import APIRouter,Depends,Query,HTTPException
 from sqlmodel import Session,select,func
 from app.database import get_session,begin_character_write
-from app.models import Character,MarketObservation,ItemMarketPrice
+from app.models import Character,MarketObservation,ItemMarketPrice,MarketCaptureReceipt
 from app.services.item_market import canonical_item_name
 from app.services import community_market as community
 from app.services.market_quote_review import review_quote
@@ -117,6 +117,9 @@ def delete_quote(character_id:int,observation_id:int,session:Session=Depends(get
     begin_character_write(session);character=require_character(session,character_id)
     row=session.get(MarketObservation,observation_id)
     if row is None or row.character_id!=character_id:raise HTTPException(404,'Cotação não encontrada.')
+    for receipt in session.exec(select(MarketCaptureReceipt).where(MarketCaptureReceipt.observation_id==row.id)):
+        receipt.observation_id=None;session.add(receipt)
+    session.flush()
     community.sharing(session,row,character,False,remove=True);session.delete(row);session.commit();return {'deleted':True}
 
 @router.get('/benchmarks')

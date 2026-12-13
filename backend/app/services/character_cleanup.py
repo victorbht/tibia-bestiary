@@ -1,9 +1,9 @@
 from sqlalchemy import delete, update
-from app.models import (CharacterStamina,StaminaDelivery,SharedMarketQuote,CharacterPlanning,MarketObservation,QuestProgress,BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget,
+from app.models import (MarketCaptureReceipt,CharacterStamina,StaminaDelivery,SharedMarketQuote,CharacterPlanning,MarketObservation,QuestProgress,BossObjective, DailyGoalRule, ItemMarketPrice, ChallengeParticipant, WeeklyHuntTarget,
                         HuntObjective, CharacterGoal, ProgressChange, SnapshotImport, BestiaryProgress,
                         BestiaryUpdate, BosstiaryProgress, HuntImport, PawFurProgress)
 
-CHARACTER_DATA_MODELS=(StaminaDelivery,CharacterStamina,SharedMarketQuote,CharacterPlanning,MarketObservation,QuestProgress,BossObjective,DailyGoalRule,ItemMarketPrice,ChallengeParticipant,WeeklyHuntTarget,
+CHARACTER_DATA_MODELS=(MarketCaptureReceipt,StaminaDelivery,CharacterStamina,SharedMarketQuote,CharacterPlanning,MarketObservation,QuestProgress,BossObjective,DailyGoalRule,ItemMarketPrice,ChallengeParticipant,WeeklyHuntTarget,
                       HuntObjective,CharacterGoal,ProgressChange,SnapshotImport,BestiaryProgress,
                       BestiaryUpdate,BosstiaryProgress,HuntImport,PawFurProgress)
 
