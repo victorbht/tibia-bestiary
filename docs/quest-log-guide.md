@@ -34,3 +34,7 @@ A lista é independente dos locais que a quest libera: desbloquear uma hunt não
 Bosses de arenas e de outras linhas mantêm suas condições próprias. Aparições acionadas e encontros noturnos têm observações. Em Within the Tides, as penas podem ser emprestadas, portanto listar os bosses de origem não torna seus abates obrigatórios. Enraged Squirrel é mantida como um encontro real de The New Frontier mesmo sem entrada no catálogo de Bestiary do tracker.
 
 Sprites usam os ativos do catálogo existente, sem consultas externas durante o carregamento do checklist; quando o ativo está ausente ou falha, há um ícone alternativo. A lista não é exaustiva nem uma indicação de que todos os encontros pertencem a um único respawn ou contam para o Bestiary / Bosstiary. Quests ainda não revisadas mostram essa situação explicitamente. A consulta não altera progresso.
+
+### Acessos nas hunts sugeridas
+
+As hunts com requisitos mapeados exibem cada etapa necessária, com indicação individual de acesso liberado, falta de conclusão ou progresso não informado. A referência de missão do Quest Log aparece quando revisada. O botão de cada etapa abre a quest correspondente para conferência e atualização. Condições de entrada continuam visíveis; locais sem requisitos mapeados não são tratados como liberados.
