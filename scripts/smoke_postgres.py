@@ -292,6 +292,21 @@ with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='referencetranslation' AND n.nspname='tracker'")).scalar() is True
 print('PostgreSQL: persistent public translation cache, idempotent saves and RLS passed')
 
+# Published descriptions stay available with external providers disabled.
+from app.services import boss_details as published_boss_details
+original_reference_fetch=published_boss_details._cached_details
+try:
+    def no_reference_request(*args,**kwargs):raise AssertionError('Published descriptions must not fetch externally')
+    published_boss_details._cached_details=no_reference_request
+    with Session(engine)as session:
+        result=published_boss_details.get_boss_details('Scarlett Etzel',session=session)
+        assert result['text_language']=='pt-BR' and result['description_mode']=='stored'
+        assert not result['untranslated_fields'] and result['strategy']
+finally:
+    published_boss_details._cached_details=original_reference_fetch
+print('PostgreSQL: published Portuguese boss descriptions available without external reference calls')
+
+
 
 # Shared public item references use a schema-aware PostgreSQL upsert, not player loot.
 from app.services import item_catalog

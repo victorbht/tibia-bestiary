@@ -3,7 +3,7 @@ import logging
 from sqlalchemy.exc import SQLAlchemyError
 from sqlmodel import Session, select
 from app.models import ReferenceTranslation
-from app.services.boss_translation import TEXT_FIELDS, translation_key
+from app.services.reference_language import TEXT_FIELDS, translation_key
 
 logger=logging.getLogger(__name__)
 
