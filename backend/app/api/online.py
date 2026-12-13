@@ -17,6 +17,7 @@ from app.services.bestiary_service import build_bestiary_rows, echo_warden_point
 from app.services.bosstiary_service import build_bosstiary_rows, boss_points_earned
 from app.services.progress_history import record_change
 from app.services.achievements import public_badges
+from app.services.frames import frame_catalog, visible_frame
 
 router = APIRouter(prefix="/online", tags=["online"])
 
@@ -84,6 +85,38 @@ def badge_visibility(character_id: int, payload: BadgeVisibilityInput, request: 
     return {"id": character.id, "badges_public": character.badges_public}
 
 
+class FrameInput(BaseModel):
+    model_config = {"extra": "forbid"}
+    frame_id: str | None = None
+
+
+def owned_frame_character(character_id, request, session):
+    character = session.get(Character, character_id)
+    if character is None or character.owner_id != request.state.owner_id:
+        raise HTTPException(404, "Personagem não encontrado.")
+    return character
+
+
+@router.get("/characters/{character_id}/frames")
+def frames(character_id: int, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    return frame_catalog(session, owned_frame_character(character_id, request, session))
+
+
+@router.patch("/characters/{character_id}/frames")
+def equip_frame(character_id: int, payload: FrameInput, request: Request, session: Session = Depends(get_session)):
+    require_online()
+    begin_character_write(session)
+    character = owned_frame_character(character_id, request, session)
+    catalog = frame_catalog(session, character)
+    if payload.frame_id is not None and not any(item["id"] == payload.frame_id and item["unlocked"] for item in catalog["items"]):
+        raise HTTPException(422, "Moldura inexistente ou ainda não desbloqueada.")
+    character.frame_id = payload.frame_id
+    session.add(character)
+    session.commit()
+    return {**catalog, "selected": payload.frame_id}
+
+
 @router.get("/characters")
 def directory(request: Request, session: Session = Depends(get_session)):
     require_online()
@@ -94,7 +127,7 @@ def directory(request: Request, session: Session = Depends(get_session)):
         if row.owner_id not in representatives or row.is_main:
             representatives[row.owner_id] = row.name
     return [{"id": row.id, "name": row.name, "world": row.world, "level": row.level,
-             "vocation": row.vocation, "public": row.guild_public, "badges_public": row.badges_public,
+             "frame_id": visible_frame(session, row), "vocation": row.vocation, "public": row.guild_public, "badges_public": row.badges_public,
              "owned": row.owner_id == request.state.owner_id,
              "profile_key": hashlib.sha256(f"community-profile:{row.owner_id}".encode()).hexdigest()[:24],
              "profile_name": representatives[row.owner_id]}
@@ -115,7 +148,7 @@ def profile(public_id: int, request: Request, session: Session = Depends(get_ses
     require_online()
     character = visible_character(public_id, request, session)
     return {"character": {"id": character.id, "name": character.name, "world": character.world,
-            "level": character.level, "vocation": character.vocation},
+            "level": character.level, "vocation": character.vocation, "frame_id": visible_frame(session, character)},
             "bestiary": build_bestiary_rows(session, public_id),
             "bosstiary": build_bosstiary_rows(session, public_id), "badges": public_badges(session, character)}
 

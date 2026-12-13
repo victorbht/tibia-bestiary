@@ -8,6 +8,7 @@ class Character(SQLModel, table=True):
     owner_id: Optional[str] = Field(default=None, index=True)
     guild_public: bool = False
     badges_public: bool = False
+    frame_id: Optional[str] = None
     is_main: bool = False
     name: str = Field(index=True)
     world: Optional[str] = Field(default=None, index=True)
