@@ -47,3 +47,11 @@ Atalhos: Recentes (observação mais nova primeiro), Variações (percentual em 
 Entregue: aviso de preço atípico na criação e edição, com referência mediana, contagem, data e confirmação explícita. A checagem ocorre também no servidor. Critérios e limites em [Conferência de preço atípico](market-price-review.md).
 
 Próximas etapas de qualidade, separadas do backlog premium: origem e autoria mais claras nos detalhes, reporte de registros incorretos com revisão administrativa e cobertura de itens com preços recentes por mundo.
+
+## Investigação do coletor — 13/12/2026
+
+A documentação da API Tibia Market foi validada e foi criado um diagnóstico somente leitura para TC, Gold Token e Silver Token. O teste real encontrou dados antigos em Yubra (31/08/2026), apesar do HTTP 200; a coleta contínua ainda depende de definir uma fonte atual ou infraestrutura própria. Detalhes e alternativas em [Investigação de fontes](market-source-investigation.md). Não houve importação ou ativação de bot nesta etapa.
+
+## Protótipo de leitura de capturas — 13/12/2026
+
+O leitor macOS foi calibrado com capturas reais de TC, Gold Token e Silver Token em Deslumbra. Gera prévia HTML/JSON com valores e evidências, sem importação ou interação com o jogo. Mundo é informado pelo usuário e horário do nome do arquivo exige conferência. Documentação: [Protótipo de capturas](../scripts/market_capture/README.md). Próxima etapa é a integração da prévia revisável ao Mercado online.
