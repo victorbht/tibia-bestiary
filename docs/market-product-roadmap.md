@@ -21,3 +21,9 @@ Ingestão futura deve validar limites e ofertas cruzadas, evitar duplicatas, reg
 ## Referência em moeda real — estudo futuro
 
 Uma eventual equivalência deve declarar a cotação da TC, mundo, data, unidade, fonte da taxa monetária e custos considerados. Não representa valor de resgate garantido nem lucro líquido. Conversão monetária e bot não fazem parte desta entrega.
+
+## Refinamento do painel — 13/12/2026
+
+O painel de ativos usa um mundo selecionado por vez, sem repetir o mundo em cada linha. Selecioná-lo também atualiza o contexto da análise do ativo. A faixa e as oportunidades entre mundos mantêm suas identificações para não misturar servidores.
+
+Atalhos: Recentes (observação mais nova primeiro), Variações (percentual em módulo), Altas e Baixas. Filtros adicionais: lado compra/venda, percentual mínimo, última hora/6h/24h/7 dias e atualidade da cotação. O período usa observed_at; não transforma variação entre observações em variação diária. Percentuais sem base comparável ficam ao final da ordenação e não passam pelo filtro percentual mínimo. A tabela de desktop vira cards no mobile, preservando ações e paginação.
