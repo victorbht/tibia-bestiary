@@ -67,7 +67,7 @@ def test_shared_world_filters_and_trends_ignore_private_quotes(online):
     post(online,shared=True,observed_at=(datetime.now(timezone.utc)-timedelta(hours=1)).isoformat())
     post(online,'bob',shared=True,buy_offer=120,sell_offer=160)
     post(online,shared=True,world='Secura',buy_offer=200,sell_offer=250)
-    post(online,buy_offer=999,sell_offer=1000)
+    post(online,buy_offer=999,sell_offer=1000,confirm_unusual=True)
     insights=public(online,'insights')
     assert insights['opportunity_count']==1
     assert insights['opportunities'][0]['gross_gap']==40

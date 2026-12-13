@@ -7,6 +7,7 @@ from app.database import get_session,begin_character_write
 from app.models import Character,MarketObservation,ItemMarketPrice
 from app.services.item_market import canonical_item_name
 from app.services import community_market as community
+from app.services.market_quote_review import review_quote
 router=APIRouter(prefix='/characters/{character_id}/market',tags=['market'])
 Money=Annotated[StrictInt,Field(ge=0,le=1_000_000_000_000)]
 def utc(value):return value.replace(tzinfo=timezone.utc)if value.tzinfo is None else value.astimezone(timezone.utc)
@@ -21,6 +22,7 @@ class QuoteInput(BaseModel):
     reference_price:Money|None=None
     observed_at:datetime
     shared:StrictBool|None=None
+    confirm_unusual:StrictBool=False
     @model_validator(mode='after')
     def valid(self):
         if not self.name.strip()or not self.world.strip():raise ValueError('Informe item e mundo.')
@@ -35,9 +37,22 @@ def require_character(session,cid):
     character=session.get(Character,cid)
     if character is None:raise HTTPException(404,'Personagem não encontrado.')
     return character
+@router.post('/observations/check')
+def check_quote(character_id:int,payload:QuoteInput,observation_id:int|None=Query(default=None,ge=1),session:Session=Depends(get_session)):
+    character=require_character(session,character_id)
+    original=session.get(MarketObservation,observation_id) if observation_id else None
+    if observation_id and (original is None or original.character_id!=character_id):raise HTTPException(404,'Cotação não encontrada.')
+    return review_quote(session,character,payload,asset_key(payload.name),original)
+
+def require_price_review(session,character,payload,original=None):
+    review=review_quote(session,character,payload,asset_key(payload.name),original)
+    if review['warnings'] and not payload.confirm_unusual:
+        raise HTTPException(409,'Preço atípico em relação às cotações recentes deste item e mundo. Confira os valores e confirme a diferença antes de salvar.')
+
 @router.post('/observations')
 def save_quote(character_id:int,payload:QuoteInput,session:Session=Depends(get_session)):
     begin_character_write(session);character=require_character(session,character_id)
+    require_price_review(session,character,payload)
     row=MarketObservation(character_id=character_id,item_name=asset_key(payload.name),display_name='Tibia Coin'if asset_key(payload.name)=='tibia coin'else' '.join(payload.name.split()),world=' '.join(payload.world.split()),buy_offer=payload.buy_offer,sell_offer=payload.sell_offer,reference_price=payload.reference_price,observed_at=utc(payload.observed_at))
     session.add(row);session.flush();community.sharing(session,row,character,payload.shared);session.commit();session.refresh(row);return community.personal_rows(session,[row])[0]
 @router.get('/observations')
@@ -92,6 +107,7 @@ def edit_quote(character_id:int,observation_id:int,payload:QuoteInput,session:Se
     begin_character_write(session);character=require_character(session,character_id)
     row=session.get(MarketObservation,observation_id)
     if row is None or row.character_id!=character_id:raise HTTPException(404,'Cotação não encontrada.')
+    require_price_review(session,character,payload,row)
     row.item_name=asset_key(payload.name);row.display_name='Tibia Coin' if row.item_name=='tibia coin' else ' '.join(payload.name.split())
     row.cleared=False;row.source='manual';row.world=' '.join(payload.world.split());row.buy_offer=payload.buy_offer;row.sell_offer=payload.sell_offer;row.reference_price=payload.reference_price;row.observed_at=utc(payload.observed_at)
     session.add(row);session.flush();community.sharing(session,row,character,payload.shared);session.commit();session.refresh(row);return community.personal_rows(session,[row])[0]

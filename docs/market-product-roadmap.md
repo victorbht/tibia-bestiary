@@ -12,6 +12,20 @@ Manter consulta básica, contribuições e identificação de atualidade acessí
 
 Antes de cobrar: validar demanda e qualidade/cobertura das informações, definir benefícios e limites, depois criar permissões verificadas no servidor, assinatura e cobrança, cancelamento e tratamento idempotente de eventos de pagamento. Não criar paywall só no frontend. Não há cobrança, assinatura ou promessa de atualização automática ativa nesta etapa.
 
+## Backlog reservado para o Mercado Premium — 13/12/2026
+
+Decisão do usuário: reservar as funções abaixo para uma versão premium futura. Status: planejamento; não implementar ou ativar cobrança nesta etapa. As funções atuais do Mercado permanecem disponíveis.
+
+- [ ] Lista pessoal de ativos favoritos por item e mundo, vinculada à conta do usuário.
+- [ ] Metas de compra: “quero comprar até X”, comparando com a oferta de venda registrada naquele mundo.
+- [ ] Metas de venda: “quero vender a partir de Y”, comparando com a oferta de compra registrada naquele mundo.
+- [ ] Destaque visual dos preços-alvo atingidos, com preço observado, mundo, origem e data/hora da verificação.
+- [ ] Acompanhamento da atualidade de cada cotação na lista personalizada; cotação antiga não deve parecer um alvo confirmado agora.
+- [ ] Alertas e notificações no PWA para preços-alvo, com autorização do usuário, controle de repetição e opção de desativar.
+- [ ] Radar de farm personalizado, relacionando preços recentes dos itens às criaturas que os dropam e às hunts cadastradas. Distinguir valor potencial de loot de profit medido, sem presumir taxas de drop ou kills/h ausentes.
+
+Ordem sugerida: favoritos e metas → destaques e acompanhamento → notificações → radar de farm. Alertas dependem de novas cotações válidas; coleta automática, definição dos planos e cobrança têm etapas próprias.
+
 ## Coleta automática — etapa futura
 
 Primeiro escolher e validar uma fonte de dados e um método de coleta; a entrega atual não pressupõe uma API de market disponível nem executa um bot. Manter adaptadores separados da análise e do formulário manual. Cada observação precisa identificar mundo, item canônico, origem, horário observado, horário recebido e lados de compra/venda. Preservar histórico, autoria das contribuições manuais e referências pessoais privadas.
@@ -27,3 +41,9 @@ Uma eventual equivalência deve declarar a cotação da TC, mundo, data, unidade
 O painel de ativos usa um mundo selecionado por vez, sem repetir o mundo em cada linha. Selecioná-lo também atualiza o contexto da análise do ativo. A faixa e as oportunidades entre mundos mantêm suas identificações para não misturar servidores.
 
 Atalhos: Recentes (observação mais nova primeiro), Variações (percentual em módulo), Altas e Baixas. Filtros adicionais: lado compra/venda, percentual mínimo, última hora/6h/24h/7 dias e atualidade da cotação. O período usa observed_at; não transforma variação entre observações em variação diária. Percentuais sem base comparável ficam ao final da ordenação e não passam pelo filtro percentual mínimo. A tabela de desktop vira cards no mobile, preservando ações e paginação.
+
+## Qualidade das cotações — conferência de preços
+
+Entregue: aviso de preço atípico na criação e edição, com referência mediana, contagem, data e confirmação explícita. A checagem ocorre também no servidor. Critérios e limites em [Conferência de preço atípico](market-price-review.md).
+
+Próximas etapas de qualidade, separadas do backlog premium: origem e autoria mais claras nos detalhes, reporte de registros incorretos com revisão administrativa e cobertura de itens com preços recentes por mundo.
