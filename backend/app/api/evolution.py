@@ -55,3 +55,10 @@ def get_streak(character_id: int, session: Session = Depends(get_session)):
         raise HTTPException(404, "Personagem não encontrado.")
     from app.services.streaks import streak_payload
     return streak_payload(session, character_id)
+
+
+@router.get('/hunt-performance/weekly')
+def weekly_hunt_performance(character_id:int,tz:str='America/Sao_Paulo',end:date|None=None,session:Session=Depends(get_session)):
+    if session.get(Character,character_id)is None:raise HTTPException(404,'Personagem não encontrado.')
+    from app.services.weekly_performance import build_weekly_performance
+    return build_weekly_performance(session,character_id,tz,end)

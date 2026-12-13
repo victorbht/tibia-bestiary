@@ -1,3 +1,4 @@
+import WeeklyHuntComparison from './WeeklyHuntComparison';
 import CharacterStamina from './CharacterStamina';
 import WorldSelect from './WorldSelect';
 import TechnicalPreview from './TechnicalPreview';
@@ -2011,6 +2012,7 @@ function EvolutionPanel({ characterId, revision, onGoals }: { characterId: numbe
         <HuntPeriodTotals metrics={data.week.hunt_metrics} hunts={data.week.hunts}/>
         {weeklyGoal > 0 && <><progress className="home-progress" max={weeklyGoal} value={Math.min(data.week.valid_kills, weeklyGoal)} aria-label="Progresso da meta semanal" /><small>{data.week.valid_kills >= weeklyGoal ? "Meta semanal atingida!" : `Faltam ${formatNumber(weeklyGoal - data.week.valid_kills)} até domingo`}</small></>}
       </div>
+      <WeeklyHuntComparison characterId={characterId} revision={revision} request={api}/>
       <div className="evolution-growth"><div><p className="eyebrow">Variação registrada no período</p><strong>{signed(data.summary.growth.charm_points)} CP</strong><span>{signed(data.summary.growth.completed)} criaturas completas · {signed(data.summary.growth.boss_points)} Boss Points</span></div>
         <div><p className="eyebrow">Desde o ponto de partida</p><strong>{signed(data.since_baseline.charm_points)} CP</strong><span>{signed(data.since_baseline.completed)} criaturas completas · {signed(data.since_baseline.valid_kills)} kills válidas</span></div></div>
       <details className="evolution-method"><summary><CircleHelp size={14} /> Entenda os números</summary><p className="home-support evolution-note">Hunts são agrupadas pela data de importação no seu fuso horário, de segunda a domingo no resumo semanal. XP e profit usam os valores efetivamente importados do Hunt Analyser, descontando sobreposições já tratadas na importação. Profit é o Balance (loot menos supplies), sem recalcular preços do Market. Valores ausentes aparecem como não informados ou parciais. A variação de progresso inclui ajustes e reversões; o progresso inicial importado não conta como conquista nova.{data.tracking_started_at ? ` Histórico desde ${new Date(data.tracking_started_at).toLocaleDateString("pt-BR")}.` : " A série de progresso começa na primeira alteração registrada."}</p></details>

@@ -365,6 +365,19 @@ with TestClient(app) as client:
     assert evolution.status_code==200,evolution.text
     metrics=evolution.json()['summary']['hunt_metrics']
     assert metrics['xp_gain']=={'total':150,'known_hunts':1}and metrics['profit']=={'total':-50,'known_hunts':1}
+    from app.services.hunt_spots import available_spots
+    confirmed=available_spots()[0].slug
+    from app.models import HuntImport
+    from sqlmodel import select
+    with Session(engine)as performance_session:
+        recorded_hunt=performance_session.exec(select(HuntImport).where(HuntImport.character_id==viewer_id)).one()
+        recorded_hunt.spot_slug=confirmed;recorded_hunt.duration_seconds=1800
+        performance_session.add(recorded_hunt);performance_session.commit()
+    weekly=client.get(f'/characters/{viewer_id}/hunt-performance/weekly',headers=headers)
+    assert weekly.status_code==200,weekly.text
+    entry=weekly.json()['items'][0]
+    assert entry['current']['sessions']==1 and entry['current']['raw_xp_gain']['per_hour']==200
+    assert entry['current']['profit']['per_hour']==-100
     assert client.delete(f'/characters/{viewer_id}',headers=headers).status_code==200
     assert client.delete(f'/admin/market/collectors/{collector["id"]}',headers=headers).status_code==200
     assert client.post('/market/captures/check',headers=collector_headers,json=batch).status_code==401

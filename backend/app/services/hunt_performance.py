@@ -27,17 +27,19 @@ def _aggregate(rows, key):
             'per_hour': round(sum(row[key] for row in timed)*3600/duration) if duration else None}
 
 
-def personal_performance(session: Session, character_id: int, pending_by_spot: dict[str, set[int]]) -> dict:
+def personal_performance(session: Session, character_id: int, pending_by_spot: dict[str, set[int]], *, hunts=None) -> dict:
     if not pending_by_spot:
         return {}
-    # Partition only this character's confirmed associations, with a bounded sample per spot.
-    ranked = select(HuntImport.id.label('hunt_id'), func.row_number().over(
-        partition_by=HuntImport.spot_slug,
-        order_by=(HuntImport.created_at.desc(), HuntImport.id.desc())).label('position')).where(
-            HuntImport.character_id == character_id, HuntImport.spot_slug.in_(list(pending_by_spot))).subquery()
-    hunts = session.exec(select(HuntImport).join(ranked, HuntImport.id == ranked.c.hunt_id)
-        .where(ranked.c.position <= SAMPLE_LIMIT)
-        .order_by(HuntImport.created_at.desc(), HuntImport.id.desc())).all()
+    bounded = hunts is None
+    if bounded:
+        # Partition only this character's confirmed associations, with a bounded sample per spot.
+        ranked = select(HuntImport.id.label('hunt_id'), func.row_number().over(
+            partition_by=HuntImport.spot_slug,
+            order_by=(HuntImport.created_at.desc(), HuntImport.id.desc())).label('position')).where(
+                HuntImport.character_id == character_id, HuntImport.spot_slug.in_(list(pending_by_spot))).subquery()
+        hunts = session.exec(select(HuntImport).join(ranked, HuntImport.id == ranked.c.hunt_id)
+            .where(ranked.c.position <= SAMPLE_LIMIT)
+            .order_by(HuntImport.created_at.desc(), HuntImport.id.desc())).all()
     if not hunts:
         return {}
     creatures = {normalize_name(row.name): row for row in session.exec(select(Creature)).all()}
@@ -84,7 +86,7 @@ def personal_performance(session: Session, character_id: int, pending_by_spot: d
             'valid_kills': valid if known else None,
             'pending_valid_kills': pending_valid if pending_known else None,
             'raw_xp_gain': metrics['raw_xp_gain'], 'profit': metrics['balance']})
-    return {slug: {'sessions': len(rows), 'sample_limit': SAMPLE_LIMIT,
+    return {slug: {'sessions': len(rows), 'sample_limit': SAMPLE_LIMIT if bounded else None,
                    'min_ranking_sessions': MIN_RANKING_SESSIONS,
                    'samples': rows,
                    **{key: _aggregate(rows, key) for key in ('valid_kills','pending_valid_kills','raw_xp_gain','profit')}}
