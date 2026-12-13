@@ -24,3 +24,13 @@ Os nomes de missão seguem as referências. As dicas são **resumos em portuguê
 O botão de copiar fornece o nome da entrada para consulta manual. O sistema não lê o cliente Tibia, não interpreta automaticamente screenshots e não altera o progresso ao consultar as referências. As marcações já existentes são preservadas; a estrutura de armazenamento não mudou.
 
 O FAQ explica o uso e os limites. Novas referências podem ser incluídas em `backend/app/data/quest_log_references.json`, com fonte e marcos válidos; os testes verificam a relação com o catálogo e a independência do progresso pessoal.
+
+## Monstros e bosses encontrados
+
+As oito linhas iniciais também têm uma seleção de encontros revisados, em `backend/app/data/quest_encounters.json`. Cada card inclui Monstros e bosses, com grupos por trecho, filtros Percurso / Bosses / Condicionais, fonte e data da revisão. A busca da página encontra nomes das criaturas dessas listas.
+
+A lista é independente dos locais que a quest libera: desbloquear uma hunt não significa encontrar todos os seus monstros durante a quest. As espécies são cadastradas explicitamente a partir da referência, sem inferência por kills, progresso pessoal ou respawns de outras quests.
+
+Bosses de arenas e de outras linhas mantêm suas condições próprias. Aparições acionadas e encontros noturnos têm observações. Em Within the Tides, as penas podem ser emprestadas, portanto listar os bosses de origem não torna seus abates obrigatórios. Enraged Squirrel é mantida como um encontro real de The New Frontier mesmo sem entrada no catálogo de Bestiary do tracker.
+
+Sprites usam os ativos do catálogo existente, sem consultas externas durante o carregamento do checklist; quando o ativo está ausente ou falha, há um ícone alternativo. A lista não é exaustiva nem uma indicação de que todos os encontros pertencem a um único respawn ou contam para o Bestiary / Bosstiary. Quests ainda não revisadas mostram essa situação explicitamente. A consulta não altera progresso.

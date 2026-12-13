@@ -787,3 +787,50 @@ def test_guide_dependencies_and_unlocks_follow_saved_access_not_quest_log_refere
     data=put(online,'liquid-black','completed').json()
     linked=[b for m in item(data,'liquid-black')['milestones']for b in m['unlocks']['bosses']]
     assert linked and all(b['status']=='conditional'for b in linked)
+
+
+def test_quest_encounters_are_explicit_sourced_and_do_not_infer_progress(online):
+    import json
+    from pathlib import Path
+    from app.services.quest_encounters import ENCOUNTERS
+    from app.services.quest_catalog import BY_SLUG
+    catalog={c['name']for c in json.loads((Path(__file__).resolve().parents[1]/'catalog.json').read_text())['creatures']}
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    for slug,ref in ENCOUNTERS['quests'].items():
+        assert slug in BY_SLUG and ref['source_url'].startswith('https://')
+        entry=item(data,slug)['encounters']
+        assert entry['reviewed_at'] and entry['note'] and entry['groups']
+        for group in entry['groups']:
+            assert group['kind']in ('route','boss','conditional')
+            assert len(group['creatures'])==len({c['name']for c in group['creatures']})
+            if group['kind']=='conditional':assert group['condition']
+            for creature in group['creatures']:
+                assert creature['name'].strip()
+                if group['kind']!='boss' and creature['name']not in catalog:
+                    assert creature['image_url']is None # Quest-only encounters must not get a fabricated asset URL.
+    assert item(data,'postman')['encounters']is None
+    # Access to an endgame hunting spot must not invent monsters for its quest.
+    assert item(data,'secret-library')['encounters']is None
+    assert all(q['unlocked']==[] and q['status']=='unknown'for q in data['quests'])
+    assert data['summary']['completed']==0
+
+
+def test_quest_encounters_separate_arenas_and_conditional_monsters(online):
+    data=online.get('/characters/1/quests',headers=headers()).json()
+    groups=item(data,'new-frontier')['encounters']['groups']
+    arena=next(g for g in groups if 'Mortal Combat' in g['title'])
+    assert arena['kind']=='boss' and 'Tirecz' in {c['name']for c in arena['creatures']}
+    assert not any(c['name']=='Tirecz'for g in groups if g['kind']=='route'for c in g['creatures'])
+    triggered=next(g for g in groups if g['kind']=='conditional')
+    assert 'Beaver Bait' in triggered['condition']
+    squirrel=next(c for c in triggered['creatures']if c['name']=='Enraged Squirrel')
+    assert squirrel['image_url']is None # A real quest encounter can be outside the Bestiary catalogue.
+    dreams=item(data,'threatened-dreams')['encounters']['groups']
+    night=next(g for g in dreams if g['kind']=='conditional')
+    assert 'noite' in night['title'] and {c['name']for c in night['creatures']}=={'Dark Faun','Boogy'}
+    external=next(g for g in dreams if 'outras linhas' in g['title'])
+    assert 'acessos' in external['condition']
+    assert not any(g['kind']=='boss'for g in item(data,'ice-islands')['encounters']['groups'])
+    data=put(online,'new-frontier','completed').json()
+    assert item(data,'secret-library')['encounters']is None
+    assert item(data,'new-frontier')['encounters']['groups']==groups

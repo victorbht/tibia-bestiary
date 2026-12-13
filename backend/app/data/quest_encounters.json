@@ -1,0 +1,673 @@
+{
+  "reviewed_at": "2026-12-12",
+  "quests": {
+    "barbarian-test": {
+      "source_url": "https://tibia.gg/en/wiki/barbarian-test-quest",
+      "note": "Animais encontrados no percurso. Os testes principais usam interações com os alvos; não exigem abater todos os animais desta lista.",
+      "groups": [
+        {
+          "title": "Caminho pelos arredores de Svargrond",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Polar Bear"
+            },
+            {
+              "name": "Winter Wolf"
+            },
+            {
+              "name": "Mammoth"
+            },
+            {
+              "name": "Penguin"
+            }
+          ]
+        }
+      ]
+    },
+    "ice-islands": {
+      "source_url": "https://tibia.gg/en/wiki/the-ice-islands",
+      "note": "Seleção por trecho. A referência não indica bosses próprios desta quest; criaturas e acessos de outras quests na região não são incluídos automaticamente.",
+      "groups": [
+        {
+          "title": "Trechos de Nibelor e Tyrsung",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Chakoya Tribewarden"
+            },
+            {
+              "name": "Chakoya Toolshaper"
+            },
+            {
+              "name": "Chakoya Windcaller"
+            },
+            {
+              "name": "Pirate Marauder"
+            },
+            {
+              "name": "Pirate Cutthroat"
+            },
+            {
+              "name": "Pirate Buccaneer"
+            },
+            {
+              "name": "Smuggler"
+            }
+          ]
+        },
+        {
+          "title": "Percurso de Formorgar",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Frost Dragon"
+            },
+            {
+              "name": "Crystal Spider"
+            },
+            {
+              "name": "Novice of the Cult"
+            },
+            {
+              "name": "Acolyte of the Cult"
+            },
+            {
+              "name": "Adept of the Cult"
+            },
+            {
+              "name": "Mammoth"
+            },
+            {
+              "name": "Ice Golem"
+            },
+            {
+              "name": "Gargoyle"
+            }
+          ]
+        },
+        {
+          "title": "Trecho final de Formorgar Mines",
+          "kind": "route",
+          "condition": "Etapas finais das minas; não pertencem ao acesso inicial a Tyrsung.",
+          "creatures": [
+            {
+              "name": "Demon"
+            },
+            {
+              "name": "Plaguesmith"
+            },
+            {
+              "name": "Lost Soul"
+            },
+            {
+              "name": "Behemoth"
+            },
+            {
+              "name": "Destroyer"
+            },
+            {
+              "name": "Nightmare"
+            }
+          ]
+        }
+      ]
+    },
+    "blood-brothers": {
+      "source_url": "https://tibia.gg/en/wiki/blood-brothers",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Caminho, Vengoth e castelo",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "War Wolf"
+            },
+            {
+              "name": "Bonelord"
+            },
+            {
+              "name": "Slime"
+            },
+            {
+              "name": "Poison Spider"
+            },
+            {
+              "name": "Demon Skeleton"
+            },
+            {
+              "name": "Giant Spider"
+            },
+            {
+              "name": "Scorpion"
+            },
+            {
+              "name": "Vampire"
+            },
+            {
+              "name": "Banshee"
+            },
+            {
+              "name": "Elder Bonelord"
+            },
+            {
+              "name": "Bat"
+            },
+            {
+              "name": "Tarantula"
+            },
+            {
+              "name": "Dark Torturer"
+            },
+            {
+              "name": "Spectre"
+            },
+            {
+              "name": "Fury"
+            },
+            {
+              "name": "Nightmare"
+            },
+            {
+              "name": "Energy Elemental"
+            },
+            {
+              "name": "Vampire Bride"
+            },
+            {
+              "name": "Mutated Bat"
+            },
+            {
+              "name": "Werewolf"
+            },
+            {
+              "name": "Haunted Treeling"
+            },
+            {
+              "name": "Zombie"
+            },
+            {
+              "name": "Nightmare Scion"
+            },
+            {
+              "name": "Hellspawn"
+            },
+            {
+              "name": "Nightstalker"
+            }
+          ]
+        },
+        {
+          "title": "Bosses das missões 7 a 10",
+          "kind": "boss",
+          "condition": "Dependem das respectivas missões e salas do castelo.",
+          "creatures": [
+            {
+              "name": "Boreth"
+            },
+            {
+              "name": "Lersatio"
+            },
+            {
+              "name": "Marziel"
+            },
+            {
+              "name": "Arthei"
+            }
+          ]
+        }
+      ]
+    },
+    "new-frontier": {
+      "source_url": "https://tibia.gg/en/wiki/the-new-frontier",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Percurso das missões",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Stone Golem"
+            },
+            {
+              "name": "Dragon Hatchling"
+            },
+            {
+              "name": "Insect Swarm"
+            },
+            {
+              "name": "Lizard Dragon Priest"
+            },
+            {
+              "name": "Lizard Legionnaire"
+            },
+            {
+              "name": "Lizard High Guard"
+            },
+            {
+              "name": "Sandcrawler"
+            }
+          ]
+        },
+        {
+          "title": "Aparições acionadas na missão 2",
+          "kind": "conditional",
+          "condition": "Usar Beaver Bait nas árvores da tarefa de Melfar; a composição varia conforme a árvore.",
+          "creatures": [
+            {
+              "name": "War Wolf"
+            },
+            {
+              "name": "Wolf"
+            },
+            {
+              "name": "Enraged Squirrel"
+            }
+          ]
+        },
+        {
+          "title": "Encontros especiais da progressão",
+          "kind": "boss",
+          "condition": "Verifique a etapa: o encontro com Mooh’Tah Master é uma prova de sobrevivência, não um abate obrigatório.",
+          "creatures": [
+            {
+              "name": "Shard of Corruption"
+            },
+            {
+              "name": "Mooh'Tah Master"
+            }
+          ]
+        },
+        {
+          "title": "Mortal Combat · arena da missão 9",
+          "kind": "boss",
+          "condition": "Ondas da arena; não são criaturas regulares de Zao.",
+          "creatures": [
+            {
+              "name": "Baron Brute"
+            },
+            {
+              "name": "The Axeorcist"
+            },
+            {
+              "name": "Menace"
+            },
+            {
+              "name": "Fatality"
+            },
+            {
+              "name": "Incineron"
+            },
+            {
+              "name": "Coldheart"
+            },
+            {
+              "name": "Dreadwing"
+            },
+            {
+              "name": "Doomhowl"
+            },
+            {
+              "name": "Haunter"
+            },
+            {
+              "name": "The Dreadorian"
+            },
+            {
+              "name": "Rocko"
+            },
+            {
+              "name": "Tremorak"
+            },
+            {
+              "name": "Tirecz"
+            }
+          ]
+        }
+      ]
+    },
+    "threatened-dreams": {
+      "source_url": "https://tibia.gg/en/wiki/threatened-dreams",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Percurso inicial",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Bear"
+            },
+            {
+              "name": "Wolf"
+            },
+            {
+              "name": "Lion"
+            },
+            {
+              "name": "Poacher"
+            },
+            {
+              "name": "Boar"
+            }
+          ]
+        },
+        {
+          "title": "A Dream Come True · abates da missão",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Enfeebled Silencer"
+            },
+            {
+              "name": "Weakened Frazzlemaw"
+            }
+          ]
+        },
+        {
+          "title": "Feyrist à noite",
+          "kind": "conditional",
+          "condition": "A presença e o percurso mudam com o ciclo dia/noite.",
+          "creatures": [
+            {
+              "name": "Dark Faun"
+            },
+            {
+              "name": "Boogy"
+            }
+          ]
+        },
+        {
+          "title": "Sweet Dreams · Chocolate Mines",
+          "kind": "route",
+          "condition": "Trecho de Candia; não faz parte da entrada inicial em Feyrist.",
+          "creatures": [
+            {
+              "name": "Nibblemaw"
+            },
+            {
+              "name": "Candy Horror"
+            },
+            {
+              "name": "Honey Elemental"
+            }
+          ]
+        },
+        {
+          "title": "Bosses ligados às etapas",
+          "kind": "boss",
+          "condition": "Confira a missão e os portais próprios.",
+          "creatures": [
+            {
+              "name": "Kroazur"
+            },
+            {
+              "name": "Sugar Daddy"
+            }
+          ]
+        },
+        {
+          "title": "Bosses de outras linhas usados em Stolen Sweets",
+          "kind": "boss",
+          "condition": "Exigem acessos e cooldowns próprios; não são liberados apenas por iniciar Threatened Dreams.",
+          "creatures": [
+            {
+              "name": "Katex Blood Tongue"
+            },
+            {
+              "name": "The Flaming Orchid"
+            },
+            {
+              "name": "Gorga"
+            }
+          ]
+        }
+      ]
+    },
+    "ape-city": {
+      "source_url": "https://tibia.gg/en/wiki/the-ape-city",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Perigos descritos no percurso",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Bonelord"
+            },
+            {
+              "name": "Ghoul"
+            },
+            {
+              "name": "Skeleton"
+            },
+            {
+              "name": "Demon Skeleton"
+            },
+            {
+              "name": "Giant Spider"
+            },
+            {
+              "name": "Fire Devil"
+            },
+            {
+              "name": "Green Djinn"
+            },
+            {
+              "name": "Behemoth"
+            },
+            {
+              "name": "Stone Golem"
+            },
+            {
+              "name": "Scarab"
+            },
+            {
+              "name": "Gargoyle"
+            },
+            {
+              "name": "Crypt Shambler"
+            },
+            {
+              "name": "Bonebeast"
+            },
+            {
+              "name": "Efreet"
+            },
+            {
+              "name": "Elder Bonelord"
+            },
+            {
+              "name": "Carniphila"
+            },
+            {
+              "name": "Hydra"
+            },
+            {
+              "name": "Serpent Spawn"
+            },
+            {
+              "name": "Spit Nettle"
+            }
+          ]
+        }
+      ]
+    },
+    "within-tides": {
+      "source_url": "https://tibia.gg/en/wiki/within-the-tides",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Marapur, costa e templo",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Parder"
+            },
+            {
+              "name": "Jungle Moa"
+            },
+            {
+              "name": "Two-Headed Turtle"
+            },
+            {
+              "name": "Foam Stalker"
+            },
+            {
+              "name": "Naga Archer"
+            },
+            {
+              "name": "Naga Warrior"
+            },
+            {
+              "name": "Makara"
+            }
+          ]
+        },
+        {
+          "title": "Of Feathers and Flowers · origem das penas",
+          "kind": "boss",
+          "condition": "Bosses do Asura Palace. As penas podem ser emprestadas; estes abates não são obrigatórios para todos os participantes.",
+          "creatures": [
+            {
+              "name": "The Flaming Orchid"
+            },
+            {
+              "name": "The Moonlight Aster"
+            },
+            {
+              "name": "The Winter Bloom"
+            }
+          ]
+        },
+        {
+          "title": "Encontros das etapas posteriores",
+          "kind": "boss",
+          "condition": "Confira Coastal Concerns e a etapa do templo; viajar a Marapur não libera automaticamente todas as salas.",
+          "creatures": [
+            {
+              "name": "Timira the Many-Headed"
+            },
+            {
+              "name": "Kusuma"
+            }
+          ]
+        }
+      ]
+    },
+    "inquisition": {
+      "source_url": "https://tibia.gg/en/wiki/the-inquisition",
+      "note": "Seleção de encontros documentados; varia por missão e trajeto e não representa um único respawn ou lista exaustiva.",
+      "groups": [
+        {
+          "title": "Percurso e selos de Demon Forge",
+          "kind": "route",
+          "condition": "Seleção do percurso; os selos têm composições e acessos separados.",
+          "creatures": [
+            {
+              "name": "Demon"
+            },
+            {
+              "name": "Giant Spider"
+            },
+            {
+              "name": "Behemoth"
+            },
+            {
+              "name": "Quara Predator"
+            },
+            {
+              "name": "Quara Hydromancer"
+            },
+            {
+              "name": "Quara Pincher"
+            },
+            {
+              "name": "Massive Water Elemental"
+            },
+            {
+              "name": "Hand of Cursed Fate"
+            },
+            {
+              "name": "Undead Dragon"
+            },
+            {
+              "name": "Lost Soul"
+            },
+            {
+              "name": "Dark Torturer"
+            },
+            {
+              "name": "Hellhound"
+            },
+            {
+              "name": "Hellfire Fighter"
+            },
+            {
+              "name": "Juggernaut"
+            },
+            {
+              "name": "Nightmare"
+            },
+            {
+              "name": "Massive Fire Elemental"
+            },
+            {
+              "name": "Crystal Spider"
+            }
+          ]
+        },
+        {
+          "title": "Missões iniciais",
+          "kind": "boss",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "The Count"
+            },
+            {
+              "name": "Ungreez"
+            }
+          ]
+        },
+        {
+          "title": "The Shadow Nexus · bosses dos selos",
+          "kind": "boss",
+          "condition": "Progressão do selo correspondente. Não são um respawn de farm conjunto.",
+          "creatures": [
+            {
+              "name": "Ushuriel"
+            },
+            {
+              "name": "Zugurosh"
+            },
+            {
+              "name": "Madareth"
+            },
+            {
+              "name": "Latrivan"
+            },
+            {
+              "name": "Golgordan"
+            },
+            {
+              "name": "Annihilon"
+            },
+            {
+              "name": "Hellgorak"
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
