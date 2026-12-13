@@ -46,7 +46,7 @@ export default function LiveHuntMonitor({character,baseline,request,online,onRev
    if(!v.videoWidth){await new Promise<void>((resolve,reject)=>{const t=setTimeout(()=>reject(Error('A captura não forneceu uma imagem.')),8000);v.addEventListener('loadeddata',()=>{clearTimeout(t);resolve()},{once:true})})}
    if(!alive.current||id!==gen.current)return;
    const canvas=document.createElement('canvas');canvas.width=v.videoWidth;canvas.height=v.videoHeight;canvas.getContext('2d')!.drawImage(v,0,0);shot.current=canvas;
-   media.getVideoTracks()[0].onended=()=>{if(id===gen.current&&alive.current){stopResources();changePhase('ended');setMessage('Compartilhamento encerrado pelo navegador.')}};
+   media.getVideoTracks()[0].onended=()=>{if(stream.current===media&&alive.current){stopResources();changePhase('ended');setMessage('Compartilhamento encerrado pelo navegador.')}};
    changePhase('setup');
   }catch(e){if(alive.current&&id===gen.current){stopResources();changePhase('idle');setError(e instanceof Error?e.message:'Não foi possível iniciar a captura.')}}
  }
@@ -81,7 +81,7 @@ export default function LiveHuntMonitor({character,baseline,request,online,onRev
   }catch(e){if(alive.current&&id===gen.current)setError(e instanceof Error?e.message:'Não foi possível ler esta captura.')}
   if(alive.current&&id===gen.current&&phaseRef.current==='live')timer.current=window.setTimeout(()=>void loop(id,hunt,profile),5000);
  }
- function pause(){clearTimeout(timer.current);changePhase('paused');setMessage('OCR pausado; compartilhamento ainda ativo.')}
+ function pause(){gen.current++;clearTimeout(timer.current);changePhase('paused');setMessage('OCR pausado; compartilhamento ainda ativo.')}
  function adjust(){pause();const v=video.current;if(v?.videoWidth){const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d')!.drawImage(v,0,0);shot.current=c;changePhase('setup')}}
  function demo(){stopResources();reset();kind.current='demo';changePhase('demo');setXp(experienceProgress(xpAtLevel(91)+Math.round((xpAtLevel(92)-xpAtLevel(91))*.6)));setXpAt(Date.now());let count=0;const step=()=>{if(phaseRef.current!=='demo'||!alive.current)return;const next=demoSession(count++);state.current=next;setData(next);timer.current=window.setTimeout(step,5000)};step()}
  function finish(){stopResources();changePhase('ended');if(kind.current==='capture'&&state.current.frames)setReview(true);else setMessage(kind.current==='demo'?'Demonstração encerrada.':'Captura encerrada sem leituras válidas.')}
