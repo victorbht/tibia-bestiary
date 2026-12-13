@@ -5,7 +5,7 @@ import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
 import CharacterEquipment from './CharacterEquipment';
 import './collectedItems.css';
-import {TrendingUp} from 'lucide-react';
+import {TrendingUp,Coins} from 'lucide-react';
 import MarketConsole from './MarketConsole';
 import {openMarket} from './marketNavigation';
 import ItemCatalog from './ItemCatalog';
@@ -1946,14 +1946,19 @@ function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashb
 }
 
 type CharacterGoals = { daily_valid_kills: number; weekly_valid_kills: number; configured: boolean };
+type HuntPeriodMetrics = Record<'xp_gain' | 'raw_xp_gain' | 'profit', {total:number|null;known_hunts:number}>;
 type EvolutionData = {
-  days: Array<{ date: string; hunt_valid_kills: number; hunts: number; valid_kills: number; charm_points: number; completed: number; echo_wardens: number; boss_points: number }>;
+  days: Array<{ date: string; hunt_valid_kills: number; hunts: number; hunt_metrics: HuntPeriodMetrics; valid_kills: number; charm_points: number; completed: number; echo_wardens: number; boss_points: number }>;
   start: string; end: string; goals: CharacterGoals;
-  summary: { hunt_valid_kills: number; hunts: number; active_days: number; goal_days: number; growth: Record<string, number> };
-  week: { start: string; end: string; valid_kills: number };
+  summary: { hunt_valid_kills: number; hunts: number; hunt_metrics: HuntPeriodMetrics; active_days: number; goal_days: number; growth: Record<string, number> };
+  week: { start: string; end: string; valid_kills: number; hunts:number; hunt_metrics:HuntPeriodMetrics };
   current: Record<string, number>; baseline: Record<string, number>; since_baseline: Record<string, number>;
   tracking_started_at: string | null; baseline_kind: string;
 };
+
+function HuntPeriodTotals({metrics,hunts}:{metrics:HuntPeriodMetrics;hunts:number}) {
+ return <div className="hunt-period-totals">{([{key:'xp_gain',label:'XP obtida',unit:'XP',Icon:TrendingUp},{key:'raw_xp_gain',label:'XP raw',unit:'XP',Icon:BarChart3},{key:'profit',label:'Profit',unit:'gp',Icon:Coins}] as const).map(({key,label,unit,Icon})=>{const metric=metrics[key];return <div key={key} className={key==='profit'&&metric.total!==null&&metric.total<0?'hunt-period-loss':''}><span><Icon size={17} aria-hidden="true"/>{label}</span><strong>{metric.total===null?'—':`${formatNumber(metric.total)} ${unit}`}</strong><small>{hunts===0?'Sem hunts':metric.known_hunts===0?'Não informado':metric.known_hunts<hunts?`Parcial · ${metric.known_hunts}/${hunts} hunts`:`${hunts} ${hunts===1?'hunt':'hunts'}`}</small></div>})}</div>;
+}
 
 function EvolutionPanel({ characterId, revision, onGoals }: { characterId: number; revision: Dashboard | null; onGoals: () => void }) {
   const [days, setDays] = useState<7 | 28>(7);
@@ -1989,6 +1994,7 @@ function EvolutionPanel({ characterId, revision, onGoals }: { characterId: numbe
     {error && <div className="online-alert error" role="alert">{error}<button className="small-button" onClick={() => setReload(value => value + 1)}>Tentar novamente</button></div>}
     {data && !error && <div aria-busy={loading}>
       <div className="evolution-summary"><div><strong>{formatNumber(data.summary.hunt_valid_kills)}</strong><span>Kills válidas em hunts</span></div><div><strong>{data.summary.hunts}</strong><span>Hunts no período</span></div><div><strong>{data.summary.active_days} / {days}</strong><span>Dias com hunts</span></div><div><strong>{dailyGoal > 0 ? data.summary.goal_days : "—"}</strong><span>Dias acima da meta atual</span></div></div>
+      <HuntPeriodTotals metrics={data.summary.hunt_metrics} hunts={data.summary.hunts}/>
       <div className="evolution-chart-scroll"><div className="evolution-chart" style={{ "--days": days, minWidth: days === 28 ? 560 : undefined } as React.CSSProperties} aria-label="Kills válidas por dia">
         {dailyGoal > 0 && <div className="evolution-goal-line" style={{ bottom: `${dailyGoal / maximum * 100}%` }} aria-hidden="true" />}
         {data.days.map(day => <button key={day.date} className={`evolution-day ${dailyGoal > 0 && day.hunt_valid_kills >= dailyGoal ? "goal-met" : ""} ${selectedDay === day.date ? "selected" : ""}`}
@@ -1999,14 +2005,15 @@ function EvolutionPanel({ characterId, revision, onGoals }: { characterId: numbe
         </button>)}
       </div></div>
       <div className="evolution-axis"><span>{dateLabel(data.start)}</span><span>{dailyGoal > 0 ? `Linha tracejada: meta de ${formatNumber(dailyGoal)} / dia` : "Selecione um dia para ver os detalhes"}</span><span>{dateLabel(data.end)}</span></div>
-      {selected && <div className="evolution-day-detail" role="status"><strong>{dateLabel(selected.date)}</strong><span>{formatNumber(selected.hunt_valid_kills)} kills válidas · {selected.hunts} hunts</span><span>{signed(selected.charm_points)} Charm Points · {signed(selected.completed)} criaturas completas</span></div>}
+      {selected && <div className="evolution-day-detail" role="status"><strong>{dateLabel(selected.date)}</strong><span>{formatNumber(selected.hunt_valid_kills)} kills válidas · {selected.hunts} hunts</span><span>{signed(selected.charm_points)} Charm Points · {signed(selected.completed)} criaturas completas</span><HuntPeriodTotals metrics={selected.hunt_metrics} hunts={selected.hunts}/></div>}
       {data.summary.hunts === 0 && <p className="home-support">Sem hunts importadas neste período. O gráfico será preenchido conforme você registrar suas sessões.</p>}
       <div className="evolution-week"><div><strong>Semana atual · {dateLabel(data.week.start)} a {dateLabel(data.week.end)}</strong><span>{formatNumber(data.week.valid_kills)} kills válidas{weeklyGoal > 0 ? ` / ${formatNumber(weeklyGoal)}` : " · defina uma meta semanal"}</span></div>
+        <HuntPeriodTotals metrics={data.week.hunt_metrics} hunts={data.week.hunts}/>
         {weeklyGoal > 0 && <><progress className="home-progress" max={weeklyGoal} value={Math.min(data.week.valid_kills, weeklyGoal)} aria-label="Progresso da meta semanal" /><small>{data.week.valid_kills >= weeklyGoal ? "Meta semanal atingida!" : `Faltam ${formatNumber(weeklyGoal - data.week.valid_kills)} até domingo`}</small></>}
       </div>
       <div className="evolution-growth"><div><p className="eyebrow">Variação registrada no período</p><strong>{signed(data.summary.growth.charm_points)} CP</strong><span>{signed(data.summary.growth.completed)} criaturas completas · {signed(data.summary.growth.boss_points)} Boss Points</span></div>
         <div><p className="eyebrow">Desde o ponto de partida</p><strong>{signed(data.since_baseline.charm_points)} CP</strong><span>{signed(data.since_baseline.completed)} criaturas completas · {signed(data.since_baseline.valid_kills)} kills válidas</span></div></div>
-      <details className="evolution-method"><summary><CircleHelp size={14} /> Entenda os números</summary><p className="home-support evolution-note">Hunts são agrupadas pela data de importação no seu fuso horário. A variação de progresso inclui ajustes e reversões; o progresso inicial importado não conta como conquista nova.{data.tracking_started_at ? ` Histórico desde ${new Date(data.tracking_started_at).toLocaleDateString("pt-BR")}.` : " A série de progresso começa na primeira alteração registrada."}</p></details>
+      <details className="evolution-method"><summary><CircleHelp size={14} /> Entenda os números</summary><p className="home-support evolution-note">Hunts são agrupadas pela data de importação no seu fuso horário, de segunda a domingo no resumo semanal. XP e profit usam os valores efetivamente importados do Hunt Analyser, descontando sobreposições já tratadas na importação. Profit é o Balance (loot menos supplies), sem recalcular preços do Market. Valores ausentes aparecem como não informados ou parciais. A variação de progresso inclui ajustes e reversões; o progresso inicial importado não conta como conquista nova.{data.tracking_started_at ? ` Histórico desde ${new Date(data.tracking_started_at).toLocaleDateString("pt-BR")}.` : " A série de progresso começa na primeira alteração registrada."}</p></details>
     </div>}
   </section>;
 }

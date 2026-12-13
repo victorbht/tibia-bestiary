@@ -1,5 +1,5 @@
 {
-  "reviewed_at": "2026-12-12",
+  "reviewed_at": "2026-12-13",
   "points": [
     {
       "id": "edron-vampire-crypt",
@@ -798,6 +798,21 @@
       "source": "https://tibia.gg/en/wiki/venore-amazon-camp",
       "reference_label": "Venore Amazon Camp",
       "note": "Ponto de referência publicado para este local. Não representa o circuito completo; confira a entrada, os andares e os acessos na fonte antes de seguir a rota."
+    },
+    {
+      "id": "reference-darashia-dark-pyramid",
+      "name": "Dark Pyramid · minotauros / acesso aos Putrid Mummies",
+      "x": 33307,
+      "y": 32286,
+      "z": 7,
+      "kind": "hunt",
+      "spot_slugs": [
+        "darashia-minotaurs",
+        "darashia-caverna-exanima"
+      ],
+      "source": "https://tibia.gg/en/wiki/dark-pyramid",
+      "reference_label": "Dark Pyramid",
+      "note": "Ponto de referência na superfície da Dark Pyramid, não a sala dos Putrid Mummies. Para a Caverna Exanima, desça até Angelo e cumpra o acesso da Cults of Tibia; as duas hunts são distintas."
     }
   ]
 }

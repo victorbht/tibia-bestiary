@@ -11,6 +11,7 @@ from app.services.bestiary_service import echo_warden_points
 from app.services.bosstiary_service import boss_points_earned
 from app.services.hunt_analyser import parse_hunt_analyser
 from app.services.hunt_service import normalize_name
+from app.services.hunt_spots import session_metrics
 
 METRICS = ("valid_kills", "charm_points", "completed", "echo_wardens", "boss_points")
 
@@ -42,6 +43,24 @@ def _metrics(kind: str, key: int, state: dict | None, creatures: dict, bosses: d
     return values
 
 
+HUNT_METRICS = {'xp_gain':'xp_gain','raw_xp_gain':'raw_xp_gain','profit':'balance'}
+
+
+def empty_hunt_metrics():
+    return {key:{'total':None,'known_hunts':0}for key in HUNT_METRICS}
+
+
+def aggregate_hunt_metrics(rows):
+    result=empty_hunt_metrics()
+    for row in rows:
+        for key in HUNT_METRICS:
+            metric=row['hunt_metrics'][key]
+            if metric['known_hunts']:
+                result[key]['total']=(result[key]['total']or 0)+metric['total']
+                result[key]['known_hunts']+=metric['known_hunts']
+    return result
+
+
 def build_evolution(session: Session, character_id: int, days: int, tz: str, end: date | None = None) -> dict:
     try:
         zone = ZoneInfo(tz)
@@ -52,7 +71,7 @@ def build_evolution(session: Session, character_id: int, days: int, tz: str, end
     start = datetime.combine(start_day, time.min, zone).astimezone(timezone.utc)
     finish = datetime.combine(today + timedelta(days=1), time.min, zone).astimezone(timezone.utc)
     by_day = {(start_day + timedelta(days=i)).isoformat(): {
-        "date": (start_day + timedelta(days=i)).isoformat(), "hunt_valid_kills": 0, "hunts": 0,
+        "date": (start_day + timedelta(days=i)).isoformat(), "hunt_valid_kills": 0, "hunts": 0, "hunt_metrics": empty_hunt_metrics(),
         **dict.fromkeys(METRICS, 0)} for i in range(days)}
     creatures = {row.id: row for row in session.exec(select(Creature)).all()}
     bosses = {row.id: row for row in session.exec(select(Boss)).all()}
@@ -70,6 +89,14 @@ def build_evolution(session: Session, character_id: int, days: int, tz: str, end
     for hunt in hunts:
         day = utc(hunt.created_at).astimezone(zone).date().isoformat()
         by_day[day]["hunts"] += 1
+        # raw_text already contains the effective differential, never sum the original analyser_data_json.
+        metrics=session_metrics(hunt.raw_text,hunt.duration_seconds)
+        for key,source in HUNT_METRICS.items():
+            value=metrics.get(source)
+            if value is not None:
+                target=by_day[day]['hunt_metrics'][key]
+                target['total']=(target['total']or 0)+value
+                target['known_hunts']+=1
         for kill in parse_hunt_analyser(hunt.raw_text):
             creature = names.get(normalize_name(kill.name))
             if creature is None:
@@ -111,11 +138,13 @@ def build_evolution(session: Session, character_id: int, days: int, tz: str, end
     week_kills = sum(row["hunt_valid_kills"] for row in rows if row["date"] >= week_start.isoformat())
     return {"days": rows, "timezone": tz, "start": start_day, "end": today, "goals": goals,
         "summary": {"hunt_valid_kills": sum(row["hunt_valid_kills"] for row in rows),
-            "hunts": sum(row["hunts"] for row in rows),
+            "hunts": sum(row["hunts"] for row in rows), "hunt_metrics": aggregate_hunt_metrics(rows),
             "active_days": sum(row["hunts"] > 0 for row in rows),
             "goal_days": sum(row["hunt_valid_kills"] >= goals["daily_valid_kills"] for row in rows) if goals["daily_valid_kills"] > 0 else 0,
             "growth": {metric: sum(row[metric] for row in rows) for metric in METRICS}},
-        "week": {"start": week_start, "end": week_start + timedelta(days=6), "valid_kills": week_kills},
+        "week": {"start": week_start, "end": week_start + timedelta(days=6), "valid_kills": week_kills,
+            "hunts": sum(row["hunts"] for row in rows if row["date"] >= week_start.isoformat()),
+            "hunt_metrics": aggregate_hunt_metrics([row for row in rows if row["date"] >= week_start.isoformat()])},
         "current": current, "baseline": {metric: current[metric] - recorded[metric] for metric in METRICS},
         "since_baseline": recorded, "tracking_started_at": utc(events[0].created_at).isoformat() if events else None,
         "baseline_kind": "offline_import" if any(row.kind == "baseline" for row in events) else "tracking_start"}

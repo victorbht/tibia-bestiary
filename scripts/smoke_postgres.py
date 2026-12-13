@@ -359,6 +359,12 @@ with TestClient(app) as client:
     assert history.status_code==200,history.text
     rows=history.json()['items']
     assert any(r['source']=='system_capture'and r['author_name']=='Coletor do sistema'for r in rows)
+    hunt=client.post(f'/characters/{viewer_id}/hunt-analyser/import',headers=headers,json={'text':'Raw XP Gain: 100\nXP Gain: 150\nLoot: 50\nSupplies: 100\nKilled Monsters:\n  1x dragon'})
+    assert hunt.status_code==200,hunt.text
+    evolution=client.get(f'/characters/{viewer_id}/evolution',headers=headers)
+    assert evolution.status_code==200,evolution.text
+    metrics=evolution.json()['summary']['hunt_metrics']
+    assert metrics['xp_gain']=={'total':150,'known_hunts':1}and metrics['profit']=={'total':-50,'known_hunts':1}
     assert client.delete(f'/characters/{viewer_id}',headers=headers).status_code==200
     assert client.delete(f'/admin/market/collectors/{collector["id"]}',headers=headers).status_code==200
     assert client.post('/market/captures/check',headers=collector_headers,json=batch).status_code==401

@@ -108,3 +108,15 @@ def test_terramite_hunts_and_both_southern_entrances_are_discoverable(online):
     assert {(p['x'],p['y'],p['z'])for p in entrances}=={(33103,32698,7),(32975,32686,7)}
     assert all(any(c['name']=='Terramite'for s in p['spots']for c in s['creatures'])for p in entrances)
     assert data['mapped_spots']==len({s['slug']for p in data['points']for s in p['spots']})
+
+
+def test_darashia_minotaurs_and_putrid_mummies_are_distinct_verified_spots_with_access():
+    spots={s.slug:s for s in available_spots()}
+    minos=spots['darashia-minotaurs'];mummies=spots['darashia-caverna-exanima']
+    assert 'Dark Pyramid'in minos.name and 'Putrid Mummies'in mummies.name
+    assert {c.name for c in minos.creatures}=={'Minotaur','Minotaur Archer','Minotaur Guard','Minotaur Mage','Mummy'}
+    assert {c.name for c in mummies.creatures}=={'Putrid Mummy','Bonebeast','Giant Spider'}
+    assert 'Angelo'in mummies.access_notes
+    point=map_point_for_spot(minos.slug)
+    assert (point['x'],point['y'],point['z'])==(33307,32286,7)
+    assert map_point_for_spot(mummies.slug)['id']==point['id']
