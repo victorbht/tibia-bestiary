@@ -36,7 +36,7 @@ def build_weekly_performance(session,character_id,tz,end=None):
     for period,(a,b)in bounds.items():
         all_hunts=[h for h in hunts if a<=stamp(h.created_at)<b]
         count=sum(h.spot_slug in spots for h in all_hunts)
-        periods[period]={'start':dates[period][0],'end':dates[period][1],'total_sessions':len(all_hunts),'associated_sessions':count,'excluded_sessions':len(all_hunts)-count}
+        periods[period]={'start':dates[period][0],'end':dates[period][1],'start_at':a,'end_at_exclusive':b,'total_sessions':len(all_hunts),'associated_sessions':count,'excluded_sessions':len(all_hunts)-count}
     items=[]
     for slug,group in samples.items():
         item={'slug':slug,'name':spots[slug].name}

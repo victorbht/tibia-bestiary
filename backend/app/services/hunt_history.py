@@ -12,12 +12,14 @@ def _stamp(value):
     return value.replace(tzinfo=value.tzinfo or timezone.utc).astimezone(timezone.utc).replace(tzinfo=None)
 
 
-def history_page(session: Session, character_id: int, page: int, page_size: int, spot_slug: str | None = None) -> dict:
+def history_page(session: Session, character_id: int, page: int, page_size: int, spot_slug: str | None = None, *, since=None, until=None) -> dict:
     condition = HuntImport.character_id == character_id
     from app.services.hunt_spots import spot_info, session_metrics, compare_spot
     if spot_slug:
         condition = condition & (HuntImport.spot_slug.is_(None) if spot_slug == 'none' else HuntImport.spot_slug == spot_slug)
-    comparison = compare_spot(session, character_id, spot_slug) if spot_slug and spot_slug != 'none' else None
+    if since is not None:condition = condition & (HuntImport.created_at >= since)
+    if until is not None:condition = condition & (HuntImport.created_at < until)
+    comparison = compare_spot(session, character_id, spot_slug, since=since, until=until) if spot_slug and spot_slug != 'none' else None
     total = session.exec(select(func.count()).select_from(HuntImport).where(condition)).one()
     hunts = session.exec(select(HuntImport).where(condition)
         .order_by(HuntImport.created_at.desc(), HuntImport.id.desc())
@@ -47,6 +49,7 @@ def history_page(session: Session, character_id: int, page: int, page_size: int,
         loot = _stored_loot_items(hunt)
         duration = hunt.duration_seconds if hunt.analyser_data_json else (parse_hunt_duration_seconds(hunt.raw_text) or hunt.duration_seconds)
         valid = 0
+        valid_known = True
         matched = 0
         for row in rows:
             key = normalize_name(row.name)
@@ -57,10 +60,12 @@ def history_page(session: Session, character_id: int, page: int, page_size: int,
                 index = bisect_right(times, _stamp(hunt.created_at))-1
                 if index >= 0:
                     valid += min(row.kills, max((creature.kills_required or 0)-values[index], 0))
+                else:
+                    valid_known = False
         kills = sum(row.kills for row in rows)
         items.append({'id': hunt.id, 'character_id': character_id, 'created_at': hunt.created_at,
             'content_hash': hunt.content_hash, 'spot_slug':hunt.spot_slug,'spot':spot_info(hunt.spot_slug), 'loot_items': [], 'summary': {
-                **session_metrics(hunt.raw_text,duration), 'total_kills': kills, 'significant_kills': valid,
+                **session_metrics(hunt.raw_text,duration), 'total_kills': kills, 'significant_kills': valid, 'significant_kills_known': valid_known,
                 'duration_seconds': duration, 'kills_per_hour': _per_hour(kills, duration),
                 'matched_creatures': matched, 'unmatched_creatures': len(rows)-matched,
                 'looted_item_types': len(loot), 'looted_item_quantity': sum(item['amount'] for item in loot),

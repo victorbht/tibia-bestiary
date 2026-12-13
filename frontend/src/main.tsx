@@ -285,6 +285,7 @@ type HuntSummary = {
   kills_per_hour?: number | null;
   total_kills: number;
   significant_kills: number;
+  significant_kills_known?:boolean;
   matched_creatures: number;
   unmatched_creatures: number;
   looted_item_types: number;
@@ -798,6 +799,16 @@ function App() {
   const quickHuntEntry = useRef(false);
   const [bazaarOpen, setBazaarOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [historyFocus,setHistoryFocus]=useState<HuntHistoryFocus|null>(null);
+  useEffect(()=>{
+    const open=(event:Event)=>{
+      const focus=(event as CustomEvent<HuntHistoryFocus>).detail;
+      if(!focus||focus.characterId!==selectedCharacterId||typeof focus.spotSlug!=='string'||!focus.spotSlug||typeof focus.since!=='string'||typeof focus.until!=='string'||typeof focus.label!=='string'||!Number.isFinite(Date.parse(focus.since))||!Number.isFinite(Date.parse(focus.until))||Date.parse(focus.since)>=Date.parse(focus.until))return;
+      navigateMenu('hunt-history');setHistoryFocus(focus);
+    };
+    window.addEventListener('tracker:open-hunt-history',open);
+    return()=>window.removeEventListener('tracker:open-hunt-history',open);
+  },[selectedCharacterId]);
   const [historyRevision, setHistoryRevision] = useState(0);
   const [changesOpen, setChangesOpen] = useState(false);
   const [objectivesOpen, setObjectivesOpen] = useState(false);
@@ -1268,7 +1279,7 @@ function App() {
     else if (id === "bestiary" || id === "classes") {setHomeOpen(false);setTrackerMode("bestiary");setViewMode(id === "classes" ? "classes" : "catalog");}
     else if (id === "bosstiary") {setHomeOpen(false);setTrackerMode("bosstiary");}
     else if (id === "hunt-import") setHuntOpen(true);
-    else if (id === "hunt-history") {setPreferencesOpen(false);setHistoryOpen(true);}
+    else if (id === "hunt-history") {setHistoryFocus(null);setPreferencesOpen(false);setHistoryOpen(true);}
     else if (id === "weekly") {setObjectiveInitialTab("weekly");setObjectivesOpen(true);}
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
@@ -1337,7 +1348,7 @@ function App() {
         <PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
         {marketOpen && selectedCharacterId ? <MarketConsole communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
-          <HuntHistoryPage key={selectedCharacterId} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} />
+          <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+historyFocus.spotSlug:'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>navigateMenu('evolution')}/>
         ) : homeOpen ? (
           <HomeDashboard onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
@@ -1347,7 +1358,7 @@ function App() {
             onManage={() => setCharacterManagerOpen(true)} onHunt={() => setHuntOpen(true)}
             onImport={online ? () => window.dispatchEvent(new Event("tracker:open-import")) : undefined}
             onCompare={online ? () => window.dispatchEvent(new CustomEvent("tracker:open-community", { detail: { characterId: selectedCharacterId } })) : undefined}
-            onHistory={() => setHistoryOpen(true)} onDaily={() => setDailyKillsOpen(true)}
+            onHistory={() => navigateMenu("hunt-history")} onDaily={() => setDailyKillsOpen(true)}
             onChanges={() => setChangesOpen(true)}
             onObjectives={() => { setObjectiveInitialTab("recommendations"); setObjectivesOpen(true); }} favoriteVersion={favoriteVersion}
             onImbuements={() => setImbuementsOpen(true)} onStamina={() => setStaminaOpen(true)} onPlan={openCreatureDetails}
@@ -1946,6 +1957,7 @@ function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashb
   );
 }
 
+type HuntHistoryFocus = {characterId:number;spotSlug:string;since:string;until:string;label:string};
 type CharacterGoals = { daily_valid_kills: number; weekly_valid_kills: number; configured: boolean };
 type HuntPeriodMetrics = Record<'xp_gain' | 'raw_xp_gain' | 'profit', {total:number|null;known_hunts:number}>;
 type EvolutionData = {
@@ -3766,10 +3778,14 @@ function HuntHistoryPage({
   characterId,
   revision,
   onChanged,
+  initialFocus,
+  onBack,
 }: {
   characterId: number;
   revision: number;
   onChanged: () => Promise<void>;
+  initialFocus?:HuntHistoryFocus|null;
+  onBack?:()=>void;
 }) {
   const [imports, setImports] = useState<HuntImport[]>([]);
   const [detail, setDetail] = useState<HuntImportDetail | null>(null);
@@ -3783,7 +3799,8 @@ function HuntHistoryPage({
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [total, setTotal] = useState(0);
-  const [spotFilter, setSpotFilter] = useState("");
+  const [spotFilter, setSpotFilter] = useState(initialFocus?.spotSlug??"");
+  const [periodFilter,setPeriodFilter]=useState(initialFocus??null);
   const [spotOptions, setSpotOptions] = useState<SpotOption[]>([]);
   const [spotOptionsError, setSpotOptionsError] = useState("");
   const [spotOptionsRevision, setSpotOptionsRevision] = useState(0);
@@ -3797,9 +3814,10 @@ function HuntHistoryPage({
 
   async function loadImports() {
     const id = ++listRequest.current;
+    const periodQuery=periodFilter?'&'+new URLSearchParams({since:periodFilter.since,until:periodFilter.until}).toString():'';
     setListLoading(true); setError("");
     try {
-      const payload = await api<{items: HuntImport[]; total: number; comparison: SpotComparison | null}>(`/characters/${characterId}/hunt-analyser/history?page=${page}&page_size=${pageSize}&spot_slug=${encodeURIComponent(spotFilter)}`);
+      const payload = await api<{items: HuntImport[]; total: number; comparison: SpotComparison | null}>(`/characters/${characterId}/hunt-analyser/history?page=${page}&page_size=${pageSize}&spot_slug=${encodeURIComponent(spotFilter)}${periodQuery}`);
       if (id !== listRequest.current) return;
       const lastPage = Math.max(1, Math.ceil(payload.total / pageSize));
       if (page > lastPage) { setPage(lastPage); return; }
@@ -3889,7 +3907,7 @@ function HuntHistoryPage({
   useEffect(() => {
     void loadImports();
     return () => { listRequest.current++; };
-  }, [characterId, page, pageSize, spotFilter, revision]);
+  }, [characterId, page, pageSize, spotFilter, periodFilter, revision]);
   useEffect(() => {
     let stopped = false;
     setSpotOptionsError("");
@@ -3904,7 +3922,8 @@ function HuntHistoryPage({
   return (
     <section className="hunt-history-page" aria-label="Histórico de hunts">
       <div className="home-card-heading"><div><p className="eyebrow">Suas sessões</p><h3><History size={21} /> Histórico de hunts</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
-      <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name} ({spot.hunt_count})</option>)}</select></label>
+      {periodFilter&&<section className="history-period-focus" aria-label="Período filtrado"><div><strong>{periodFilter.label}</strong><small>Filtro pela data de importação. Resumo, comparação e paginação usam somente este período.</small></div><button type="button" className="secondary" disabled={busy||listLoading} onClick={()=>{setPeriodFilter(null);setSpotFilter('');setPage(1)}}>Limpar filtros</button>{onBack&&<button type="button" className="secondary" disabled={busy} onClick={onBack}>Voltar ao comparativo</button>}</section>}
+      <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name}{periodFilter?"":` (${spot.hunt_count})`}</option>)}</select></label>
       <p className="home-support">Selecione um local associado para comparar suas sessões. Para associar uma hunt antiga ou corrigir o local, abra os detalhes dela.</p>
       {spotOptionsError && <p className="form-error" role="alert">{spotOptionsError}<button className="small-button" onClick={() => setSpotOptionsRevision(v => v+1)}>Recarregar locais</button></p>}
       {!listLoading && comparison && <HuntSpotComparison data={comparison} />}
@@ -3912,7 +3931,7 @@ function HuntHistoryPage({
         {error && <p role="alert" className="form-error">{error} {!selectedImportId && <button className="small-button" onClick={() => void loadImports()}>Tentar novamente</button>}</p>}
         {notice && <p className="form-success">{notice}</p>}
         {listLoading && <CreatureLoading label="Buscando suas hunts…" />}
-        {!listLoading && !error && imports.length === 0 && <p className="empty dark">Nenhuma Hunt importada para este personagem.</p>}
+        {!listLoading && !error && imports.length === 0 && <p className="empty dark">{periodFilter?'Nenhuma hunt encontrada neste período e local.':'Nenhuma Hunt importada para este personagem.'}</p>}
         {selectedImportId !== null && (
           <Dialog title="Detalhes da Hunt" onClose={closeDetail}>
           {error && <p className="form-error" role="alert">{error}<button className="small-button" disabled={busy} onClick={() => void loadDetail(selectedImportId)}>Tentar novamente</button></p>}
@@ -3999,7 +4018,7 @@ function HuntHistoryPage({
           </Dialog>
         )}
         {!listLoading && total > 0 && pagination}
-        {!listLoading && comparison && imports.length > 0 && <div className="table-card history-comparison-table"><table><thead><tr><th>Sessão</th><th>Duração</th><th>Raw XP/h</th><th>XP total</th><th>Profit</th><th>Kills válidas/h</th><th>Detalhes</th></tr></thead><tbody>{imports.map(item => <tr key={item.id}><td>{item.summary.session_data ?? formatDateTime(item.created_at)}</td><td>{formatDuration(item.summary.duration_seconds)}</td><td>{item.summary.raw_xp_per_hour == null ? "—" : formatNumber(item.summary.raw_xp_per_hour)}</td><td>{item.summary.xp_gain == null ? "—" : formatNumber(item.summary.xp_gain)}</td><td>{item.summary.balance == null ? "—" : `${formatNumber(item.summary.balance)} gps`}</td><td>{item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600/item.summary.duration_seconds)) : "—"}</td><td><button className="small-button" disabled={busy} data-hunt-detail={item.id} onClick={() => void loadDetail(item.id)}>Abrir</button></td></tr>)}</tbody></table></div>}
+        {!listLoading && comparison && imports.length > 0 && <div className="table-card history-comparison-table"><table><thead><tr><th>Sessão</th><th>Duração</th><th>Raw XP/h</th><th>XP total</th><th>Profit</th><th>Kills válidas/h</th><th>Detalhes</th></tr></thead><tbody>{imports.map(item => <tr key={item.id}><td>{item.summary.session_data ?? formatDateTime(item.created_at)}</td><td>{formatDuration(item.summary.duration_seconds)}</td><td>{item.summary.raw_xp_per_hour == null ? "—" : formatNumber(item.summary.raw_xp_per_hour)}</td><td>{item.summary.xp_gain == null ? "—" : formatNumber(item.summary.xp_gain)}</td><td>{item.summary.balance == null ? "—" : `${formatNumber(item.summary.balance)} gps`}</td><td>{item.summary.significant_kills_known!==false && item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600/item.summary.duration_seconds)) : "—"}</td><td><button className="small-button" disabled={busy} data-hunt-detail={item.id} onClick={() => void loadDetail(item.id)}>Abrir</button></td></tr>)}</tbody></table></div>}
         {!listLoading && !comparison && imports.length > 0 && (
           <div className="hunt-history-list">
             {imports.map((item) => (
@@ -4010,7 +4029,7 @@ function HuntHistoryPage({
                 </div>
                 <div className="hunt-summary-grid">
                   <span>{formatNumber(item.summary.total_kills)} kills</span>
-                  <span>{formatNumber(item.summary.significant_kills)} kills significativas</span>
+                  <span>{item.summary.significant_kills_known===false?"Kills significativas indisponíveis":`${formatNumber(item.summary.significant_kills)} kills significativas`}</span>
                   <span>{formatDuration(item.summary.duration_seconds)}</span>
                   <span>{item.summary.kills_per_hour == null ? "-" : `${formatNumber(item.summary.kills_per_hour)} kills/h`}</span>
                   <span>{item.summary.matched_creatures} criaturas</span>
@@ -4021,7 +4040,7 @@ function HuntHistoryPage({
                   <span>Moedas coletadas: {formatNumber(item.summary.collected_gold)} gps</span>
                   <span>Raw XP/h {item.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(item.summary.raw_xp_per_hour)}</span>
                   <span>XP total {item.summary.xp_gain == null ? "Indisponível" : formatNumber(item.summary.xp_gain)}</span>
-                  <span>Kills válidas/h {item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600 / item.summary.duration_seconds)) : "Indisponível"}</span>
+                  <span>Kills válidas/h {item.summary.significant_kills_known!==false && item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600 / item.summary.duration_seconds)) : "Indisponível"}</span>
                   <span>Profit {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
                 </div>
                 <div className="dialog-actions">

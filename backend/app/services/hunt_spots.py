@@ -79,9 +79,12 @@ def differential_metrics(text, found):
     return '\n'.join(f'{labels[key]}: {value}' for key,value in values.items() if value is not None)
 
 
-def compare_spot(session: Session, character_id: int, slug: str):
-    rows=session.exec(select(HuntImport.raw_text,HuntImport.duration_seconds,HuntImport.analyser_data_json).where(
-        HuntImport.character_id==character_id,HuntImport.spot_slug==slug)).all()
+def compare_spot(session: Session, character_id: int, slug: str, *, since=None, until=None):
+    query=select(HuntImport.raw_text,HuntImport.duration_seconds,HuntImport.analyser_data_json).where(
+        HuntImport.character_id==character_id,HuntImport.spot_slug==slug)
+    if since is not None:query=query.where(HuntImport.created_at>=since)
+    if until is not None:query=query.where(HuntImport.created_at<until)
+    rows=session.exec(query).all()
     values=[]
     for text,duration,source in rows:
         duration=duration if source else (parse_hunt_duration_seconds(text) or duration)

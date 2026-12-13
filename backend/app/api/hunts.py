@@ -123,11 +123,15 @@ def associate_spot(character_id: int, import_id: int, payload: HuntSpotInput, se
 
 @router.get("/history")
 def paginated_history(character_id: int, page: int = Query(1, ge=1),
-                      page_size: int = Query(25, ge=1, le=50), spot_slug: str | None = Query(None, max_length=160), session: Session = Depends(get_session)):
+                      page_size: int = Query(25, ge=1, le=50), spot_slug: str | None = Query(None, max_length=160), since: datetime | None = None, until: datetime | None = None, session: Session = Depends(get_session)):
     if not session.get(Character, character_id):
         raise HTTPException(404, "Personagem não encontrado.")
     from app.services.hunt_history import history_page
-    return history_page(session, character_id, page, page_size, spot_slug)
+    if any(value is not None and value.tzinfo is None for value in (since,until)):
+        raise HTTPException(422,'As datas do filtro devem incluir fuso horário.')
+    if since is not None and until is not None and since>=until:
+        raise HTTPException(422,'O início deve ser anterior ao fim do período.')
+    return history_page(session, character_id, page, page_size, spot_slug, since=since, until=until)
 
 
 @router.get("/imports")

@@ -378,6 +378,11 @@ with TestClient(app) as client:
     entry=weekly.json()['items'][0]
     assert entry['current']['sessions']==1 and entry['current']['raw_xp_gain']['per_hour']==200
     assert entry['current']['profit']['per_hour']==-100
+    span=weekly.json()['periods']['current']
+    filtered=client.get(f'/characters/{viewer_id}/hunt-analyser/history',headers=headers,params={'spot_slug':confirmed,'since':span['start_at'],'until':span['end_at_exclusive'],'page_size':1})
+    assert filtered.status_code==200,filtered.text
+    assert filtered.json()['total']==1 and filtered.json()['comparison']['raw_xp_gain']['per_hour']==entry['current']['raw_xp_gain']['per_hour']
+
     assert client.delete(f'/characters/{viewer_id}',headers=headers).status_code==200
     assert client.delete(f'/admin/market/collectors/{collector["id"]}',headers=headers).status_code==200
     assert client.post('/market/captures/check',headers=collector_headers,json=batch).status_code==401
