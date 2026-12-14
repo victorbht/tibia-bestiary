@@ -34,13 +34,21 @@ func checkFocus(){ guard NSWorkspace.shared.frontmostApplication?.processIdentif
 func key(_ code:CGKeyCode,_ down:Bool,_ flags:CGEventFlags=[]){ checkFocus();let event=CGEvent(keyboardEventSource:nil,virtualKey:code,keyDown:down);event?.flags=flags;event?.post(tap:.cghidEventTap) }
 checkFocus()
 let point=CGPoint(x:x,y:y)
-for type in [CGEventType.leftMouseDown,.leftMouseUp] { checkFocus();CGEvent(mouseEventSource:nil,mouseType:type,mouseCursorPosition:point,mouseButton:.left)?.post(tap:.cghidEventTap) }
+for type in [CGEventType.leftMouseDown,.leftMouseUp] {
+ checkFocus();CGEvent(mouseEventSource:nil,mouseType:type,mouseCursorPosition:point,mouseButton:.left)?.post(tap:.cghidEventTap)
+ Thread.sleep(forTimeInterval:0.04)
+}
 if command=="search" {
  guard args.count==9,args[8].count<=100,args[8].allSatisfy({$0.isASCII && !$0.isNewline}) else { fail("Nome inválido.") }
  Thread.sleep(forTimeInterval:0.15)
- key(0,true,.maskCommand);key(0,false,.maskCommand);key(51,true);key(51,false)
+ key(0,true,.maskCommand);Thread.sleep(forTimeInterval:0.04);key(0,false,.maskCommand)
+ Thread.sleep(forTimeInterval:0.12)
+ key(51,true);Thread.sleep(forTimeInterval:0.04);key(51,false)
+ Thread.sleep(forTimeInterval:0.20)
  for character in args[8] {
   checkFocus();var units=Array(String(character).utf16)
-  for down in [true,false] { checkFocus();let event=CGEvent(keyboardEventSource:nil,virtualKey:0,keyDown:down);units.withUnsafeMutableBufferPointer{event?.keyboardSetUnicodeString(stringLength:$0.count,unicodeString:$0.baseAddress)};event?.post(tap:.cghidEventTap) }
+  for down in [true,false] { checkFocus();let event=CGEvent(keyboardEventSource:nil,virtualKey:0,keyDown:down);units.withUnsafeMutableBufferPointer{event?.keyboardSetUnicodeString(stringLength:$0.count,unicodeString:$0.baseAddress)};event?.post(tap:.cghidEventTap)
+   Thread.sleep(forTimeInterval:down ? 0.04 : 0.08)
+  }
  }
 } else if command != "click" { fail("Comando desconhecido.") }

@@ -178,3 +178,9 @@ Para gerar um diagnóstico sem marcar os pontos e sem controlar o jogo, use a **
     python3 scripts/market_capture/client.py diagnose
 
 Após a contagem de cinco segundos, deixe o Market em primeiro plano, com Sell Offers, Buy Offers e Create Offer visíveis. O diagnóstico não pesquisa itens, não clica, não digita e não grava uma nova calibração. Para uma análise posterior, confira a imagem local e compartilhe somente o que desejar; não há compartilhamento automático.
+
+### Nome digitado pela metade
+
+O controlador agora mantém cada tecla pressionada por 40 ms e aguarda 80 ms antes da próxima. Também há pequenas esperas entre focar Search, selecionar o conteúdo anterior e apagá-lo. Isso evita despejar a sequência inteira de eventos enquanto o campo ainda está atualizando a busca. São esperas para processamento da interface, sem garantia de aceitação pelo cliente ou de proteção contra detecção.
+
+A confirmação do nome completo continua obrigatória antes de selecionar o resultado. Se a busca ou seleção falhar, a rodada guarda a última captura e o OCR em uma subpasta datada de `market-client-diagnostics`; `client-run.json` registra `failed_stage` e `diagnostic_report`. Uma busca parcial, como “Ti”, não gera uma cotação nem passa para o próximo item. Não é necessário recalibrar pontos válidos apenas para receber esse ajuste: encerre e reabra o atalho para recompilar o controlador atualizado.

@@ -140,7 +140,7 @@ def validate_intervals(minimum,maximum):
         raise ValueError('Intervalos devem estar entre 0 e 60 segundos, com mínimo menor ou igual ao máximo.')
 
 
-def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic,interval_min=0,interval_max=0,choose=random.uniform):
+def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic,interval_min=0,interval_max=0,choose=random.uniform,diagnostics=None):
     validate_intervals(interval_min,interval_max)
     validate_config(config);output.mkdir(parents=True,exist_ok=True)
     report={'world':world,'timezone':zone,'started_at':datetime.now(ZoneInfo(zone)).isoformat(),'items':[],'status':'running','publishes_prices':False,'interval_range_seconds':[interval_min,interval_max],'intervals':[]}
@@ -168,14 +168,25 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
             item_started=monotonic();row={'name':name,'status':'pending'};report['items'].append(row)
             guard()
             with tempfile.TemporaryDirectory(prefix='market-query-') as temp:
-                image=Path(temp)/'capture.png'
-                client.snapshot(image,config['bounds']);verify_regions(client.read(image),config);guard()
-                client.action('search',pid,config['search'],name,expected_bounds=config['bounds']);sleep(settle);guard()
-                client.snapshot(image,config['bounds']);search_result=client.read(image)
-                verify_regions(search_result,config);verify_item(search_result,name,config);guard()
-                client.action('click',pid,config['result'],expected_bounds=config['bounds']);sleep(settle);guard()
-                observed=datetime.now(ZoneInfo(zone))
-                client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config)
+                image=Path(temp)/'capture.png';ocr={};stage='before_search'
+                try:
+                    client.snapshot(image,config['bounds']);ocr=client.read(image);verify_regions(ocr,config);guard()
+                    stage='typing_search'
+                    client.action('search',pid,config['search'],name,expected_bounds=config['bounds']);sleep(settle);guard()
+                    stage='search_result'
+                    client.snapshot(image,config['bounds']);ocr=client.read(image)
+                    verify_regions(ocr,config);verify_item(ocr,name,config);guard()
+                    stage='selecting_result'
+                    client.action('click',pid,config['result'],expected_bounds=config['bounds']);sleep(settle);guard()
+                    stage='selected_item';observed=datetime.now(ZoneInfo(zone))
+                    client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config)
+                except (ValueError,OSError,subprocess.SubprocessError)as error:
+                    if diagnostics is not None:
+                        folder=diagnostics/datetime.now(ZoneInfo(zone)).strftime('%Y%m%d-%H%M%S-%f')
+                        path=save_diagnostic(folder,image,ocr,error)
+                        row.update(failed_stage=stage,diagnostic_report=str(path))
+                        print(f'Diagnóstico local da falha: {path}',flush=True)
+                    raise
                 destination=output/f"Market_{observed.strftime('%Y-%m-%d_%H.%M.%S')}_{observed.microsecond:06d}.png"
                 # Publish a complete file into the watched folder only after validation.
                 staging=output/(destination.name+'.part');staging.write_bytes(image.read_bytes());staging.replace(destination)
@@ -250,7 +261,7 @@ def main():
             config=validate_config(json.loads(args.config.read_text()))
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')
             print('Em 5 segundos, começará a rodada. Volte ao Tibia com o Market aberto. Trocar de aplicativo interrompe a rodada.',flush=True);time.sleep(5)
-            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max)
+            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max,diagnostics=args.diagnostics)
             print(json.dumps(report,ensure_ascii=False,indent=2));return 0 if report['status']=='completed'else 2
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         print(str(error),file=sys.stderr);return 2

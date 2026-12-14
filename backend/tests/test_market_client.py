@@ -159,3 +159,23 @@ def test_successful_calibration_leaves_no_diagnostic_image(tmp_path):
     fake=FakeClient();folder=tmp_path/'diagnostics'
     client.validate_calibration(fake,config(),folder)
     assert not folder.exists() and not fake.actions
+
+
+def test_partial_typed_name_stops_before_click_and_preserves_failed_result(tmp_path):
+    class PartialSearch(FakeClient):
+        def read(self,path):
+            image=json.loads(json.dumps(super().read(path)))
+            if self.actions:
+                for row in image['lines']:
+                    if row['text']=='Tibia Coins':row['text']='Ti'
+            return image
+    fake=PartialSearch();output=tmp_path/'captures';diagnostics=tmp_path/'diagnostics'
+    report=run(fake,output,diagnostics=diagnostics)
+    assert report['status']=='stopped' and fake.actions==[('search','Tibia Coin')]
+    assert not list(output.glob('*.png'))
+    row=report['items'][0]
+    assert row['failed_stage']=='search_result' and row['status']=='needs_review'
+    diagnostic=Path(row['diagnostic_report']);assert diagnostic.is_file()
+    assert (diagnostic.parent/'capture.png').is_file()
+    assert any(r['text']=='Ti'for r in json.loads((diagnostic.parent/'ocr.json').read_text())['lines'])
+    assert diagnostic.stat().st_mode&0o777==0o600
