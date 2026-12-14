@@ -32,6 +32,16 @@ def render(data):
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prévia de capturas do Market</title><style>body{{font:15px system-ui;background:#edf2ef;color:#192d25;max-width:1050px;margin:auto;padding:24px}}header{{margin-bottom:24px}}h1{{margin-bottom:8px}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}article{{background:white;border:1px solid #cedcd3;border-radius:16px;padding:20px;min-width:0}}h2{{font-size:20px}}.prices{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}section{{display:grid;gap:8px}}strong{{font-size:26px;color:#226b51}}small,p{{color:#52685c;line-height:1.5;overflow-wrap:anywhere}}.notice{{padding:16px;border-radius:12px;background:#fff0ca}}</style><header><h1>Market · {esc(data['world'])}</h1><p>Prévia extraída das capturas. Nenhuma cotação foi registrada.</p><p class="notice">Confira item, mundo, horário e preços. A seleção usa somente ofertas visíveis, sem garantir o melhor preço de todo o Market. O horário foi inferido do nome do arquivo usando {esc(data['timezone'])}; não é o vencimento da oferta.</p></header><main>{rows}</main></html>'''
 
 
+def read_capture(binary,path,zone):
+    process=subprocess.run([str(binary),str(path)],capture_output=True,text=True,check=True,timeout=60)
+    row=parse_capture(json.loads(process.stdout))
+    row.update(source_file=path.name,source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+               observed_at=capture_time(path,zone),timestamp_source='filename_assumed_timezone')
+    if row['observed_at']is None:
+        row['status']='needs_review';row['warnings'].append('Confirme o horário da captura; não foi encontrado no nome do arquivo.')
+    return row
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('images',nargs='+',type=Path)
@@ -49,13 +59,7 @@ def main():
         binary=Path(temp)/'recognize'
         subprocess.run(['xcrun','swiftc','-O',str(Path(__file__).with_name('recognize.swift')),'-o',str(binary)],check=True,timeout=180)
         for path in args.images:
-            process=subprocess.run([str(binary),str(path)],capture_output=True,text=True,check=True,timeout=60)
-            row=parse_capture(json.loads(process.stdout))
-            row.update(source_file=path.name,source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
-                       observed_at=capture_time(path,args.timezone),timestamp_source='filename_assumed_timezone')
-            if row['observed_at']is None:
-                row['status']='needs_review';row['warnings'].append('Confirme o horário da captura; não foi encontrado no nome do arquivo.')
-            captures.append(row)
+            captures.append(read_capture(binary,path,args.timezone))
     data={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':args.world,
           'timezone':args.timezone,'generated_at':datetime.now(timezone.utc).isoformat(),'captures':captures}
     args.output.mkdir(parents=True,exist_ok=True)
