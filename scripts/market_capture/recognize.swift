@@ -25,6 +25,29 @@ func recognize(_ path: String) throws -> Capture {
         }
     }
     var lines=try read(cg)
+    let headers:Set<String>=["selloffers","buyoffers","createoffer"]
+    func normalized(_ value:String)->String { value.lowercased().filter{$0.isLetter} }
+    func addHeader(_ candidate:Line) {
+        let key=normalized(candidate.text)
+        if let index=lines.firstIndex(where:{normalized($0.text)==key && abs($0.box.x-candidate.box.x)<0.01 && abs($0.box.y-candidate.box.y)<0.008}) {
+            if candidate.confidence>lines[index].confidence { lines[index]=candidate }
+        } else { lines.append(candidate) }
+    }
+    func completeHeaders()->Bool { headers.allSatisfy{key in lines.contains{normalized($0.text)==key && $0.confidence>=0.8}} }
+    if !completeHeaders() {
+        // Retry only missing headings at higher contrast/scale. Never replace numeric price cells.
+        let base=CIImage(cgImage:cg)
+        let context=CIContext()
+        let scale=min(2.0,sqrt(16000000.0/(Double(cg.width)*Double(cg.height))))
+        for candidate in [base.applyingFilter("CIColorControls",parameters:[kCIInputContrastKey:2.0,kCIInputSaturationKey:0]),
+                          base.applyingFilter("CIColorInvert").applyingFilter("CIColorControls",parameters:[kCIInputContrastKey:1.6,kCIInputSaturationKey:0])] {
+            let scaled=candidate.applyingFilter("CILanczosScaleTransform",parameters:[kCIInputScaleKey:max(1,scale),kCIInputAspectRatioKey:1.0])
+            if let enhanced=context.createCGImage(scaled,from:scaled.extent) {
+                for line in try read(enhanced) where headers.contains(normalized(line.text)) { addHeader(line) }
+            }
+            if completeHeaders(){break}
+        }
+    }
     // Re-read the low-contrast item list at 4x; never substitute the search field.
     func label(_ value:String)->Line? { lines.first { $0.text.lowercased().filter { $0.isLetter } == value } }
     if let sell=label("selloffers"),let buy=label("buyoffers"),let end=label("createoffer"),end.box.y>buy.box.y {

@@ -10,6 +10,7 @@ from pathlib import Path
 import platform
 import re
 import random
+import os
 import subprocess
 import sys
 import tempfile
@@ -55,11 +56,25 @@ def check_state(config,current,pid=None):
     if current['bundle']!=config['bundle'] or bounds(current)!=config['bounds'] or pid is not None and current['pid']!=pid:raise ValueError('A janela mudou. Interrompido; refaça a calibração.')
 
 
+def heading_matches(ocr,label):
+    hits=[]
+    for row in ocr.get('lines',[]):
+        if canonical(row.get('text',''))!=label or row.get('confidence',0)<.8:continue
+        # Multiple OCR passes can report the same physical label; another panel remains ambiguous.
+        match=next((i for i,old in enumerate(hits)if abs(old['box']['x']-row['box']['x'])<.01 and abs(old['box']['y']-row['box']['y'])<.008),None)
+        if match is None:hits.append(row)
+        elif row['confidence']>hits[match]['confidence']:hits[match]=row
+    return hits
+
+
 def market_headers(ocr):
-    rows=ocr.get('lines',[]);anchors=[]
+    anchors=[]
     for label in ('selloffers','buyoffers','createoffer'):
-        hits=[r for r in rows if canonical(r.get('text',''))==label and r.get('confidence',0)>=.8]
-        if len(hits)!=1:raise ValueError('Market não reconhecido. Abra o painel com Sell Offers, Buy Offers e Create Offer visíveis.')
+        hits=heading_matches(ocr,label)
+        if len(hits)!=1:
+            title={'selloffers':'Sell Offers','buyoffers':'Buy Offers','createoffer':'Create Offer'}[label]
+            reason='não reconhecido com confiança suficiente'if not hits else'foi reconhecido em mais de uma posição'
+            raise ValueError(f'Market não reconhecido: {title} {reason}. Mantenha os três cabeçalhos visíveis.')
         anchors.append(hits[0]['box'])
     if not anchors[0]['y']<anchors[1]['y']<anchors[2]['y']:raise ValueError('Layout de Market não reconhecido.')
     return anchors
@@ -84,6 +99,7 @@ def verify_item(ocr,name,config):
 
 class MacClient:
     def __init__(self,control,recognizer):self.control=control;self.recognizer=recognizer
+    def permissions(self):return json.loads(subprocess.run([str(self.control),'permissions'],check=True,capture_output=True,text=True,timeout=10).stdout)
     def state(self):return json.loads(subprocess.run([str(self.control),'inspect'],check=True,capture_output=True,text=True,timeout=10).stdout)
     def action(self,command,pid,point,name=None,expected_bounds=None):
         args=[str(self.control),command,str(pid),*[str(v)for v in point],*[str(v)for v in expected_bounds]]
@@ -93,6 +109,30 @@ class MacClient:
         subprocess.run(['screencapture','-x','-t','png','-R'+','.join(str(round(v)) for v in box),str(path)],check=True,timeout=15)
         if not path.is_file() or not path.stat().st_size:raise ValueError('Captura vazia. Confira a permissão de Gravação de Tela.')
     def read(self,path):return json.loads(subprocess.run([str(self.recognizer),str(path)],check=True,capture_output=True,text=True,timeout=60).stdout)
+
+
+def save_diagnostic(folder,image,ocr,error=None):
+    folder.mkdir(parents=True,exist_ok=True,mode=0o700)
+    files={'ocr.json':json.dumps(ocr,ensure_ascii=False,indent=2).encode(),
+           'report.json':json.dumps({'error':str(error)if error else None,'width':ocr.get('width'),'height':ocr.get('height'),
+            'headers':{name:[{'text':row['text'],'confidence':row.get('confidence'),'box':row.get('box')}for row in ocr.get('lines',[])if canonical(row.get('text',''))==name]for name in ('selloffers','buyoffers','createoffer')}},ensure_ascii=False,indent=2).encode()}
+    if image.exists():files['capture.png']=image.read_bytes()
+    for name,data in files.items():
+        target=folder/name
+        with tempfile.NamedTemporaryFile(dir=folder,delete=False,prefix='diagnostic-')as stream:
+            temporary=Path(stream.name);stream.write(data)
+        os.chmod(temporary,0o600);temporary.replace(target)
+    return folder/'report.json'
+
+
+def validate_calibration(client,config,diagnostics):
+    with tempfile.TemporaryDirectory(prefix='market-calibration-')as temp:
+        image=Path(temp)/'capture.png';ocr={}
+        try:
+            client.snapshot(image,config['bounds']);ocr=client.read(image);verify_regions(ocr,config)
+        except (ValueError,OSError,subprocess.SubprocessError)as error:
+            report=save_diagnostic(diagnostics,image,ocr,error)
+            raise ValueError(f'{error}\nDiagnóstico salvo neste Mac: {report}\nA imagem e o texto reconhecido não foram enviados ao tracker.')from error
 
 
 def validate_intervals(minimum,maximum):
@@ -155,13 +195,14 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command',choices=['plan','calibrate','run'])
+    parser.add_argument('command',choices=['plan','calibrate','diagnose','run'])
     parser.add_argument('--config',type=Path,default=Path.home()/'Desktop/market-client.json')
     parser.add_argument('--items',type=Path)
     parser.add_argument('--limit',type=int,default=3)
     parser.add_argument('--world',default='Deslumbra')
     parser.add_argument('--timezone',default='America/Sao_Paulo')
     parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/capturas-market')
+    parser.add_argument('--diagnostics',type=Path,default=Path.home()/'Desktop/market-client-diagnostics')
     parser.add_argument('--settle',type=float,default=2)
     parser.add_argument('--interval-min',type=float,default=3,help='Pausa mínima entre itens, em segundos.')
     parser.add_argument('--interval-max',type=float,default=7,help='Pausa máxima entre itens, em segundos.')
@@ -183,6 +224,19 @@ def main():
             control=Path(temp)/'control';recognizer=Path(temp)/'recognize'
             for source,binary in [('client_control.swift',control),('recognize.swift',recognizer)]:subprocess.run(['xcrun','swiftc','-O',str(HERE/source),'-o',str(binary)],check=True,timeout=180)
             client=MacClient(control,recognizer)
+            permissions=client.permissions()
+            if not permissions.get('screen_capture'):
+                raise ValueError('Permissão de Gravação de Tela ausente. Em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela, autorize o Terminal. Encerre e reabra o Terminal após a alteração, se solicitado pelo macOS.')
+            if args.command=='diagnose':
+                print('Em 5 segundos, será feita uma captura de diagnóstico. Volte ao Tibia com o Market aberto. Nenhum clique ou tecla será enviado.',flush=True);time.sleep(5)
+                current=client.state()
+                with tempfile.TemporaryDirectory()as temp:
+                    image=Path(temp)/'capture.png';ocr={};failure=None
+                    try:client.snapshot(image,bounds(current));ocr=client.read(image);market_headers(ocr)
+                    except (ValueError,OSError,subprocess.SubprocessError)as error:failure=error
+                    report=save_diagnostic(args.diagnostics,image,ocr,failure)
+                    print(f'Diagnóstico local: {report}\n'+(str(failure)if failure else'Market reconhecido. Nenhuma ação executada no jogo.'))
+                    return 2 if failure else 0
             if args.command=='calibrate':
                 points=[];initial=None
                 for label in ('o centro do campo Search','o centro da primeira linha de itens (ao lado do sprite)'):
@@ -191,8 +245,7 @@ def main():
                     if initial and (bounds(current)!=bounds(initial) or current['pid']!=initial['pid']):raise ValueError('A janela mudou durante a calibração.')
                     initial=current;points.append([current['mouseX'],current['mouseY']])
                 config=validate_config({'version':1,'bundle':initial['bundle'],'bounds':bounds(initial),'search':points[0],'result':points[1]})
-                with tempfile.TemporaryDirectory()as capture:
-                    path=Path(capture)/'market.png';client.snapshot(path,config['bounds']);verify_regions(client.read(path),config)
+                validate_calibration(client,config,args.diagnostics)
                 args.config.parent.mkdir(parents=True,exist_ok=True);args.config.write_text(json.dumps(config,indent=2));print(f'Calibração salva: {args.config}');return 0
             config=validate_config(json.loads(args.config.read_text()))
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')

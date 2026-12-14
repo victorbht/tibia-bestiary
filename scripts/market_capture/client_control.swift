@@ -18,7 +18,11 @@ func state() -> State {
 }
 let args=Array(CommandLine.arguments.dropFirst())
 guard let command=args.first else { fail("Comando ausente.") }
-guard ["inspect","search","click"].contains(command) else { fail("Comando desconhecido.") }
+guard ["inspect","search","click","permissions"].contains(command) else { fail("Comando desconhecido.") }
+if command=="permissions" {
+ let permissions=["screen_capture":CGPreflightScreenCaptureAccess(),"accessibility":AXIsProcessTrusted()]
+ FileHandle.standardOutput.write(try JSONEncoder().encode(permissions));exit(0)
+}
 let current=state()
 if command=="inspect" { FileHandle.standardOutput.write(try JSONEncoder().encode(current));exit(0) }
 guard args.count>=8,let pid=Int32(args[1]),pid==current.pid,let x=Double(args[2]),let y=Double(args[3]),x.isFinite,y.isFinite,

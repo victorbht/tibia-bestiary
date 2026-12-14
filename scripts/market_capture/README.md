@@ -164,3 +164,17 @@ A rodada usa, por padrão, uma pausa sorteada entre **3 e 7 segundos** antes de 
 Para uma pausa fixa, informe mínimo e máximo iguais. Para desativar, use ambos em zero. Valores devem estar entre 0 e 60 segundos, com mínimo menor ou igual ao máximo. `plan` mostra a faixa sem controlar o cliente, e `client-run.json` registra as pausas sorteadas e se chegaram ao fim.
 
 Durante a pausa, foco, janela, arquivo STOP e limite de duração continuam sendo verificados, em intervalos de até 0,25 segundo. Intervalos variáveis mudam o ritmo da rodada; não garantem camuflagem, conformidade com as regras do jogo ou proteção contra detecção pelo BattlEye.
+
+### Quando a calibração não reconhece o Market
+
+O aviso agora identifica o cabeçalho ausente ou ambíguo. O leitor tenta recuperar cabeçalhos com ampliação e contraste; preços numéricos não são substituídos por essas tentativas. Leituras repetidas do mesmo cabeçalho na mesma posição são agrupadas; dois painéis distintos continuam sendo rejeitados.
+
+A calibração verifica a autorização de Gravação de Tela antes da leitura. Autorizar a abertura do `.command` não concede essa permissão. Quando ausente, o programa pede que o Terminal seja autorizado em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela. Se o macOS pedir, encerre e reabra o Terminal após mudar a permissão.
+
+Se a leitura falhar, `~/Desktop/market-client-diagnostics` recebe `capture.png`, `ocr.json` e `report.json`. O relatório mostra qual cabeçalho não foi reconhecido e as confianças/posições encontradas. A imagem pode conter outras informações da janela do Tibia; os arquivos permanecem locais, com permissões restritas, sem envio ao tracker. Uma calibração com falha não substitui a configuração válida existente.
+
+Para gerar um diagnóstico sem marcar os pontos e sem controlar o jogo, use a **opção 4** do atalho ou:
+
+    python3 scripts/market_capture/client.py diagnose
+
+Após a contagem de cinco segundos, deixe o Market em primeiro plano, com Sell Offers, Buy Offers e Create Offer visíveis. O diagnóstico não pesquisa itens, não clica, não digita e não grava uma nova calibração. Para uma análise posterior, confira a imagem local e compartilhe somente o que desejar; não há compartilhamento automático.

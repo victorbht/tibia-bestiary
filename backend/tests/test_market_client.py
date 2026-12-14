@@ -126,3 +126,36 @@ def test_duration_limit_remains_active_during_interval(tmp_path):
     assert report['status']=='stopped' and elapsed[0]==5
     assert len(report['items'])==1 and report['items'][0]['status']=='captured'
     assert report['intervals'][0]['completed']is False
+
+
+def test_duplicate_heading_readings_merge_but_distinct_panels_remain_ambiguous():
+    image=json.loads(json.dumps(FIXTURES[0]['ocr']))
+    label=next(r for r in image['lines']if client.canonical(r['text'])=='selloffers')
+    image['lines'].append({**label,'confidence':.99,'box':{**label['box'],'y':label['box']['y']+.001}})
+    assert len(client.market_headers(image))==3
+    image['lines'].append({**label,'box':{**label['box'],'y':label['box']['y']+.2}})
+    with pytest.raises(ValueError,match='mais de uma posição'):client.market_headers(image)
+
+
+def test_missing_header_error_names_the_heading():
+    image=json.loads(json.dumps(FIXTURES[0]['ocr']))
+    image['lines']=[r for r in image['lines']if client.canonical(r['text'])!='createoffer']
+    with pytest.raises(ValueError,match='Create Offer'):client.market_headers(image)
+
+
+def test_calibration_failure_preserves_local_capture_and_ocr_without_input(tmp_path):
+    class Unreadable(FakeClient):
+        def read(self,path):return {'width':1920,'height':1080,'lines':[]}
+    fake=Unreadable();output=tmp_path/'diagnostics'
+    with pytest.raises(ValueError,match='Diagnóstico salvo neste Mac'):
+        client.validate_calibration(fake,config(),output)
+    assert not fake.actions
+    assert (output/'capture.png').read_bytes()==b'synthetic image'
+    assert json.loads((output/'report.json').read_text())['error']
+    assert (output/'ocr.json').stat().st_mode&0o777==0o600
+
+
+def test_successful_calibration_leaves_no_diagnostic_image(tmp_path):
+    fake=FakeClient();folder=tmp_path/'diagnostics'
+    client.validate_calibration(fake,config(),folder)
+    assert not folder.exists() and not fake.actions
