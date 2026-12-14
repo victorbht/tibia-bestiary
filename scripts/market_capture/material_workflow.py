@@ -10,6 +10,7 @@ import time
 from credentials import CONFIG,load_token,DEFAULT_API
 from sender import request_json,APIError
 from delivery_runner import active_reader,deliver
+from world_context import paths_for
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('market_material_queue',HERE/'queue.py')
@@ -58,7 +59,7 @@ def main():
             finally:db.rollback()
             return 0
         settings=json.loads(CONFIG.read_text())if CONFIG.exists()else{}
-        if settings.get('automatic_upload')is not True or settings.get('world','').casefold()!=world:raise ValueError('Configure o envio deste mundo pela opção 5 antes de iniciar materiais.')
+        if settings.get('automatic_upload')is not True:raise ValueError('Configure o envio pela opção 5 antes de iniciar materiais.')
         api=settings.get('api',DEFAULT_API);token=load_token(api);info=request_json(api,'/market/collector',token)
         if world not in {w.casefold()for w in info.get('worlds',[])}:raise ValueError('Credencial sem acesso ao mundo informado. Reconfigure pela opção 5.')
         if info.get('capture_catalog_version',1)<2 or info.get('timestamp_precision_seconds')!=600:raise ValueError('Aguarde a atualização do servidor para materiais com horários aproximados.')
@@ -70,7 +71,7 @@ def main():
         report=folder/f'query-{datetime.now().strftime("%Y%m%d-%H%M%S-%f")}.json'
         print(f'Rodada {rid} · {args.group} · {len(items)} itens. '+', '.join(r['name']for r in items),flush=True)
         cancelled=False
-        try:code=subprocess.run([sys.executable,str(HERE/'client.py'),'run','--world',args.world,'--items',str(targets),'--limit',str(len(items)),'--max-minutes',str(args.max_minutes),'--report',str(report)]).returncode
+        try:code=subprocess.run([sys.executable,str(HERE/'client.py'),'run','--world',args.world,'--output',str(paths_for(args.world)[0]),'--items',str(targets),'--limit',str(len(items)),'--max-minutes',str(args.max_minutes),'--report',str(report)]).returncode
         except KeyboardInterrupt:code=130;cancelled=True
         if report.exists():
             with db:record_report(db,world,rid,json.loads(report.read_text()))

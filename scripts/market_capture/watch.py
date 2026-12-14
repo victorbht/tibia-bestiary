@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
 
 sys.path.insert(0,str(Path(__file__).parent))
 from preview import read_capture,render,PARSER_VERSION
+from world_context import paths_for
 
 
 class FolderReader:
@@ -87,8 +88,8 @@ class FolderReader:
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('folder',type=Path,nargs='?',default=Path.home()/'Desktop/capturas-market')
-    parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/market-preview-auto')
+    parser.add_argument('folder',type=Path,nargs='?',default=None)
+    parser.add_argument('--output',type=Path,default=None)
     parser.add_argument('--world',default='Deslumbra')
     parser.add_argument('--timezone',default='America/Sao_Paulo')
     parser.add_argument('--apply',action='store_true',help='Autoriza envio automático das leituras válidas como Coletor do sistema.')
@@ -99,6 +100,8 @@ def main():
     if not 0<=args.delivery_wait<=300:parser.error('Tempo de espera de envio deve estar entre 0 e 300 segundos.')
     if platform.system()!='Darwin':parser.error('O leitor requer macOS e Apple Vision.')
     if not re.fullmatch('[A-Za-z]{2,40}',args.world):parser.error('Informe um mundo válido.')
+    folder,output=paths_for(args.world)
+    args.folder=args.folder or folder;args.output=args.output or output
     try:ZoneInfo(args.timezone)
     except (ValueError,ZoneInfoNotFoundError):parser.error('Fuso inválido.')
     args.folder.mkdir(parents=True,exist_ok=True)

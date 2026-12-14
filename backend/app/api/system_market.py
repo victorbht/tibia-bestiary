@@ -5,14 +5,14 @@ import secrets
 from datetime import datetime,timezone,timedelta
 from typing import Annotated
 from fastapi import APIRouter,Depends,HTTPException,Request
-from pydantic import BaseModel,ConfigDict,Field,StrictInt,StrictStr,field_validator
+from pydantic import BaseModel,ConfigDict,Field,StrictInt,StrictStr,StrictBool,field_validator,model_validator
 from sqlmodel import Session,select
 from app.database import get_session,begin_character_write
 from app.models import MarketCollector,SystemMarketQuote
 from app.api.online import require_admin
 from app.api.market_captures import Batch,digest
 from app.api.market import QuoteInput,asset_key,utc
-from app.services.market_collectors import allowed_collector
+from app.services.market_collectors import allowed_collector,all_worlds,collector_worlds
 from app.services.market_capture_targets import CATALOG_VERSION
 from app.services.market_time import approximate
 from app.services.market_quote_review import review_system_quote
@@ -20,10 +20,20 @@ from app.services.market_quote_review import review_system_quote
 router=APIRouter(tags=['system market'])
 
 
-class CollectorInput(BaseModel):
+class CollectorScope(BaseModel):
     model_config=ConfigDict(extra='forbid')
+    all_worlds:StrictBool=False
+    worlds:list[Annotated[StrictStr,Field(pattern=r'^[A-Za-z]{2,40}$')]]=Field(default_factory=list,max_length=100)
+
+    @model_validator(mode='after')
+    def scope(self):
+        if self.all_worlds and self.worlds:raise ValueError('Escolha todos os mundos ou uma lista específica.')
+        if not self.all_worlds and not self.worlds:raise ValueError('Informe ao menos um mundo.')
+        return self
+
+
+class CollectorInput(CollectorScope):
     name:StrictStr=Field(min_length=2,max_length=80)
-    worlds:list[Annotated[StrictStr,Field(pattern=r'^[A-Za-z]{2,40}$')]]=Field(min_length=1,max_length=5)
     expires_in_days:StrictInt=Field(default=30,ge=1,le=90)
 
     @field_validator('name')
@@ -35,7 +45,7 @@ class CollectorInput(BaseModel):
 
 
 def info(row):
-    return {'id':row.id,'name':row.name,'worlds':json.loads(row.worlds_json),'active':row.active,'expires_at':utc(row.expires_at)}
+    return {'id':row.id,'name':row.name,'worlds':[]if all_worlds(row)else json.loads(row.worlds_json),'all_worlds':all_worlds(row),'active':row.active,'expires_at':utc(row.expires_at)}
 
 
 @router.post('/admin/market/collectors')
@@ -43,7 +53,7 @@ def create(body:CollectorInput,request:Request,session:Session=Depends(get_sessi
     require_admin(request);begin_character_write(session)
     token='mkt_'+secrets.token_urlsafe(32)
     row=MarketCollector(name=body.name.strip(),token_hash=hashlib.sha256(token.encode()).hexdigest(),
-        worlds_json=json.dumps(sorted({w.capitalize()for w in body.worlds})),
+        worlds_json=json.dumps(['*']if body.all_worlds else sorted({w.capitalize()for w in body.worlds})),
         expires_at=datetime.now(timezone.utc)+timedelta(days=body.expires_in_days),created_by=request.state.owner_id)
     session.add(row);session.commit();session.refresh(row)
     return {**info(row),'token':token,'message':'Credencial exibida apenas nesta resposta. Guarde-a no computador coletor.'}
@@ -53,6 +63,16 @@ def create(body:CollectorInput,request:Request,session:Session=Depends(get_sessi
 def collectors(request:Request,session:Session=Depends(get_session)):
     require_admin(request)
     return {'items':[info(row)for row in session.exec(select(MarketCollector).order_by(MarketCollector.id)).all()]}
+
+
+@router.patch('/admin/market/collectors/{collector_id}')
+def change_scope(collector_id:int,body:CollectorScope,request:Request,session:Session=Depends(get_session)):
+    require_admin(request);begin_character_write(session)
+    row=session.get(MarketCollector,collector_id)
+    if row is None:raise HTTPException(404,'Coletor não encontrado.')
+    row.worlds_json=json.dumps(['*']if body.all_worlds else sorted({w.capitalize()for w in body.worlds}))
+    session.add(row);session.commit();session.refresh(row)
+    return info(row)
 
 
 @router.delete('/admin/market/collectors/{collector_id}')
@@ -132,4 +152,4 @@ def apply(body:Batch,request:Request,session:Session=Depends(get_session)):retur
 def collector_status(request:Request,session:Session=Depends(get_session)):
     row=session.get(MarketCollector,getattr(request.state,'collector_id',None))
     if row is None or not row.active or utc(row.expires_at)<=datetime.now(timezone.utc):raise HTTPException(401,'Credencial expirada ou revogada.')
-    return {'name':row.name,'worlds':json.loads(row.worlds_json),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}
+    return {'name':row.name,'worlds':collector_worlds(row),'all_worlds':all_worlds(row),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}

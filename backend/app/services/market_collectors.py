@@ -22,6 +22,17 @@ def allowed_collector(request,session,world):
     collector=session.get(MarketCollector,getattr(request.state,'collector_id',None))if getattr(request.state,'collector_id',None)else None
     if collector is None or not collector.active or utc(collector.expires_at)<=datetime.now(timezone.utc):
         raise HTTPException(401,'Credencial do coletor expirada ou revogada.')
-    if world.casefold()not in {w.casefold()for w in json.loads(collector.worlds_json)}:
+    if world.casefold()not in {w.casefold()for w in collector_worlds(collector)}:
         raise HTTPException(403,'Este coletor não tem acesso ao mundo informado.')
     return collector
+
+
+def all_worlds(collector):
+    return '*'in json.loads(collector.worlds_json)
+
+
+def collector_worlds(collector):
+    if all_worlds(collector):
+        from app.services.worlds import get_worlds
+        return get_worlds()['names']
+    return json.loads(collector.worlds_json)

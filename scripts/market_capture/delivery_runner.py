@@ -5,11 +5,11 @@ from pathlib import Path
 import subprocess
 import sys
 from preview import PARSER_VERSION
+from world_context import paths_for
 
-DEFAULT_OUTPUT=Path.home()/'Desktop/market-preview-auto'
 
-
-def active_reader(api,world,output=DEFAULT_OUTPUT):
+def active_reader(api,world,output=None):
+    output=output or paths_for(world)[1]
     if not output.exists():return False
     with (output/'watch.lock').open('a')as lock:
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -24,4 +24,5 @@ def active_reader(api,world,output=DEFAULT_OUTPUT):
 
 def deliver(api,world):
     if active_reader(api,world):print('O leitor contínuo atualizado cuidará da leitura e do envio destas capturas.',flush=True);return 0
-    return subprocess.run([sys.executable,str(Path(__file__).with_name('watch.py')),'--world',world,'--api',api,'--once','--apply']).returncode
+    folder,output=paths_for(world)
+    return subprocess.run([sys.executable,str(Path(__file__).with_name('watch.py')),str(folder),'--output',str(output),'--world',world,'--api',api,'--once','--apply']).returncode

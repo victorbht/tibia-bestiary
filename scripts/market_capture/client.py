@@ -18,7 +18,9 @@ import time
 from zoneinfo import ZoneInfo
 
 HERE=Path(__file__).resolve().parent
+sys.path.insert(0,str(HERE))
 DEFAULT_ITEMS=['Tibia Coin','Gold Token','Silver Token']
+from world_context import paths_for
 
 
 def canonical(value):return re.sub(r'[^a-z0-9]','',value.lower()).removesuffix('s') if value.lower() in ('tibia coins','tibia coin') else re.sub(r'[^a-z0-9]','',value.lower())
@@ -215,7 +217,7 @@ def main():
     parser.add_argument('--limit',type=int,default=3)
     parser.add_argument('--world',default='Deslumbra')
     parser.add_argument('--timezone',default='America/Sao_Paulo')
-    parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/capturas-market')
+    parser.add_argument('--output',type=Path,default=None)
     parser.add_argument('--diagnostics',type=Path,default=Path.home()/'Desktop/market-client-diagnostics')
     parser.add_argument('--settle',type=float,default=2)
     parser.add_argument('--interval-min',type=float,default=3,help='Pausa mínima entre itens, em segundos.')
@@ -227,6 +229,7 @@ def main():
         validate_intervals(args.interval_min,args.interval_max)
         if not re.fullmatch('[A-Za-z]{2,40}',args.world):raise ValueError('Mundo inválido.')
         if not math.isfinite(args.settle) or not 1<=args.settle<=30 or not math.isfinite(args.max_minutes) or not 0<args.max_minutes<=60:raise ValueError('Informe espera entre 1 e 30 segundos e duração de até 60 minutos.')
+        args.output=args.output or paths_for(args.world)[0]
         if args.command=='plan':
             print(json.dumps({'world':args.world,'items':items,'max_minutes':args.max_minutes,'settle_seconds':args.settle,'interval_range_seconds':[args.interval_min,args.interval_max],'controls_client':False},ensure_ascii=False,indent=2));return 0
         if platform.system()!='Darwin':raise ValueError('Controle disponível apenas no macOS.')

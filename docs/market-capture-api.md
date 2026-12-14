@@ -41,3 +41,11 @@ O leitor `watch.py --apply` publica leituras válidas de forma idempotente, com 
 A resposta comunitária informa `timestamp_precision=10_minutes`, início em `observed_at`, fim exclusivo em `observed_window_end` e rótulo de recência. `created_at` também é aproximado. Esses horários representam intervalos, não o instante exato da consulta. Históricos, últimas cotações, variações e referências de revisão usam a mesma precisão. Não são expostos nome de arquivo, hash da captura ou identidade do coletor nos feeds comunitários.
 
 Contribuições manuais, inclusive de administradores, preservam a precisão original. O critério é a origem do registro, não o papel da conta. Prévia e diagnóstico locais continuam exatos e não são publicados pelo feed.
+
+## Autorização para todos os mundos
+
+`POST /admin/market/collectors` também aceita `all_worlds: true`, omitindo `worlds` ou enviando uma lista vazia. A autorização é global, mas não permite nomes de mundo arbitrários: o servidor consulta a lista de mundos do tracker. Novos mundos ficam autorizados quando entram nessa lista. Para escopo restrito, use `all_worlds: false` e `worlds` com ao menos um nome. Enviar lista não vazia junto com `all_worlds: true` é rejeitado.
+
+`PATCH /admin/market/collectors/{id}` altera somente o escopo com o mesmo formato; exige sessão administradora, preserva chave/hash, validade, estado ativo e histórico, e nunca retorna o token. A credencial de coleta não pode chamar esse endpoint. Para voltar ao escopo restrito, envie `{"all_worlds":false,"worlds":["Deslumbra"]}`.
+
+A lista administrativa informa `all_worlds: true` e `worlds: []` para o escopo global. `GET /market/collector` informa `all_worlds` e expande `worlds` com os nomes atuais permitidos; os clientes devem validar o mundo escolhido nessa resposta antes de controlar o jogo. O remetente continua usando um mundo explícito por envio.

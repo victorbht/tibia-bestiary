@@ -124,7 +124,7 @@ Sem --apply, este modo faz apenas leitura local. Com --apply, envia automaticame
 
 `client.py` agora pesquisa nomes no Market, clica na primeira linha da lista e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. A consulta dos três ativos já foi validada pelo operador no cliente real. Os materiais estão em validação experimental; os testes automatizados usam cliente simulado e evidências OCR de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
 
-Na Mesa, abra **Consultar Market.command**. O atalho usa Deslumbra, com opções para os três ativos e lotes de materiais. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
+Na Mesa, abra **Consultar Market.command**. O atalho pede a seleção de um mundo autorizado antes de cada rodada, com opções para os três ativos e lotes de materiais. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
 
 Antes da calibração, abra o Market com um item selecionado e os blocos Sell Offers, Buy Offers e Create Offer visíveis. O Terminal precisa de permissão de **Acessibilidade** e **Gravação de Tela** em Ajustes do Sistema → Privacidade e Segurança. Se o sistema negar o acesso, conceda a permissão e execute novamente; ela não é concedida pelo programa.
 
@@ -250,3 +250,13 @@ Para iniciar pelo Terminal, com a mesma contagem para voltar ao Tibia:
     python3 scripts/market_capture/material_workflow.py --group all --limit 20 --max-minutes 10
 
 Os horários comunitários do coletor continuam aproximados em janelas de 10 minutos; as contribuições manuais preservam o horário exato.
+
+## Vários mundos com a mesma credencial
+
+Em Administração → Coletores de mercado, marque **Autorizar todos os mundos** ao criar uma credencial. Para uma credencial existente, use **Autorizar todos os mundos** no cartão dela: a chave, a validade e o histórico são preservados. Somente administradores podem alterar essa autorização; o computador coletor não consegue ampliar seu próprio acesso. Revogação e expiração continuam valendo. A lista global é resolvida pelo catálogo de mundos do tracker, incluindo novos mundos quando a lista for atualizada; nomes fora da lista são recusados.
+
+No atalho **Consultar Market.command**, escolha a operação e depois o mundo pelo número ou nome na lista. Enter confirma o último mundo usado, se ele continuar autorizado. Uma rodada consulta apenas o mundo selecionado. A escolha não troca o personagem no Tibia: antes da contagem, entre no personagem do mundo correspondente e abra o Market. O mundo não é identificado pela imagem. Para coletar em outro mundo, encerre a rodada e abra o atalho novamente.
+
+As pastas de Deslumbra continuam sendo `~/Desktop/capturas-market` e `~/Desktop/market-preview-auto`, preservando dados anteriores. Os demais mundos usam `~/Desktop/capturas-market-worlds/<mundo>` e `~/Desktop/market-preview-worlds/<mundo>`. Os nomes de pasta são minúsculos. A fila já mantém rodadas e prioridade independentes por mundo. Cada leitor acompanha apenas a pasta do mundo escolhido, inclusive ao enviar pendências.
+
+O campo `world` na configuração local agora é apenas a preferência de seleção; a autorização efetiva sempre vem do servidor. `workflow.py`, `material_workflow.py`, `client.py` e `watch.py` aceitam `--world` e usam as mesmas pastas por mundo quando não há uma pasta explícita. A calibração geométrica da janela pode ser reutilizada se a interface não mudar.

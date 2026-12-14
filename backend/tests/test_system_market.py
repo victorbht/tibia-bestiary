@@ -128,3 +128,38 @@ def test_default_uploader_sends_system_quote_without_character(online,monkeypatc
     output=capsys.readouterr().out
     assert json.loads(output)['imported']==3 and key['token']not in output
     assert paths==['/market/captures/check','/market/captures']
+
+
+def test_global_world_scope_is_admin_only_dynamic_and_keeps_same_token(online,monkeypatch):
+    import app.services.worlds as worlds
+    monkeypatch.setattr(worlds,'get_worlds',lambda:{'names':['Antica','Deslumbra']})
+    key=credential(online,monkeypatch);auth={'Authorization':'Bearer '+key['token']}
+    path=f'/admin/market/collectors/{key["id"]}'
+    assert online.patch(path,headers=headers('bob'),json={'all_worlds':True}).status_code==403
+    assert online.patch(path,headers=auth,json={'all_worlds':True}).status_code==401
+    upgraded=online.patch(path,headers=headers(),json={'all_worlds':True})
+    assert upgraded.status_code==200,upgraded.text
+    assert upgraded.json()['all_worlds']is True and 'token'not in upgraded.json()
+    metadata=online.get('/market/collector',headers=auth).json()
+    assert metadata['all_worlds']is True and metadata['worlds']==['Antica','Deslumbra']
+    data=body();data['preview']['world']='Antica'
+    assert online.post('/market/captures/check',headers=auth,json=data).status_code==200
+    data['preview']['world']='Inventedworld'
+    assert online.post('/market/captures/check',headers=auth,json=data).status_code==403
+    monkeypatch.setattr(worlds,'get_worlds',lambda:{'names':['Antica','Deslumbra','Newworld']})
+    assert 'Newworld'in online.get('/market/collector',headers=auth).json()['worlds']
+    assert online.patch(path,headers=headers(),json={'worlds':['Deslumbra']}).json()['all_worlds']is False
+    data['preview']['world']='Antica'
+    assert online.post('/market/captures/check',headers=auth,json=data).status_code==403
+    assert online.get('/market/collector',headers=auth).status_code==200
+
+
+def test_global_create_validation_and_revoke_remain_enforced(online,monkeypatch):
+    monkeypatch.setenv('BESTIARY_ADMIN_EMAILS','alice@example.test')
+    for scope in ({},{'all_worlds':'true'},{'all_worlds':True,'worlds':['Deslumbra']},{'worlds':['*']}):
+        assert online.post('/admin/market/collectors',headers=headers(),json={'name':'Global',**scope}).status_code==422
+    result=online.post('/admin/market/collectors',headers=headers(),json={'name':'Global','all_worlds':True})
+    assert result.status_code==200,result.text
+    key=result.json();assert key['all_worlds']and key['worlds']==[]
+    assert online.delete(f'/admin/market/collectors/{key["id"]}',headers=headers()).status_code==200
+    assert online.get('/market/collector',headers={'Authorization':'Bearer '+key['token']}).status_code==401
