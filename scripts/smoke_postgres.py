@@ -415,3 +415,21 @@ with TestClient(app) as client:
 with Session(engine) as session:
     assert session.execute(text("SELECT relrowsecurity FROM pg_class JOIN pg_namespace n ON n.oid=relnamespace WHERE relname='livemonitorpreference' AND n.nspname='tracker'")).scalar() is True
 print('PostgreSQL: account live monitor preference persistence and RLS passed')
+
+# System-only clock migration is portable and preserves manual exact clocks.
+from app.services.market_time import migrate_system_clocks,approximate
+from app.models import MarketCollector,SystemMarketQuote,MarketObservation,Character
+from datetime import datetime,timezone
+from sqlmodel import select
+with Session(engine)as session:
+    key=session.exec(select(MarketCollector)).first()
+    exact=datetime(2026,12,12,12,17,42,654321,tzinfo=timezone.utc)
+    system=SystemMarketQuote(collector_id=key.id,fingerprint='clock-smoke',source_sha256='f'*64,payload_hash='clock-smoke',item_name='gold token',display_name='Gold Token',world='Deslumbra',buy_offer=1,sell_offer=2,observed_at=exact,created_at=exact)
+    character=Character(name='Clock Smoke',owner_id='pg-test-user');session.add(character);session.flush()
+    manual=MarketObservation(character_id=character.id,item_name='gold token',display_name='Gold Token',world='Deslumbra',buy_offer=1,sell_offer=2,observed_at=exact)
+    session.add(system);session.add(manual);session.commit();system_id=system.id;manual_id=manual.id
+    migrate_system_clocks(session.connection());session.commit();session.expire_all()
+    assert session.get(SystemMarketQuote,system_id).observed_at.replace(tzinfo=timezone.utc)==approximate(exact)
+    assert session.get(MarketObservation,manual_id).observed_at.replace(tzinfo=timezone.utc)==exact
+    migrate_system_clocks(session.connection());session.commit()
+print('PostgreSQL: coarse system clocks, legacy migration, idempotence and precise manual clocks passed')

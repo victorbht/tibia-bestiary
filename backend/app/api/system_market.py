@@ -13,6 +13,7 @@ from app.api.online import require_admin
 from app.api.market_captures import Batch,digest
 from app.api.market import QuoteInput,asset_key,utc
 from app.services.market_collectors import allowed_collector
+from app.services.market_time import approximate
 from app.services.market_quote_review import review_system_quote
 
 router=APIRouter(tags=['system market'])
@@ -109,7 +110,7 @@ def ingest(body,request,session,apply):
             draft=item['draft']
             row=SystemMarketQuote(collector_id=collector.id,fingerprint=item['fingerprint'],source_sha256=item['capture'].source_sha256,
                 payload_hash=item['payload_hash'],item_name=asset_key(draft.name),display_name=draft.name,world=draft.world.capitalize(),
-                buy_offer=draft.buy_offer,sell_offer=draft.sell_offer,observed_at=utc(draft.observed_at))
+                buy_offer=draft.buy_offer,sell_offer=draft.sell_offer,observed_at=approximate(draft.observed_at),created_at=approximate(datetime.now(timezone.utc)))
             session.add(row);session.flush();entry.update(status='imported',observation_id=-row.id)
         session.commit()
     return {'applied':apply,'source':'system_capture','world':body.preview.world,
@@ -124,3 +125,10 @@ def check(body:Batch,request:Request,session:Session=Depends(get_session)):retur
 
 @router.post('/market/captures')
 def apply(body:Batch,request:Request,session:Session=Depends(get_session)):return ingest(body,request,session,True)
+
+
+@router.get('/market/collector')
+def collector_status(request:Request,session:Session=Depends(get_session)):
+    row=session.get(MarketCollector,getattr(request.state,'collector_id',None))
+    if row is None or not row.active or utc(row.expires_at)<=datetime.now(timezone.utc):raise HTTPException(401,'Credencial expirada ou revogada.')
+    return {'name':row.name,'worlds':json.loads(row.worlds_json),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture'}

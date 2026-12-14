@@ -1276,7 +1276,7 @@ function App() {
     if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
     if (["world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
     if (["world-board","today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
-    const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "offline-import":"tracker:open-import"}[id];
+    const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "market-collectors":"tracker:open-market-collectors", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
     else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}

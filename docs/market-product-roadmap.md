@@ -67,3 +67,16 @@ Capturas do sistema agora usam credenciais próprias, limitadas por mundo e revo
 ## Consultas locais assistidas — 13/12/2026
 
 Protótipo macOS `scripts/market_capture/client.py`: calibração de Search e primeira linha de Items, consulta de lista limitada, confirmação local do item, capturas com timestamp e relatório de tempos. Interrompe ao perder o foco, mudar janela, atingir duração ou detectar seleção incorreta; possui parada pelo operador e trava contra controladores simultâneos. Pasta vinculada a mundo/fuso e integrada ao leitor por arquivos completos. Não foi executado no cliente real. API/preços continuam calibrados em TC/GT/ST; materiais, vínculo automático com fila e envio contínuo têm etapas próprias. Não inclui anti-inatividade, login, transações ou garantia de não detecção.
+
+## Privacidade e envio automático das coletas — implementados
+
+- [x] Cotações do coletor impessoal usam janelas alinhadas de 10 minutos para os horários de observação e criação, incluindo atualização dos registros anteriores do sistema.
+- [x] A precisão reduzida cobre API comunitária, gráficos, detalhes, exportações, variações e referências de preço atípico; os dados incluem a identificação de horário aproximado.
+- [x] Contribuições manuais preservam o horário exato. A política depende da origem da cotação, não de o usuário ser administrador ou membro.
+- [x] A autoria pública permanece “Coletor do sistema”, sem personagem, arquivos ou hashes da captura. Evidências exatas ficam apenas no fluxo local e transitoriamente na validação da ingestão.
+- [x] Credencial administrativa limitada por mundo, expiração/revogação e configuração local no Chaves do macOS.
+- [x] Envio automático das leituras válidas com deduplicação local/servidor, recuperação de falhas transitórias e revisão de preços atípicos.
+- [x] A opção 2 do atalho une consulta e envio depois da configuração; a opção 6 acompanha e envia imagens continuamente.
+- [ ] Avaliar publicação comunitária em lotes com janelas regulares, além do arredondamento já implementado.
+
+A configuração inicial da máquina e a criação de uma credencial de produção exigem ação do administrador autenticado; a implementação não cria chaves de produção automaticamente. Detalhes em [API de capturas](market-capture-api.md) e [Operação local](../scripts/market_capture/README.md).

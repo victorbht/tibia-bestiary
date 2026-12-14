@@ -29,3 +29,15 @@ Ao excluir uma observação, a associação do recibo passa a nula: um reenvio r
 A observação tem source=market_capture e conserva o observed_at da captura, separado do created_at do servidor. O compartilhamento segue a política comunitária existente e preserva essa origem nas respostas públicas. Hashes e owner_id não são expostos na listagem comunitária. O recebimento pela API não resolve ordenação ou rolagem do cliente: as ofertas continuam sendo somente as visíveis na captura revisada.
 
 Comandos e exemplos em [Leitor macOS](../scripts/market_capture/README.md). O modo pessoal legado continua disponível por compatibilidade, usando sessão e personagem. O uploader agora usa o coletor impessoal por padrão. Nenhuma credencial de produção foi criada automaticamente.
+
+## Envio automático e política de horários
+
+`GET /market/collector` aceita somente a credencial do coletor e retorna mundos, validade, origem `system_capture` e `timestamp_precision_seconds=600`, sem dados de personagens. O remetente verifica esse contrato antes de publicar. O administrador cria/revoga as chaves em Administração → Coletores de mercado; a criação continua restrita no servidor e o token aparece somente na resposta inicial.
+
+O leitor `watch.py --apply` publica leituras válidas de forma idempotente, com fila local persistente, novas tentativas para falhas transitórias e revisão obrigatória de leituras incertas/preços atípicos. `workflow.py` une consulta e envio após configuração local. A credencial é guardada no Chaves do macOS e não vai para relatórios.
+
+`SystemMarketQuote.observed_at` e `created_at` são armazenados em janelas alinhadas de 10 minutos. Uma atualização idempotente cobre registros antigos dessa tabela sem modificar MarketObservation ou SharedMarketQuote. O horário exato recebido é usado transitoriamente na validação e no hash de deduplicação; não é persistido nesses campos de cotações do sistema.
+
+A resposta comunitária informa `timestamp_precision=10_minutes`, início em `observed_at`, fim exclusivo em `observed_window_end` e rótulo de recência. `created_at` também é aproximado. Esses horários representam intervalos, não o instante exato da consulta. Históricos, últimas cotações, variações e referências de revisão usam a mesma precisão. Não são expostos nome de arquivo, hash da captura ou identidade do coletor nos feeds comunitários.
+
+Contribuições manuais, inclusive de administradores, preservam a precisão original. O critério é a origem do registro, não o papel da conta. Prévia e diagnóstico locais continuam exatos e não são publicados pelo feed.

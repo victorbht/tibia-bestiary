@@ -31,6 +31,11 @@ def main():
     if args.character_id is not None and args.character_id<1:parser.error('Informe o ID do personagem de destino.')
     token_env='BESTIARY_ACCESS_TOKEN'if args.character_id else'BESTIARY_COLLECTOR_TOKEN'
     token=os.environ.get(token_env,'').strip()
+    if not args.character_id and not token:
+        sys.path.insert(0,str(Path(__file__).parent))
+        from credentials import load_token
+        try:token=load_token(args.api)
+        except (ValueError,OSError):parser.error('Configure a credencial pela opção 5 do atalho.')
     if not token:parser.error(f'Defina {token_env} no ambiente. Não use service_role ou credenciais do jogo.')
     if '\n'in token or '\r'in token:parser.error('Token de acesso inválido.')
     try:

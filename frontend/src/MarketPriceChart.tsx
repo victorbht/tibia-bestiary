@@ -1,7 +1,8 @@
+import{quoteTimeDetail,quoteDateTime}from'./marketTime.mjs';
 import {useEffect,useId,useMemo,useState,type PointerEvent} from 'react';
 
 type Side='buy_offer'|'sell_offer'|'reference_price';
-type Quote={id:number;world:string|null;cleared:boolean;observed_at:string;buy_offer:number|null;sell_offer:number|null;reference_price:number|null};
+type Quote={source?:string;timestamp_precision?:string;id:number;world:string|null;cleared:boolean;observed_at:string;buy_offer:number|null;sell_offer:number|null;reference_price:number|null};
 const palette=['#4ba3d9','#d99b39','#a66fda','#49a979','#db798b','#8e9b4b'];
 const labels:Record<Side,string>={buy_offer:'Compra',sell_offer:'Venda',reference_price:'Referência'};
 const fmt=(v:number)=>v.toLocaleString('pt-BR');
@@ -13,7 +14,7 @@ export default function MarketPriceChart({rows}:{rows:Quote[]}){
   return worlds.flatMap((world,i)=>(['buy_offer','sell_offer','reference_price']as const).map(side=>({
    world,side,label:`${world} · ${labels[side]}`,color:palette[i%palette.length],
    points:rows.filter(r=>(r.world??'Sem mundo')===world&&!r.cleared&&r[side]!=null)
-    .map(r=>({id:r.id,t:new Date(r.observed_at).getTime(),v:r[side]!}))
+    .map(r=>({id:r.id,t:new Date(quoteDateTime(r)).getTime(),v:r[side]!,quote:r}))
     .filter(p=>Number.isFinite(p.t)&&Number.isFinite(p.v)).sort((a,b)=>a.t-b.t||a.id-b.id)
   })).filter(s=>s.points.length));
  },[rows]);
@@ -44,7 +45,7 @@ export default function MarketPriceChart({rows}:{rows:Quote[]}){
     {series.map(s=><g key={s.label}><polyline fill="none" stroke={s.color} strokeWidth="2" opacity={selected&&selected.label!==s.label ? .35 : 1} strokeDasharray={s.side==='sell_offer'?'7 4':s.side==='reference_price'?'2 4':undefined} points={s.points.map(p=>`${x(p.t)},${y(p.v)}`).join(' ')}/>{s.points.map(p=><circle key={p.id} cx={x(p.t)} cy={y(p.v)} r="3.5" fill={s.color}/>)}</g>)}
     {selected&&<g pointerEvents="none"><line x1={x(selected.t)} x2={x(selected.t)} y1="35" y2="205" stroke="currentColor" opacity=".45" strokeDasharray="4 4"/><line x1="65" x2="675" y1={y(selected.v)} y2={y(selected.v)} stroke="currentColor" opacity=".25" strokeDasharray="4 4"/><circle cx={x(selected.t)} cy={y(selected.v)} r="7" fill={selected.color} stroke="var(--theme-bg-neutral-surface, white)" strokeWidth="2"/></g>}
    </svg>
-   {selected&&<div id={tooltipId} role="tooltip" className="market-chart-tooltip"><span><i style={{background:selected.color}}/>{selected.world} · {labels[selected.side]}</span><strong>{fmt(selected.v)} <small>gp / unidade</small></strong><time dateTime={new Date(selected.t).toISOString()}>{new Date(selected.t).toLocaleString('pt-BR')}</time></div>}
+   {selected&&<div id={tooltipId} role="tooltip" className="market-chart-tooltip"><span><i style={{background:selected.color}}/>{selected.world} · {labels[selected.side]}</span><strong>{fmt(selected.v)} <small>gp / unidade</small></strong><time dateTime={new Date(selected.t).toISOString()}>{quoteTimeDetail(selected.quote)}</time></div>}
   </div>
   <figcaption>{series.map(s=><span key={s.label}><i style={{background:s.color}}/>{s.label}</span>)}</figcaption>
   <small className="market-chart-hint">Passe o mouse ou toque no gráfico para consultar uma cotação.</small>

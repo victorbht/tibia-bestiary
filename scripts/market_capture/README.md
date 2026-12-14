@@ -118,7 +118,7 @@ Ctrl+C encerra o leitor e preserva o histórico. A pasta de resultados é vincul
     python3 scripts/market_capture/watch.py /caminho/capturas \
       --world Antica --output /caminho/resultados-antica
 
-Este modo faz leitura local, não envia preços à API nem seleciona itens ou faz screenshots no jogo. Continua limitado aos três ativos calibrados. Nenhuma alteração na configuração global de screenshots do macOS é feita automaticamente.
+Sem --apply, este modo faz apenas leitura local. Com --apply, envia automaticamente as leituras válidas pela API, sem selecionar itens ou fazer screenshots no jogo. Continua limitado aos três ativos calibrados. Nenhuma alteração na configuração global de screenshots do macOS é feita automaticamente.
 
 ## Consulta dos itens dentro do cliente — experimental
 
@@ -192,3 +192,35 @@ A leitura considera somente a primeira linha visível de Piece Price em Sell Off
 Problemas em linhas inferiores não bloqueiam a leitura. A primeira linha ausente, ilegível, de baixa confiança ou com leituras divergentes permanece pendente; não há substituição pela segunda linha. A evidência informa uma linha lida por lado e zero incertezas apenas quando a primeira célula passou nas validações. Compra maior que venda continua sendo rejeitada.
 
 Reinicie o leitor contínuo após atualizar. A versão do interpretador é registrada no cache local; imagens ainda disponíveis na pasta são reprocessadas uma vez quando essa versão muda, sem duplicar registros ou apagar o histórico. Capturas ausentes da pasta conservam o resultado anterior. Nenhum desses passos publica preços na API.
+
+## Envio automático ao tracker
+
+### Configuração inicial
+
+1. No site, entre com a conta administradora e abra Administração → Coletores de mercado. Crie uma credencial limitada a Deslumbra e copie a chave mostrada uma única vez.
+2. Na Mesa, abra Consultar Market.command e escolha **5 — Configurar envio automático**. Cole a chave no campo privado do Terminal (o texto não aparece). Não envie a chave pelo chat. O programa confere mundo e política de horários na API antes de salvar.
+3. A chave fica no Chaves do macOS, vinculada à origem HTTPS da API. A configuração sem segredo fica em `~/Library/Application Support/TibiaTracker/market-collector.json`. O macOS pode pedir autorização para o programa acessar o Chaves.
+
+A opção **2** agora executa consulta → captura → leitura → envio quando essa configuração está ativa. Sem configuração, continua apenas capturando e informa que o envio não foi ativado. A opção **6 — Ler e enviar capturas continuamente** acompanha a pasta de imagens e envia novas leituras válidas. Esse leitor não controla o jogo. Não mantenha dois leitores usando a mesma pasta de resultados.
+
+Comandos equivalentes:
+
+    python3 scripts/market_capture/configure.py --world Deslumbra
+    python3 scripts/market_capture/workflow.py --world Deslumbra --limit 3
+    python3 scripts/market_capture/watch.py --world Deslumbra --apply
+
+A opção 6 também considera capturas antigas da pasta que ainda não tenham sido enviadas. A fila local registra confirmações por imagem e destino; uma nova execução não repete envios concluídos. O servidor também deduplica reenvios, inclusive se uma resposta se perder depois da gravação. Remoções administrativas não são recriadas.
+
+### Falhas e revisão
+
+As evidências e os preços continuam validados no servidor. Somente `status=read` é enviado automaticamente; leituras incertas ficam separadas. Preços atípicos ficam em revisão, sem `confirm_unusual` automático. Falhas de conexão/HTTP 429/5xx são repetidas com espera progressiva, até cinco minutos entre tentativas; revogação ou expiração interrompe o envio até nova configuração.
+
+A prévia local mostra enviadas, duplicatas, pendências e revisões, com um resumo em `delivery.json`. O banco `watch.db` mantém o estado da fila sem credenciais. O token não aparece nos relatórios nem em argumentos de processos. `BESTIARY_COLLECTOR_TOKEN` continua disponível para configurações avançadas e tem prioridade sobre o Chaves.
+
+No modo de rodada única (`--once --apply`), o leitor aguarda até 90 segundos adicionais por tentativas de envio, útil quando a hospedagem está iniciando. `--delivery-wait` ajusta esse tempo entre 0 e 300 segundos. Se terminar com pendências, elas permanecem para a próxima rodada ou para a opção 6. Manter a opção 6 aberta permite continuar tentando; encerrar o programa interrompe as tentativas locais.
+
+### Horários
+
+Somente coletas do sistema usam janelas alinhadas de 10 minutos no tracker. O servidor arredonda os campos de observação e criação dessas cotações, inclusive no histórico antigo. API, exportações, gráficos e detalhes informam a precisão aproximada; exemplos de rótulos são “há menos de 10 minutos” e “há cerca de 20 minutos”. Contribuições manuais dos usuários preservam seus horários exatos.
+
+Capturas, nomes dos arquivos e prévias **locais** conservam os horários originais para conferência e deduplicação. Eles não são publicados como horários exatos. A imagem completa não é enviada à API. O coletor confirma que o servidor suporta essa política antes de iniciar o envio automático.

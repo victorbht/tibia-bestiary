@@ -1,6 +1,7 @@
 from datetime import datetime,timezone
 from sqlmodel import select,func
 from app.models import SystemMarketQuote
+from app.services.market_time import public_clock
 
 
 def utc(value):
@@ -14,8 +15,7 @@ def order(row):return (utc(row['observed_at']),row.get('source')!='system_captur
 def quote(row):
     return {'id':-row.id,'item_name':row.item_name,'display_name':row.display_name,'world':row.world,
         'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'reference_price':None,'cleared':False,
-        'source':'system_capture','author_name':'Coletor do sistema','observed_at':utc(row.observed_at),
-        'created_at':utc(row.created_at),'shared':True}
+        'source':'system_capture','author_name':'Coletor do sistema',**public_clock(row.observed_at,row.created_at),'shared':True}
 
 
 def query(name=None,world=None,worlds=None,start=None,end=None):

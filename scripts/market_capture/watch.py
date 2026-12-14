@@ -21,8 +21,8 @@ from preview import read_capture,render,PARSER_VERSION
 
 
 class FolderReader:
-    def __init__(self,folder,output,world,zone,binary):
-        self.folder=folder.resolve();self.output=output.resolve();self.world=world;self.zone=zone;self.binary=binary
+    def __init__(self,folder,output,world,zone,binary,sender=None):
+        self.folder=folder.resolve();self.output=output.resolve();self.world=world;self.zone=zone;self.binary=binary;self.sender=sender
         self.output.mkdir(parents=True,exist_ok=True)
         self.db=sqlite3.connect(self.output/'watch.db')
         self.db.execute('CREATE TABLE IF NOT EXISTS settings(value TEXT NOT NULL)')
@@ -68,6 +68,7 @@ class FolderReader:
             except (OSError,sqlite3.Error)as error:
                 print(f'Não foi possível processar {path.name}: {type(error).__name__}',file=sys.stderr,flush=True)
         self.observed=current
+        if self.sender:self.sender.process(self.db)
         self.write_preview()
         return added
 
@@ -76,7 +77,8 @@ class FolderReader:
         data={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,
               'generated_at':datetime.now(timezone.utc).isoformat(),'captures':captures}
         files={'preview.json':json.dumps(data,ensure_ascii=False,indent=2),'review.json':json.dumps({**data,'captures':[r for r in captures if r['status']!='read']},ensure_ascii=False,indent=2),
-               'preview.html':render(data).replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="refresh" content="5">')}
+               'preview.html':render(data,self.sender.summary(self.db)if self.sender else None).replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="refresh" content="5">')}
+        if self.sender:files['delivery.json']=json.dumps(self.sender.summary(self.db),ensure_ascii=False,indent=2)
         for name,content in files.items():
             temp=self.output/(name+'.tmp');temp.write_text(content);temp.replace(self.output/name)
 
@@ -89,7 +91,12 @@ def main():
     parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/market-preview-auto')
     parser.add_argument('--world',default='Deslumbra')
     parser.add_argument('--timezone',default='America/Sao_Paulo')
+    parser.add_argument('--apply',action='store_true',help='Autoriza envio automático das leituras válidas como Coletor do sistema.')
+    parser.add_argument('--once',action='store_true',help='Processa a pasta uma vez e termina.')
+    parser.add_argument('--delivery-wait',type=int,default=90,metavar='0..300',help='Tempo de espera por tentativas de envio no modo --once.')
+    parser.add_argument('--api',default='https://tibiatracker.onrender.com')
     args=parser.parse_args()
+    if not 0<=args.delivery_wait<=300:parser.error('Tempo de espera de envio deve estar entre 0 e 300 segundos.')
     if platform.system()!='Darwin':parser.error('O leitor requer macOS e Apple Vision.')
     if not re.fullmatch('[A-Za-z]{2,40}',args.world):parser.error('Informe um mundo válido.')
     try:ZoneInfo(args.timezone)
@@ -105,9 +112,28 @@ def main():
             binary=Path(temp)/'recognize'
             print('Preparando o leitor local…',flush=True)
             subprocess.run(['xcrun','swiftc','-O',str(Path(__file__).with_name('recognize.swift')),'-o',str(binary)],check=True,timeout=180)
-            reader=FolderReader(args.folder,args.output,args.world,args.timezone,binary)
+            sender=None
+            if args.apply:
+                from credentials import load_token
+                from sender import Sender
+                sender=Sender(args.api,load_token(args.api),args.world,args.timezone)
+            reader=FolderReader(args.folder,args.output,args.world,args.timezone,binary,sender)
             print(f'Acompanhando: {args.folder}\nPrévia: {args.output/"preview.html"}\nPara encerrar: Ctrl+C',flush=True)
             try:
+                if args.once:
+                    reader.scan();reader.scan()
+                    if sender:
+                        deadline=time.monotonic()+args.delivery_wait
+                        while True:
+                            sender.process(reader.db,limit=25);reader.write_preview()
+                            status=sender.summary(reader.db)
+                            if not status['pending']or status['disabled']or time.monotonic()>=deadline:break
+                            time.sleep(min(2,max(0,deadline-time.monotonic())))
+                        if status['pending']and not status['disabled']:
+                            sender.message='Envio pendente. Use a opção 6 para continuar tentando ou execute outra rodada.';reader.write_preview();status=sender.summary(reader.db)
+                        print(json.dumps(status,ensure_ascii=False))
+                        return 2 if status['pending']or status['needs_review']or status['disabled']else 0
+                    return 0
                 while True:reader.scan();time.sleep(2)
             finally:reader.close()
     except KeyboardInterrupt:

@@ -62,8 +62,14 @@ def _summarize(rows,payload,item_key,original=None):
         if value >= reference * FACTOR or value * FACTOR <= reference:
             warnings.append({'side': side, 'label': label, 'value': value, 'reference': reference,
                 'percent': round((value / reference - 1) * 100, 2), 'samples': len(samples),
-                'latest_at': utc(samples[0].observed_at).isoformat(),
-                'oldest_at': utc(samples[-1].observed_at).isoformat()})
+                'latest_at': _public_sample_time(samples[0]),
+                'latest_timestamp_precision':'10_minutes'if isinstance(samples[0],SystemMarketQuote)else'exact',
+                'oldest_at': _public_sample_time(samples[-1])})
     return {'warnings': warnings, 'window_days': WINDOW_DAYS, 'sample_limit': SAMPLE_LIMIT,
             'factor': FACTOR, 'method': 'median_recent_same_item_world',
             'message': 'Confira os valores: a diferença pode ser real ou um erro de digitação.' if warnings else None}
+
+
+def _public_sample_time(row):
+    from app.services.market_time import approximate
+    return (approximate(row.observed_at)if isinstance(row,SystemMarketQuote)else utc(row.observed_at)).isoformat()

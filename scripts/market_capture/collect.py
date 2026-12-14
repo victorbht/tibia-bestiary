@@ -18,7 +18,10 @@ def main():
     parser.add_argument('--apply',action='store_true',help='Confirma o envio das leituras válidas como cotações comunitárias do sistema.')
     args=parser.parse_args()
     if not args.folder.is_dir():parser.error('Informe a pasta das capturas.')
-    if not os.environ.get('BESTIARY_COLLECTOR_TOKEN','').strip():parser.error('Defina BESTIARY_COLLECTOR_TOKEN no ambiente.')
+    sys.path.insert(0,str(Path(__file__).parent))
+    from credentials import load_token
+    try:load_token(args.api)
+    except (ValueError,OSError):parser.error('Configure a credencial pela opção 5 do atalho.')
     images=sorted(p for p in args.folder.iterdir()if p.is_file()and p.suffix.lower()in ('.png','.jpg','.jpeg'))
     if not images:
         print('Nenhuma captura encontrada.');return 0

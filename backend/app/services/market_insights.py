@@ -10,7 +10,7 @@ def movement(current,previous,side):
     a=current.get(side);b=previous.get(side)if previous else None
     if a is None or b is None or current.get('cleared')or previous.get('cleared')or time_value(current['observed_at'])<=time_value(previous['observed_at']):return None
     delta=a-b
-    return {'delta':delta,'percent':round(delta/b*100,2)if b else None,'previous':b,'previous_at':previous['observed_at'],'direction':'up'if delta>0 else'down'if delta<0 else'flat'}
+    return {'delta':delta,'percent':round(delta/b*100,2)if b else None,'previous':b,'previous_at':previous['observed_at'],'previous_source':previous.get('source'),'direction':'up'if delta>0 else'down'if delta<0 else'flat'}
 
 def analyze(rows,now=None,max_age_hours=24):
     now=now or datetime.now(timezone.utc);groups=defaultdict(list)

@@ -31,6 +31,8 @@ def init_db() -> None:
         return
     SQLModel.metadata.create_all(engine)
     ensure_schema_updates()
+    from app.services.market_time import migrate_system_clocks
+    with engine.begin()as connection:migrate_system_clocks(connection)
 
 
 def _init_postgres() -> None:
@@ -62,6 +64,8 @@ def _init_postgres() -> None:
             connection.execute(text("ALTER TABLE tracker.huntimport ADD COLUMN spot_slug VARCHAR"))
         if "animus_mastery" not in {column["name"] for column in inspect(connection).get_columns("bestiaryprogress", schema="tracker")}:
             connection.execute(text("ALTER TABLE tracker.bestiaryprogress ADD COLUMN animus_mastery BOOLEAN NOT NULL DEFAULT FALSE"))
+        from app.services.market_time import migrate_system_clocks
+        migrate_system_clocks(connection)
         unprotected = set(connection.execute(text("SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity")).scalars())
         for table in SQLModel.metadata.sorted_tables:
             if table.name in unprotected:
