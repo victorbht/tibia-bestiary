@@ -14,7 +14,7 @@ O Mercado comunitário combina capturas do sistema e contribuições públicas, 
 
 A prévia original é enviada em um envelope `preview`, com `confirmed` e `confirm_unusual` booleanos estritos. `confirmed=true` é obrigatório para gravar. `/check` permite validar sem gravação. O limite é 25 capturas por lote. O servidor exige sessão online autenticada e propriedade do personagem, sem aceitar owner_id informado pelo coletor. O cliente local lê BESTIARY_ACCESS_TOKEN do ambiente; nunca utiliza service_role ou credenciais do jogo. Não segue redirecionamentos para evitar reenviar a autorização a outro destino.
 
-O formato de prévia permanece versão 1 e inclui mundo, fuso, geração e capturas. Só aceita TC, Gold Token e Silver Token, estado read, escopo visible_offers_only e evidência das duas células numéricas. Exige preços positivos inteiros, evidências coerentes, OCR >= 0,8, zero linhas incertas, células dentro da imagem, data observada com fuso e não futura, e compra <= venda. São validações de consistência, não certificação da origem de uma imagem que não foi enviada.
+O formato de prévia permanece versão 1 e inclui mundo, fuso, geração e capturas. Só aceita TC, Gold Token e Silver Token, estado read, escopo visible_offers_only e evidência das duas células numéricas. O leitor atualizado usa a primeira linha de cada lado, com as listas no início e ordenação conferida no cliente; cada evidência cobre essa célula, não as linhas inferiores. Exige preços positivos inteiros, evidências coerentes, OCR >= 0,8, zero linhas incertas, células dentro da imagem, data observada com fuso e não futura, e compra <= venda. São validações de consistência, não certificação da origem de uma imagem que não foi enviada.
 
 ## Atomicidade e deduplicação
 

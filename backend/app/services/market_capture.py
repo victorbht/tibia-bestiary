@@ -2,6 +2,8 @@
 from __future__ import annotations
 import re
 
+PARSER_VERSION=2
+
 ASSETS = {'tibia coin':'Tibia Coin','tibia coins':'Tibia Coin','gold token':'Gold Token','silver token':'Silver Token'}
 
 
@@ -41,7 +43,7 @@ def parse_capture(ocr):
     else:
         result['warnings'].append('Item selecionado não reconhecido: o texto do campo de busca não substitui a seleção.')
     headers=find('pieceprice')
-    for side,start,stop,choose in [('sell_offer',sell,buy,min),('buy_offer',buy,end,max)]:
+    for side,start,stop in [('sell_offer',sell,buy),('buy_offer',buy,end)]:
         candidates=[h for h in headers if start['box']['y']<h['box']['y']<stop['box']['y']]
         if len(candidates)!=1:
             result['warnings'].append(f'{side}: coluna Piece Price não reconhecida sem ambiguidade.')
@@ -49,31 +51,27 @@ def parse_capture(ocr):
         header=candidates[0]['box']
         left=header['x']-header['width']*.5
         right=header['x']+header['width']*1.25
-        numeric=[];uncertain=0;uncertain_y=[]
+        # Select the physical first row before interpreting its number. Lower rows
+        # cannot supply a fallback price or invalidate a correctly read first row.
+        first_row=[]
         for line in lines:
-            b=line['box'];center=b['x']+b['width']/2
-            if not (header['y']+header['height']<=b['y']+b['height']/2<stop['box']['y']-header['height'] and left<=center<=right):
-                continue
-            value=integer(line.get('text',''))
-            if value is None or line.get('confidence',0)<.8:
-                uncertain+=1;uncertain_y.append(b["y"]+b["height"]/2)
-                continue
-            numeric.append((value,line))
-        numeric.sort(key=lambda pair:pair[1]['box']['y'])
-        first_y=numeric[0][1]['box']['y']+numeric[0][1]['box']['height']/2 if numeric else float('inf')
-        uncertain_first=bool(uncertain_y) and min(uncertain_y)<first_y
-        if first_y>header['y']+header['height']*2 or uncertain_first:
-            result['warnings'].append(f'{side}: primeira linha de preço não foi reconhecida; revisão necessária.')
+            b=line['box'];center_x=b['x']+b['width']/2;center_y=b['y']+b['height']/2
+            if header['y']+header['height']<=center_y<=min(header['y']+header['height']*2,stop['box']['y']-header['height']) and left<=center_x<=right:
+                first_row.append(line)
+        values=[(integer(line.get('text','')),line)for line in first_row]
+        if not values or any(value is None or line.get('confidence',0)<.8 for value,line in values):
+            result['warnings'].append(f'{side}: primeira linha de preço não foi reconhecida com segurança; revisão necessária.')
             continue
-        value,line=choose(numeric,key=lambda pair:pair[0])
+        if len({value for value,line in values})!=1:
+            result['warnings'].append(f'{side}: leituras divergentes na primeira linha; revisão necessária.')
+            continue
+        value,line=max(values,key=lambda pair:pair[1]['confidence'])
         result[side]=value
         result['evidence'][side]={'text':line['text'],'ocr_score':line['confidence'],'box':line['box'],
-                                  'visible_rows_read':len(numeric),'uncertain_rows':uncertain}
-        if uncertain:
-            result['warnings'].append(f'{side}: {uncertain} linha(s) visível(is) não puderam ser lidas com segurança.')
+                                  'visible_rows_read':1,'uncertain_rows':0}
     if result['buy_offer']is not None and result['sell_offer']is not None and result['buy_offer']>result['sell_offer']:
         result['warnings'].append('Ofertas cruzadas: confira as colunas e a leitura.')
     elif result['name'] and result['buy_offer']is not None and result['sell_offer']is not None:
         result['status']='read' if not result['warnings'] else 'needs_review'
-    result['warnings'].append('Confira ordenação e rolagem: o resultado considera somente as ofertas visíveis na captura.')
+    result['warnings'].append('Primeira linha de cada lado: confira venda em ordem crescente, compra em ordem decrescente e listas no início.')
     return result

@@ -53,3 +53,25 @@ def test_watch_rejects_client_world_mismatch_before_reading(tmp_path):
     try:
         with pytest.raises(ValueError,match='outro mundo'):reader.scan()
     finally:reader.close()
+
+
+def test_legacy_cache_is_reprocessed_once_without_duplicate_capture(tmp_path,monkeypatch):
+    import hashlib,sqlite3
+    folder=tmp_path/'images';folder.mkdir();image=folder/'old.png';image.write_bytes(b'image bytes')
+    output=tmp_path/'output';output.mkdir()
+    digest=hashlib.sha256(image.read_bytes()).hexdigest()
+    with sqlite3.connect(output/'watch.db')as db:
+        db.execute('CREATE TABLE captures(hash TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+        db.execute('INSERT INTO captures VALUES(?,?)',(digest,json.dumps({'name':'Tibia Coin','status':'needs_review','buy_offer':1,'sell_offer':2,'warnings':['old parser'],'source_file':'old.png','observed_at':None})))
+    calls=[]
+    def read(*args):
+        calls.append(1)
+        return {'name':'Tibia Coin','status':'read','buy_offer':1,'sell_offer':2,'warnings':[],'source_file':'old.png','observed_at':None}
+    monkeypatch.setattr(watch,'read_capture',read)
+    reader=watch.FolderReader(folder,output,'Deslumbra','America/Sao_Paulo','binary')
+    assert reader.scan()==0 and reader.scan()==1
+    assert reader.scan()==0 and calls==[1]
+    assert reader.db.execute('SELECT count(*) FROM captures').fetchone()[0]==1
+    assert reader.db.execute('SELECT parser_version FROM captures').fetchone()[0]==watch.PARSER_VERSION
+    assert json.loads((output/'preview.json').read_text())['captures'][0]['status']=='read'
+    reader.close()

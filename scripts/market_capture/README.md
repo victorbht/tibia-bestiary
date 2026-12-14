@@ -20,7 +20,7 @@ O comando compila o leitor em uma pasta temporária e produz preview.html e prev
 
 Capturas de 1920×1080 do cliente macOS em inglês, com Sell Offers acima de Buy Offers, colunas Piece Price visíveis, lista de itens à esquerda e Create Offer abaixo. TC, Gold Token e Silver Token são os únicos itens identificados nesta etapa. A região de nomes com baixo contraste é lida novamente ampliada; o texto da busca não é usado para presumir qual item está selecionado.
 
-O parser identifica os cabeçalhos pelas posições, usa apenas células da coluna Piece Price e não confunde Amount ou Total Price com preço unitário. Escolhe o menor preço de venda e o maior preço de compra reconhecidos entre linhas visíveis. Não garante o melhor preço de todo o Market: é preciso conferir ordenação e rolagem. Linhas ilegíveis ou de baixa confiança exigem revisão; o índice do OCR não é uma probabilidade de acerto.
+O parser identifica os cabeçalhos pelas posições, usa apenas células da coluna Piece Price e não confunde Amount ou Total Price com preço unitário. Lê apenas a primeira linha da coluna Piece Price de cada lado: venda com ordenação crescente e compra com ordenação decrescente. Não procura mínimos ou máximos em linhas inferiores. Não garante o melhor preço de todo o Market: é preciso conferir ordenação e rolagem. A primeira linha ilegível ou de baixa confiança exige revisão; linhas inferiores não bloqueiam a cotação; o índice do OCR não é uma probabilidade de acerto.
 
 O mundo é informado pelo usuário. O horário é inferido do nome do arquivo no padrão YYYY-MM-DD … HH.MM.SS e do fuso passado ao comando; precisa ser conferido. A coluna Ends At contém vencimentos e nunca fornece o horário da observação. Sem horário reconhecido, a prévia é marcada para revisão. Layouts diferentes, texto oculto e imagem comprimida podem impedir a extração.
 
@@ -184,3 +184,11 @@ Após a contagem de cinco segundos, deixe o Market em primeiro plano, com Sell O
 O controlador agora mantém cada tecla pressionada por 40 ms e aguarda 80 ms antes da próxima. Também há pequenas esperas entre focar Search, selecionar o conteúdo anterior e apagá-lo. Isso evita despejar a sequência inteira de eventos enquanto o campo ainda está atualizando a busca. São esperas para processamento da interface, sem garantia de aceitação pelo cliente ou de proteção contra detecção.
 
 A confirmação do nome completo continua obrigatória antes de selecionar o resultado. Se a busca ou seleção falhar, a rodada guarda a última captura e o OCR em uma subpasta datada de `market-client-diagnostics`; `client-run.json` registra `failed_stage` e `diagnostic_report`. Uma busca parcial, como “Ti”, não gera uma cotação nem passa para o próximo item. Não é necessário recalibrar pontos válidos apenas para receber esse ajuste: encerre e reabra o atalho para recompilar o controlador atualizado.
+
+### Primeira oferta de cada lado
+
+A leitura considera somente a primeira linha visível de Piece Price em Sell Offers e Buy Offers. As listas precisam estar no início, com venda em ordem crescente e compra em ordem decrescente, para que essas linhas representem as melhores ofertas. A ordenação deve ser conferida no cliente; o OCR não a certifica lendo o restante da tabela.
+
+Problemas em linhas inferiores não bloqueiam a leitura. A primeira linha ausente, ilegível, de baixa confiança ou com leituras divergentes permanece pendente; não há substituição pela segunda linha. A evidência informa uma linha lida por lado e zero incertezas apenas quando a primeira célula passou nas validações. Compra maior que venda continua sendo rejeitada.
+
+Reinicie o leitor contínuo após atualizar. A versão do interpretador é registrada no cache local; imagens ainda disponíveis na pasta são reprocessadas uma vez quando essa versão muda, sem duplicar registros ou apagar o histórico. Capturas ausentes da pasta conservam o resultado anterior. Nenhum desses passos publica preços na API.

@@ -17,7 +17,7 @@ import time
 from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
 
 sys.path.insert(0,str(Path(__file__).parent))
-from preview import read_capture,render
+from preview import read_capture,render,PARSER_VERSION
 
 
 class FolderReader:
@@ -32,6 +32,8 @@ class FolderReader:
             self.db.close();raise ValueError('Esta pasta de resultados pertence a outra pasta, mundo ou fuso. Use outra saída.')
         if not old:self.db.execute('INSERT INTO settings VALUES(?)',(context,))
         self.db.execute('CREATE TABLE IF NOT EXISTS captures(hash TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+        columns={row[1]for row in self.db.execute('PRAGMA table_info(captures)')}
+        if 'parser_version'not in columns:self.db.execute('ALTER TABLE captures ADD COLUMN parser_version INTEGER NOT NULL DEFAULT 1')
         self.db.commit();self.observed={};self.done={}
 
     def scan(self):
@@ -50,7 +52,7 @@ class FolderReader:
                 raw=path.read_bytes()
                 if path.stat().st_mtime_ns!=stat.st_mtime_ns or len(raw)!=stat.st_size:continue
                 digest=hashlib.sha256(raw).hexdigest()
-                if self.db.execute('SELECT 1 FROM captures WHERE hash=?',(digest,)).fetchone():
+                if self.db.execute('SELECT 1 FROM captures WHERE hash=? AND parser_version=?',(digest,PARSER_VERSION)).fetchone():
                     self.done[path]=signature;continue
                 # Read a stable private snapshot; the original may be changed during OCR.
                 with tempfile.TemporaryDirectory(prefix='market-frame-')as temp:
@@ -59,7 +61,7 @@ class FolderReader:
                     except (subprocess.SubprocessError,ValueError,OSError):
                         row={'name':None,'buy_offer':None,'sell_offer':None,'status':'needs_review','warnings':['Não foi possível ler esta imagem.'],
                              'source_file':path.name,'source_sha256':digest,'observed_at':None,'timestamp_source':'filename_assumed_timezone'}
-                self.db.execute('INSERT OR IGNORE INTO captures VALUES(?,?)',(digest,json.dumps(row,ensure_ascii=False)));self.db.commit()
+                self.db.execute('INSERT INTO captures(hash,payload,parser_version) VALUES(?,?,?) ON CONFLICT(hash) DO UPDATE SET payload=excluded.payload,parser_version=excluded.parser_version',(digest,json.dumps(row,ensure_ascii=False),PARSER_VERSION));self.db.commit()
                 self.done[path]=signature
                 added+=1
                 print(f"{row['status']} · {row.get('name')or'Item não identificado'} · {path.name}",flush=True)

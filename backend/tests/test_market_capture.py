@@ -53,3 +53,34 @@ def test_crossed_quotes_and_conflicting_items_require_review():
 def test_prices_are_strict_integers_without_guessing_ocr_characters():
     for text in ['49,300','49.300','49300']:assert integer(text)==49300
     for text in ['49,3OO','49,30','49.300,00','-49300','0','49k','49,300 100']:assert integer(text)is None
+
+
+def test_only_first_row_matters_even_if_lower_rows_are_uncertain_or_more_extreme():
+    ocr=copy.deepcopy(FIXTURES[0]['ocr'])
+    sell=next(line for line in ocr['lines']if line['text']=='49,300')
+    buy=next(line for line in ocr['lines']if line['text']=='47,290')
+    ocr['lines'] += [
+        {**sell,'text':'unreadable','confidence':.2,'box':{**sell['box'],'y':sell['box']['y']+.04}},
+        {**sell,'text':'1','box':{**sell['box'],'y':sell['box']['y']+.06}},
+        {**buy,'text':'999,999','box':{**buy['box'],'y':buy['box']['y']+.04}}]
+    result=parse_capture(ocr)
+    assert result['sell_offer']==49300 and result['buy_offer']==47290 and result['status']=='read'
+    assert all(e['visible_rows_read']==1 and e['uncertain_rows']==0 for e in result['evidence'].values())
+
+
+def test_missing_or_malformed_first_row_never_falls_back_to_second_row():
+    for mode in ('missing','malformed'):
+        ocr=copy.deepcopy(FIXTURES[0]['ocr'])
+        first=next(row for row in ocr['lines']if row['text']=='49,300')
+        ocr['lines'].append({**first,'text':'49,301','box':{**first['box'],'y':first['box']['y']+.025}})
+        if mode=='missing':ocr['lines'].remove(first)
+        else:first['text']='49,3OO'
+        result=parse_capture(ocr)
+        assert result['sell_offer']is None and result['status']=='needs_review'
+
+
+def test_conflicting_first_cell_reads_are_not_chosen_by_price():
+    ocr=copy.deepcopy(FIXTURES[0]['ocr']);first=next(row for row in ocr['lines']if row['text']=='49,300')
+    ocr['lines'].append({**first,'text':'49,900'})
+    result=parse_capture(ocr)
+    assert result['sell_offer']is None and result['status']=='needs_review'
