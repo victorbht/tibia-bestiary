@@ -78,9 +78,10 @@ def test_focus_loss_stops_before_selection_or_capture(tmp_path):
 
 
 def test_wrong_selection_does_not_publish_a_file_to_watcher(tmp_path):
-    report=run(FakeClient(wrong_item=True),tmp_path)
+    fake=FakeClient(wrong_item=True);report=run(fake,tmp_path)
     assert report['status']=='stopped'
     assert len(list(tmp_path.glob('*.png')))==1
+    assert fake.actions[-1]==('search','Gold Token')
     assert report['items'][-1]['name']=='Gold Token' and report['items'][-1]['status']=='needs_review'
 
 

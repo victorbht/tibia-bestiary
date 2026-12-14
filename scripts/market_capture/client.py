@@ -115,6 +115,8 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                 image=Path(temp)/'capture.png'
                 client.snapshot(image,config['bounds']);verify_regions(client.read(image),config);guard()
                 client.action('search',pid,config['search'],name,expected_bounds=config['bounds']);sleep(settle);guard()
+                client.snapshot(image,config['bounds']);search_result=client.read(image)
+                verify_regions(search_result,config);verify_item(search_result,name,config);guard()
                 client.action('click',pid,config['result'],expected_bounds=config['bounds']);sleep(settle);guard()
                 observed=datetime.now(ZoneInfo(zone))
                 client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config)
