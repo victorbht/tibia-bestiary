@@ -18,7 +18,7 @@ O comando compila o leitor em uma pasta temporária e produz preview.html e prev
 
 ## O que foi calibrado
 
-Capturas de 1920×1080 do cliente macOS em inglês, com Sell Offers acima de Buy Offers, colunas Piece Price visíveis, lista de itens à esquerda e Create Offer abaixo. TC, Gold Token e Silver Token são os únicos itens identificados nesta etapa. A região de nomes com baixo contraste é lida novamente ampliada; o texto da busca não é usado para presumir qual item está selecionado.
+Capturas de 1920×1080 do cliente macOS em inglês, com Sell Offers acima de Buy Offers, colunas Piece Price visíveis, lista de itens à esquerda e Create Offer abaixo. O reconhecimento e a API aceitam TC, Gold Token, Silver Token e os 574 materiais do catálogo de weekly tasks e imbuements. Os três ativos foram conferidos em capturas reais; os materiais estão em validação experimental por lotes. A região de nomes com baixo contraste é lida novamente ampliada; o texto da busca não é usado para presumir qual item está selecionado.
 
 O parser identifica os cabeçalhos pelas posições, usa apenas células da coluna Piece Price e não confunde Amount ou Total Price com preço unitário. Lê apenas a primeira linha da coluna Piece Price de cada lado: venda com ordenação crescente e compra com ordenação decrescente. Não procura mínimos ou máximos em linhas inferiores. Não garante o melhor preço de todo o Market: é preciso conferir ordenação e rolagem. A primeira linha ilegível ou de baixa confiança exige revisão; linhas inferiores não bloqueiam a cotação; o índice do OCR não é uma probabilidade de acerto.
 
@@ -83,7 +83,7 @@ Registrar a consulta de um item selecionado (tempo medido em segundos):
 
     python3 scripts/market_capture/queue.py record "Wyrm Scale" --status success --seconds 12
 
-Use `review` para leitura que exige conferência e `failed` para falha. Esses estados são do trabalho de consulta, não comprovam envio ou publicação de uma cotação. Registros não são preenchidos automaticamente pelo leitor atual e não são sobrescritos por repetição. Consultas bem-sucedidas são usadas para ordenar a próxima rodada; falhas/revisões permanecem elegíveis.
+Use `review` para leitura que exige conferência e `failed` para falha. Esses estados são do trabalho de consulta, não comprovam envio ou publicação de uma cotação. No fluxo de materiais do atalho, os resultados de consulta são preenchidos automaticamente; o leitor isolado não altera a fila. Resultados já registrados não são sobrescritos por repetição. Consultas bem-sucedidas são usadas para ordenar a próxima rodada; falhas/revisões permanecem elegíveis.
 
 Consultar o próximo item, contadores, tempos e rodadas recentes:
 
@@ -101,7 +101,7 @@ Para limitar por tempo, acrescente `--max-minutes` ao início da rodada. Sem med
 
 Neste exemplo serão selecionados até 30 itens. O limite de tempo é uma estimativa de capacidade, não um cronômetro que controla ou interrompe o jogo. Com medições disponíveis, usa a mediana dos últimos 100 tempos registrados naquele mundo, incluindo tentativas com falha/revisão; a hipótese inicial deixa de ser usada. O tempo decorrido da rodada inclui pausas e é exibido separadamente da soma dos tempos informados. Não há estimativa de duração sem hipótese ou medição.
 
-A título de simulação, 574 itens a 10 segundos cada levam 1h35min40s; isso não é um benchmark. Ainda não foi medida uma consulta automática, e o reconhecimento/API continuam calibrados somente para TC/GT/ST. Esta fila prepara a expansão para materiais; ela não habilita automaticamente novos itens no parser ou na API e não agenda execuções.
+A título de simulação, 574 itens a 10 segundos cada levam 1h35min40s; isso não é um benchmark. Os tempos reais passam a ser medidos nas rodadas do atalho. O reconhecimento e a API usam o mesmo catálogo fechado de materiais. A inclusão no catálogo não garante a leitura de todos os nomes na interface: nomes truncados e primeiras ofertas ilegíveis continuam pendentes. A fila não agenda execuções.
 
 ## Leitura contínua — sem selecionar arquivos
 
@@ -118,13 +118,13 @@ Ctrl+C encerra o leitor e preserva o histórico. A pasta de resultados é vincul
     python3 scripts/market_capture/watch.py /caminho/capturas \
       --world Antica --output /caminho/resultados-antica
 
-Sem --apply, este modo faz apenas leitura local. Com --apply, envia automaticamente as leituras válidas pela API, sem selecionar itens ou fazer screenshots no jogo. Continua limitado aos três ativos calibrados. Nenhuma alteração na configuração global de screenshots do macOS é feita automaticamente.
+Sem --apply, este modo faz apenas leitura local. Com --apply, envia automaticamente as leituras válidas pela API, sem selecionar itens ou fazer screenshots no jogo. Aceita os três ativos e os materiais do catálogo habilitado. Nenhuma alteração na configuração global de screenshots do macOS é feita automaticamente.
 
 ## Consulta dos itens dentro do cliente — experimental
 
-`client.py` agora pesquisa nomes no Market, clica na primeira linha da lista e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. Não foi validada a operação em uma sessão real do jogo; os testes usam um cliente simulado e evidências OCR das capturas de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
+`client.py` agora pesquisa nomes no Market, clica na primeira linha da lista e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. A consulta dos três ativos já foi validada pelo operador no cliente real. Os materiais estão em validação experimental; os testes automatizados usam cliente simulado e evidências OCR de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
 
-Na Mesa, abra **Consultar Market.command**. O atalho usa Deslumbra e os três ativos calibrados. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
+Na Mesa, abra **Consultar Market.command**. O atalho usa Deslumbra, com opções para os três ativos e lotes de materiais. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
 
 Antes da calibração, abra o Market com um item selecionado e os blocos Sell Offers, Buy Offers e Create Offer visíveis. O Terminal precisa de permissão de **Acessibilidade** e **Gravação de Tela** em Ajustes do Sistema → Privacidade e Segurança. Se o sistema negar o acesso, conceda a permissão e execute novamente; ela não é concedida pelo programa.
 
@@ -153,7 +153,7 @@ Para consultar materiais da lista de alvos:
 
 `--settle 2` define uma espera fixa de dois segundos após a busca e após a seleção, antes de verificar o resultado. Pode ser aumentado para conexões lentas. O limite de duração é conferido entre etapas; uma leitura em andamento pode levar até o timeout do OCR para terminar. A rodada não percorre páginas/rolagens nem garante o melhor preço global.
 
-A pesquisa e a confirmação do nome aceitam a lista de materiais, mas **a extração dos preços e a API continuam limitadas a TC/GT/ST**. Materiais adicionais ficarão para revisão no leitor atual. O relatório desta rodada não atualiza automaticamente os estados da fila `queue.py` e não comprova publicação de preços. Este controlador salva imagens; o envio permanece separado e confirmado pela API existente. Nenhuma cotação é publicada por `client.py`.
+A pesquisa, o reconhecimento e a API aceitam a lista fechada de materiais. `client.py` isolado somente captura imagens; o fluxo `material_workflow.py` registra os resultados na fila e aciona o leitor/remetente. Uma captura confirmada não comprova publicação: consulte `delivery.json` para envios e revisões. Nomes devem ser reconhecidos integralmente na lista de itens; o texto de Search não substitui essa confirmação.
 
 ### Intervalos entre consultas
 
@@ -224,3 +224,29 @@ No modo de rodada única (`--once --apply`), o leitor aguarda até 90 segundos a
 Somente coletas do sistema usam janelas alinhadas de 10 minutos no tracker. O servidor arredonda os campos de observação e criação dessas cotações, inclusive no histórico antigo. API, exportações, gráficos e detalhes informam a precisão aproximada; exemplos de rótulos são “há menos de 10 minutos” e “há cerca de 20 minutos”. Contribuições manuais dos usuários preservam seus horários exatos.
 
 Capturas, nomes dos arquivos e prévias **locais** conservam os horários originais para conferência e deduplicação. Eles não são publicados como horários exatos. A imagem completa não é enviada à API. O coletor confirma que o servidor suporta essa política antes de iniciar o envio automático.
+
+## Rodadas de weekly tasks e imbuements
+
+Com o envio automático já configurado, reabra **Consultar Market.command**:
+
+- **7:** até 10 materiais de imbuement, limite de 5 minutos.
+- **8:** até 10 materiais de weekly tasks, limite de 5 minutos.
+- **9:** até 20 materiais alternando os dois grupos, limite de 10 minutos.
+
+Deixe o Market aberto e volte ao Tibia durante a contagem de cinco segundos. As permissões e a calibração existentes são reutilizadas. Nenhuma rodada começa automaticamente. A lista corresponde ao catálogo, não às tasks ativas do personagem.
+
+Antes da primeira rodada de materiais, encerre qualquer leitor antigo com Ctrl+C. O fluxo exige servidor com `capture_catalog_version >= 2`. Um leitor contínuo atualizado pode compartilhar o trabalho; um leitor antigo, de outro mundo ou sem envio bloqueia a rodada antes de pesquisar. Sem leitor contínuo, o próprio fluxo lê e envia ao terminar.
+
+A fila preserva os itens ainda não consultados em caso de interrupção. Repita a mesma opção para retomá-los. Ao terminar o lote, a execução seguinte seleciona itens ainda não concluídos ou consultados há mais tempo. Há uma rodada ativa por mundo; conclua-a antes de trocar de grupo, ou encerre-a explicitamente com `queue.py finish`. Itens que exigem revisão são registrados sem inventar preços; as imagens válidas anteriores à parada seguem para leitura e envio.
+
+Relatórios separados por rodada ficam em `~/Library/Application Support/TibiaTracker/market-rounds`. O histórico da fila permanece em `market-collector.db`; o histórico de envio continua em `~/Desktop/market-preview-auto/watch.db`. Uma nova versão do parser relê as imagens uma vez, mantendo confirmações de envio e deduplicação.
+
+Para conferir o próximo lote sem controlar o jogo nem abrir uma rodada:
+
+    python3 scripts/market_capture/material_workflow.py --group all --limit 20 --plan
+
+Para iniciar pelo Terminal, com a mesma contagem para voltar ao Tibia:
+
+    python3 scripts/market_capture/material_workflow.py --group all --limit 20 --max-minutes 10
+
+Os horários comunitários do coletor continuam aproximados em janelas de 10 minutos; as contribuições manuais preservam o horário exato.

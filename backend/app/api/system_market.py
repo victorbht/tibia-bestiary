@@ -13,6 +13,7 @@ from app.api.online import require_admin
 from app.api.market_captures import Batch,digest
 from app.api.market import QuoteInput,asset_key,utc
 from app.services.market_collectors import allowed_collector
+from app.services.market_capture_targets import CATALOG_VERSION
 from app.services.market_time import approximate
 from app.services.market_quote_review import review_system_quote
 
@@ -131,4 +132,4 @@ def apply(body:Batch,request:Request,session:Session=Depends(get_session)):retur
 def collector_status(request:Request,session:Session=Depends(get_session)):
     row=session.get(MarketCollector,getattr(request.state,'collector_id',None))
     if row is None or not row.active or utc(row.expires_at)<=datetime.now(timezone.utc):raise HTTPException(401,'Credencial expirada ou revogada.')
-    return {'name':row.name,'worlds':json.loads(row.worlds_json),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture'}
+    return {'name':row.name,'worlds':json.loads(row.worlds_json),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}

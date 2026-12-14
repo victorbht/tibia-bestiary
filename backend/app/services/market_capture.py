@@ -1,10 +1,10 @@
 """Conservative parsing of OCR boxes from the English Tibia Market window."""
 from __future__ import annotations
 import re
+from app.services.market_capture_targets import resolve_item
 
-PARSER_VERSION=2
+PARSER_VERSION=3
 
-ASSETS = {'tibia coin':'Tibia Coin','tibia coins':'Tibia Coin','gold token':'Gold Token','silver token':'Silver Token'}
 
 
 def key(text):
@@ -34,8 +34,8 @@ def parse_capture(ocr):
     if not sell['box']['y']<buy['box']['y']<end['box']['y']:
         result['warnings'].append('Ordem dos blocos de ofertas não reconhecida.')
         return result
-    names={ASSETS[line['text'].strip().lower()] for line in lines
-           if line.get('confidence',0)>=.8 and line.get('text','').strip().lower() in ASSETS
+    names={name for line in lines
+           if line.get('confidence',0)>=.8 and (name:=resolve_item(line.get('text','')))
            and line['box']['x']<sell['box']['x']
            and buy['box']['y']<line['box']['y']<end['box']['y']}
     if len(names)==1:

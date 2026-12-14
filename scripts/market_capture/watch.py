@@ -107,7 +107,9 @@ def main():
     try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     except BlockingIOError:
         lock.close();parser.error('Já existe um leitor usando esta pasta de resultados.')
+    runtime=args.output/'reader-runtime.json'
     try:
+        runtime.write_text(json.dumps({'pid':os.getpid(),'parser_version':PARSER_VERSION,'automatic_upload':args.apply,'api':args.api,'world':args.world}))
         with tempfile.TemporaryDirectory(prefix='market-reader-')as temp:
             binary=Path(temp)/'recognize'
             print('Preparando o leitor local…',flush=True)
@@ -140,6 +142,7 @@ def main():
         print('\nLeitor encerrado. Histórico preservado.');return 0
     except (OSError,ValueError,subprocess.SubprocessError)as error:
         print(f'Não foi possível iniciar o leitor: {error}',file=sys.stderr);return 2
-    finally:lock.close()
+    finally:
+        runtime.unlink(missing_ok=True);lock.close()
 
 if __name__=='__main__':raise SystemExit(main())

@@ -4,12 +4,13 @@ import json
 from datetime import datetime, timezone
 from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, StrictFloat, model_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, StrictFloat, model_validator, field_validator
 from sqlmodel import Session, select
 from app.database import get_session, begin_character_write
 from app.models import Character, MarketObservation, MarketCaptureReceipt
 from app.api.market import QuoteInput, asset_key, utc
 from app.services.market_capture import integer
+from app.services.market_capture_targets import resolve_item
 from app.services.market_quote_review import review_quote
 from app.services import community_market as community
 
@@ -41,7 +42,7 @@ class Evidence(StrictModel):
 
 
 class Capture(StrictModel):
-    name: Literal['Tibia Coin','Gold Token','Silver Token']
+    name: StrictStr=Field(min_length=2,max_length=200)
     buy_offer: Money
     sell_offer: Money
     status: Literal['read']
@@ -53,6 +54,13 @@ class Capture(StrictModel):
     source_sha256: StrictStr=Field(pattern=r'^[0-9a-f]{64}$')
     observed_at: datetime
     timestamp_source: Literal['filename_assumed_timezone']
+    @field_validator('name')
+    @classmethod
+    def supported_name(cls,value):
+        name=resolve_item(value)
+        if name is None:raise ValueError('Item fora da lista de ativos, weekly tasks e imbuements habilitados para coleta.')
+        return name
+
     @model_validator(mode='after')
     def verify(self):
         if not self.requires_confirmation:raise ValueError('Formato de prévia incompatível.')

@@ -33,7 +33,7 @@ def request_json(api,path,token,body=None):
 class Sender:
     def __init__(self,api,token,world,zone,transport=request_json,clock=time.time):
         self.api=origin(api);self.token=token;self.world=world;self.zone=zone;self.transport=transport;self.clock=clock
-        self.ready=False;self.disabled=False;self.retry_at=0;self.message='Conectando ao coletor…'
+        self.catalog_version=1;self.ready=False;self.disabled=False;self.retry_at=0;self.message='Conectando ao coletor…'
     def prepare(self,db):
         db.execute('CREATE TABLE IF NOT EXISTS upload_context(api TEXT NOT NULL)')
         old=db.execute('SELECT api FROM upload_context').fetchone()
@@ -51,6 +51,7 @@ class Sender:
                     self.disabled=True;self.message='Servidor ainda não confirmou a política de horários aproximados. Envio bloqueado.';return
                 if self.world.casefold()not in {w.casefold()for w in info.get('worlds',[])}:
                     self.disabled=True;self.message='Credencial sem acesso a este mundo. Reconfigure o coletor.';return
+                self.catalog_version=info.get('capture_catalog_version',1)
                 self.ready=True;self.message='Envio automático ativo · horários públicos aproximados.'
             except APIError as e:
                 if e.status in (401,403):self.disabled=True;self.message='Credencial inválida, expirada ou revogada. Reconfigure pela opção 5.'
@@ -61,6 +62,8 @@ class Sender:
         for digest,raw,attempts in rows:
             capture=json.loads(raw)
             if capture.get('status')!='read':continue
+            if capture.get('name')not in ('Tibia Coin','Gold Token','Silver Token')and self.catalog_version<2:
+                self.disabled=True;self.message='Servidor ainda não habilitou materiais de weekly/imbuement. Atualize e reinicie o leitor.';break
             if processed>=limit:break
             processed+=1
             preview={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,'generated_at':datetime.now(timezone.utc).isoformat(),'captures':[capture]}

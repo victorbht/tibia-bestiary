@@ -140,7 +140,7 @@ def validate_intervals(minimum,maximum):
         raise ValueError('Intervalos devem estar entre 0 e 60 segundos, com mínimo menor ou igual ao máximo.')
 
 
-def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic,interval_min=0,interval_max=0,choose=random.uniform,diagnostics=None):
+def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic,interval_min=0,interval_max=0,choose=random.uniform,diagnostics=None,report_path=None):
     validate_intervals(interval_min,interval_max)
     validate_config(config);output.mkdir(parents=True,exist_ok=True)
     report={'world':world,'timezone':zone,'started_at':datetime.now(ZoneInfo(zone)).isoformat(),'items':[],'status':'running','publishes_prices':False,'interval_range_seconds':[interval_min,interval_max],'intervals':[]}
@@ -196,11 +196,13 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
     except KeyboardInterrupt:report['status']='interrupted';report['reason']='Interrompido pelo operador.'
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         report['status']='stopped';report['reason']=str(error)
-        if report['items'] and report['items'][-1]['status']=='pending':report['items'][-1]['status']='needs_review'
+        if report['items'] and report['items'][-1]['status']=='pending':
+            report['items'][-1].update(status='needs_review',elapsed_seconds=round(monotonic()-item_started,2))
     finally:
         report['finished_at']=datetime.now(ZoneInfo(zone)).isoformat()
         report['elapsed_seconds']=round(monotonic()-started,2)
-        temp=output/'client-run.json.part';temp.write_text(json.dumps(report,ensure_ascii=False,indent=2));temp.replace(output/'client-run.json')
+        destination=report_path or output/'client-run.json';destination.parent.mkdir(parents=True,exist_ok=True)
+        temp=destination.with_name(destination.name+'.part');temp.write_text(json.dumps(report,ensure_ascii=False,indent=2));temp.replace(destination)
     return report
 
 
@@ -209,6 +211,7 @@ def main():
     parser.add_argument('command',choices=['plan','calibrate','diagnose','run'])
     parser.add_argument('--config',type=Path,default=Path.home()/'Desktop/market-client.json')
     parser.add_argument('--items',type=Path)
+    parser.add_argument('--report',type=Path)
     parser.add_argument('--limit',type=int,default=3)
     parser.add_argument('--world',default='Deslumbra')
     parser.add_argument('--timezone',default='America/Sao_Paulo')
@@ -261,7 +264,7 @@ def main():
             config=validate_config(json.loads(args.config.read_text()))
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')
             print('Em 5 segundos, começará a rodada. Volte ao Tibia com o Market aberto. Trocar de aplicativo interrompe a rodada.',flush=True);time.sleep(5)
-            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max,diagnostics=args.diagnostics)
+            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max,diagnostics=args.diagnostics,report_path=args.report)
             print(json.dumps(report,ensure_ascii=False,indent=2));return 0 if report['status']=='completed'else 2
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         print(str(error),file=sys.stderr);return 2

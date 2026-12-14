@@ -14,7 +14,7 @@ O Mercado comunitário combina capturas do sistema e contribuições públicas, 
 
 A prévia original é enviada em um envelope `preview`, com `confirmed` e `confirm_unusual` booleanos estritos. `confirmed=true` é obrigatório para gravar. `/check` permite validar sem gravação. O limite é 25 capturas por lote. O servidor exige sessão online autenticada e propriedade do personagem, sem aceitar owner_id informado pelo coletor. O cliente local lê BESTIARY_ACCESS_TOKEN do ambiente; nunca utiliza service_role ou credenciais do jogo. Não segue redirecionamentos para evitar reenviar a autorização a outro destino.
 
-O formato de prévia permanece versão 1 e inclui mundo, fuso, geração e capturas. Só aceita TC, Gold Token e Silver Token, estado read, escopo visible_offers_only e evidência das duas células numéricas. O leitor atualizado usa a primeira linha de cada lado, com as listas no início e ordenação conferida no cliente; cada evidência cobre essa célula, não as linhas inferiores. Exige preços positivos inteiros, evidências coerentes, OCR >= 0,8, zero linhas incertas, células dentro da imagem, data observada com fuso e não futura, e compra <= venda. São validações de consistência, não certificação da origem de uma imagem que não foi enviada.
+O formato de prévia permanece versão 1 e inclui mundo, fuso, geração e capturas. Aceita TC, Gold Token, Silver Token e os 574 materiais catalogados de weekly tasks e imbuements (577 itens únicos), estado read, escopo visible_offers_only e evidência das duas células numéricas. O leitor atualizado usa a primeira linha de cada lado, com as listas no início e ordenação conferida no cliente; cada evidência cobre essa célula, não as linhas inferiores. Exige preços positivos inteiros, evidências coerentes, OCR >= 0,8, zero linhas incertas, células dentro da imagem, data observada com fuso e não futura, e compra <= venda. São validações de consistência, não certificação da origem de uma imagem que não foi enviada.
 
 ## Atomicidade e deduplicação
 
@@ -32,7 +32,7 @@ Comandos e exemplos em [Leitor macOS](../scripts/market_capture/README.md). O mo
 
 ## Envio automático e política de horários
 
-`GET /market/collector` aceita somente a credencial do coletor e retorna mundos, validade, origem `system_capture` e `timestamp_precision_seconds=600`, sem dados de personagens. O remetente verifica esse contrato antes de publicar. O administrador cria/revoga as chaves em Administração → Coletores de mercado; a criação continua restrita no servidor e o token aparece somente na resposta inicial.
+`GET /market/collector` aceita somente a credencial do coletor e retorna mundos, validade, origem `system_capture` e `timestamp_precision_seconds=600`, `capture_catalog_version=2` e os grupos `anchors`, `weekly_task`, `imbuement`, sem dados de personagens. O remetente verifica esse contrato antes de publicar. O administrador cria/revoga as chaves em Administração → Coletores de mercado; a criação continua restrita no servidor e o token aparece somente na resposta inicial.
 
 O leitor `watch.py --apply` publica leituras válidas de forma idempotente, com fila local persistente, novas tentativas para falhas transitórias e revisão obrigatória de leituras incertas/preços atípicos. `workflow.py` une consulta e envio após configuração local. A credencial é guardada no Chaves do macOS e não vai para relatórios.
 
