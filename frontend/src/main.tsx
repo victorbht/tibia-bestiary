@@ -1609,7 +1609,7 @@ function App() {
         if (item) { setPriorityOpen(false); openCreatureDetails(item); }
       }} />}
 
-      {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""}/></React.Suspense></Dialog>}
+      {imbuementsOpen && <Dialog title="Comparador de imbuements" onClose={() => setImbuementsOpen(false)} className="imbuement-dialog"><React.Suspense fallback={<CreatureLoading label="Carregando calculadora…" />}><ImbuementCalculator key={selectedCharacter?.world || "sem-mundo"} world={selectedCharacter?.world || ""} request={api} characterId={selectedCharacter?.id}/></React.Suspense></Dialog>}
       {partyShareOpen && <Dialog title="Exp share" onClose={()=>setPartyShareOpen(false)}><PartyShare level={selectedCharacter?.level}/></Dialog>}
       {staminaOpen && <StaminaDialog characterId={selectedCharacterId} characterName={selectedCharacter?.name??'Personagem'} onClose={() => setStaminaOpen(false)} />}
 

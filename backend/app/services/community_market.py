@@ -56,10 +56,11 @@ def base():
     return select(MarketObservation,SharedMarketQuote).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False)
 
 def metadata(session):
-    from app.models import SystemMarketQuote
+    from app.models import SystemMarketQuote,SystemMarketAvailability
     require_community()
     pairs=session.exec(select(MarketObservation.item_name,MarketObservation.world).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False).distinct()).all()
     pairs+=session.exec(select(SystemMarketQuote.item_name,SystemMarketQuote.world).where(SystemMarketQuote.cleared==False).distinct()).all()
+    pairs+=session.exec(select(SystemMarketAvailability.item_name,SystemMarketAvailability.world).where(SystemMarketAvailability.cleared==False).distinct()).all()
     return sorted({name for name,_ in pairs}|{'tibia coin','gold token','silver token'}),sorted({world for _,world in pairs if world})
 
 def latest(session,name=None,worlds=None,depth=1):

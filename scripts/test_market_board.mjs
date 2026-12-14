@@ -41,3 +41,12 @@ test('recent records filter observation date and latest sort uses timestamps, no
  assert.equal(marketBoardRows(sample,'',false,{hours:24,now}).length,2);
  assert.deepEqual(sortMarketRows(marketBoardRows(sample),'date',true).map(r=>r.key),['a','b']);
 });
+
+test('buying-low filters asks independently of bids and selling-high filters bids',()=>{
+ const up={delta:20,percent:10},down={delta:-20,percent:-10};
+ const sample=[{key:'buy-cheaper',name:'Comprar mais barato',markets:[quote('Deslumbra',220,180,{buy_change:up,sell_change:down})]},{key:'opposite',name:'Movimento contrário',markets:[quote('Deslumbra',180,220,{buy_change:down,sell_change:up})]}];
+ assert.deepEqual(marketBoardRows(sample,'',false,{side:'sell_change',direction:'down'}).map(r=>r.key),['buy-cheaper']);
+ assert.deepEqual(marketBoardRows(sample,'',false,{side:'buy_change',direction:'up'}).map(r=>r.key),['buy-cheaper']);
+ assert.deepEqual(marketBoardRows(sample,'',false,{side:'sell_change',direction:'up'}).map(r=>r.key),['opposite']);
+ assert.deepEqual(marketBoardRows(sample,'',false,{side:'buy_change',direction:'down'}).map(r=>r.key),['opposite']);
+});

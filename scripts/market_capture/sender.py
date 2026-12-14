@@ -34,7 +34,7 @@ def request_json(api,path,token,body=None):
 class Sender:
     def __init__(self,api,token,world,zone,transport=request_json,clock=time.time):
         self.api=origin(api);self.token=token;self.world=world;self.zone=zone;self.transport=transport;self.clock=clock
-        self.catalog_version=1;self.ready=False;self.disabled=False;self.retry_at=0;self.message='Conectando ao coletor…'
+        self.availability_version=0;self.catalog_version=1;self.ready=False;self.disabled=False;self.retry_at=0;self.message='Conectando ao coletor…'
     def prepare(self,db):
         db.execute('CREATE TABLE IF NOT EXISTS upload_context(api TEXT NOT NULL)')
         old=db.execute('SELECT api FROM upload_context').fetchone()
@@ -52,7 +52,7 @@ class Sender:
                     self.disabled=True;self.message='Servidor ainda não confirmou a política de horários aproximados. Envio bloqueado.';return
                 if self.world.casefold()not in {w.casefold()for w in info.get('worlds',[])}:
                     self.disabled=True;self.message='Credencial sem acesso a este mundo. Reconfigure o coletor.';return
-                self.catalog_version=info.get('capture_catalog_version',1)
+                self.catalog_version=info.get('capture_catalog_version',1);self.availability_version=info.get('availability_reporting_version',0)
                 self.ready=True;self.message='Envio automático ativo · horários públicos aproximados.'
             except APIError as e:
                 if e.status in (401,403):self.disabled=True;self.message='Credencial inválida, expirada ou revogada. Reconfigure pela opção 5.'
@@ -62,7 +62,11 @@ class Sender:
         processed=0
         for digest,raw,attempts in rows:
             capture=json.loads(raw)
-            if capture.get('status')!='read':continue
+            empty=capture.get('status')=='no_offers'
+            if capture.get('status')not in ('read','no_offers'):continue
+            if empty and(self.availability_version<1 or not capture.get('empty_sides')):continue
+            if str(capture.get('name','')).endswith(' Scroll') and self.catalog_version<3:
+                self.disabled=True;self.message='Servidor ainda não habilitou os scrolls. Atualize e reinicie o leitor.';break
             if capture.get('name')not in ('Tibia Coin','Gold Token','Silver Token')and self.catalog_version<2:
                 self.disabled=True;self.message='Servidor ainda não habilitou materiais de weekly/imbuement. Atualize e reinicie o leitor.';break
             if processed>=limit:break
@@ -70,12 +74,12 @@ class Sender:
             preview={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,'generated_at':datetime.now(timezone.utc).isoformat(),'captures':[capture]}
             status='retry';code=None;retry=0;attempts=(attempts or 0)+1
             try:
-                result=self.transport(self.api,'/market/captures',self.token,{'preview':preview,'confirmed':True,'confirm_unusual':False})
+                result=self.transport(self.api,'/market/collector/availability'if empty else'/market/captures',self.token,{'preview':preview,'confirmed':True,'confirm_unusual':False})
                 entries=result.get('items')
                 if not isinstance(entries,list)or len(entries)!=1 or not isinstance(entries[0],dict):raise APIError(502)
                 state=entries[0].get('status')
-                if state=='imported':status='sent'
-                elif state in ('duplicate','duplicate_in_batch'):status='duplicate'
+                if state=='imported':status='availability_sent'if empty else'sent'
+                elif state in ('duplicate','duplicate_in_batch'):status='availability_sent'if empty else'duplicate'
                 elif state=='previously_deleted':status='withdrawn'
                 else:status='needs_review'
                 code=200
@@ -93,8 +97,11 @@ class Sender:
             if self.disabled:break
     def summary(self,db):
         self.prepare(db)
-        counts=dict(db.execute('SELECT status,count(*) FROM deliveries GROUP BY status').fetchall())
-        states=[json.loads(row[0]).get('status')for row in db.execute('SELECT payload FROM captures WHERE hash NOT IN (SELECT hash FROM deliveries WHERE status="discarded")')]
-        read=states.count('read')
-        done=sum(counts.get(k,0)for k in ('sent','duplicate','withdrawn'))
-        return {'enabled':True,'message':self.message,'sent':counts.get('sent',0),'duplicates':counts.get('duplicate',0),'pending':max(0,read-done-sum(counts.get(k,0)for k in ('needs_price_review','conflict','invalid','needs_review'))),'no_offers':states.count('no_offers'),'needs_review':len(states)-read-states.count('no_offers')+sum(counts.get(k,0)for k in ('needs_price_review','conflict','invalid','needs_review')),'disabled':self.disabled}
+        rows=[(json.loads(p),status)for p,status in db.execute('SELECT c.payload,d.status FROM captures c LEFT JOIN deliveries d ON d.hash=c.hash WHERE d.status IS NULL OR d.status!="discarded"')]
+        counts={}
+        for _,status in rows:counts[status]=counts.get(status,0)+1
+        review_states=('needs_price_review','conflict','invalid','needs_review')
+        price_pending=sum(r.get('status')=='read'and status not in ('sent','duplicate','withdrawn',*review_states)for r,status in rows)
+        availability_pending=sum(r.get('status')=='no_offers'and bool(r.get('empty_sides'))and status not in ('availability_sent','withdrawn',*review_states)for r,status in rows)if self.availability_version else 0
+        review=sum(r.get('status')not in ('read','no_offers')or status in review_states for r,status in rows)
+        return {'enabled':True,'message':self.message,'sent':counts.get('sent',0),'duplicates':counts.get('duplicate',0),'availability_sent':counts.get('availability_sent',0),'pending':price_pending+availability_pending,'no_offers':sum(r.get('status')=='no_offers'for r,_ in rows),'needs_review':review,'disabled':self.disabled}

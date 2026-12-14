@@ -52,7 +52,7 @@ def record_report(db,world,rid,report):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--world',default='Deslumbra');parser.add_argument('--group',choices=['all','imbuement','weekly_task'],default='all')
+    parser.add_argument('--world',default='Deslumbra');parser.add_argument('--group',choices=['all','imbuement','weekly_task','scrolls'],default='all')
     parser.add_argument('--limit',type=int,default=10);parser.add_argument('--max-minutes',type=float,default=5);parser.add_argument('--db',type=Path,default=DEFAULT_DB)
     parser.add_argument('--plan',action='store_true',help='Mostra a lista sem controlar o jogo, abrir rodada ou enviar preços.')
     args=parser.parse_args()
@@ -75,7 +75,7 @@ def main():
         if settings.get('automatic_upload')is not True:raise ValueError('Configure o envio pela opção 5 antes de iniciar materiais.')
         api=settings.get('api',DEFAULT_API);token=load_token(api);info=request_json(api,'/market/collector',token)
         if world not in {w.casefold()for w in info.get('worlds',[])}:raise ValueError('Credencial sem acesso ao mundo informado. Reconfigure pela opção 5.')
-        if info.get('capture_catalog_version',1)<2 or info.get('timestamp_precision_seconds')!=600:raise ValueError('Aguarde a atualização do servidor para materiais com horários aproximados.')
+        if info.get('capture_catalog_version',1)<(3 if args.group in ('scrolls','all','imbuement')else 2) or info.get('timestamp_precision_seconds')!=600:raise ValueError('Aguarde a atualização do servidor para materiais com horários aproximados.')
         active_reader(api,args.world)
         with db:
             db.execute('BEGIN IMMEDIATE');rid=open_round(db,world,args.group,args.limit);items=pending(db,rid,args.limit)

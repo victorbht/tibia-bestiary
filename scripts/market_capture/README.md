@@ -18,7 +18,7 @@ O comando compila o leitor em uma pasta temporária e produz preview.html e prev
 
 ## O que foi calibrado
 
-Capturas de 1920×1080 do cliente macOS em inglês, com Sell Offers acima de Buy Offers, colunas Piece Price visíveis, lista de itens à esquerda e Create Offer abaixo. O reconhecimento e a API aceitam TC, Gold Token, Silver Token e os 574 materiais do catálogo de weekly tasks e imbuements. Os três ativos foram conferidos em capturas reais; os materiais estão em validação experimental por lotes. A região de nomes com baixo contraste é lida novamente ampliada; o texto da busca não é usado para presumir qual item está selecionado.
+Capturas de 1920×1080 do cliente macOS em inglês, com Sell Offers acima de Buy Offers, colunas Piece Price visíveis, lista de itens à esquerda e Create Offer abaixo. O reconhecimento e a API aceitam TC, Gold Token, Silver Token e os 574 materiais de weekly tasks e imbuements, além dos seis scrolls Basic/Powerful de Void, Vampirism e Strike. Os três ativos foram conferidos em capturas reais; os materiais estão em validação experimental por lotes. A região de nomes com baixo contraste é lida novamente ampliada; o texto da busca não é usado para presumir qual item está selecionado.
 
 O parser identifica os cabeçalhos pelas posições, usa apenas células da coluna Piece Price e não confunde Amount ou Total Price com preço unitário. Lê apenas a primeira linha da coluna Piece Price de cada lado: venda com ordenação crescente e compra com ordenação decrescente. Não procura mínimos ou máximos em linhas inferiores. Não garante o melhor preço de todo o Market: é preciso conferir ordenação e rolagem. A primeira linha ilegível ou de baixa confiança exige revisão; linhas inferiores não bloqueiam a cotação; o índice do OCR não é uma probabilidade de acerto.
 
@@ -67,7 +67,7 @@ Compatibilidade: `upload.py --character-id ID` mantém o modo pessoal antigo, co
 
 ## Lista de alvos e controle de rodadas
 
-`queue.py` gerencia a lista de materiais já catalogados de Weekly/Delivery Tasks e imbuements, sem consultar o cliente e sem publicar preços. O catálogo atual reúne 574 itens únicos (503 weekly, 72 imbuement, um em comum). Não é uma lista de tasks ativas do personagem nem uma validação nova das fontes. TC/GT/ST não entram nesta fila de materiais.
+`queue.py` gerencia a lista de materiais já catalogados de Weekly/Delivery Tasks e imbuements, sem consultar o cliente e sem publicar preços. O catálogo atual reúne 580 itens únicos (503 weekly, 78 no grupo imbuement incluindo seis scrolls, um material em comum entre weekly e imbuement). Não é uma lista de tasks ativas do personagem nem uma validação nova das fontes. TC/GT/ST não entram nesta fila de materiais.
 
 Exportar lista JSON e planilha CSV:
 
@@ -101,7 +101,7 @@ Para limitar por tempo, acrescente `--max-minutes` ao início da rodada. Sem med
 
 Neste exemplo serão selecionados até 30 itens. O limite de tempo é uma estimativa de capacidade, não um cronômetro que controla ou interrompe o jogo. Com medições disponíveis, usa a mediana dos últimos 100 tempos registrados naquele mundo, incluindo tentativas com falha/revisão; a hipótese inicial deixa de ser usada. O tempo decorrido da rodada inclui pausas e é exibido separadamente da soma dos tempos informados. Não há estimativa de duração sem hipótese ou medição.
 
-A título de simulação, 574 itens a 10 segundos cada levam 1h35min40s; isso não é um benchmark. Os tempos reais passam a ser medidos nas rodadas do atalho. O reconhecimento e a API usam o mesmo catálogo fechado de materiais. A inclusão no catálogo não garante a leitura de todos os nomes na interface: nomes truncados e primeiras ofertas ilegíveis continuam pendentes. A fila não agenda execuções.
+A título de simulação, 580 itens a 10 segundos cada levam 1h36min40s; isso não é um benchmark. Os tempos reais passam a ser medidos nas rodadas do atalho. O reconhecimento e a API usam o mesmo catálogo fechado de materiais. A inclusão no catálogo não garante a leitura de todos os nomes na interface: nomes truncados e primeiras ofertas ilegíveis continuam pendentes. A fila não agenda execuções.
 
 ## Leitura contínua — sem selecionar arquivos
 
@@ -340,8 +340,8 @@ Os preços continuam sem correção linguística e exigem leitura numérica exat
 
 Tabelas sem ofertas são classificadas separadamente como **Sem ofertas visíveis**.
 A ausência de texto reconhecido não basta: o leitor também verifica uma área
-uniforme e escura em três colunas das primeiras linhas. A cotação incompleta
-não é enviada, não recebe preço zero e não entra na contagem de erros. Se a
+uniforme e escura em três colunas das primeiras linhas. A observação é enviada separadamente como liquidez; um lado vazio não recebe
+preço zero nem entra na contagem de erros. Se a
 imagem ou o preço forem ilegíveis, permanece **Revisar**. Reinicie leitores
 abertos e use 11 para reprocessar as capturas existentes com esta versão.
 
@@ -368,3 +368,39 @@ Antes de prosseguir, o coletor reconfirma foco, janela, Market, calibração,
 espaço livre, limite de tempo e arquivo STOP. Falhas nessas verificações,
 problemas no controle da janela e interrupção pelo operador encerram a rodada.
 Um resultado ambíguo como Blood Onyx não é substituído por Blood Onyx Core.
+
+
+### Scrolls e comparação de imbuements
+
+A opção **14** consulta os seis scrolls **Basic/Powerful** de **Void, Vampirism e
+Strike**. Eles também participam da fila de imbuements e da rodada mista. Uma
+rodada de outro grupo é pausada e pode ser retomada sem perder o andamento.
+O catálogo 3 é necessário tanto no leitor quanto no servidor. Os nomes e sprites
+usam as referências existentes e https://tibia.gg/en/wiki/imbuement-scrolls.
+
+Na calculadora online, escolha o **mundo de referência** e veja a última oferta
+de venda conhecida ao lado de cada campo. O botão **Usar** aplica somente aquela
+referência. Não há preenchimento automático; os preços continuam livres para
+simulações. Trocar a referência não altera valores digitados nem o personagem.
+Referências antigas ou com ausência posterior de ofertas recebem aviso. Ofertas
+de compra não são usadas como custo de aquisição. As taxas de fabricação e a alternativa
+com Gold Tokens continuam incluídas; o scroll pronto não recebe taxa do shrine.
+
+### Disponibilidade de ofertas e filtros de preço
+
+A API do coletor recebe **Sem ofertas de compra**, **Sem ofertas de venda** ou
+**Sem ofertas dos dois lados** como observações comunitárias de liquidez. Elas
+não são preços zero nem falhas de OCR. O envio exige nome confirmado, declaração
+do lado comprovadamente vazio e evidência numérica de qualquer lado preenchido.
+Horários do sistema continuam arredondados a 10 minutos. Após confirmação do
+envio, as capturas podem ser limpas mantendo o comprovante local.
+
+O Mercado mostra essas observações em **Lacunas de ofertas**, com filtros por
+item e tipo de ausência. Uma observação posterior com ofertas substitui o estado
+atual, preservando o histórico. Ausência não garante demanda nem margem de lucro.
+Dados antigos não são usados como ofertas disponíveis se uma observação mais
+recente indica que aquele lado está vazio. Preços atípicos continuam para revisão.
+
+Os filtros rápidos separam **Para comprar / ofertas de venda** de **Para vender /
+ofertas de compra**, cada um com altas e baixas próprias. Variação compara as duas
+últimas observações do mesmo item e mundo; não representa necessariamente um dia.

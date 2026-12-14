@@ -146,3 +146,19 @@ def test_no_offers_are_not_uploaded_or_counted_as_errors():
     sender.ready=True;sender.process(db)
     result=sender.summary(db)
     assert result['no_offers']==1 and result['needs_review']==result['pending']==result['sent']==0
+
+
+def test_empty_offers_send_as_availability_without_counting_as_price_quote():
+    from test_market_availability import empty_body
+    db=connection();row=empty_body()['preview']['captures'][0];put(db,row)
+    paths=[]
+    def transport(api,path,token,data=None):
+        paths.append(path)
+        if data is None:return {**info(),'capture_catalog_version':3,'availability_reporting_version':1}
+        assert data['preview']['captures'][0]['buy_offer']is None
+        return {'items':[{'status':'imported'}]}
+    sender=Sender('https://example.test','fake','Deslumbra','America/Sao_Paulo',transport)
+    sender.process(db);sender.process(db)
+    assert paths.count('/market/collector/availability')==1 and '/market/captures'not in paths
+    view=sender.summary(db)
+    assert view['availability_sent']==1 and view['sent']==view['pending']==view['needs_review']==0

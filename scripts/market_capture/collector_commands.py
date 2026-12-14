@@ -43,7 +43,7 @@ class DiscardCommands:
         if not item:return None
         digest=item.get('capture_hash')
         receipt=db.execute('SELECT status FROM deliveries WHERE hash=?',(digest,)).fetchone()if digest else None
-        if item['state']in ('sent','duplicate')or receipt and receipt[0]in ('sent','duplicate','withdrawn'):return 'already_sent'
+        if item['state']in ('sent','duplicate')or receipt and receipt[0]in ('sent','duplicate','availability_sent','withdrawn'):return 'already_sent'
         if item['state']=='pending':return None
         status='not_found'
         if digest:

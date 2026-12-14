@@ -476,3 +476,21 @@ with TestClient(app)as client:
     row=next(r for r in view['runs']if r['items']and r['items'][0]['name']=='Damselfly Wing')
     assert row['counts']['no_offers']==1 and row['counts']['needs_review']==row['counts']['sent']==0
 print('PostgreSQL: empty offers are distinct from failed readings and sent quotes')
+
+# Empty order books are persisted as liquidity, never as zero-price quotes.
+with TestClient(app)as client:
+    import hashlib
+    liquidity_cid=client.post('/characters',headers=headers,json={'name':'Liquidity Smoke','world':'Deslumbra'}).json()['id']
+    liquidity_digest=hashlib.sha256(b'liquidity-pg-smoke').hexdigest()
+    capture={'name':'Basic Void Scroll','buy_offer':None,'sell_offer':None,'status':'no_offers','empty_sides':['buy_offer','sell_offer'],'warnings':[],'evidence':{},'requires_confirmation':True,'scope':'visible_offers_only','source_file':'smoke_empty.png','source_sha256':liquidity_digest,'observed_at':datetime.now(timezone.utc).isoformat(),'timestamp_source':'filename_assumed_timezone'}
+    batch={'confirmed':True,'preview':{'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':'Deslumbra','timezone':'America/Sao_Paulo','generated_at':datetime.now(timezone.utc).isoformat(),'captures':[capture]}}
+    response=client.post('/market/collector/availability',headers=auth,json=batch);assert response.status_code==200,response.text
+    assert client.post('/market/collector/availability',headers=auth,json=batch).json()['items'][0]['status']=='duplicate'
+    result=client.get(f'/characters/{liquidity_cid}/market/insights?scope=community',headers=headers)
+    assert result.status_code==200,result.text
+    assert any(r['display_name']=='Basic Void Scroll'and r['availability_state']=='no_offers'for r in result.json()['liquidity_signals'])
+    with engine.connect()as connection:
+        assert connection.execute(text("SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relname='systemmarketavailability'")).scalar()
+        row=connection.execute(text("SELECT buy_offer,sell_offer,observed_at,created_at FROM tracker.systemmarketavailability WHERE source_sha256=:digest"),{'digest':liquidity_digest}).one()
+        assert row[0]is row[1]is None and all(t.minute%10==0 and t.second==0 for t in row[2:])
+print('PostgreSQL: market availability, null sides, public liquidity signals, dedup, coarse clocks and RLS passed')

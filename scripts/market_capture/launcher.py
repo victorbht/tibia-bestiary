@@ -17,6 +17,7 @@ MENU="""
    7  Imbuements · 10 itens
    8  Weekly tasks · 10 itens
    9  Rodada mista · 20 itens
+  14  Scrolls Basic / Powerful · Void, Vampirism e Strike
 
   ACOMPANHAR
   10  Repetir apenas as falhas da última rodada
@@ -78,8 +79,8 @@ def run_action(choice):
             target=REPORTS/'retry-targets.json';target.write_text(json.dumps({'items':failed}));target.chmod(0o600)
             command=['workflow.py',*common,'--items',str(target),'--limit',str(len(failed))];group=previous['group']
         else:
-            group={'7':'imbuement','8':'weekly_task','9':'all'}[choice]
-            command=['material_workflow.py',*common,'--group',group,'--limit','20'if choice=='9'else'10','--max-minutes','10'if choice=='9'else'5']
+            group={'7':'imbuement','8':'weekly_task','9':'all','14':'scrolls'}[choice]
+            command=['material_workflow.py',*common,'--group',group,'--limit','20'if choice=='9'else'6'if choice=='14'else'10','--max-minutes','10'if choice=='9'else'5']
         code=run_screen([sys.executable,str(HERE/command[0]),*command[1:]],world,group,api,record=settings.get('automatic_upload')is True and choice not in ('4','6','11'),discover=choice in ('6','11'),mode="read"if choice in ('6','11')else"diagnose"if choice=='4'else"collect")
         if choice=='11':busy_call('Sincronizando o histórico das rodadas',lambda:flush_reports(api,world))
         return code
@@ -97,7 +98,7 @@ def main():
             ui.heading('CENTRAL DE COLETA','Market · escolha uma ação para começar')
             print(MENU);choice=input('  Escolha: ').strip()
             if choice=='0':return 0
-            if choice not in {str(n)for n in range(1,14)}:
+            if choice not in {str(n)for n in range(1,15)}:
                 print('  Escolha uma opção do menu.');continue
             run_action(choice)
             while True:

@@ -38,7 +38,7 @@ def authorize(request: Request, db: Session = Depends(get_session)):
         return
     if request.url.path in ("/health", "/online/config", "/internal/stamina/dispatch") or "/item-sprites/" in request.url.path:
         return
-    if request.url.path in ("/market/captures", "/market/captures/check", "/market/collector", "/market/collector/runs", "/market/collector/discards"):
+    if request.url.path in ("/market/captures", "/market/captures/check", "/market/collector", "/market/collector/runs", "/market/collector/discards", "/market/collector/availability"):
         from app.services.market_collectors import authenticate
         authenticate(request, db)
         return

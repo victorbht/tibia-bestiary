@@ -4,7 +4,7 @@ import re
 from app.services.market_capture_targets import resolve_item
 from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=9
+PARSER_VERSION=11
 
 
 
@@ -92,7 +92,7 @@ def parse_capture(ocr,selection=None):
         result['evidence'][side]={'text':line['text'],'ocr_score':line['confidence'],'box':line['box'],
                                   'visible_rows_read':1,'uncertain_rows':0}
     if result['name']and empty and all(result[side]is not None or side in empty for side in ('buy_offer','sell_offer')):
-        result['status']='no_offers'
+        result['status']='no_offers';result['empty_sides']=empty
     if result['buy_offer']is not None and result['sell_offer']is not None and result['buy_offer']>result['sell_offer']:
         result['warnings'].append('Ofertas cruzadas: confira as colunas e a leitura.')
     elif result['name'] and result['buy_offer']is not None and result['sell_offer']is not None:

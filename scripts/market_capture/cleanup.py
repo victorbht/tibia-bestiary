@@ -9,7 +9,7 @@ def cleanup_confirmed(db,folder,*,discarded_only=False):
     tables={row[0]for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if 'deliveries'not in tables:return 0
     removed=0
-    states=('discarded',)if discarded_only else('sent','duplicate','discarded')
+    states=('discarded',)if discarded_only else('sent','duplicate','availability_sent','discarded')
     placeholders=','.join('?'for _ in states)
     for digest,payload in db.execute(f'SELECT c.hash,c.payload FROM captures c JOIN deliveries d ON c.hash=d.hash WHERE d.status IN ({placeholders})',states).fetchall():
         row=json.loads(payload);name=row.get('source_file')

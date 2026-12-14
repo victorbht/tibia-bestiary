@@ -1,0 +1,4 @@
+
+.imbue-market-prices{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border:1px solid var(--theme-border-neutral-border,#d7dfda);border-radius:12px;background:var(--theme-bg-neutral-page,#f3f5f4)}.imbue-market-prices>div:first-child{display:grid;gap:5px;flex:1;min-width:180px}.imbue-market-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.imbue-market-actions button{display:inline-flex;align-items:center;gap:6px}.imbue-market-prices>small{flex-basis:100%}
+
+.imbue-market-prices>label{display:grid;gap:5px;min-width:180px}.imbue-reference{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.imbue-reference small{flex:1;min-width:140px;line-height:1.5}.imbue-reference button{font-size:12px;padding:6px 10px}

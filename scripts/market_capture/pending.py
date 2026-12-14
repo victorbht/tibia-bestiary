@@ -5,7 +5,7 @@ import sqlite3
 from cleanup import cleanup_confirmed
 from world_context import paths_for
 
-FINAL=('sent','duplicate','withdrawn','discarded')
+FINAL=('sent','duplicate','availability_sent','withdrawn','discarded')
 
 
 def pending_rows(db):

@@ -52,6 +52,7 @@ def reconcile(job):
                 delivery=db.execute('SELECT status FROM deliveries WHERE hash=?',(digest,)).fetchone()if'deliveries'in tables else None
                 if delivery:
                     state=delivery[0]
+                    if state=='availability_sent':item.update(state='no_offers',issue=None);continue
                     if state=='discarded':item.update(state='discarded',issue=None);continue
                     if state in ('sent','duplicate','withdrawn'):item.update(state='duplicate'if state!='sent'else'sent',issue=None);continue
                     if state in ('needs_price_review','needs_review','invalid','conflict'):item.update(state='needs_review',issue='price'if state=='needs_price_review'else'reading');continue

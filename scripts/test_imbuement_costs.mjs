@@ -50,3 +50,28 @@ test('price keys distinguish scroll tier and preserve shared material unit price
  assert.equal(itemKey('Rope Belt'),itemKey('rope belt'));
  const p=JSON.stringify(prices);imbuementCosts(voidRecipe,2,prices);assert.equal(JSON.stringify(prices),p);
 });
+
+test('recent tracker prices use asks, preserve manual inputs without quotes, and reject stale or cross-world data',async()=>{
+ const{imbuementMarketFields,recentImbuementQuotes,applyImbuementQuotes}=await import('../frontend/src/imbuementMarketPrices.ts');
+ const now=Date.parse('2026-12-14T15:00:00Z');
+ const quote=(item_name,sell_offer,extra={})=>({item_name,world:'Deslumbra',buy_offer:1,sell_offer,observed_at:'2026-12-14T14:50:00Z',...extra});
+ const refs=recentImbuementQuotes([quote('gold token',50000),quote('powerful void scroll',600000),quote('rope belt',1000),quote('silencer claws',900,{world:'Antica'}),quote('grimeleech wings',10,{observed_at:'2026-12-12T00:00:00Z'})],'deslumbra',now);
+ const manual={untouched:'123',[itemKey('Silencer Claws')]:'77'};
+ const applied=applyImbuementQuotes(manual,imbuementMarketFields(voidRecipe,2),refs);
+ assert.equal(applied.count,3);assert.equal(applied.prices['gold-token'],'50000');assert.equal(applied.prices[scrollKey('Void',2)],'600000');assert.equal(applied.prices[itemKey('Silencer Claws')],'77');assert.equal(applied.prices.untouched,'123');
+ assert.equal(manual['gold-token'],undefined);
+});
+
+test('a newer absence of sell offers blocks an older ask instead of becoming free',async()=>{
+ const{recentImbuementQuotes}=await import('../frontend/src/imbuementMarketPrices.ts');
+ const refs=recentImbuementQuotes([{item_name:'gold token',world:'Deslumbra',sell_offer:50000,observed_at:'2026-12-14T13:00:00Z'},{item_name:'gold token',world:'Deslumbra',sell_offer:null,observed_at:'2026-12-14T14:00:00Z'}],'Deslumbra',Date.parse('2026-12-14T15:00:00Z'));
+ assert.equal(refs['gold token'],undefined);
+});
+
+test('reference suggestions normalize item articles and can explicitly include old hypothetical prices',async()=>{
+ const{marketReferenceKey,recentImbuementQuotes,imbuementMarketFields,applyImbuementQuotes}=await import('../frontend/src/imbuementMarketPrices.ts');
+ assert.equal(marketReferenceKey('Some Grimeleech Wings'),'grimeleech wings');
+ const refs=recentImbuementQuotes([{item_name:'grimeleech wings',world:'Deslumbra',sell_offer:1200,observed_at:'2026-12-01T00:00:00Z'}],'Deslumbra',Date.parse('2026-12-14T15:00:00Z'),null);
+ const result=applyImbuementQuotes({},imbuementMarketFields(voidRecipe,2),refs);
+ assert.equal(result.prices[itemKey('Some Grimeleech Wings')],'1200');
+});

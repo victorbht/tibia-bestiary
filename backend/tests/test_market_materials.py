@@ -28,7 +28,7 @@ def test_closed_catalog_covers_materials_and_normalizes_without_guessing():
     assert resolve_item('  rope   belt ' )=='Rope Belt'
     assert resolve_item('Tibia Coins')=='Tibia Coin'
     assert resolve_item('Rope BeIt')is None
-    assert len(set(capture_items().values()))==577
+    assert len(set(capture_items().values()))==583
 
 
 @pytest.mark.parametrize('name',['Wyrm Scale','Rope Belt','Afflicted Strider Head'])
@@ -48,7 +48,7 @@ def test_material_capture_api_and_coarse_system_clock(online,monkeypatch):
     key=credential(online,monkeypatch)
     auth={'Authorization':'Bearer '+key['token']}
     metadata=online.get('/market/collector',headers=auth).json()
-    assert metadata['capture_catalog_version']==2
+    assert metadata['capture_catalog_version']==3
     data=body();data['preview']['captures']=data['preview']['captures'][:1]
     data['preview']['captures'][0]['name']='rope belt'
     response=online.post('/market/captures',headers=auth,json=data)
@@ -121,7 +121,7 @@ def test_partial_round_records_captures_delivers_and_resumes_without_repeating(t
     config=tmp_path/'config.json';config.write_text(json.dumps({'api':'https://example.test','world':'Deslumbra','automatic_upload':True}))
     monkeypatch.setattr(workflow,'CONFIG',config);monkeypatch.setattr(workflow,'ROUNDS',tmp_path/'reports')
     monkeypatch.setattr(workflow,'load_token',lambda api:'test-only-token')
-    monkeypatch.setattr(workflow,'request_json',lambda *a:{**info(),'capture_catalog_version':2})
+    monkeypatch.setattr(workflow,'request_json',lambda *a:{**info(),'capture_catalog_version':3})
     monkeypatch.setattr(workflow,'active_reader',lambda *a:False)
     delivered=[];monkeypatch.setattr(workflow,'deliver',lambda *a:delivered.append(a)or 0)
     queried=[]
@@ -162,3 +162,28 @@ def test_mixed_round_records_review_then_success_and_has_no_leftover_pending(tmp
     assert not workflow.pending(db,rid,3)
     assert db.execute('SELECT ended FROM rounds WHERE id=?',(rid,)).fetchone()[0]is not None
     db.close()
+
+
+def test_six_requested_scrolls_are_collectable_in_their_own_group(tmp_path):
+    from app.services.market_capture_targets import SCROLLS
+    assert set(SCROLLS)=={f'{tier} {name} Scroll'for tier in ('Basic','Powerful')for name in ('Void','Vampirism','Strike')}
+    assert all(resolve_item(n)==n for n in SCROLLS)
+    rows=workflow.queue.targets();scrolls=[r for r in rows if'scrolls'in r['tags']]
+    assert len(scrolls)==6 and all('imbuement'in r['tags']for r in scrolls)
+    db=workflow.queue.connect(tmp_path/'scrolls.db')
+    with db:rid=workflow.open_round(db,'deslumbra','scrolls',6)
+    assert {r['name']for r in workflow.pending(db,rid,6)}==set(SCROLLS)
+    assert workflow.queue.overview(db,'deslumbra')['overlap']==1
+    db.close()
+
+
+@pytest.mark.parametrize('version',[2,3])
+def test_scroll_upload_waits_for_catalog_three(online,monkeypatch,version):
+    db=connection();row=body()['preview']['captures'][0];row['name']='Basic Void Scroll';put(db,row)
+    posts=[]
+    def transport(api,path,token,data=None):
+        if data is None:return {**info(),'capture_catalog_version':version}
+        posts.append(data);return {'items':[{'status':'imported'}]}
+    sender=Sender('https://example.test','test-token','Deslumbra','America/Sao_Paulo',transport)
+    sender.process(db)
+    assert len(posts)==int(version==3)and sender.disabled==(version==2)

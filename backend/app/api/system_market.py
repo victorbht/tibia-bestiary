@@ -89,6 +89,9 @@ def withdraw(quote_id:int,request:Request,session:Session=Depends(get_session)):
     require_admin(request);begin_character_write(session)
     row=session.get(SystemMarketQuote,quote_id)
     if row is None:raise HTTPException(404,'Cotação não encontrada.')
+    from app.models import SystemMarketAvailability
+    snapshot=session.exec(select(SystemMarketAvailability).where(SystemMarketAvailability.fingerprint==row.fingerprint)).first()
+    if snapshot:snapshot.cleared=True;session.add(snapshot)
     row.cleared=True;session.add(row);session.commit()
     return {'withdrawn':True}
 
@@ -132,6 +135,8 @@ def ingest(body,request,session,apply):
             row=SystemMarketQuote(collector_id=collector.id,fingerprint=item['fingerprint'],source_sha256=item['capture'].source_sha256,
                 payload_hash=item['payload_hash'],item_name=asset_key(draft.name),display_name=draft.name,world=draft.world.capitalize(),
                 buy_offer=draft.buy_offer,sell_offer=draft.sell_offer,observed_at=approximate(draft.observed_at),created_at=approximate(datetime.now(timezone.utc)))
+            from app.services.market_availability import record_snapshot
+            record_snapshot(session,collector.id,item['capture'],item['fingerprint'],item['payload_hash'],asset_key(draft.name),draft.world)
             session.add(row);session.flush();entry.update(status='imported',observation_id=-row.id)
         session.commit()
     return {'applied':apply,'source':'system_capture','world':body.preview.world,
@@ -152,4 +157,4 @@ def apply(body:Batch,request:Request,session:Session=Depends(get_session)):retur
 def collector_status(request:Request,session:Session=Depends(get_session)):
     row=session.get(MarketCollector,getattr(request.state,'collector_id',None))
     if row is None or not row.active or utc(row.expires_at)<=datetime.now(timezone.utc):raise HTTPException(401,'Credencial expirada ou revogada.')
-    return {'name':row.name,'worlds':collector_worlds(row),'all_worlds':all_worlds(row),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','run_reporting_version':1,'discard_commands_version':1,'capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}
+    return {'name':row.name,'worlds':collector_worlds(row),'all_worlds':all_worlds(row),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','run_reporting_version':1,'discard_commands_version':1,'availability_reporting_version':1,'capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement','scrolls']}

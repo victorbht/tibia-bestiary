@@ -51,9 +51,9 @@ def test_admin_monitor_reports_real_coverage_without_raw_identifiers(online,monk
     assert online.get(path,headers=auth).status_code==401
     result=online.get(path,headers=headers());assert result.status_code==200,result.text
     view=result.json();coverage={r['group']:r for r in view['coverage']}
-    assert coverage['all']['total']==577 and coverage['all']['fresh']==3
+    assert coverage['all']['total']==583 and coverage['all']['fresh']==3
     assert coverage['anchors']['fresh']==3 and coverage['anchors']['missing']==0
-    assert coverage['imbuement']['missing']==72
+    assert coverage['imbuement']['missing']==78
     assert view['runs'][0]['items'][0]['issue_label']=='Leitura precisa de revisão'
     text=json.dumps(view)
     assert all(name not in text for name in ('run_test_12345','collector_id','source_sha256','token_hash','local_order'))

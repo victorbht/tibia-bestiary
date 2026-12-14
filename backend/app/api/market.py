@@ -94,6 +94,17 @@ def market_assets(character_id:int,q:str=Query(default='',max_length=120),sessio
         if not needle or needle in key:names[key]=name
     return {'items':[{'name':name,'key':key} for key,name in sorted(names.items(),key=lambda x:(not x[0].startswith(needle),x[0]))][:24]}
 
+@router.get('/imbuement-prices')
+def imbuement_prices(character_id:int,world:str=Query(min_length=2,max_length=40,pattern=r'^[A-Za-z]+$'),session:Session=Depends(get_session)):
+    require_character(session,character_id)
+    from app.services.market_capture_targets import item_key,SCROLLS
+    from app.services.item_relevance import _IMBUEMENT_GROUPS
+    names={item_key(n)for values in _IMBUEMENT_GROUPS.values()for n in values}|{item_key(n)for n in SCROLLS}|{'gold token'}
+    from app.services.market_availability import latest,simulation_references
+    rows=list(simulation_references(community.latest(session,worlds=[world]),latest(session,[world])))
+    return {'world':world.capitalize(),'items':[r for r in rows if r['item_name']in names],'reference_only':True,'price_side':'sell_offer'}
+
+
 @router.get('/latest')
 def latest_quotes(character_id:int,name:str=Query(min_length=1,max_length=200),session:Session=Depends(get_session),scope:Literal['personal','community']='personal'):
     require_character(session,character_id)
@@ -125,6 +136,10 @@ def delete_quote(character_id:int,observation_id:int,session:Session=Depends(get
 @router.get('/benchmarks')
 def market_benchmarks(character_id:int,session:Session=Depends(get_session),scope:Literal['personal','community']='personal'):
     require_character(session,character_id)
+    if scope=='community':
+        from app.services.market_availability import latest,merge_quotes
+        snapshots=latest(session)
+        return {'assets':[{'name':name,'items':merge_quotes(community.latest(session,asset_key(name)),[r for r in snapshots if r['item_name']==asset_key(name)])}for name in ('Tibia Coin','Gold Token','Silver Token')]}
     return {'assets':[{'name':name,'items':latest_quotes(character_id,name,session,scope)['items']}for name in ('Tibia Coin','Gold Token','Silver Token')]}
 
 @router.get('/insights')
@@ -133,7 +148,11 @@ def market_insights(character_id:int,worlds:list[str]=Query(default=[]),max_age_
     if len(worlds)>100 or any(len(w)>100 for w in worlds):raise HTTPException(422,'Seleção de mundos inválida.')
     if scope=='community':
         from app.services.market_insights import analyze
-        return analyze(community.latest(session,worlds=worlds,depth=2),max_age_hours=max_age_hours)
+        from app.services.market_availability import latest,signals,merge_quotes
+        snapshots=latest(session,worlds);quotes=community.latest(session,worlds=worlds,depth=2)
+        result=analyze([*quotes,*[r for r in snapshots if r['availability_state']!='available']],max_age_hours=max_age_hours)
+        result['liquidity_signals']=signals(merge_quotes(quotes,snapshots),max_age_hours)
+        return result
     query=select(MarketObservation.id.label('id'),func.row_number().over(partition_by=(MarketObservation.item_name,func.lower(MarketObservation.world)),order_by=(MarketObservation.observed_at.desc(),MarketObservation.id.desc())).label('rank')).where(MarketObservation.character_id==character_id)
     if worlds:query=query.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
     ranked=query.subquery()

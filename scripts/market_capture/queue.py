@@ -13,6 +13,7 @@ import time
 
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'backend'))
+from app.services.market_capture_targets import SCROLLS,SCROLL_SOURCE
 from app.services.delivery_tasks import DELIVERY_TASKS,DELIVERY_TASK_SOURCE
 from app.services.item_relevance import _IMBUEMENT_GROUPS,IMBUEMENT_SOURCE,WEEKLY_TASK_SOURCE,WEEKLY_TASK_ITEMS,_canonical_name
 
@@ -29,8 +30,10 @@ def targets():
         for name in names:
             add(name,'imbuement',IMBUEMENT_SOURCE)
             if _canonical_name(name)in WEEKLY_TASK_ITEMS:add(name,'weekly_task',DELIVERY_TASK_SOURCE if name in DELIVERY_TASKS else WEEKLY_TASK_SOURCE)
+    for name in SCROLLS:
+        add(name,'imbuement',SCROLL_SOURCE);add(name,'scrolls',SCROLL_SOURCE)
     for row in rows.values():
-        row['priority']=0 if len(row['tags'])==2 else 1 if 'imbuement'in row['tags']else 2
+        row['priority']=0 if {'weekly_task','imbuement'}<=set(row['tags']) else 1 if 'imbuement'in row['tags']else 2
     return sorted(rows.values(),key=lambda r:(r['priority'],r['key']))
 
 
@@ -56,7 +59,7 @@ def overview(db,world,assumed=None):
     pace=measured if measured is not None else assumed
     active=db.execute('SELECT * FROM rounds WHERE world=? AND ended IS NULL',(world,)).fetchone()
     catalog=targets()
-    result={'world':world,'targets':len(catalog),'groups':{tag:sum(tag in r['tags']for r in catalog)for tag in ('weekly_task','imbuement')},'overlap':sum(len(r['tags'])==2 for r in catalog),'seconds_per_item':pace,'pace_source':'measured_median'if measured is not None else'operator_estimate'if pace else'unknown',
+    result={'world':world,'targets':len(catalog),'groups':{tag:sum(tag in r['tags']for r in catalog)for tag in ('weekly_task','imbuement','scrolls')},'overlap':sum({'weekly_task','imbuement'}<=set(r['tags'])for r in catalog),'seconds_per_item':pace,'pace_source':'measured_median'if measured is not None else'operator_estimate'if pace else'unknown',
             'samples':len(samples),'estimated_full_list_seconds':math.ceil(len(targets())*pace)if pace else None,'active_round':None}
     if active:
         attempts=[dict(r)for r in db.execute('SELECT * FROM attempts WHERE round_id=? ORDER BY position',(active['id'],))]
@@ -110,7 +113,7 @@ def main():
     parser.add_argument('--seconds-per-item',type=positive,help='Estimativa inicial; substituída por medições quando disponíveis.')
     commands=parser.add_subparsers(dest='command',required=True)
     export=commands.add_parser('export');export.add_argument('--output',type=Path,required=True)
-    begin=commands.add_parser('start');begin.add_argument('--limit',type=int,default=20);begin.add_argument('--max-minutes',type=positive,help='Orçamento de tempo; requer ritmo medido ou --seconds-per-item.');begin.add_argument('--group',choices=['all','weekly_task','imbuement'],default='all')
+    begin=commands.add_parser('start');begin.add_argument('--limit',type=int,default=20);begin.add_argument('--max-minutes',type=positive,help='Orçamento de tempo; requer ritmo medido ou --seconds-per-item.');begin.add_argument('--group',choices=['all','weekly_task','imbuement','scrolls'],default='all')
     commands.add_parser('status')
     result=commands.add_parser('record');result.add_argument('item');result.add_argument('--status',choices=['success','review','failed'],required=True);result.add_argument('--seconds',type=positive,required=True)
     commands.add_parser('finish')

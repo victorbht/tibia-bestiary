@@ -9,19 +9,19 @@ from app.database import get_session,begin_character_write
 from app.models import CollectorRun,CollectorDiscard,SystemMarketQuote
 from app.api.online import require_admin
 from app.services.market_collectors import allowed_collector
-from app.services.market_capture_targets import capture_items,resolve_item,item_key,ANCHORS
+from app.services.market_capture_targets import capture_items,resolve_item,item_key,ANCHORS,SCROLLS
 from app.services.delivery_tasks import DELIVERY_TASKS
 from app.services.item_relevance import _IMBUEMENT_GROUPS
 from app.services.market_time import approximate,public_clock
 
 router=APIRouter(tags=['collector monitor'])
-Group=Literal['anchors','imbuement','weekly_task','all']
+Group=Literal['anchors','imbuement','weekly_task','scrolls','all']
 ISSUES={'selection':'Seleção do item não confirmada','reading':'Leitura precisa de revisão','price':'Preço precisa de revisão','connection':'Envio pendente de conexão','storage':'Espaço insuficiente','interrupted':'Rodada interrompida','capture':'Consulta não concluída','authorization':'Verifique a autorização do coletor','unknown':'Consulte os detalhes no computador'}
 
 
 def catalog():
     weekly={item_key(n)for n in DELIVERY_TASKS};imbue={item_key(n)for group in _IMBUEMENT_GROUPS.values()for n in group}
-    return {item_key(n):{'name':n,'groups':(['anchors']if n in ANCHORS else[])+(['weekly_task']if item_key(n)in weekly else[])+(['imbuement']if item_key(n)in imbue else[])}for n in set(capture_items().values())}
+    return {item_key(n):{'name':n,'groups':(['anchors']if n in ANCHORS else[])+(['weekly_task']if item_key(n)in weekly else[])+(['imbuement']if item_key(n)in imbue or n in SCROLLS else[])+(['scrolls']if n in SCROLLS else[])}for n in set(capture_items().values())}
 
 
 class ItemState(BaseModel):
@@ -63,7 +63,7 @@ def serialize(row,actions=()):
         item['discard_status']=action.status if action else None
         if action and action.status in ('applied','not_found'):
             item.update(state='discarded',issue=None)
-        elif action and action.status=='already_sent':item.update(state='sent',issue=None)
+        elif action and action.status=='already_sent':item.update(state='no_offers'if item['state']=='no_offers'else'sent',issue=None)
         item['can_discard']=item['state']in ('captured','needs_review','failed','no_offers')and action is None
     counts={s:sum(i['state']==s for i in items)for s in ('pending','captured','sent','duplicate','needs_review','failed','discarded','no_offers')}
     status='resolved'if counts['discarded']and not sum(counts[s]for s in ('pending','captured','needs_review','failed'))else row.status
@@ -104,7 +104,7 @@ def monitor(request:Request,response:Response,world:str=Query('Deslumbra',patter
         stamp=latest.get(key)
         return 'missing'if stamp is None else'fresh'if approximate(stamp)>=cutoff else'stale'
     coverage=[]
-    for name in ('all','anchors','imbuement','weekly_task'):
+    for name in ('all','anchors','imbuement','weekly_task','scrolls'):
         keys=[k for k,v in data.items()if name=='all'or name in v['groups']]
         coverage.append({'group':name,'total':len(keys),**{s:sum(label(k)==s for k in keys)for s in ('fresh','stale','missing')}})
     rows=[{'key':k,**v,'state':label(k),'last_seen':approximate(latest[k])if k in latest else None}for k,v in data.items()if(group=='all'or group in v['groups'])and(state=='all'or label(k)==state)and q.casefold()in v['name'].casefold()]

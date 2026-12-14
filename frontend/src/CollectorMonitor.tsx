@@ -6,7 +6,7 @@ type Coverage={group:string;total:number;fresh:number;stale:number;missing:numbe
 type Item={name:string;state:string;issue_label?:string|null;can_discard?:boolean;discard_status?:string|null};
 type Run={id:number;world:string;group:string;status:string;total:number;updated_at:string;counts:Record<string,number>;items:Item[]};
 type Data={world:string;coverage:Coverage[];runs:Run[];items:{key:string;name:string;state:string;last_seen:string|null}[];total:number;limit:number;offset:number;freshness_hours:number};
-const groups:Record<string,string>={all:'Todos os itens',anchors:'TC · GT · ST',imbuement:'Imbuements',weekly_task:'Weekly tasks'};
+const groups:Record<string,string>={all:'Todos os itens',anchors:'TC · GT · ST',imbuement:'Imbuements',weekly_task:'Weekly tasks',scrolls:'Scrolls Basic / Powerful'};
 const states:Record<string,string>={pending:'Aguardando',captured:'Aguardando envio',sent:'Enviado',duplicate:'Já registrado',needs_review:'Revisar',failed:'Não concluído',fresh:'Atualizado',stale:'Antigo',missing:'Sem cotação',discarded:'Descartado',no_offers:'Sem ofertas visíveis'};
 const clock=(value:string)=>quoteTime({observed_at:value,source:'system_capture',timestamp_precision:'10_minutes'});
 export default function CollectorMonitor({request}:{request:Request}){
@@ -39,7 +39,7 @@ export default function CollectorMonitor({request}:{request:Request}){
     {item.can_discard&&<button className="secondary collector-discard-button" aria-label={`Descartar leitura de ${item.name}`} disabled={acting} onClick={()=>setAction({run,names:[item.name]})}><Trash2 size={15}/> Descartar</button>}
     {item.issue_label&&<small>{item.issue_label}</small>}
     {item.discard_status==='not_found'&&<small>Sem captura no computador; pendência encerrada no monitor.</small>}
-    {item.discard_status==='already_sent'&&<small>A cotação já havia sido enviada e foi preservada.</small>}
+    {item.discard_status==='already_sent'&&<small>O registro já havia sido enviado e foi preservado.</small>}
    </div>):<p>Nenhuma consulta iniciada nesta rodada.</p>}
   </div></details>
  }):<p className="collector-empty">As rodadas aparecerão após usar a nova Central de coleta no computador.</p>}

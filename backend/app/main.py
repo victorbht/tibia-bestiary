@@ -184,6 +184,8 @@ app.include_router(live_monitor_router)
 
 from app.api.collector_monitor import router as collector_monitor_router
 app.include_router(collector_monitor_router)
+from app.api.market_availability import router as market_availability_router
+app.include_router(market_availability_router)
 
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")
