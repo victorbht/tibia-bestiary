@@ -136,7 +136,9 @@ def show_details():
     if not LAST:print('  Nenhuma rodada desta sessão.');return
     path=Path(LAST.get('log_file',''))
     if path.is_file():
-        heading('DETALHES TÉCNICOS');print(path.read_text(errors='replace')[-30000:])
+        heading('DETALHES TÉCNICOS')
+        text=path.read_text(errors='replace')[-30000:]
+        print('\n'.join(line for line in text.splitlines()if not line.startswith(PREFIX)))
     else:print('  Não há detalhes disponíveis.')
 
 

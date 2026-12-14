@@ -114,3 +114,33 @@ def test_capture_manifest_is_bound_to_image_and_world_before_price_reading(tmp_p
         result=json.loads(reader.db.execute('SELECT payload FROM captures').fetchone()[0])
         assert result['status']=='needs_review'and len(calls)==1
     finally:reader.close()
+
+
+def test_tibia_coin_name_is_not_joined_to_quantity_overlay_letters():
+    ocr=json.loads((Path(__file__).parent/'fixtures/market_coin_quantity_overlay.json').read_text())
+    cfg={**config(),'bounds':[0,0,1920,1050],'result':[550,523]}
+    point=client.locate_item(ocr,'Tibia Coin',cfg)
+    client.verify_item(ocr,'Tibia Coin',cfg,point)
+    rows=client.list_items(ocr)
+    assert [row['name']for row in rows]==['Tibia Coin']
+    assert .49<rows[0]['box']['y']<.51
+    # An unreadable name must not be filled in from the requested search string.
+    ocr['lines']=[row for row in ocr['lines']if row['text']!='Tibia Coins']
+    with pytest.raises(ValueError):client.locate_item(ocr,'Tibia Coin',cfg)
+
+
+def test_crawler_wrapped_label_keeps_correct_ocr_alternative():
+    ocr=json.loads((Path(__file__).parent/'fixtures/market_crawler_wrapped_name.json').read_text())
+    cfg={**config(),'bounds':[0,0,1920,1050],'result':[550,523]}
+    point=client.locate_item(ocr,'Crawler Head Plating',cfg)
+    client.verify_item(ocr,'Crawler Head Plating',cfg,point)
+    assert [row['name']for row in client.list_items(ocr)]==['Crawler Head Plating']
+    ocr['lines']=[row for row in ocr['lines']if row['text']!='crawler head']
+    with pytest.raises(ValueError):client.locate_item(ocr,'Crawler Head Plating',cfg)
+
+
+def test_conflicting_exact_names_on_same_line_cannot_use_requested_name_as_hint():
+    ocr=copy.deepcopy(FIXTURES[0]['ocr'])
+    first=next(row for row in ocr['lines']if row['text']=='Tibia Coins')
+    ocr['lines'].append({**first,'text':'Gold Token'})
+    with pytest.raises(ValueError):client.locate_item(ocr,'Tibia Coin',config())

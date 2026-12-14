@@ -122,3 +122,11 @@ def test_launcher_saves_preferences_only_to_its_explicit_config_path(tmp_path,mo
     assert launcher.run_action('9')==0
     assert json.loads(config.read_text())['world']=='Antica'
     assert protected.read_text()=='unchanged'
+
+
+def test_details_keep_diagnostics_without_showing_internal_protocol(isolated,capsys):
+    job=reports.new_job('Deslumbra','anchors');path=isolated/'details.log'
+    path.write_text('@tracker {"event":"query"}\nReal diagnostic reason\n')
+    ui.LAST={**job,'log_file':str(path)};ui.show_details()
+    text=capsys.readouterr().out
+    assert 'Real diagnostic reason'in text and '@tracker'not in text
