@@ -2,6 +2,7 @@
 from functools import lru_cache
 import json
 import time
+from pathlib import Path
 from urllib.parse import quote
 from urllib.request import Request, urlopen
 from app.services.boss_details import BASE, plain_wiki
@@ -17,12 +18,13 @@ def rarity_key(value):
     return RARITY_KEYS.get(' '.join(value.casefold().replace('-',' ').replace('_',' ').split()))
 
 
-def normalize_loot(payload, name):
+def normalize_loot(payload, name, *, source='TibiaData / TibiaWiki', source_url=None, checked_at=None):
     if not isinstance(payload, dict) or str(payload.get('name', '')).casefold() != name.casefold():
         raise ValueError('Creature reference mismatch')
     raw = payload.get('lootStatistics')
     if raw is not None and not isinstance(raw, list):
         raise ValueError('Invalid loot reference')
+    source_url=source_url or 'https://tibia.fandom.com/wiki/'+quote(name.replace(' ','_'),safe='')
     items, seen = [], {}
     for row in (raw or [])[:1000]:
         if not isinstance(row, dict):
@@ -48,13 +50,32 @@ def normalize_loot(payload, name):
     return {'name':name,'items':items,'relevant_count':sum(bool(item['tags']) for item in items),
             'rare_count':sum(item['is_rare']for item in items),
             'highlight_count':sum(bool(item['tags'])or item['is_rare']for item in items),
-            'reference_available':raw is not None,'source':'TibiaData / TibiaWiki',
-            'source_url':'https://tibia.fandom.com/wiki/'+quote(name.replace(' ','_'),safe=''),
+            'classified_count':sum(item['rarity_key'] is not None for item in items),
+            'unclassified_count':sum(item['rarity_key'] is None for item in items),
+            'reference_available':raw is not None,'source':source,
+            'source_url':source_url,'checked_at':checked_at,
             'updated_at':payload.get('lastUpdated')}
+
+
+@lru_cache(maxsize=1)
+def boss_loot_catalog():
+    path=Path(__file__).resolve().parents[1]/'data/boss_loot_references.json'
+    return json.loads(path.read_text(encoding='utf-8'))['bosses']
+
+
+def stored_boss_loot(name):
+    entry=boss_loot_catalog().get(name.casefold())
+    if not entry or not entry.get('items'):return None
+    result=normalize_loot({'name':name,'lootStatistics':entry['items']},name,source=entry['source'],source_url=entry['source_url'],checked_at=entry['checked_at'])
+    result['source_revision']=entry.get('source_revision')
+    result['reference_incomplete']=bool(entry.get('unparsed_fields'))
+    return result
 
 
 @lru_cache(maxsize=512)
 def _cached_loot(name,hour):
+    stored=stored_boss_loot(name)
+    if stored is not None:return stored
     request=Request(BASE+quote(name,safe=''),headers={'User-Agent':'TibiaTracker/1.0','Accept':'application/json'})
     with urlopen(request,timeout=12) as response:
         return normalize_loot(json.load(response),name)

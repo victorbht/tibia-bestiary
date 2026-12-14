@@ -93,3 +93,33 @@ def test_boss_route_exposes_rare_count_and_keeps_untagged_rares(online,monkeypat
     data=result.json();assert data['rare_count']==1 and data['highlight_count']==1
     assert data['relevant_count']==0 and data['items'][0]['tags']==[]
     assert online.get('/characters/1/bosstiary',headers=headers()).json()['items'][0]['kills']==0
+
+
+def test_published_boss_references_fill_missing_source_rarity_without_network(monkeypatch):
+    from app.services import creature_loot
+    def fail(*args,**kwargs):raise AssertionError('Published boss drops should not need an external request')
+    monkeypatch.setattr(creature_loot,'urlopen',fail)
+    expected={'Alptramun':'Dream Shroud','Arachir the Ancient One':'Bloody Edge','Grand Master Oberon':'Falcon Plate','Drume':'Lion Plate','Timira The Many-Headed':'Naga Sword'}
+    for name,item in expected.items():
+        result=creature_loot.get_creature_loot(name)
+        assert result['source']=='TibiaWiki BR' and result['source_url'].startswith('https://www.tibiawiki.com.br/wiki/')
+        assert result['source_revision'] and result['checked_at']
+        assert result['rare_count']>0
+        found=next(row for row in result['items']if row['name']==item)
+        assert found['is_rare'] and found['rarity_key']in ('rare','very rare')
+
+
+def test_unclassified_drops_are_counted_as_unknown_not_confirmed_absent():
+    result=normalize_loot({'name':'Boss','lootStatistics':[{'itemName':'Unknown Item'},{'itemName':'Gold Coin','rarity':'common'}]},'Boss')
+    assert result['rare_count']==0 and result['classified_count']==1 and result['unclassified_count']==1
+
+
+def test_semirare_and_always_are_preserved_without_inventing_drop_chances():
+    from app.services.creature_loot import stored_boss_loot
+    oberon=stored_boss_loot('Grand Master Oberon')
+    sword=next(row for row in oberon['items']if row['name']=='Falcon Longsword')
+    assert sword['rarity_key']=='semi-rare' and not sword['is_rare']
+    ferumbras=stored_boss_loot('Ferumbras')
+    hat=next(row for row in ferumbras['items']if row['name']=="Ferumbras' Hat")
+    assert hat['rarity_key']=='always' and not hat['is_rare']
+    assert all('chance'not in row for row in ferumbras['items'])
