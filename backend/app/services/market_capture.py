@@ -2,8 +2,9 @@
 from __future__ import annotations
 import re
 from app.services.market_capture_targets import resolve_item
+from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=4
+PARSER_VERSION=5
 
 
 
@@ -19,7 +20,7 @@ def integer(text):
     return value if 0<value<=1_000_000_000_000 else None
 
 
-def parse_capture(ocr):
+def parse_capture(ocr,selection=None):
     lines=ocr.get('lines',[])
     def find(label):
         rows=[line for line in lines if key(line.get('text',''))==label and line.get('confidence',0)>=.8]
@@ -34,25 +35,18 @@ def parse_capture(ocr):
     if not sell['box']['y']<buy['box']['y']<end['box']['y']:
         result['warnings'].append('Ordem dos blocos de ofertas não reconhecida.')
         return result
-    names={name for line in lines
-           if line.get('confidence',0)>=.8 and (name:=resolve_item(line.get('text','')))
-           and line['box']['x']<sell['box']['x']
-           and buy['box']['y']<line['box']['y']<end['box']['y']}
+    items=result_items(ocr,sell['box']['x'],buy['box']['y'],end['box']['y'])
     headers=find('pieceprice')
-    buy_headers=[h for h in headers if buy['box']['y']<h['box']['y']<end['box']['y']]
-    # Only the first Items row is selected by the controller. A recognized name
-    # farther down the results must never inherit the selected item's prices.
-    first_names=set()
-    if len(buy_headers)==1:
-        header=buy_headers[0]['box']
-        first_names={name for line in lines
-            if line.get('confidence',0)>=.8 and (name:=resolve_item(line.get('text','')))
-            and line['box']['x']<sell['box']['x']
-            and header['y']+header['height']<=line['box']['y']+line['box']['height']/2<=header['y']+header['height']*2.4}
-    if len(names)==1 and names==first_names:
-        result['name']=next(iter(names))
+    if selection is not None:
+        name=resolve_item(selection.get('name'));y=selection.get('y')
+        chosen=matching_item(items,name,y)if name and type(y)in (int,float)and 0<=y<=1 else []
+        if len(chosen)==1:result['name']=chosen[0]['name']
     else:
-        result['warnings'].append('Item selecionado não reconhecido: o texto do campo de busca não substitui a seleção.')
+        buy_headers=[h for h in headers if buy['box']['y']<h['box']['y']<end['box']['y']]
+        if len(items)==1 and len(buy_headers)==1:
+            h=buy_headers[0]['box'];b=items[0]['box']
+            if h['y']+h['height']<=b['y']+min(b['height']/2,.008)<=h['y']+h['height']*2.4:result['name']=items[0]['name']
+    if result['name']is None:result['warnings'].append('Item selecionado não reconhecido: o texto do campo de busca não substitui a seleção.')
     for side,start,stop in [('sell_offer',sell,buy),('buy_offer',buy,end)]:
         candidates=[h for h in headers if start['box']['y']<h['box']['y']<stop['box']['y']]
         if len(candidates)!=1:

@@ -63,6 +63,46 @@ func recognize(_ path: String) throws -> Capture {
             }
         }
     }
+    // Recover only an unreadable physical first price cell. Two enlarged passes
+    // must agree, and a conflicting confident original number still blocks it.
+    func number(_ text:String)->Int64? {
+        let trimmed=text.trimmingCharacters(in:.whitespacesAndNewlines)
+        guard trimmed.range(of:#"^(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+|[0-9]{1,3}(?:\.[0-9]{3})+)$"#,options:.regularExpression) != nil,
+              let value=Int64(trimmed.replacingOccurrences(of:",",with:"").replacingOccurrences(of:".",with:"")),value>0,value<=1000000000000 else{return nil}
+        return value
+    }
+    let offersEnd=label("createoffer")?.box.y ?? 1
+    let priceHeaders=lines.filter{normalized($0.text)=="pieceprice" && $0.confidence>=0.8 && $0.box.y<offersEnd}
+    let context=CIContext()
+    for heading in priceHeaders {
+        let h=heading.box,left=max(0,h.x-h.width*0.5),right=min(1,h.x+h.width*1.25)
+        let top=h.y+h.height,bottom=min(1,h.y+h.height*2)
+        func inside(_ row:Line)->Bool {
+            let b=row.box,x=b.x+b.width/2,y=b.y+b.height/2
+            return left<=x && x<=right && top<=y && y<=bottom
+        }
+        let original=lines.filter{inside($0)}
+        let originalValues=Set(original.compactMap{row in row.confidence>=0.8 ? number(row.text):nil})
+        if !original.isEmpty && original.allSatisfy({$0.confidence>=0.8 && number($0.text) != nil}) && originalValues.count==1 {continue}
+        if originalValues.count>1 {continue}
+        let pixels=CGRect(x:left*Double(cg.width),y:top*Double(cg.height),width:(right-left)*Double(cg.width),height:(bottom-top)*Double(cg.height)).integral
+        guard let crop=cg.cropping(to:pixels)else{continue}
+        let region=CGRect(x:pixels.minX/Double(cg.width),y:pixels.minY/Double(cg.height),width:pixels.width/Double(cg.width),height:pixels.height/Double(cg.height))
+        let base=CIImage(cgImage:crop)
+        var readings:[[Line]]=[]
+        for image in [base,base.applyingFilter("CIColorControls",parameters:[kCIInputContrastKey:2.0,kCIInputBrightnessKey:0.1,kCIInputSaturationKey:0]),base.applyingFilter("CIColorInvert")] {
+            let scaled=image.applyingFilter("CILanczosScaleTransform",parameters:[kCIInputScaleKey:4.0,kCIInputAspectRatioKey:1.0])
+            if let enhanced=context.createCGImage(scaled,from:scaled.extent) {
+                readings.append(try read(enhanced,region:region).filter{$0.confidence>=0.8 && number($0.text) != nil && inside($0)})
+            }
+        }
+        let usable=readings.filter{!$0.isEmpty}
+        guard usable.count>=2,usable.allSatisfy({$0.count==1}),
+              let chosen=usable.first?.first,let value=number(chosen.text),
+              usable.allSatisfy({number($0[0].text)==value}),
+              originalValues.isEmpty || originalValues==Set([value])else{continue}
+        lines.removeAll{inside($0)};lines.append(chosen)
+    }
     return Capture(width:cg.width,height:cg.height,lines:lines)
 }
 guard CommandLine.arguments.count == 2 else { fputs("Uso: recognize <captura.png>\n",stderr);exit(2) }

@@ -20,7 +20,10 @@ from zoneinfo import ZoneInfo
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE))
 DEFAULT_ITEMS=['Tibia Coin','Gold Token','Silver Token']
+sys.path.insert(0,str(HERE.parents[1]/'backend'))
+from app.services.market_selection import result_items,matching_item
 from world_context import paths_for
+from storage import ensure_space,StorageError,RUNTIME_RESERVE,is_full,MESSAGE
 
 
 def canonical(value):return re.sub(r'[^a-z0-9]','',value.lower()).removesuffix('s') if value.lower() in ('tibia coins','tibia coin') else re.sub(r'[^a-z0-9]','',value.lower())
@@ -91,12 +94,21 @@ def verify_regions(ocr,config):
         raise ValueError('Calibração fora da coluna Search/Items. Nenhum controle de oferta deve ser selecionado.')
 
 
-def verify_item(ocr,name,config):
+def list_items(ocr):
     sell,buy,end=market_headers(ocr)
-    # Confirm the exact first-result row, never the Search field or another list row.
-    y=(config['result'][1]-config['bounds'][1])/config['bounds'][3]
-    candidates=[r for r in ocr['lines'] if r.get('confidence',0)>=.8 and r['box']['x']<sell['x'] and buy['y']<r['box']['y']<end['y'] and abs(r['box']['y']+r['box']['height']/2-y)<max(.012,r['box']['height'])]
-    if not any(canonical(r['text'])==canonical(name) for r in candidates):raise ValueError(f'Não foi possível confirmar a seleção de {name}. Nenhum preço publicado.')
+    return result_items(ocr,sell['x'],buy['y'],end['y'])
+
+
+def locate_item(ocr,name,config):
+    rows=[r for r in list_items(ocr)if canonical(r['name'])==canonical(name)]
+    if len(rows)!=1:raise ValueError(f'Não foi possível localizar o nome exato de {name} na lista de resultados. Nenhum preço publicado.')
+    b=rows[0]['box']
+    return [config['result'][0],config['bounds'][1]+(b['y']+b['height']/2)*config['bounds'][3]]
+
+
+def verify_item(ocr,name,config,point=None):
+    y=((point or config['result'])[1]-config['bounds'][1])/config['bounds'][3]
+    if len(matching_item(list_items(ocr),name,y))!=1:raise ValueError(f'Não foi possível confirmar a seleção de {name}. Nenhum preço publicado.')
 
 
 class MacClient:
@@ -150,6 +162,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
     def guard():
         if (output/'STOP').exists():raise ValueError('Parada solicitada pelo arquivo STOP.')
         if monotonic()>=deadline:raise ValueError('Limite de duração atingido.')
+        ensure_space(output,report_path.parent if report_path else output,Path(tempfile.gettempdir()),minimum=RUNTIME_RESERVE)
         current=client.state();check_state(config,current,pid);return current
     try:
         context={'world':world.casefold(),'timezone':zone}
@@ -177,13 +190,13 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                     client.action('search',pid,config['search'],name,expected_bounds=config['bounds']);sleep(settle);guard()
                     stage='search_result'
                     client.snapshot(image,config['bounds']);ocr=client.read(image)
-                    verify_regions(ocr,config);verify_item(ocr,name,config);guard()
+                    verify_regions(ocr,config);point=locate_item(ocr,name,config);guard()
                     stage='selecting_result'
-                    client.action('click',pid,config['result'],expected_bounds=config['bounds']);sleep(settle);guard()
+                    client.action('click',pid,point,expected_bounds=config['bounds']);sleep(settle);guard()
                     stage='selected_item';observed=datetime.now(ZoneInfo(zone))
-                    client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config)
+                    client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config,point)
                 except (ValueError,OSError,subprocess.SubprocessError)as error:
-                    if diagnostics is not None:
+                    if diagnostics is not None and not is_full(error):
                         folder=diagnostics/datetime.now(ZoneInfo(zone)).strftime('%Y%m%d-%H%M%S-%f')
                         path=save_diagnostic(folder,image,ocr,error)
                         row.update(failed_stage=stage,diagnostic_report=str(path))
@@ -191,20 +204,40 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                     raise
                 destination=output/f"Market_{observed.strftime('%Y-%m-%d_%H.%M.%S')}_{observed.microsecond:06d}.png"
                 # Publish a complete file into the watched folder only after validation.
-                staging=output/(destination.name+'.part');staging.write_bytes(image.read_bytes());staging.replace(destination)
+                raw=image.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+                manifest=destination.with_suffix('.selection.json')
+                metadata={'source_sha256':digest,'world':world.casefold(),'selection':{'name':name,'y':(point[1]-config['bounds'][1])/config['bounds'][3]}}
+                manifest_temp=manifest.with_name(manifest.name+'.part');staging=output/(destination.name+'.part')
+                try:
+                    manifest_temp.write_text(json.dumps(metadata));manifest_temp.replace(manifest)
+                    staging.write_bytes(raw);staging.replace(destination)
+                finally:
+                    for temporary in (manifest_temp,staging):
+                        try:temporary.unlink(missing_ok=True)
+                        except OSError:pass
                 row.update(status='captured',elapsed_seconds=round(monotonic()-item_started,2),source_file=destination.name,source_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),observed_at=observed.isoformat())
                 print(f'Capturado: {name}',flush=True)
         report['status']='completed'
     except KeyboardInterrupt:report['status']='interrupted';report['reason']='Interrompido pelo operador.'
     except (ValueError,OSError,subprocess.SubprocessError) as error:
-        report['status']='stopped';report['reason']=str(error)
+        report['status']='stopped';report['reason']=MESSAGE if is_full(error)else str(error)
+        if is_full(error):report['error_code']='storage_full'
         if report['items'] and report['items'][-1]['status']=='pending':
-            report['items'][-1].update(status='needs_review',elapsed_seconds=round(monotonic()-item_started,2))
+            report['items'][-1].update(status='pending'if is_full(error)else'needs_review',elapsed_seconds=round(monotonic()-item_started,2))
     finally:
         report['finished_at']=datetime.now(ZoneInfo(zone)).isoformat()
         report['elapsed_seconds']=round(monotonic()-started,2)
-        destination=report_path or output/'client-run.json';destination.parent.mkdir(parents=True,exist_ok=True)
-        temp=destination.with_name(destination.name+'.part');temp.write_text(json.dumps(report,ensure_ascii=False,indent=2));temp.replace(destination)
+        destination=report_path or output/'client-run.json'
+        temp=destination.with_name(destination.name+'.part')
+        try:
+            destination.parent.mkdir(parents=True,exist_ok=True)
+            temp.write_text(json.dumps(report,ensure_ascii=False,indent=2));temp.replace(destination)
+        except OSError as error:
+            if not is_full(error):raise
+            report.update(status='stopped',reason=MESSAGE,error_code='storage_full')
+            print(MESSAGE+' Não foi possível salvar o relatório local.',file=sys.stderr,flush=True)
+            try:temp.unlink(missing_ok=True)
+            except OSError:pass
     return report
 
 
@@ -233,6 +266,7 @@ def main():
         if args.command=='plan':
             print(json.dumps({'world':args.world,'items':items,'max_minutes':args.max_minutes,'settle_seconds':args.settle,'interval_range_seconds':[args.interval_min,args.interval_max],'controls_client':False},ensure_ascii=False,indent=2));return 0
         if platform.system()!='Darwin':raise ValueError('Controle disponível apenas no macOS.')
+        ensure_space(args.output,args.report.parent if args.report else args.output,args.diagnostics,Path(tempfile.gettempdir()))
         lock_dir=Path.home()/'Library/Caches/TibiaTracker';lock_dir.mkdir(parents=True,exist_ok=True)
         lock=(lock_dir/'market-client.lock').open('a')
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -268,8 +302,8 @@ def main():
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')
             print('Em 5 segundos, começará a rodada. Volte ao Tibia com o Market aberto. Trocar de aplicativo interrompe a rodada.',flush=True);time.sleep(5)
             report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max,diagnostics=args.diagnostics,report_path=args.report)
-            print(json.dumps(report,ensure_ascii=False,indent=2));return 0 if report['status']=='completed'else 2
+            print(json.dumps(report,ensure_ascii=False,indent=2));return 78 if report.get('error_code')=='storage_full'else 0 if report['status']=='completed'else 2
     except (ValueError,OSError,subprocess.SubprocessError) as error:
-        print(str(error),file=sys.stderr);return 2
+        print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
 
 if __name__=='__main__':raise SystemExit(main())

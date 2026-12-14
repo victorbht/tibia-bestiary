@@ -114,6 +114,7 @@ import pytest
 @pytest.mark.parametrize('failure_stage',['status','upload'])
 def test_once_reader_waits_for_transient_delivery_failure(tmp_path,monkeypatch,failure_stage):
     import watch,credentials,sender as sender_module,subprocess
+    monkeypatch.setattr(watch,'ensure_space',lambda *a,**k:None)
     folder=tmp_path/'captures';folder.mkdir();(folder/'capture.png').write_bytes(b'sample')
     output=tmp_path/'output';capture=body()['preview']['captures'][0]
     monkeypatch.setattr(watch,'read_capture',lambda *args:capture)

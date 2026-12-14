@@ -37,7 +37,7 @@ def test_launcher_uses_live_authorized_list_and_passes_world_to_round(tmp_path,m
     monkeypatch.setattr('builtins.input',lambda _:'9')
     commands=[]
     monkeypatch.setattr(launcher.subprocess,'run',lambda cmd:commands.append(cmd)or subprocess.CompletedProcess(cmd,0))
-    assert launcher.main()==0
+    assert launcher.run_action('9')==0
     cmd=commands[0]
     assert cmd[cmd.index('--world')+1]=='Antica'
     assert cmd[cmd.index('--group')+1]=='all'

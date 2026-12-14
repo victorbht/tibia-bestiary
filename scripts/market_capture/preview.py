@@ -35,9 +35,9 @@ def render(data,delivery=None):
     return f'''<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prévia de capturas do Market</title><style>body{{font:15px system-ui;background:#edf2ef;color:#192d25;max-width:1050px;margin:auto;padding:24px}}header{{margin-bottom:24px}}h1{{margin-bottom:8px}}main{{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}}article{{background:white;border:1px solid #cedcd3;border-radius:16px;padding:20px;min-width:0}}h2{{font-size:20px}}.prices{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}section{{display:grid;gap:8px}}strong{{font-size:26px;color:#226b51}}small,p{{color:#52685c;line-height:1.5;overflow-wrap:anywhere}}.notice{{padding:16px;border-radius:12px;background:#fff0ca}}</style><header><h1>Market · {esc(data['world'])}</h1><p>{esc('Prévia local. Consulte o resultado de envio abaixo.'if delivery else'Prévia extraída das capturas. Nenhuma cotação foi registrada.')}</p><p class="notice">Confira item, mundo, horário e preços. A leitura usa a primeira linha de cada lado. Confira venda em ordem crescente, compra em ordem decrescente e listas no início. O horário foi inferido do nome do arquivo usando {esc(data['timezone'])}; não é o vencimento da oferta.</p></header>{status}<main>{rows}</main></html>'''
 
 
-def read_capture(binary,path,zone):
+def read_capture(binary,path,zone,selection=None):
     process=subprocess.run([str(binary),str(path)],capture_output=True,text=True,check=True,timeout=60)
-    row=parse_capture(json.loads(process.stdout))
+    row=parse_capture(json.loads(process.stdout),selection=selection)
     row.update(source_file=path.name,source_sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                observed_at=capture_time(path,zone),timestamp_source='filename_assumed_timezone')
     if row['observed_at']is None:

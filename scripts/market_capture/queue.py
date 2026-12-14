@@ -45,6 +45,7 @@ def connect(path):
     ''')
     columns={r[1]for r in db.execute('PRAGMA table_info(rounds)')}
     if 'group_name'not in columns:db.execute("ALTER TABLE rounds ADD COLUMN group_name TEXT NOT NULL DEFAULT 'all'")
+    if 'paused'not in columns:db.execute('ALTER TABLE rounds ADD COLUMN paused INTEGER NOT NULL DEFAULT 0')
     db.commit()
     return db
 
@@ -63,7 +64,7 @@ def overview(db,world,assumed=None):
         result['active_round']={'id':active['id'],'group':active['group_name'],'counts':counts,'total':len(attempts),'elapsed_seconds':round(time.time()-active['started']),
             'recorded_seconds':round(sum(r['seconds']or 0 for r in attempts),2),'estimated_remaining_seconds':math.ceil(counts['pending']*pace)if pace else None,
             'next':next((r for r in attempts if r['status']=='pending'),None)}
-    result['recent_rounds']=[dict(r)for r in db.execute('SELECT r.id,r.started,r.ended,count(a.item_key) total,sum(a.status="success") successful FROM rounds r LEFT JOIN attempts a ON a.round_id=r.id WHERE r.world=? GROUP BY r.id ORDER BY r.id DESC LIMIT 10',(world,))]
+    result['recent_rounds']=[dict(r)for r in db.execute('SELECT r.id,r.started,r.ended,r.group_name,r.paused,count(a.item_key) total,sum(a.status="success") successful FROM rounds r LEFT JOIN attempts a ON a.round_id=r.id WHERE r.world=? GROUP BY r.id ORDER BY r.id DESC LIMIT 10',(world,))]
     return result
 
 
@@ -132,7 +133,7 @@ def main():
                 start(db,world,limit,args.group)
             elif args.command=='record':record(db,world,args.item,args.status,args.seconds)
             elif args.command=='finish':
-                if not db.execute('UPDATE rounds SET ended=? WHERE world=? AND ended IS NULL',(time.time(),world)).rowcount:raise ValueError('Nenhuma rodada aberta neste mundo.')
+                if not db.execute('UPDATE rounds SET ended=?,paused=0 WHERE world=? AND ended IS NULL',(time.time(),world)).rowcount:raise ValueError('Nenhuma rodada aberta neste mundo.')
             report=overview(db,world,args.seconds_per_item)
             if args.command=='export':
                 args.output.mkdir(parents=True,exist_ok=True)

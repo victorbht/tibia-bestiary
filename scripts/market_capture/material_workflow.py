@@ -11,6 +11,8 @@ from credentials import CONFIG,load_token,DEFAULT_API
 from sender import request_json,APIError
 from delivery_runner import active_reader,deliver
 from world_context import paths_for
+import tempfile
+from storage import ensure_space,is_full,MESSAGE
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('market_material_queue',HERE/'queue.py')
@@ -23,8 +25,12 @@ def open_round(db,world,group,limit):
     active=db.execute('SELECT * FROM rounds WHERE world=? AND ended IS NULL',(world,)).fetchone()
     if active and not db.execute('SELECT 1 FROM attempts WHERE round_id=? AND status="pending"',(active['id'],)).fetchone():
         db.execute('UPDATE rounds SET ended=? WHERE id=?',(time.time(),active['id']));active=None
-    if active and active['group_name']!=group:raise ValueError('Há uma rodada aberta de outro grupo. Retome a opção correspondente ou finalize com queue.py finish.')
+    if active and active['group_name']!=group:
+        db.execute('UPDATE rounds SET ended=?,paused=1 WHERE id=?',(time.time(),active['id']));active=None
     if active:return active['id']
+    paused=db.execute('SELECT r.id FROM rounds r WHERE r.world=? AND r.group_name=? AND r.paused=1 AND EXISTS(SELECT 1 FROM attempts a WHERE a.round_id=r.id AND a.status="pending") ORDER BY r.started DESC LIMIT 1',(world,group)).fetchone()
+    if paused:
+        db.execute('UPDATE rounds SET ended=NULL,paused=0 WHERE id=?',(paused['id'],));return paused['id']
     return queue.start(db,world,limit,group,balanced=True)
 
 
@@ -51,6 +57,11 @@ def main():
     args=parser.parse_args()
     if not 1<=args.limit<=100 or not 0<args.max_minutes<=60:parser.error('Use até 100 itens e duração de até 60 minutos.')
     if not queue.re.fullmatch('[A-Za-z]{2,40}',args.world):parser.error('Mundo inválido.')
+    if not args.plan:
+        try:ensure_space(*paths_for(args.world),ROUNDS,args.db.parent,Path(tempfile.gettempdir()))
+        except OSError as error:
+            if not is_full(error):raise
+            print(str(error),file=sys.stderr);return 78
     db=queue.connect(args.db);world=args.world.casefold()
     try:
         if args.plan:
@@ -77,9 +88,11 @@ def main():
             with db:record_report(db,world,rid,json.loads(report.read_text()))
         print(json.dumps(queue.overview(db,world),ensure_ascii=False,indent=2),flush=True)
         if cancelled:return 130
+        if code==78:
+            print(MESSAGE+' O leitor e o envio não foram iniciados.',file=sys.stderr);return 78
         delivery=deliver(api,args.world)
         return code or delivery
-    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(str(error),file=sys.stderr);return 2
+    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
     finally:db.close()
 
 if __name__=='__main__':raise SystemExit(main())

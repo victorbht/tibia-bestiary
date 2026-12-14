@@ -122,7 +122,7 @@ Sem --apply, este modo faz apenas leitura local. Com --apply, envia automaticame
 
 ## Consulta dos itens dentro do cliente — experimental
 
-`client.py` agora pesquisa nomes no Market, clica na primeira linha da lista e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. A consulta dos três ativos já foi validada pelo operador no cliente real. Os materiais estão em validação experimental; os testes automatizados usam cliente simulado e evidências OCR de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
+`client.py` agora pesquisa nomes no Market, localiza e clica no resultado com o nome exato e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. A consulta dos três ativos já foi validada pelo operador no cliente real. Os materiais estão em validação experimental; os testes automatizados usam cliente simulado e evidências OCR de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
 
 Na Mesa, abra **Consultar Market.command**. O atalho pede a seleção de um mundo autorizado antes de cada rodada, com opções para os três ativos e lotes de materiais. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
 
@@ -237,7 +237,7 @@ Deixe o Market aberto e volte ao Tibia durante a contagem de cinco segundos. As 
 
 Antes da primeira rodada de materiais, encerre qualquer leitor antigo com Ctrl+C. O fluxo exige servidor com `capture_catalog_version >= 2`. Um leitor contínuo atualizado pode compartilhar o trabalho; um leitor antigo, de outro mundo ou sem envio bloqueia a rodada antes de pesquisar. Sem leitor contínuo, o próprio fluxo lê e envia ao terminar.
 
-A fila preserva os itens ainda não consultados em caso de interrupção. Repita a mesma opção para retomá-los. Ao terminar o lote, a execução seguinte seleciona itens ainda não concluídos ou consultados há mais tempo. Há uma rodada ativa por mundo; conclua-a antes de trocar de grupo, ou encerre-a explicitamente com `queue.py finish`. Itens que exigem revisão são registrados sem inventar preços; as imagens válidas anteriores à parada seguem para leitura e envio.
+A fila preserva os itens ainda não consultados em caso de interrupção. Repita a mesma opção para retomá-los. Ao terminar o lote, a execução seguinte seleciona itens ainda não concluídos ou consultados há mais tempo. Há uma rodada ativa por mundo. Ao escolher outro grupo, a rodada anterior é pausada; voltar ao grupo retoma os itens pendentes. Nenhum item precisa ser descartado para alternar os grupos. Itens que exigem revisão são registrados sem inventar preços; as imagens válidas anteriores à parada seguem para leitura e envio.
 
 Relatórios separados por rodada ficam em `~/Library/Application Support/TibiaTracker/market-rounds`. O histórico da fila permanece em `market-collector.db`; o histórico de envio continua em `~/Desktop/market-preview-auto/watch.db`. Uma nova versão do parser relê as imagens uma vez, mantendo confirmações de envio e deduplicação.
 
@@ -260,3 +260,15 @@ No atalho **Consultar Market.command**, escolha a operação e depois o mundo pe
 As pastas de Deslumbra continuam sendo `~/Desktop/capturas-market` e `~/Desktop/market-preview-auto`, preservando dados anteriores. Os demais mundos usam `~/Desktop/capturas-market-worlds/<mundo>` e `~/Desktop/market-preview-worlds/<mundo>`. Os nomes de pasta são minúsculos. A fila já mantém rodadas e prioridade independentes por mundo. Cada leitor acompanha apenas a pasta do mundo escolhido, inclusive ao enviar pendências.
 
 O campo `world` na configuração local agora é apenas a preferência de seleção; a autorização efetiva sempre vem do servidor. `workflow.py`, `material_workflow.py`, `client.py` e `watch.py` aceitam `--world` e usam as mesmas pastas por mundo quando não há uma pasta explícita. A calibração geométrica da janela pode ser reutilizada se a interface não mudar.
+
+## Retorno ao menu, seleção exata e limpeza
+
+Ao terminar ou interromper uma ação, pressione Enter para voltar ao menu e escolher outra operação; **0** encerra o atalho. A opção 6 é contínua: Ctrl+C encerra o leitor e devolve o controle ao menu. Nenhuma consulta nova começa sem escolher a operação e o mundo.
+
+A seleção percorre os nomes visíveis da lista de resultados, sem rolar automaticamente. Assim, Compass pode ser selecionado na segunda linha, sem ser confundido com Chargeable Compass. Nomes em duas linhas, como Broken Shamanic Staff, são lidos em conjunto. O campo Search nunca é prova de seleção. Cada captura automática recebe metadados locais com nome, posição da linha, mundo e hash da imagem; o leitor valida essa associação antes de reconhecer os preços. Arquivos antigos sem esses metadados continuam exigindo o resultado único na primeira linha.
+
+A recuperação de uma primeira célula numérica ilegível usa recortes ampliados da mesma célula. Duas leituras precisam concordar, sem conflito com números confiáveis da leitura original. Não usa a segunda oferta como substituta e não estima valores ausentes.
+
+Depois que o servidor confirma uma cotação como aceita ou duplicada, o leitor remove a imagem correspondente e seus metadados locais. A remoção confere o hash: arquivos alterados, links simbólicos e caminhos fora da pasta de capturas não são apagados. Cotações pendentes, preços atípicos e leituras incertas conservam as imagens para revisão. O banco de recibos e os relatórios JSON leves são preservados para evitar reenvios e permitir auditoria. Os recortes temporários do OCR são removidos ao final de cada leitura. Diagnósticos de falhas são mantidos para investigação.
+
+O coletor exige 1 GB livre antes de iniciar e interrompe se o espaço cair abaixo da reserva durante a rodada. Falta de espaço ao salvar o relatório não transforma itens não consultados em concluídos; o envio não é iniciado nessa situação. Libere pelo menos 2 GB e retome a opção desejada.

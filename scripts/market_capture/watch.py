@@ -19,6 +19,8 @@ from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
 sys.path.insert(0,str(Path(__file__).parent))
 from preview import read_capture,render,PARSER_VERSION
 from world_context import paths_for
+from storage import ensure_space,RUNTIME_RESERVE,is_full,MESSAGE
+from cleanup import cleanup_confirmed
 
 
 class FolderReader:
@@ -55,10 +57,19 @@ class FolderReader:
                 digest=hashlib.sha256(raw).hexdigest()
                 if self.db.execute('SELECT 1 FROM captures WHERE hash=? AND parser_version=?',(digest,PARSER_VERSION)).fetchone():
                     self.done[path]=signature;continue
+                ensure_space(self.output,Path(tempfile.gettempdir()),minimum=RUNTIME_RESERVE)
                 # Read a stable private snapshot; the original may be changed during OCR.
                 with tempfile.TemporaryDirectory(prefix='market-frame-')as temp:
                     snapshot=Path(temp)/path.name;snapshot.write_bytes(raw)
-                    try:row=read_capture(self.binary,snapshot,self.zone)
+                    try:
+                        manifest=path.with_suffix('.selection.json');selection=None
+                        if manifest.exists():
+                            if manifest.is_symlink()or manifest.stat().st_size>16000:raise ValueError('Metadados inválidos.')
+                            metadata=json.loads(manifest.read_text())
+                            if metadata.get('world')!=self.world.casefold()or metadata.get('source_sha256')!=digest:raise ValueError('Seleção não corresponde à captura e ao mundo.')
+                            selection=metadata.get('selection')
+                            if not isinstance(selection,dict):raise ValueError('Seleção inválida.')
+                        row=read_capture(self.binary,snapshot,self.zone,selection=selection)if selection is not None else read_capture(self.binary,snapshot,self.zone)
                     except (subprocess.SubprocessError,ValueError,OSError):
                         row={'name':None,'buy_offer':None,'sell_offer':None,'status':'needs_review','warnings':['Não foi possível ler esta imagem.'],
                              'source_file':path.name,'source_sha256':digest,'observed_at':None,'timestamp_source':'filename_assumed_timezone'}
@@ -67,9 +78,12 @@ class FolderReader:
                 added+=1
                 print(f"{row['status']} · {row.get('name')or'Item não identificado'} · {path.name}",flush=True)
             except (OSError,sqlite3.Error)as error:
+                if is_full(error):raise
                 print(f'Não foi possível processar {path.name}: {type(error).__name__}',file=sys.stderr,flush=True)
         self.observed=current
-        if self.sender:self.sender.process(self.db)
+        if self.sender:
+            self.sender.process(self.db)
+            cleanup_confirmed(self.db,self.folder)
         self.write_preview()
         return added
 
@@ -104,6 +118,9 @@ def main():
     args.folder=args.folder or folder;args.output=args.output or output
     try:ZoneInfo(args.timezone)
     except (ValueError,ZoneInfoNotFoundError):parser.error('Fuso inválido.')
+    try:ensure_space(args.folder,args.output,Path(tempfile.gettempdir()))
+    except OSError as error:
+        print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
     args.folder.mkdir(parents=True,exist_ok=True)
     args.output.mkdir(parents=True,exist_ok=True)
     lock=(args.output/'watch.lock').open('a')
@@ -130,7 +147,7 @@ def main():
                     if sender:
                         deadline=time.monotonic()+args.delivery_wait
                         while True:
-                            sender.process(reader.db,limit=25);reader.write_preview()
+                            sender.process(reader.db,limit=25);cleanup_confirmed(reader.db,reader.folder);reader.write_preview()
                             status=sender.summary(reader.db)
                             if not status['pending']or status['disabled']or time.monotonic()>=deadline:break
                             time.sleep(min(2,max(0,deadline-time.monotonic())))
@@ -144,7 +161,7 @@ def main():
     except KeyboardInterrupt:
         print('\nLeitor encerrado. Histórico preservado.');return 0
     except (OSError,ValueError,subprocess.SubprocessError)as error:
-        print(f'Não foi possível iniciar o leitor: {error}',file=sys.stderr);return 2
+        print(MESSAGE if is_full(error)else f'Não foi possível iniciar o leitor: {error}',file=sys.stderr);return 78 if is_full(error)else 2
     finally:
         runtime.unlink(missing_ok=True);lock.close()
 

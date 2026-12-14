@@ -19,13 +19,12 @@ MENU='''\nConsultas do Market · experimental
 7) Rodar 10 itens de imbuement
 8) Rodar 10 itens de weekly tasks
 9) Rodar 20 materiais (weekly + imbue)
+0) Sair
 '''
 
 
-def main():
+def run_action(choice):
     try:
-        print(MENU);choice=input('Opção: ').strip()
-        if choice not in {str(n)for n in range(1,10)}:raise ValueError('Opção inválida.')
         if choice=='5':return subprocess.run([sys.executable,str(HERE/'configure.py')]).returncode
         settings=json.loads(CONFIG.read_text())if CONFIG.exists()else{}
         world=settings.get('world','Deslumbra');api=settings.get('api',DEFAULT_API)
@@ -51,5 +50,18 @@ def main():
         return subprocess.run([sys.executable,str(HERE/command[0]),*command[1:]]).returncode
     except KeyboardInterrupt:print('\nCancelado.');return 130
     except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(str(error),file=sys.stderr);return 2
+
+def main():
+    try:
+        while True:
+            print(MENU);choice=input('Opção: ').strip()
+            if choice=='0':return 0
+            if choice not in {str(n)for n in range(1,10)}:
+                print('Opção inválida. Escolha uma opção do menu.');continue
+            result=run_action(choice)
+            print('\nAção concluída.'if result==0 else'\nAção encerrada com pendências. Confira as mensagens acima.')
+            if input('Enter para voltar ao menu ou 0 para sair: ').strip()=='0':return 0
+    except (KeyboardInterrupt,EOFError):print('\nEncerrado.');return 0
+
 
 if __name__=='__main__':raise SystemExit(main())

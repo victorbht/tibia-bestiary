@@ -83,7 +83,9 @@ def test_balanced_round_resumes_pending_and_next_round_rotates(tmp_path):
     with db:workflow.record_report(db,'deslumbra',rid,{'items':[{'name':r['name'],'status':'captured','elapsed_seconds':8}for r in rows[:3]]})
     assert workflow.open_round(db,'deslumbra','all',10)==rid
     assert len(workflow.pending(db,rid,10))==7
-    with pytest.raises(ValueError):workflow.open_round(db,'deslumbra','imbuement',10)
+    with db:other_id=workflow.open_round(db,'deslumbra','imbuement',10)
+    assert other_id!=rid
+    with db:assert workflow.open_round(db,'deslumbra','all',10)==rid
     with db:workflow.record_report(db,'deslumbra',rid,{'items':[{'name':r['name'],'status':'captured','elapsed_seconds':8}for r in rows]})
     with db:next_id=workflow.open_round(db,'deslumbra','all',10)
     assert next_id!=rid
@@ -115,6 +117,7 @@ def test_plan_does_not_start_round_or_control_client(tmp_path,monkeypatch,capsys
 
 def test_partial_round_records_captures_delivers_and_resumes_without_repeating(tmp_path,monkeypatch):
     import subprocess
+    monkeypatch.setattr(workflow,'ensure_space',lambda *a,**k:None)
     config=tmp_path/'config.json';config.write_text(json.dumps({'api':'https://example.test','world':'Deslumbra','automatic_upload':True}))
     monkeypatch.setattr(workflow,'CONFIG',config);monkeypatch.setattr(workflow,'ROUNDS',tmp_path/'reports')
     monkeypatch.setattr(workflow,'load_token',lambda api:'test-only-token')
