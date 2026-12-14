@@ -22,6 +22,7 @@ MENU="""
   10  Repetir apenas as falhas da última rodada
   11  Sincronizar envios e resumos pendentes
   12  Ver o último resumo deste mundo
+  13  Gerenciar / descartar leituras pendentes
    6  Leitor contínuo · Ctrl+C para voltar
 
   PREPARAR
@@ -44,11 +45,14 @@ def run_action(choice):
         settings=json.loads(CONFIG.read_text())if CONFIG.exists()else{}
         world=settings.get('world','Deslumbra');api=settings.get('api',DEFAULT_API)
         if choice!='4':
-            if settings.get('automatic_upload')is True and choice!='12':
+            if settings.get('automatic_upload')is True and choice not in ('12','13'):
                 names=busy_call('Carregando mundos autorizados',lambda:request_json(api,'/market/collector',load_token(api))).get('worlds',[])
             else:names=json.loads((HERE.parents[1]/'backend/app/data/worlds.json').read_text())['names']
             world=select_world(names,world)
             if settings:settings['world']=world;save_settings(settings,path=CONFIG)
+        if choice=='13':
+            from pending import manage
+            return manage(world)
         if choice=='12':
             rows=[r for r in recent_jobs(world)if r.get('reportable',True)]
             if rows:ui.LAST=rows[0];ui.summary(rows[0])
@@ -93,7 +97,7 @@ def main():
             ui.heading('CENTRAL DE COLETA','Market · escolha uma ação para começar')
             print(MENU);choice=input('  Escolha: ').strip()
             if choice=='0':return 0
-            if choice not in {str(n)for n in range(1,13)}:
+            if choice not in {str(n)for n in range(1,14)}:
                 print('  Escolha uma opção do menu.');continue
             run_action(choice)
             while True:

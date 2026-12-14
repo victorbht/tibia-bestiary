@@ -292,3 +292,21 @@ Cada rodada mostra enviados, já registrados, aguardando e itens para revisar, c
 ### Nomes próximos ao sprite e leituras alternativas
 
 A região de nomes é separada da coluna do sprite/contador. Letras reconhecidas sobre o contador, como CO, não entram no nome de Tibia Coins. Para uma linha que aparece em várias passagens de OCR, o leitor conserva alternativas reais da imagem e combina linhas quebradas apenas com alinhamento compatível. O nome precisa corresponder exatamente ao catálogo; alternativas que resultem em dois nomes válidos diferentes exigem revisão. Não completa nomes a partir do texto pesquisado e não faz aproximação de letras. A opção D omite os marcadores internos `@tracker` da apresentação dos detalhes; o log local original permanece disponível para diagnóstico.
+
+
+### Descartar leituras locais pendentes
+
+Use **13 — Gerenciar / descartar leituras pendentes** na Central de Coleta.
+Escolha o mundo, informe o número da leitura (ou **T** para todas) e confirme
+com **S**. Enter ou qualquer outra resposta na confirmação cancela a exclusão.
+Encerre primeiro o leitor contínuo com Ctrl+C. A ação funciona sem conexão e
+não altera cotações já enviadas. Remove somente capturas e metadados cujo hash
+continua correspondente à leitura descartada; mantém um registro local mínimo
+para não reler nem enviar a mesma imagem restaurada ou renomeada. O histórico
+das rodadas e os comprovantes de envios anteriores são preservados.
+
+A versão 7 da leitura ajusta a altura da primeira linha usando os cabeçalhos
+alinhados da tabela, evitando perder preços em janelas com fontes maiores.
+Preços ausentes, ilegíveis ou conflitantes continuam exigindo revisão; linhas
+posteriores não substituem a primeira. Reinicie leitores abertos para carregar
+a atualização e use a opção 11 para reler as capturas salvas e sincronizar.

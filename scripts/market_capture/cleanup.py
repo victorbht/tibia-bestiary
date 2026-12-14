@@ -4,12 +4,14 @@ import json
 from pathlib import Path
 
 
-def cleanup_confirmed(db,folder):
+def cleanup_confirmed(db,folder,*,discarded_only=False):
     folder=Path(folder)
     tables={row[0]for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
     if 'deliveries'not in tables:return 0
     removed=0
-    for digest,payload in db.execute('SELECT c.hash,c.payload FROM captures c JOIN deliveries d ON c.hash=d.hash WHERE d.status IN ("sent","duplicate")').fetchall():
+    states=('discarded',)if discarded_only else('sent','duplicate','discarded')
+    placeholders=','.join('?'for _ in states)
+    for digest,payload in db.execute(f'SELECT c.hash,c.payload FROM captures c JOIN deliveries d ON c.hash=d.hash WHERE d.status IN ({placeholders})',states).fetchall():
         row=json.loads(payload);name=row.get('source_file')
         if not isinstance(name,str)or Path(name).name!=name or '/'in name or '\\'in name:continue
         path=folder/name
@@ -22,5 +24,5 @@ def cleanup_confirmed(db,folder):
                 metadata=json.loads(manifest.read_text())
                 if metadata.get('source_sha256')==digest:manifest.unlink()
         except (OSError,ValueError):continue
-    if removed:print(f'Limpeza: {removed} captura(s) já confirmada(s) removida(s). Histórico de envio preservado.',flush=True)
+    if removed:print(f'Limpeza: {removed} captura(s) confirmada(s) ou descartada(s) removida(s). Histórico de envio preservado.',flush=True)
     return removed

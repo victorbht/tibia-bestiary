@@ -76,7 +76,14 @@ func recognize(_ path: String) throws -> Capture {
     let context=CIContext()
     for heading in priceHeaders {
         let h=heading.box,left=max(0,h.x-h.width*0.5),right=min(1,h.x+h.width*1.25)
-        let top=h.y+h.height,bottom=min(1,h.y+h.height*2)
+        let tableLabels:Set<String>=["name","amount","totalprice","endsat"]
+        let aligned=lines.filter { row in
+            tableLabels.contains(normalized(row.text)) && row.confidence>=0.8 &&
+            row.box.height>=h.height*0.5 && row.box.height<=h.height*1.6 &&
+            abs(row.box.y+row.box.height/2-(h.y+h.height/2))<=h.height*0.6
+        }
+        let rowScale=aligned.reduce(h.height){max($0,$1.box.height)}
+        let top=h.y+h.height,bottom=min(1,h.y+rowScale*2.2)
         func inside(_ row:Line)->Bool {
             let b=row.box,x=b.x+b.width/2,y=b.y+b.height/2
             return left<=x && x<=right && top<=y && y<=bottom

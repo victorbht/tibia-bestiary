@@ -45,6 +45,8 @@ class FolderReader:
         if marker.exists() and json.loads(marker.read_text())!={'world':self.world.casefold(),'timezone':self.zone}:
             raise ValueError('A captura automática desta pasta pertence a outro mundo ou fuso. Leitor interrompido.')
         added=0;current={}
+        tables={r[0]for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        discarded={r[0]for r in self.db.execute('SELECT hash FROM deliveries WHERE status="discarded"')}if'deliveries'in tables else set()
         for path in sorted(self.folder.iterdir()):
             if path.is_symlink()or not path.is_file()or path.suffix.lower()not in ('.png','.jpg','.jpeg'):continue
             try:
@@ -56,6 +58,8 @@ class FolderReader:
                 raw=path.read_bytes()
                 if path.stat().st_mtime_ns!=stat.st_mtime_ns or len(raw)!=stat.st_size:continue
                 digest=hashlib.sha256(raw).hexdigest()
+                if digest in discarded:
+                    self.done[path]=signature;continue
                 if self.db.execute('SELECT 1 FROM captures WHERE hash=? AND parser_version=?',(digest,PARSER_VERSION)).fetchone():
                     self.done[path]=signature;continue
                 ensure_space(self.output,Path(tempfile.gettempdir()),minimum=RUNTIME_RESERVE)
@@ -90,7 +94,9 @@ class FolderReader:
         return added
 
     def write_preview(self):
-        captures=[json.loads(row[0])for row in self.db.execute('SELECT payload FROM captures ORDER BY rowid DESC LIMIT 200')]
+        tables={r[0]for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+        query='SELECT payload FROM captures WHERE hash NOT IN (SELECT hash FROM deliveries WHERE status="discarded") ORDER BY rowid DESC LIMIT 200'if'deliveries'in tables else'SELECT payload FROM captures ORDER BY rowid DESC LIMIT 200'
+        captures=[json.loads(row[0])for row in self.db.execute(query)]
         data={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,
               'generated_at':datetime.now(timezone.utc).isoformat(),'captures':captures}
         files={'preview.json':json.dumps(data,ensure_ascii=False,indent=2),'review.json':json.dumps({**data,'captures':[r for r in captures if r['status']!='read']},ensure_ascii=False,indent=2),

@@ -94,7 +94,7 @@ class Sender:
     def summary(self,db):
         self.prepare(db)
         counts=dict(db.execute('SELECT status,count(*) FROM deliveries GROUP BY status').fetchall())
-        states=[json.loads(row[0]).get('status')for row in db.execute('SELECT payload FROM captures')]
+        states=[json.loads(row[0]).get('status')for row in db.execute('SELECT payload FROM captures WHERE hash NOT IN (SELECT hash FROM deliveries WHERE status="discarded")')]
         read=states.count('read')
         done=sum(counts.get(k,0)for k in ('sent','duplicate','withdrawn'))
         return {'enabled':True,'message':self.message,'sent':counts.get('sent',0),'duplicates':counts.get('duplicate',0),'pending':max(0,read-done-sum(counts.get(k,0)for k in ('needs_price_review','conflict','invalid','needs_review'))),'needs_review':len(states)-read+sum(counts.get(k,0)for k in ('needs_price_review','conflict','invalid','needs_review')),'disabled':self.disabled}

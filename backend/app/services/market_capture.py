@@ -4,7 +4,7 @@ import re
 from app.services.market_capture_targets import resolve_item
 from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=6
+PARSER_VERSION=7
 
 
 
@@ -18,6 +18,18 @@ def integer(text):
         return None
     value=int(text.replace(',','').replace('.',''))
     return value if 0<value<=1_000_000_000_000 else None
+
+
+def first_row_limits(lines,header):
+    # Font glyphs have different OCR heights. Use the aligned table headings,
+    # rather than the short letters in Piece Price alone, to locate row one.
+    h=header;scale=h['height'];center=h['y']+scale/2
+    for line in lines:
+        b=line['box']
+        if key(line.get('text','')) not in {'name','amount','totalprice','endsat'} or line.get('confidence',0)<.8:continue
+        if .5*h['height']<=b['height']<=1.6*h['height'] and abs(b['y']+b['height']/2-center)<=h['height']*.6:
+            scale=max(scale,b['height'])
+    return h['y']+h['height'],h['y']+scale*2.2
 
 
 def parse_capture(ocr,selection=None):
@@ -57,10 +69,11 @@ def parse_capture(ocr,selection=None):
         right=header['x']+header['width']*1.25
         # Select the physical first row before interpreting its number. Lower rows
         # cannot supply a fallback price or invalidate a correctly read first row.
+        top,bottom=first_row_limits(lines,header)
         first_row=[]
         for line in lines:
             b=line['box'];center_x=b['x']+b['width']/2;center_y=b['y']+b['height']/2
-            if header['y']+header['height']<=center_y<=min(header['y']+header['height']*2,stop['box']['y']-header['height']) and left<=center_x<=right:
+            if top<=center_y<=min(bottom,stop['box']['y']-header['height']) and left<=center_x<=right:
                 first_row.append(line)
         values=[(integer(line.get('text','')),line)for line in first_row]
         if not values or any(value is None or line.get('confidence',0)<.8 for value,line in values):

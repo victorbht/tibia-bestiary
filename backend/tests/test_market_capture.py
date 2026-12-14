@@ -84,3 +84,24 @@ def test_conflicting_first_cell_reads_are_not_chosen_by_price():
     ocr['lines'].append({**first,'text':'49,900'})
     result=parse_capture(ocr)
     assert result['sell_offer']is None and result['status']=='needs_review'
+
+
+TALL_FIXTURES=json.loads((Path(__file__).parent/'fixtures/market_tall_window_prices.json').read_text())
+
+@pytest.mark.parametrize('fixture',TALL_FIXTURES,ids=lambda f:f['expected']['name'])
+def test_first_prices_in_taller_window_use_aligned_table_header_height(fixture):
+    result=parse_capture(fixture['ocr'],fixture['selection'])
+    assert result['status']=='read'
+    for k,value in fixture['expected'].items():assert result[k]==value
+
+
+@pytest.mark.parametrize('mode',['missing','malformed','uncertain','conflict'])
+def test_taller_window_never_uses_second_row_or_other_columns(mode):
+    fixture=copy.deepcopy(TALL_FIXTURES[0]);ocr=fixture['ocr']
+    first=next(l for l in ocr['lines']if l['text']=='631')
+    if mode=='missing':ocr['lines'].remove(first)
+    elif mode=='malformed':first['text']='63I'
+    elif mode=='uncertain':first['confidence']=.3
+    else:ocr['lines'].append({**first,'text':'632'})
+    result=parse_capture(ocr,fixture['selection'])
+    assert result['sell_offer']is None and result['status']=='needs_review'
