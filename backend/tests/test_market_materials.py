@@ -133,3 +133,12 @@ def test_partial_round_records_captures_delivers_and_resumes_without_repeating(t
     assert workflow.main()==2
     assert len(delivered)==2
     assert len(queried[0])==3 and queried[1]==queried[0][1:]
+
+
+def test_lower_result_never_supplies_selected_material_name():
+    ocr=copy.deepcopy(FIXTURES[0]['ocr'])
+    first=next(row for row in ocr['lines']if row['text']=='Tibia Coins')
+    first['text']='unreadable selected name'
+    ocr['lines'].append({**first,'text':'Rope Belt','box':{**first['box'],'y':first['box']['y']+.025}})
+    result=parse_capture(ocr)
+    assert result['name']is None and result['status']=='needs_review'

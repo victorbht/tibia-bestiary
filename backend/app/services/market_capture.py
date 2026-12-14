@@ -3,7 +3,7 @@ from __future__ import annotations
 import re
 from app.services.market_capture_targets import resolve_item
 
-PARSER_VERSION=3
+PARSER_VERSION=4
 
 
 
@@ -38,11 +38,21 @@ def parse_capture(ocr):
            if line.get('confidence',0)>=.8 and (name:=resolve_item(line.get('text','')))
            and line['box']['x']<sell['box']['x']
            and buy['box']['y']<line['box']['y']<end['box']['y']}
-    if len(names)==1:
+    headers=find('pieceprice')
+    buy_headers=[h for h in headers if buy['box']['y']<h['box']['y']<end['box']['y']]
+    # Only the first Items row is selected by the controller. A recognized name
+    # farther down the results must never inherit the selected item's prices.
+    first_names=set()
+    if len(buy_headers)==1:
+        header=buy_headers[0]['box']
+        first_names={name for line in lines
+            if line.get('confidence',0)>=.8 and (name:=resolve_item(line.get('text','')))
+            and line['box']['x']<sell['box']['x']
+            and header['y']+header['height']<=line['box']['y']+line['box']['height']/2<=header['y']+header['height']*2.4}
+    if len(names)==1 and names==first_names:
         result['name']=next(iter(names))
     else:
         result['warnings'].append('Item selecionado não reconhecido: o texto do campo de busca não substitui a seleção.')
-    headers=find('pieceprice')
     for side,start,stop in [('sell_offer',sell,buy),('buy_offer',buy,end)]:
         candidates=[h for h in headers if start['box']['y']<h['box']['y']<stop['box']['y']]
         if len(candidates)!=1:
