@@ -63,3 +63,7 @@ Implementados endpoints autenticados de validação e gravação em lote e um up
 ## Coletor impessoal — 13/12/2026
 
 Capturas do sistema agora usam credenciais próprias, limitadas por mundo e revogáveis, e tabelas separadas dos personagens. Aparecem no Mercado comunitário como Coletor do sistema, sem badges pessoais. O comando de pasta une OCR e API, mantendo revisão de leituras incertas e de preços atípicos. Não foi provisionada credencial de produção nem automatizada a interação com o jogo. [Operação e autenticação](market-capture-api.md).
+
+## Consultas locais assistidas — 13/12/2026
+
+Protótipo macOS `scripts/market_capture/client.py`: calibração de Search e primeira linha de Items, consulta de lista limitada, confirmação local do item, capturas com timestamp e relatório de tempos. Interrompe ao perder o foco, mudar janela, atingir duração ou detectar seleção incorreta; possui parada pelo operador e trava contra controladores simultâneos. Pasta vinculada a mundo/fuso e integrada ao leitor por arquivos completos. Não foi executado no cliente real. API/preços continuam calibrados em TC/GT/ST; materiais, vínculo automático com fila e envio contínuo têm etapas próprias. Não inclui anti-inatividade, login, transações ou garantia de não detecção.

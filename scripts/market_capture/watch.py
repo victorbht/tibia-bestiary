@@ -1,0 +1,117 @@
+"""Watch an existing screenshot folder. All recognition runs locally on macOS."""
+from __future__ import annotations
+import argparse
+from datetime import datetime,timezone
+import hashlib
+import fcntl
+import json
+import os
+from pathlib import Path
+import platform
+import re
+import sqlite3
+import subprocess
+import sys
+import tempfile
+import time
+from zoneinfo import ZoneInfo,ZoneInfoNotFoundError
+
+sys.path.insert(0,str(Path(__file__).parent))
+from preview import read_capture,render
+
+
+class FolderReader:
+    def __init__(self,folder,output,world,zone,binary):
+        self.folder=folder.resolve();self.output=output.resolve();self.world=world;self.zone=zone;self.binary=binary
+        self.output.mkdir(parents=True,exist_ok=True)
+        self.db=sqlite3.connect(self.output/'watch.db')
+        self.db.execute('CREATE TABLE IF NOT EXISTS settings(value TEXT NOT NULL)')
+        context=json.dumps([str(self.folder),world.casefold(),zone])
+        old=self.db.execute('SELECT value FROM settings').fetchone()
+        if old and old[0]!=context:
+            self.db.close();raise ValueError('Esta pasta de resultados pertence a outra pasta, mundo ou fuso. Use outra saída.')
+        if not old:self.db.execute('INSERT INTO settings VALUES(?)',(context,))
+        self.db.execute('CREATE TABLE IF NOT EXISTS captures(hash TEXT PRIMARY KEY,payload TEXT NOT NULL)')
+        self.db.commit();self.observed={};self.done={}
+
+    def scan(self):
+        marker=self.folder/'.market-client-context.json'
+        if marker.exists() and json.loads(marker.read_text())!={'world':self.world.casefold(),'timezone':self.zone}:
+            raise ValueError('A captura automática desta pasta pertence a outro mundo ou fuso. Leitor interrompido.')
+        added=0;current={}
+        for path in sorted(self.folder.iterdir()):
+            if path.is_symlink()or not path.is_file()or path.suffix.lower()not in ('.png','.jpg','.jpeg'):continue
+            try:
+                stat=path.stat();signature=(stat.st_size,stat.st_mtime_ns)
+                current[path]=signature
+                # Require two consecutive identical scans before reading a newly written image.
+                if not stat.st_size or self.observed.get(path)!=signature or self.done.get(path)==signature:continue
+                if stat.st_size>30_000_000:continue
+                raw=path.read_bytes()
+                if path.stat().st_mtime_ns!=stat.st_mtime_ns or len(raw)!=stat.st_size:continue
+                digest=hashlib.sha256(raw).hexdigest()
+                if self.db.execute('SELECT 1 FROM captures WHERE hash=?',(digest,)).fetchone():
+                    self.done[path]=signature;continue
+                # Read a stable private snapshot; the original may be changed during OCR.
+                with tempfile.TemporaryDirectory(prefix='market-frame-')as temp:
+                    snapshot=Path(temp)/path.name;snapshot.write_bytes(raw)
+                    try:row=read_capture(self.binary,snapshot,self.zone)
+                    except (subprocess.SubprocessError,ValueError,OSError):
+                        row={'name':None,'buy_offer':None,'sell_offer':None,'status':'needs_review','warnings':['Não foi possível ler esta imagem.'],
+                             'source_file':path.name,'source_sha256':digest,'observed_at':None,'timestamp_source':'filename_assumed_timezone'}
+                self.db.execute('INSERT OR IGNORE INTO captures VALUES(?,?)',(digest,json.dumps(row,ensure_ascii=False)));self.db.commit()
+                self.done[path]=signature
+                added+=1
+                print(f"{row['status']} · {row.get('name')or'Item não identificado'} · {path.name}",flush=True)
+            except (OSError,sqlite3.Error)as error:
+                print(f'Não foi possível processar {path.name}: {type(error).__name__}',file=sys.stderr,flush=True)
+        self.observed=current
+        self.write_preview()
+        return added
+
+    def write_preview(self):
+        captures=[json.loads(row[0])for row in self.db.execute('SELECT payload FROM captures ORDER BY rowid DESC LIMIT 200')]
+        data={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,
+              'generated_at':datetime.now(timezone.utc).isoformat(),'captures':captures}
+        files={'preview.json':json.dumps(data,ensure_ascii=False,indent=2),'review.json':json.dumps({**data,'captures':[r for r in captures if r['status']!='read']},ensure_ascii=False,indent=2),
+               'preview.html':render(data).replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="refresh" content="5">')}
+        for name,content in files.items():
+            temp=self.output/(name+'.tmp');temp.write_text(content);temp.replace(self.output/name)
+
+    def close(self):self.db.close()
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('folder',type=Path,nargs='?',default=Path.home()/'Desktop/capturas-market')
+    parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/market-preview-auto')
+    parser.add_argument('--world',default='Deslumbra')
+    parser.add_argument('--timezone',default='America/Sao_Paulo')
+    args=parser.parse_args()
+    if platform.system()!='Darwin':parser.error('O leitor requer macOS e Apple Vision.')
+    if not re.fullmatch('[A-Za-z]{2,40}',args.world):parser.error('Informe um mundo válido.')
+    try:ZoneInfo(args.timezone)
+    except (ValueError,ZoneInfoNotFoundError):parser.error('Fuso inválido.')
+    args.folder.mkdir(parents=True,exist_ok=True)
+    args.output.mkdir(parents=True,exist_ok=True)
+    lock=(args.output/'watch.lock').open('a')
+    try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        lock.close();parser.error('Já existe um leitor usando esta pasta de resultados.')
+    try:
+        with tempfile.TemporaryDirectory(prefix='market-reader-')as temp:
+            binary=Path(temp)/'recognize'
+            print('Preparando o leitor local…',flush=True)
+            subprocess.run(['xcrun','swiftc','-O',str(Path(__file__).with_name('recognize.swift')),'-o',str(binary)],check=True,timeout=180)
+            reader=FolderReader(args.folder,args.output,args.world,args.timezone,binary)
+            print(f'Acompanhando: {args.folder}\nPrévia: {args.output/"preview.html"}\nPara encerrar: Ctrl+C',flush=True)
+            try:
+                while True:reader.scan();time.sleep(2)
+            finally:reader.close()
+    except KeyboardInterrupt:
+        print('\nLeitor encerrado. Histórico preservado.');return 0
+    except (OSError,ValueError,subprocess.SubprocessError)as error:
+        print(f'Não foi possível iniciar o leitor: {error}',file=sys.stderr);return 2
+    finally:lock.close()
+
+if __name__=='__main__':raise SystemExit(main())

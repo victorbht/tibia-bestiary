@@ -64,3 +64,93 @@ O resultado inclui prévia HTML/JSON, `review.json` com leituras incertas, lotes
 Preços atípicos ficam pendentes, nunca são aprovados automaticamente pelo comando de pasta. Após conferir a diferença, envie **o lote indicado** com `upload.py --apply --confirm-unusual`. Nenhuma imagem completa é enviada, apenas valores e evidências numéricas. Hashes deduplicam arquivos; não certificam autenticidade da captura. Ordenação e rolagem continuam limitando os preços ao conteúdo visível.
 
 Compatibilidade: `upload.py --character-id ID` mantém o modo pessoal antigo, com `BESTIARY_ACCESS_TOKEN` da sessão. Não é necessário para o coletor do sistema.
+
+## Lista de alvos e controle de rodadas
+
+`queue.py` gerencia a lista de materiais já catalogados de Weekly/Delivery Tasks e imbuements, sem consultar o cliente e sem publicar preços. O catálogo atual reúne 574 itens únicos (503 weekly, 72 imbuement, um em comum). Não é uma lista de tasks ativas do personagem nem uma validação nova das fontes. TC/GT/ST não entram nesta fila de materiais.
+
+Exportar lista JSON e planilha CSV:
+
+    python3 scripts/market_capture/queue.py export --output ./market-targets
+
+Iniciar uma rodada com até 20 materiais de imbuement:
+
+    python3 scripts/market_capture/queue.py start --limit 20 --group imbuement
+
+A lista une grupos sem duplicação, prioriza itens nunca concluídos e depois os consultados há mais tempo. Entre itens igualmente recentes, favorece os dois grupos, depois imbuements e weekly. Uma consulta com falha não fica repetindo à frente dos itens ainda não tentados. O histórico de consulta é próprio do mundo informado (`--world Deslumbra` antes do subcomando). Só uma rodada pode estar aberta por mundo.
+
+Registrar a consulta de um item selecionado (tempo medido em segundos):
+
+    python3 scripts/market_capture/queue.py record "Wyrm Scale" --status success --seconds 12
+
+Use `review` para leitura que exige conferência e `failed` para falha. Esses estados são do trabalho de consulta, não comprovam envio ou publicação de uma cotação. Registros não são preenchidos automaticamente pelo leitor atual e não são sobrescritos por repetição. Consultas bem-sucedidas são usadas para ordenar a próxima rodada; falhas/revisões permanecem elegíveis.
+
+Consultar o próximo item, contadores, tempos e rodadas recentes:
+
+    python3 scripts/market_capture/queue.py status
+
+Finalizar a rodada, inclusive se interrompida:
+
+    python3 scripts/market_capture/queue.py finish
+
+As pendências são preservadas na rodada encerrada e continuam elegíveis para uma próxima rodada. O histórico fica em `market-collector.db` local (ignorado pelo Git). Use `--db /caminho/arquivo.db` para separar coletores e não exponha esse banco em pasta pública.
+
+Para limitar por tempo, acrescente `--max-minutes` ao início da rodada. Sem medições anteriores, informe uma hipótese explicitamente:
+
+    python3 scripts/market_capture/queue.py --seconds-per-item 10 start --limit 50 --max-minutes 5
+
+Neste exemplo serão selecionados até 30 itens. O limite de tempo é uma estimativa de capacidade, não um cronômetro que controla ou interrompe o jogo. Com medições disponíveis, usa a mediana dos últimos 100 tempos registrados naquele mundo, incluindo tentativas com falha/revisão; a hipótese inicial deixa de ser usada. O tempo decorrido da rodada inclui pausas e é exibido separadamente da soma dos tempos informados. Não há estimativa de duração sem hipótese ou medição.
+
+A título de simulação, 574 itens a 10 segundos cada levam 1h35min40s; isso não é um benchmark. Ainda não foi medida uma consulta automática, e o reconhecimento/API continuam calibrados somente para TC/GT/ST. Esta fila prepara a expansão para materiais; ela não habilita automaticamente novos itens no parser ou na API e não agenda execuções.
+
+## Leitura contínua — sem selecionar arquivos
+
+Abra `Iniciar Leitor Market.command` na Mesa, ou execute:
+
+    python3 scripts/market_capture/watch.py
+
+O leitor cria e acompanha `~/Desktop/capturas-market` e mantém os resultados em `~/Desktop/market-preview-auto`. No seletor de captura do macOS, escolha salvar nessa pasta. Cada PNG/JPEG novo é processado após permanecer estável por duas verificações (intervalo de 2 segundos). Os arquivos que já estiverem na pasta também são considerados. Não é necessário selecionar nomes no Terminal ou reiniciar o comando para cada imagem.
+
+Abra `~/Desktop/market-preview-auto/preview.html`: a página atualiza a cada 5 segundos enquanto estiver aberta. Mostra as últimas 200 leituras; o banco local preserva todo o histórico. `review.json` lista as leituras pendentes desse recorte. O leitor compila o reconhecimento uma vez ao iniciar, em vez de recompilar para cada captura. Arquivos idênticos não são relidos, mesmo renomeados ou após reiniciar. Arquivos de leitura inválida ficam para revisão, sem tentativas infinitas. Arquivos maiores que 30 MB e links simbólicos são ignorados.
+
+Ctrl+C encerra o leitor e preserva o histórico. A pasta de resultados é vinculada à pasta de entrada, mundo e fuso para evitar mistura de cotações. Use outra saída para outro mundo:
+
+    python3 scripts/market_capture/watch.py /caminho/capturas \
+      --world Antica --output /caminho/resultados-antica
+
+Este modo faz leitura local, não envia preços à API nem seleciona itens ou faz screenshots no jogo. Continua limitado aos três ativos calibrados. Nenhuma alteração na configuração global de screenshots do macOS é feita automaticamente.
+
+## Consulta dos itens dentro do cliente — experimental
+
+`client.py` agora pesquisa nomes no Market, clica na primeira linha da lista e salva uma imagem completa da janela quando o nome daquela linha confere com o alvo. A rodada é iniciada pelo operador e termina por quantidade ou duração. Não cria/aceita ofertas, não faz login, não desloga, não executa anti-inatividade e não possui mecanismos de ocultação. Não foi validada a operação em uma sessão real do jogo; os testes usam um cliente simulado e evidências OCR das capturas de referência. Não há garantia de compatibilidade com regras ou mecanismos de detecção do jogo.
+
+Na Mesa, abra **Consultar Market.command**. O atalho usa Deslumbra e os três ativos calibrados. Primeiro escolha **1 — Calibrar**; depois, em outra execução, **2 — Consultar**. A opção 3 mostra o plano sem enviar comandos ao cliente.
+
+Antes da calibração, abra o Market com um item selecionado e os blocos Sell Offers, Buy Offers e Create Offer visíveis. O Terminal precisa de permissão de **Acessibilidade** e **Gravação de Tela** em Ajustes do Sistema → Privacidade e Segurança. Se o sistema negar o acesso, conceda a permissão e execute novamente; ela não é concedida pelo programa.
+
+A calibração pede dois pontos. Para cada um, pressione Enter no Terminal, volte ao Tibia e, em até cinco segundos, posicione o mouse sobre:
+
+1. o centro do campo de texto Search;
+2. o centro da primeira linha da lista Items, ao lado do sprite, onde o resultado será selecionado.
+
+Não clique em Accept ou Create. O programa só aceita pontos na coluna esquerda, fora dos controles de oferta. Depois de cada contagem, volte ao Terminal para continuar. O arquivo `~/Desktop/market-client.json` registra as coordenadas e a geometria da janela. Se mover ou redimensionar a janela, trocar a escala/interface ou mudar a disposição do Market, calibre novamente. Mudanças internas que preservem o tamanho da janela também exigem nova calibração.
+
+Comandos equivalentes:
+
+    python3 scripts/market_capture/client.py plan
+    python3 scripts/market_capture/client.py calibrate
+    python3 scripts/market_capture/client.py run
+
+Após iniciar uma rodada, há cinco segundos para voltar ao Tibia. Mantenha o Market aberto. Trocar de aplicativo interrompe a rodada; não há retomada automática. Ctrl+C também encerra. Um arquivo chamado `STOP` na pasta de saída interrompe a próxima etapa; remova-o antes de iniciar outra rodada. Apenas um controlador pode ser aberto por usuário de macOS.
+
+As capturas completas e verificadas entram em `~/Desktop/capturas-market`, a mesma pasta do leitor contínuo. O nome inclui data/hora reais da observação no fuso configurado. `client-run.json` informa itens capturados, pendências, motivo de parada e tempos medidos. Imagens de seleção incorreta ficam fora da pasta observada. A associação de pasta/mundo/fuso é preservada em `.market-client-context.json`; use outra pasta para outro mundo. O leitor contínuo interrompe o processamento caso essa associação não confira.
+
+Para consultar materiais da lista de alvos:
+
+    python3 scripts/market_capture/queue.py export --output ./market-targets
+    python3 scripts/market_capture/client.py plan --items ./market-targets/targets.json --limit 20
+    python3 scripts/market_capture/client.py run --items ./market-targets/targets.json --limit 20 --max-minutes 5
+
+`--settle 2` define uma espera fixa de dois segundos após a busca e após a seleção, antes de verificar o resultado. Pode ser aumentado para conexões lentas. O limite de duração é conferido entre etapas; uma leitura em andamento pode levar até o timeout do OCR para terminar. A rodada não percorre páginas/rolagens nem garante o melhor preço global.
+
+A pesquisa e a confirmação do nome aceitam a lista de materiais, mas **a extração dos preços e a API continuam limitadas a TC/GT/ST**. Materiais adicionais ficarão para revisão no leitor atual. O relatório desta rodada não atualiza automaticamente os estados da fila `queue.py` e não comprova publicação de preços. Este controlador salva imagens; o envio permanece separado e confirmado pela API existente. Nenhuma cotação é publicada por `client.py`.

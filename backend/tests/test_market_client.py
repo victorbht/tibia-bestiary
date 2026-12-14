@@ -1,0 +1,97 @@
+"""No game input: use an injected client and OCR evidence fixtures."""
+import importlib.util
+import json
+from pathlib import Path
+import pytest
+
+ROOT=Path(__file__).resolve().parents[2]
+spec=importlib.util.spec_from_file_location('market_client',ROOT/'scripts/market_capture/client.py')
+client=importlib.util.module_from_spec(spec);spec.loader.exec_module(client)
+FIXTURES=json.loads((Path(__file__).parent/'fixtures/market_capture_anchors.json').read_text())
+
+
+def config():
+    image=FIXTURES[0]['ocr'];row=next(r for r in image['lines']if r['text']=='Tibia Coins')['box']
+    return {'version':1,'bundle':'test.tibia','bounds':[0,0,1920,1080],'search':[380,950],
+            'result':[380,(row['y']+row['height']/2)*1080]}
+
+
+class FakeClient:
+    def __init__(self,lost_at=None,wrong_item=False):self.actions=[];self.checks=0;self.lost_at=lost_at;self.wrong_item=wrong_item;self.name='Tibia Coin'
+    def state(self):
+        self.checks+=1
+        return {'pid':1 if self.checks!=self.lost_at else 2,'bundle':'test.tibia','x':0,'y':0,'width':1920,'height':1080}
+    def action(self,command,pid,point,name=None,expected_bounds=None):
+        self.actions.append((command,name))
+        if name:self.name=name
+    def snapshot(self,path,box):path.write_bytes(b'synthetic image')
+    def read(self,path):return next(row['ocr']for row in FIXTURES if row['expected']['name']==('Tibia Coin'if self.wrong_item else self.name))
+
+
+def run(fake,tmp_path,**kwargs):return client.run(fake,config(),['Tibia Coin','Gold Token'],tmp_path,'Deslumbra','America/Sao_Paulo',sleep=lambda _:None,**kwargs)
+
+
+def test_plan_limits_validates_and_deduplicates_without_executing(tmp_path):
+    path=tmp_path/'targets.json';path.write_text(json.dumps({'items':[{'name':'Gold Token'},{'name':'gold token'},{'name':'Silver Token'}]}))
+    assert client.targets(path,1)==['Gold Token']
+    path.write_text(json.dumps(['Gold Token\nother command']))
+    with pytest.raises(ValueError):client.targets(path,3)
+    with pytest.raises(ValueError):client.targets(None,101)
+
+
+def test_exact_window_and_calibration_regions():
+    cfg=config();client.validate_config(cfg);client.verify_regions(FIXTURES[0]['ocr'],cfg)
+    current=FakeClient().state();client.check_state(cfg,current,1)
+    with pytest.raises(ValueError):client.check_state(cfg,{**current,'x':1},1)
+    with pytest.raises(ValueError):client.check_state(cfg,{**current,'bundle':'other.app'},1)
+    with pytest.raises(ValueError):client.verify_regions(FIXTURES[0]['ocr'],{**cfg,'search':[1200,500]})
+    with pytest.raises(ValueError):client.validate_config({**cfg,'result':[float('nan'),300]})
+
+
+def test_item_must_be_the_clicked_list_row_not_search_or_another_result():
+    cfg=config();image=FIXTURES[0]['ocr'];client.verify_item(image,'Tibia Coin',cfg)
+    with pytest.raises(ValueError):client.verify_item(image,'Gold Token',cfg)
+    moved=json.loads(json.dumps(image))
+    for row in moved['lines']:
+        if row['text']=='Tibia Coins':row['box']['y']+=.04
+    with pytest.raises(ValueError):client.verify_item(moved,'Tibia Coin',cfg)
+    # Search text under the Items list is not selected-item evidence.
+    for row in moved['lines']:
+        if row['text']=='Tibia Coins':row['box']['y']=.9
+    with pytest.raises(ValueError):client.verify_item(moved,'Tibia Coin',cfg)
+
+
+def test_run_saves_complete_files_and_timestamped_audit_without_publishing(tmp_path):
+    fake=FakeClient();report=run(fake,tmp_path)
+    assert report['status']=='completed' and report['publishes_prices']is False
+    assert len(list(tmp_path.glob('*.png')))==2
+    assert all(r['status']=='captured' and len(r['source_sha256'])==64 for r in report['items'])
+    assert [a[0]for a in fake.actions]==['search','click','search','click']
+    assert json.loads((tmp_path/'client-run.json').read_text())==report
+
+
+def test_focus_loss_stops_before_selection_or_capture(tmp_path):
+    fake=FakeClient(lost_at=4);report=run(fake,tmp_path)
+    assert report['status']=='stopped' and fake.actions==[('search','Tibia Coin')]
+    assert not list(tmp_path.glob('*.png'))
+    assert report['items'][0]['status']=='needs_review'
+
+
+def test_wrong_selection_does_not_publish_a_file_to_watcher(tmp_path):
+    report=run(FakeClient(wrong_item=True),tmp_path)
+    assert report['status']=='stopped'
+    assert len(list(tmp_path.glob('*.png')))==1
+    assert report['items'][-1]['name']=='Gold Token' and report['items'][-1]['status']=='needs_review'
+
+
+def test_stop_marker_and_duration_limit_prevent_input(tmp_path):
+    (tmp_path/'STOP').touch();fake=FakeClient();assert run(fake,tmp_path)['status']=='stopped';assert not fake.actions
+    (tmp_path/'STOP').unlink();clock=iter([0,2,2]);fake=FakeClient()
+    report=run(fake,tmp_path,monotonic=lambda:next(clock),max_seconds=1)
+    assert report['status']=='stopped' and not fake.actions
+
+
+def test_world_context_cannot_change_silently(tmp_path):
+    (tmp_path/'.market-client-context.json').write_text(json.dumps({'world':'antica','timezone':'America/Sao_Paulo'}))
+    fake=FakeClient();report=run(fake,tmp_path)
+    assert report['status']=='stopped' and not fake.actions and not list(tmp_path.glob('*.png'))
