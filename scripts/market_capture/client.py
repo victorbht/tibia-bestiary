@@ -23,6 +23,7 @@ DEFAULT_ITEMS=['Tibia Coin','Gold Token','Silver Token']
 sys.path.insert(0,str(HERE.parents[1]/'backend'))
 from app.services.market_selection import result_items,matching_item
 from world_context import paths_for
+from progress import emit,issue_for,guidance_for
 from storage import ensure_space,StorageError,RUNTIME_RESERVE,is_full,MESSAGE
 
 
@@ -158,6 +159,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
     validate_intervals(interval_min,interval_max)
     validate_config(config);output.mkdir(parents=True,exist_ok=True)
     report={'world':world,'timezone':zone,'started_at':datetime.now(ZoneInfo(zone)).isoformat(),'items':[],'status':'running','publishes_prices':False,'interval_range_seconds':[interval_min,interval_max],'intervals':[]}
+    emit('start',items=items)
     started=monotonic();deadline=started+max_seconds;pid=None
     def guard():
         if (output/'STOP').exists():raise ValueError('Parada solicitada pelo arquivo STOP.')
@@ -180,6 +182,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                 while remaining>0:
                     guard();step=min(.25,remaining);sleep(step);remaining-=step
                 guard();entry['completed']=True
+            emit('query',name=name,index=index+1,total=len(items))
             item_started=monotonic();row={'name':name,'status':'pending'};report['items'].append(row)
             guard()
             with tempfile.TemporaryDirectory(prefix='market-query-') as temp:
@@ -216,6 +219,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                         try:temporary.unlink(missing_ok=True)
                         except OSError:pass
                 row.update(status='captured',elapsed_seconds=round(monotonic()-item_started,2),source_file=destination.name,source_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),observed_at=observed.isoformat())
+                emit('captured',name=name,hash=digest)
                 print(f'Capturado: {name}',flush=True)
         report['status']='completed'
     except KeyboardInterrupt:report['status']='interrupted';report['reason']='Interrompido pelo operador.'
@@ -223,6 +227,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
         report['status']='stopped';report['reason']=MESSAGE if is_full(error)else str(error)
         if is_full(error):report['error_code']='storage_full'
         if report['items'] and report['items'][-1]['status']=='pending':
+            emit('item_failed',name=report['items'][-1]['name'],issue=issue_for(error))
             report['items'][-1].update(status='pending'if is_full(error)else'needs_review',elapsed_seconds=round(monotonic()-item_started,2))
     finally:
         report['finished_at']=datetime.now(ZoneInfo(zone)).isoformat()
@@ -267,6 +272,7 @@ def main():
             print(json.dumps({'world':args.world,'items':items,'max_minutes':args.max_minutes,'settle_seconds':args.settle,'interval_range_seconds':[args.interval_min,args.interval_max],'controls_client':False},ensure_ascii=False,indent=2));return 0
         if platform.system()!='Darwin':raise ValueError('Controle disponível apenas no macOS.')
         ensure_space(args.output,args.report.parent if args.report else args.output,args.diagnostics,Path(tempfile.gettempdir()))
+        emit('phase',key='preparing')
         lock_dir=Path.home()/'Library/Caches/TibiaTracker';lock_dir.mkdir(parents=True,exist_ok=True)
         lock=(lock_dir/'market-client.lock').open('a')
         try:fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
@@ -279,6 +285,7 @@ def main():
             if not permissions.get('screen_capture'):
                 raise ValueError('Permissão de Gravação de Tela ausente. Em Ajustes do Sistema → Privacidade e Segurança → Gravação de Tela, autorize o Terminal. Encerre e reabra o Terminal após a alteração, se solicitado pelo macOS.')
             if args.command=='diagnose':
+                emit('countdown',seconds=5)
                 print('Em 5 segundos, será feita uma captura de diagnóstico. Volte ao Tibia com o Market aberto. Nenhum clique ou tecla será enviado.',flush=True);time.sleep(5)
                 current=client.state()
                 with tempfile.TemporaryDirectory()as temp:
@@ -300,10 +307,12 @@ def main():
                 args.config.parent.mkdir(parents=True,exist_ok=True);args.config.write_text(json.dumps(config,indent=2));print(f'Calibração salva: {args.config}');return 0
             config=validate_config(json.loads(args.config.read_text()))
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')
+            emit('countdown',seconds=5)
             print('Em 5 segundos, começará a rodada. Volte ao Tibia com o Market aberto. Trocar de aplicativo interrompe a rodada.',flush=True);time.sleep(5)
             report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max,diagnostics=args.diagnostics,report_path=args.report)
             print(json.dumps(report,ensure_ascii=False,indent=2));return 78 if report.get('error_code')=='storage_full'else 0 if report['status']=='completed'else 2
     except (ValueError,OSError,subprocess.SubprocessError) as error:
+        emit('attention',text=guidance_for(error))
         print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
 
 if __name__=='__main__':raise SystemExit(main())

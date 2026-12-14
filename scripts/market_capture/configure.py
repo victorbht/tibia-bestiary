@@ -3,6 +3,7 @@ import argparse
 import getpass
 import json
 import subprocess
+import sys
 from credentials import CONFIG,DEFAULT_API,origin,store_token
 from sender import request_json,APIError
 from world_context import allowed_world,save_settings
@@ -13,7 +14,7 @@ def main():
     try:
         api=origin(args.api)
         print('No tracker: Administração → Coletores de mercado → Criar credencial. Copie a chave e cole abaixo. Ela não aparecerá na tela.')
-        token=getpass.getpass('Credencial do coletor: ').strip()
+        token=getpass.getpass('Credencial do coletor: ',stream=sys.stdout).strip()
         if not token.startswith('mkt_')or '\n'in token or '\r'in token:raise ValueError('Credencial inválida.')
         info=request_json(api,'/market/collector',token)
         if info.get('timestamp_precision_seconds')!=600:raise ValueError('O servidor ainda não confirmou a política de horários aproximados.')
@@ -23,6 +24,6 @@ def main():
         store_token(api,token)
         save_settings({'api':api,'world':world,'automatic_upload':True})
         print('Envio automático configurado. Escolha o mundo no atalho antes de cada rodada; a mesma chave será usada nos mundos autorizados.');return 0
-    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(str(error));return 2
+    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(str(error),file=sys.stderr);return 2
 
 if __name__=='__main__':raise SystemExit(main())

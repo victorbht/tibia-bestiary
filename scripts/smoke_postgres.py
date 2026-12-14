@@ -433,3 +433,18 @@ with Session(engine)as session:
     assert session.get(MarketObservation,manual_id).observed_at.replace(tzinfo=timezone.utc)==exact
     migrate_system_clocks(session.connection());session.commit()
 print('PostgreSQL: coarse system clocks, legacy migration, idempotence and precise manual clocks passed')
+
+# Collector run reports never persist exact clocks or raw client diagnostics.
+with TestClient(app)as client:
+    created=client.post('/admin/market/collectors',headers=headers,json={'name':'Run reporting smoke','worlds':['Deslumbra']}).json()
+    auth={'Authorization':'Bearer '+created['token']}
+    run={'run_key':'pg_run_test_12345','world':'Deslumbra','group':'imbuement','status':'partial','sequence':1,'items':[{'name':'Rope Belt','state':'needs_review','issue':'reading'}]}
+    response=client.post('/market/collector/runs',headers=auth,json=run);assert response.status_code==200,response.text
+    assert client.post('/market/collector/runs',headers=auth,json=run).json()['duplicate']
+    monitor=client.get('/admin/market/collector-monitor?group=imbuement',headers=headers);assert monitor.status_code==200,monitor.text
+    assert monitor.json()['runs'][0]['counts']['needs_review']==1
+    with engine.connect()as connection:
+        assert connection.execute(text("SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relname='collectorrun'")).scalar()
+        row=connection.execute(text('SELECT started_at,updated_at FROM tracker.collectorrun WHERE run_key=:key'),{'key':run['run_key']}).one()
+        assert all(value.minute%10==0 and value.second==0 for value in row)
+print('PostgreSQL: collector run reports, coarse clocks, receipts and RLS passed')

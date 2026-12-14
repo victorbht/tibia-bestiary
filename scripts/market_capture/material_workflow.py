@@ -13,6 +13,7 @@ from delivery_runner import active_reader,deliver
 from world_context import paths_for
 import tempfile
 from storage import ensure_space,is_full,MESSAGE
+from progress import emit,guidance_for
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('market_material_queue',HERE/'queue.py')
@@ -61,6 +62,7 @@ def main():
         try:ensure_space(*paths_for(args.world),ROUNDS,args.db.parent,Path(tempfile.gettempdir()))
         except OSError as error:
             if not is_full(error):raise
+            emit('attention',text=guidance_for(error))
             print(str(error),file=sys.stderr);return 78
     db=queue.connect(args.db);world=args.world.casefold()
     try:
@@ -92,7 +94,9 @@ def main():
             print(MESSAGE+' O leitor e o envio não foram iniciados.',file=sys.stderr);return 78
         delivery=deliver(api,args.world)
         return code or delivery
-    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
+    except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:
+        emit('attention',text=guidance_for(error))
+        print(MESSAGE if is_full(error)else str(error),file=sys.stderr);return 78 if is_full(error)else 2
     finally:db.close()
 
 if __name__=='__main__':raise SystemExit(main())

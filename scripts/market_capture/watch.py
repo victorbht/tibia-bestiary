@@ -21,6 +21,7 @@ from preview import read_capture,render,PARSER_VERSION
 from world_context import paths_for
 from storage import ensure_space,RUNTIME_RESERVE,is_full,MESSAGE
 from cleanup import cleanup_confirmed
+from progress import emit
 
 
 class FolderReader:
@@ -76,6 +77,7 @@ class FolderReader:
                 self.db.execute('INSERT INTO captures(hash,payload,parser_version) VALUES(?,?,?) ON CONFLICT(hash) DO UPDATE SET payload=excluded.payload,parser_version=excluded.parser_version',(digest,json.dumps(row,ensure_ascii=False),PARSER_VERSION));self.db.commit()
                 self.done[path]=signature
                 added+=1
+                emit('read',name=row.get('name'),hash=digest,state=row['status'])
                 print(f"{row['status']} · {row.get('name')or'Item não identificado'} · {path.name}",flush=True)
             except (OSError,sqlite3.Error)as error:
                 if is_full(error):raise
@@ -132,6 +134,7 @@ def main():
         runtime.write_text(json.dumps({'pid':os.getpid(),'parser_version':PARSER_VERSION,'automatic_upload':args.apply,'api':args.api,'world':args.world}))
         with tempfile.TemporaryDirectory(prefix='market-reader-')as temp:
             binary=Path(temp)/'recognize'
+            emit('phase',key='reading')
             print('Preparando o leitor local…',flush=True)
             subprocess.run(['xcrun','swiftc','-O',str(Path(__file__).with_name('recognize.swift')),'-o',str(binary)],check=True,timeout=180)
             sender=None

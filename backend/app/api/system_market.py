@@ -152,4 +152,4 @@ def apply(body:Batch,request:Request,session:Session=Depends(get_session)):retur
 def collector_status(request:Request,session:Session=Depends(get_session)):
     row=session.get(MarketCollector,getattr(request.state,'collector_id',None))
     if row is None or not row.active or utc(row.expires_at)<=datetime.now(timezone.utc):raise HTTPException(401,'Credencial expirada ou revogada.')
-    return {'name':row.name,'worlds':collector_worlds(row),'all_worlds':all_worlds(row),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}
+    return {'name':row.name,'worlds':collector_worlds(row),'all_worlds':all_worlds(row),'expires_at':utc(row.expires_at),'timestamp_precision_seconds':600,'source':'system_capture','run_reporting_version':1,'capture_catalog_version':CATALOG_VERSION,'capture_item_groups':['anchors','weekly_task','imbuement']}

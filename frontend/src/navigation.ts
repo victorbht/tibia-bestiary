@@ -50,6 +50,7 @@ export const navigation:NavGroup[]=[
   {id:'faq',label:'Perguntas frequentes',icon:'help',keywords:'faq dúvidas ajuda tutorial como funciona privacidade importar'},
  ]},
  {id:'admin',label:'Administração',icon:'settings',adminOnly:true,items:[
+  {id:'collector-monitor',label:'Monitor de coleta',icon:'chart',adminOnly:true,keywords:'coletor terminal rodadas cobertura erros preços sincronização'},
   {id:'market-collectors',label:'Coletores de mercado',icon:'settings',adminOnly:true,keywords:'coletor envio automático credencial preços'},
   {id:'invites',label:'Convidar usuários',icon:'userplus',adminOnly:true},
  ]},

@@ -32,7 +32,8 @@ def select_world(names,previous=None,ask=input):
     if not names:raise ValueError('A credencial não tem mundos disponíveis.')
     default=next((w for w in names if previous and w.casefold()==previous.casefold()),None)
     print('\nSelecione o mundo em que o personagem está logado:')
-    for index,name in enumerate(names,1):print(f'{index:>3}) {name}')
+    entries=[f'{index:>2}) {name}'for index,name in enumerate(names,1)]
+    for start in range(0,len(entries),4):print('  '.join(value.ljust(18)for value in entries[start:start+4]))
     while True:
         answer=ask(f'Mundo (número ou nome){" [Enter: "+default+"]"if default else""}: ').strip()
         if not answer and default:return default

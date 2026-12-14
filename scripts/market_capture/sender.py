@@ -5,6 +5,7 @@ from datetime import datetime,timezone
 from urllib.error import HTTPError,URLError
 from urllib.request import Request,build_opener,HTTPRedirectHandler
 from credentials import origin
+from progress import emit
 
 
 class NoRedirect(HTTPRedirectHandler):
@@ -87,6 +88,7 @@ class Sender:
                 elif e.status in (400,404,422):status='invalid'
                 else:retry=self.clock()+min(300,15*2**min(attempts-1,5));self.message='Falha de conexão. Envio pendente; nova tentativa automática.'
             db.execute('INSERT INTO deliveries(hash,status,attempts,next_retry,http_status) VALUES(?,?,?,?,?) ON CONFLICT(hash) DO UPDATE SET status=excluded.status,attempts=excluded.attempts,next_retry=excluded.next_retry,http_status=excluded.http_status',(digest,status,attempts,retry,code));db.commit()
+            emit('delivery',name=capture.get('name'),hash=digest,state=status)
             print(f'Envio · {capture.get("name","Item")} · {status}',flush=True)
             if self.disabled:break
     def summary(self,db):

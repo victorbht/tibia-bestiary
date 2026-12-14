@@ -49,3 +49,13 @@ Contribuições manuais, inclusive de administradores, preservam a precisão ori
 `PATCH /admin/market/collectors/{id}` altera somente o escopo com o mesmo formato; exige sessão administradora, preserva chave/hash, validade, estado ativo e histórico, e nunca retorna o token. A credencial de coleta não pode chamar esse endpoint. Para voltar ao escopo restrito, envie `{"all_worlds":false,"worlds":["Deslumbra"]}`.
 
 A lista administrativa informa `all_worlds: true` e `worlds: []` para o escopo global. `GET /market/collector` informa `all_worlds` e expande `worlds` com os nomes atuais permitidos; os clientes devem validar o mundo escolhido nessa resposta antes de controlar o jogo. O remetente continua usando um mundo explícito por envio.
+
+## Relatórios de rodadas e monitor administrativo
+
+`POST /market/collector/runs` usa a credencial de coleta e o mesmo escopo de mundo. O corpo contém `run_key` opaco, `world`, `group` (`anchors`, `imbuement`, `weekly_task`, `all`), `sequence` crescente, `status` (`running`, `completed`, `partial`, `interrupted`) e até 100 itens únicos com `name`, `state` e `issue` opcionais. Estados: `pending`, `captured`, `sent`, `duplicate`, `needs_review`, `failed`. Motivos são códigos fechados (`selection`, `reading`, `price`, `connection`, `storage`, `interrupted`, `capture`, `authorization`, `unknown`). Nomes e grupos são validados contra o catálogo. Conclusão exige que todos os itens estejam confirmados.
+
+Campos extras são recusados, inclusive horário do cliente, logs e caminhos locais. O servidor define e aproxima `started_at` e `updated_at` em janelas de 10 minutos. Uma repetição da mesma sequência/conteúdo é idempotente; sequência anterior é ignorada e contexto ou conteúdo divergente na mesma sequência gera 409. Uma rodada concluída não volta a estar em execução. Esses relatórios nunca criam cotações nem pontos pessoais. A tabela `collectorrun` segue o esquema privado/RLS.
+
+`GET /admin/market/collector-monitor` exige sessão administradora. Aceita `world`, `group`, `state` (`all`, `fresh`, `stale`, `missing`), `q` e `offset`. Retorna cobertura dos itens, página de 25 itens e até 20 rodadas recentes. Atualidade significa preço confirmado do sistema nas últimas 24 horas; cotações retiradas não entram. A resposta não expõe token, identidade do computador, hash, chave da rodada ou logs. O andamento é declarado pelo coletor e a cobertura vem da tabela real de preços. A credencial do coletor não dá acesso de leitura a essa API administrativa.
+
+`GET /market/collector` anuncia `run_reporting_version=1`. O armazenamento local do Terminal preserva resumos não confirmados para reenvio posterior, sem enviar horário exato, IP, arquivos ou diagnósticos ao endpoint de relatórios.
