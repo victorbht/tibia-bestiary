@@ -12,7 +12,7 @@ from sender import request_json,APIError
 from world_context import paths_for
 
 REPORTS=CONFIG.parent/'console-runs'
-STATES=('pending','captured','sent','duplicate','needs_review','failed')
+STATES=('pending','captured','sent','duplicate','needs_review','failed','discarded')
 ISSUES={'selection':'Nome do item não confirmado','reading':'Leitura precisa de revisão','price':'Preço precisa de revisão','connection':'Aguardando envio','storage':'Espaço insuficiente','interrupted':'Interrompido','capture':'Consulta não concluída','authorization':'Verifique a autorização','unknown':'Consulte os detalhes'}
 
 
@@ -52,6 +52,7 @@ def reconcile(job):
                 delivery=db.execute('SELECT status FROM deliveries WHERE hash=?',(digest,)).fetchone()if'deliveries'in tables else None
                 if delivery:
                     state=delivery[0]
+                    if state=='discarded':item.update(state='discarded',issue=None);continue
                     if state in ('sent','duplicate','withdrawn'):item.update(state='duplicate'if state!='sent'else'sent',issue=None);continue
                     if state in ('needs_price_review','needs_review','invalid','conflict'):item.update(state='needs_review',issue='price'if state=='needs_price_review'else'reading');continue
                 if row and json.loads(row[0]).get('status')!='read':item.update(state='needs_review',issue='reading')

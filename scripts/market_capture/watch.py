@@ -22,6 +22,7 @@ from world_context import paths_for
 from storage import ensure_space,RUNTIME_RESERVE,is_full,MESSAGE
 from cleanup import cleanup_confirmed
 from progress import emit
+from collector_commands import DISCARD_COMMANDS_VERSION
 
 
 class FolderReader:
@@ -39,11 +40,15 @@ class FolderReader:
         columns={row[1]for row in self.db.execute('PRAGMA table_info(captures)')}
         if 'parser_version'not in columns:self.db.execute('ALTER TABLE captures ADD COLUMN parser_version INTEGER NOT NULL DEFAULT 1')
         self.db.commit();self.observed={};self.done={}
+        from collector_commands import DiscardCommands
+        self.commands=DiscardCommands(sender)if sender else None
 
     def scan(self):
         marker=self.folder/'.market-client-context.json'
         if marker.exists() and json.loads(marker.read_text())!={'world':self.world.casefold(),'timezone':self.zone}:
             raise ValueError('A captura automática desta pasta pertence a outro mundo ou fuso. Leitor interrompido.')
+        if self.commands:
+            self.sender.prepare(self.db);self.commands.process(self.db,self.folder)
         added=0;current={}
         tables={r[0]for r in self.db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
         discarded={r[0]for r in self.db.execute('SELECT hash FROM deliveries WHERE status="discarded"')}if'deliveries'in tables else set()
@@ -137,7 +142,7 @@ def main():
         lock.close();parser.error('Já existe um leitor usando esta pasta de resultados.')
     runtime=args.output/'reader-runtime.json'
     try:
-        runtime.write_text(json.dumps({'pid':os.getpid(),'parser_version':PARSER_VERSION,'automatic_upload':args.apply,'api':args.api,'world':args.world}))
+        runtime.write_text(json.dumps({'pid':os.getpid(),'parser_version':PARSER_VERSION,'discard_commands_version':DISCARD_COMMANDS_VERSION,'automatic_upload':args.apply,'api':args.api,'world':args.world}))
         with tempfile.TemporaryDirectory(prefix='market-reader-')as temp:
             binary=Path(temp)/'recognize'
             emit('phase',key='reading')

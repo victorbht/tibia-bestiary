@@ -1,3 +1,4 @@
+from .collector_discard import CollectorDiscard
 from .collector_run import CollectorRun
 from .live_monitor import LiveMonitorPreference
 from .system_market import MarketCollector, SystemMarketQuote
@@ -34,6 +35,7 @@ from .community_challenge import CommunityChallenge, ChallengeParticipant
 __all__ = [
     "LiveMonitorPreference",
     "CollectorRun",
+    "CollectorDiscard",
     "MarketCollector",
     "SystemMarketQuote",
     "MarketCaptureReceipt",

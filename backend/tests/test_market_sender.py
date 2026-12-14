@@ -124,6 +124,7 @@ def test_once_reader_waits_for_transient_delivery_failure(tmp_path,monkeypatch,f
     elapsed=[0];calls=[];failed=[False]
     def transport(api,path,token,data=None):
         calls.append(path)
+        if path.startswith('/market/collector/discards?'):return {'commands':[]}
         if not failed[0]and (data is None if failure_stage=='status'else data is not None):failed[0]=True;raise APIError(0)
         return info()if data is None else{'items':[{'status':'imported'}]}
     real=Sender

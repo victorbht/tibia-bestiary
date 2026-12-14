@@ -6,7 +6,7 @@ from fastapi import APIRouter,Depends,HTTPException,Request,Query,Response
 from pydantic import BaseModel,ConfigDict,Field,StrictInt,StrictStr,field_validator,model_validator
 from sqlmodel import Session,select
 from app.database import get_session,begin_character_write
-from app.models import CollectorRun,SystemMarketQuote
+from app.models import CollectorRun,CollectorDiscard,SystemMarketQuote
 from app.api.online import require_admin
 from app.services.market_collectors import allowed_collector
 from app.services.market_capture_targets import capture_items,resolve_item,item_key,ANCHORS
@@ -27,7 +27,7 @@ def catalog():
 class ItemState(BaseModel):
     model_config=ConfigDict(extra='forbid')
     name:StrictStr=Field(min_length=2,max_length=200)
-    state:Literal['pending','captured','sent','duplicate','needs_review','failed']
+    state:Literal['pending','captured','sent','duplicate','needs_review','failed','discarded']
     issue:Literal['selection','reading','price','connection','storage','interrupted','capture','authorization','unknown']|None=None
     @field_validator('name')
     @classmethod
@@ -55,10 +55,19 @@ class RunInput(BaseModel):
         return self
 
 
-def serialize(row):
+def serialize(row,actions=()):
+    by_name={a.item_name:a for a in actions}
     items=json.loads(row.items_json)
-    counts={s:sum(i['state']==s for i in items)for s in ('pending','captured','sent','duplicate','needs_review','failed')}
-    return {'id':row.id,'world':row.world,'group':row.group_name,'status':row.status,'counts':counts,'total':len(items),
+    for item in items:
+        action=by_name.get(item['name'])
+        item['discard_status']=action.status if action else None
+        if action and action.status in ('applied','not_found'):
+            item.update(state='discarded',issue=None)
+        elif action and action.status=='already_sent':item.update(state='sent',issue=None)
+        item['can_discard']=item['state']in ('captured','needs_review','failed')and action is None
+    counts={s:sum(i['state']==s for i in items)for s in ('pending','captured','sent','duplicate','needs_review','failed','discarded')}
+    status='resolved'if counts['discarded']and not sum(counts[s]for s in ('pending','captured','needs_review','failed'))else row.status
+    return {'id':row.id,'world':row.world,'group':row.group_name,'status':status,'counts':counts,'total':len(items),
         'items':[{**i,'issue_label':ISSUES.get(i.get('issue'))}for i in items],
         'started_at':approximate(row.started_at),'updated_at':approximate(row.updated_at),'timestamp_precision':'10_minutes'}
 
@@ -103,4 +112,58 @@ def monitor(request:Request,response:Response,world:str=Query('Deslumbra',patter
     query=select(CollectorRun).where(func.lower(CollectorRun.world)==world.casefold())
     if group!='all':query=query.where(CollectorRun.group_name==group)
     runs=session.exec(query.order_by(CollectorRun.updated_at.desc(),CollectorRun.id.desc()).limit(20)).all()
-    return {'world':world.capitalize(),'coverage':coverage,'runs':[serialize(r)for r in runs],'items':rows[offset:offset+25],'total':len(rows),'offset':offset,'limit':25,'timestamp_precision':'10_minutes','freshness_hours':24,'checked_at':approximate(datetime.now(timezone.utc))}
+    actions={}
+    if runs:
+        for action in session.exec(select(CollectorDiscard).where(CollectorDiscard.run_id.in_([r.id for r in runs]))):actions.setdefault(action.run_id,[]).append(action)
+    return {'world':world.capitalize(),'coverage':coverage,'runs':[serialize(r,actions.get(r.id,[]))for r in runs],'items':rows[offset:offset+25],'total':len(rows),'offset':offset,'limit':25,'timestamp_precision':'10_minutes','freshness_hours':24,'checked_at':approximate(datetime.now(timezone.utc))}
+
+
+class DiscardInput(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    names:list[StrictStr]=Field(min_length=1,max_length=100)
+
+
+@router.post('/admin/market/collector-monitor/runs/{run_id}/discard')
+def request_discard(run_id:int,body:DiscardInput,request:Request,response:Response,session:Session=Depends(get_session)):
+    require_admin(request);begin_character_write(session)
+    response.headers['Cache-Control']='no-store'
+    row=session.get(CollectorRun,run_id)
+    if row is None:raise HTTPException(404,'Rodada não encontrada.')
+    names=[resolve_item(n)for n in body.names]
+    if None in names or len(set(names))!=len(names):raise HTTPException(422,'Selecione itens válidos, sem repetições.')
+    items={i['name']:i for i in json.loads(row.items_json)}
+    existing={a.item_name:a for a in session.exec(select(CollectorDiscard).where(CollectorDiscard.run_id==row.id))}
+    if any(n not in items or (n not in existing and items[n]['state']not in ('captured','needs_review','failed'))for n in names):
+        raise HTTPException(409,'A seleção mudou ou contém itens sem pendências. Atualize o monitor.')
+    now=approximate(datetime.now(timezone.utc))
+    for name in names:
+        if name not in existing:session.add(CollectorDiscard(run_id=row.id,item_name=name,created_at=now,updated_at=now))
+    session.commit()
+    return {'requested':len(names),'message':'Descarte solicitado. O coletor aplicará a ação na próxima sincronização.'}
+
+
+@router.get('/market/collector/discards')
+def pending_discards(request:Request,response:Response,world:str=Query(...,pattern=r'^[A-Za-z]{2,40}$'),session:Session=Depends(get_session)):
+    collector=allowed_collector(request,session,world);response.headers['Cache-Control']='no-store'
+    rows=session.exec(select(CollectorDiscard,CollectorRun).join(CollectorRun,CollectorDiscard.run_id==CollectorRun.id).where(CollectorRun.collector_id==collector.id,CollectorRun.world.ilike(world),CollectorDiscard.status=='requested').order_by(CollectorDiscard.id).limit(100)).all()
+    return {'commands':[{'id':a.id,'run_key':r.run_key,'name':a.item_name}for a,r in rows]}
+
+
+class DiscardAck(BaseModel):
+    model_config=ConfigDict(extra='forbid')
+    world:StrictStr=Field(pattern=r'^[A-Za-z]{2,40}$')
+    id:StrictInt=Field(gt=0)
+    status:Literal['applied','not_found','already_sent']
+
+
+@router.post('/market/collector/discards')
+def acknowledge_discard(body:DiscardAck,request:Request,response:Response,session:Session=Depends(get_session)):
+    begin_character_write(session);collector=allowed_collector(request,session,body.world);response.headers['Cache-Control']='no-store'
+    action=session.get(CollectorDiscard,body.id)
+    row=session.get(CollectorRun,action.run_id)if action else None
+    if row is None or row.collector_id!=collector.id or row.world.casefold()!=body.world.casefold():raise HTTPException(404,'Solicitação não encontrada.')
+    if action.status!='requested':
+        if action.status!=body.status:raise HTTPException(409,'Solicitação já concluída com outro resultado.')
+        return {'saved':True,'duplicate':True}
+    action.status=body.status;action.updated_at=approximate(datetime.now(timezone.utc));session.add(action);session.commit()
+    return {'saved':True}

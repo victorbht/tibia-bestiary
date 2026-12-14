@@ -98,7 +98,7 @@ def test_reader_sharing_requires_updated_parser_and_delivery_settings(tmp_path):
     fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     try:
         with pytest.raises(ValueError,match='Reinicie'):delivery_runner.active_reader('https://example.test','Deslumbra',output)
-        runtime={'parser_version':delivery_runner.PARSER_VERSION,'automatic_upload':True,'api':'https://example.test','world':'Deslumbra'}
+        runtime={'discard_commands_version':delivery_runner.DISCARD_COMMANDS_VERSION,'parser_version':delivery_runner.PARSER_VERSION,'automatic_upload':True,'api':'https://example.test','world':'Deslumbra'}
         (output/'reader-runtime.json').write_text(json.dumps(runtime))
         assert delivery_runner.active_reader('https://example.test','Deslumbra',output)
         with pytest.raises(ValueError):delivery_runner.active_reader('https://example.test','Antica',output)

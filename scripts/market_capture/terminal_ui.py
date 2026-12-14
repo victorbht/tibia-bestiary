@@ -42,14 +42,15 @@ def apply_event(job,event):
 
 
 def summary(job):
-    counts={state:sum(i['state']==state for i in job['items'])for state in ('pending','captured','sent','duplicate','needs_review','failed')}
+    counts={state:sum(i['state']==state for i in job['items'])for state in ('pending','captured','sent','duplicate','needs_review','failed','discarded')}
     done=counts['sent']+counts['duplicate']
     heading('RESUMO DA RODADA',job['world']+' · '+{'anchors':'TC, GT e ST','imbuement':'Imbuements','weekly_task':'Weekly tasks','all':'Materiais'}.get(job['group'],job['group']))
     print(f"  ✓ Confirmados   {done:>3} / {len(job['items'])}\n  ◷ Aguardando    {counts['pending']+counts['captured']:>3}\n  ! Para revisar  {counts['needs_review']+counts['failed']:>3}\n")
     if not job['items']:print('  Nenhuma consulta foi iniciada. Abra os detalhes se precisar.\n')
     else:
-        labels={'pending':'Aguardando','captured':'Aguardando envio','sent':'Enviado','duplicate':'Já registrado','needs_review':'Revisar','failed':'Não concluído'}
+        labels={'pending':'Aguardando','captured':'Aguardando envio','sent':'Enviado','duplicate':'Já registrado','needs_review':'Revisar','failed':'Não concluído','discarded':'Descartado'}
         for row in job['items']:print(f"  {'✓'if row['state']in ('sent','duplicate')else'·'} {row['name'][:31]:31} {labels[row['state']]}")
+    if counts['discarded']:print(f"\n  Descartados localmente: {counts['discarded']}")
     print('\n  Os detalhes técnicos ficam disponíveis na opção D.')
 
 

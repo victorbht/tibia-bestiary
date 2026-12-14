@@ -80,3 +80,57 @@ def test_monitor_routes_are_registered_before_static_frontend():
     paths=[getattr(route,'path','')for route in app.routes]
     mounts=[index for index,route in enumerate(app.routes)if isinstance(route,Mount)and route.path=='']
     if mounts:assert paths.index('/market/collector/runs')<mounts[0]
+
+
+def test_admin_discard_is_scoped_idempotent_and_acknowledged_by_own_collector(online,monkeypatch):
+    from app.models import CollectorDiscard
+    key=credential(online,monkeypatch);auth={'Authorization':'Bearer '+key['token']}
+    report=run_body();report['status']='partial';report['items'][0].update(state='needs_review',issue='reading')
+    assert online.post('/market/collector/runs',headers=auth,json=report).status_code==200
+    view=online.get('/admin/market/collector-monitor',headers=headers()).json()
+    rid=view['runs'][0]['id'];path=f'/admin/market/collector-monitor/runs/{rid}/discard'
+    assert view['runs'][0]['items'][0]['can_discard']
+    assert online.post(path,headers=headers('bob'),json={'names':['Rope Belt']}).status_code==403
+    assert online.post(path,headers=auth,json={'names':['Rope Belt']}).status_code==401
+    for _ in range(2):assert online.post(path,headers=headers(),json={'names':['Rope Belt']}).status_code==200
+    updated=online.get('/admin/market/collector-monitor',headers=headers()).json()['runs'][0]
+    assert updated['items'][0]['discard_status']=='requested'and not updated['items'][0]['can_discard']
+    assert updated['counts']['needs_review']==1  # Request is not confirmation of deletion.
+    command=online.get('/market/collector/discards?world=Deslumbra',headers=auth).json()['commands'][0]
+    assert set(command)=={'id','run_key','name'}
+    assert online.get('/market/collector/discards?world=Antica',headers=auth).status_code==403
+    other=online.post('/admin/market/collectors',headers=headers(),json={'name':'Other machine','worlds':['Deslumbra']}).json()
+    wrong={'Authorization':'Bearer '+other['token']}
+    assert online.get('/market/collector/discards?world=Deslumbra',headers=wrong).json()['commands']==[]
+    ack={'world':'Deslumbra','id':command['id'],'status':'applied'}
+    assert online.post('/market/collector/discards',headers=wrong,json=ack).status_code==404
+    assert online.post('/market/collector/discards',headers=auth,json={**ack,'path':'/private'}).status_code==422
+    assert online.post('/market/collector/discards',headers=auth,json=ack).json()['saved']
+    assert online.post('/market/collector/discards',headers=auth,json=ack).json()['duplicate']
+    assert online.post('/market/collector/discards',headers=auth,json={**ack,'status':'already_sent'}).status_code==409
+    # Late reports cannot resurrect an administrator's completed discard.
+    report['sequence']=2
+    assert online.post('/market/collector/runs',headers=auth,json=report).status_code==200
+    view=online.get('/admin/market/collector-monitor',headers=headers()).json()
+    assert view['runs'][0]['counts']['discarded']==1 and view['runs'][0]['status']=='resolved'
+    assert view['runs'][0]['items'][0]['state']=='discarded'
+    assert online.get('/market/collector/discards?world=Deslumbra',headers=auth).json()['commands']==[]
+    with next(app.dependency_overrides[get_session]())as session:
+        action=session.exec(select(CollectorDiscard)).one()
+        assert action.created_at.minute%10==action.updated_at.minute%10==0
+        assert action.created_at.second==action.updated_at.second==0
+
+
+def test_discard_rejects_confirmed_uncollected_unknown_and_mixed_selection(online,monkeypatch):
+    key=credential(online,monkeypatch);auth={'Authorization':'Bearer '+key['token']}
+    data=run_body();data['items']=[{'name':'Rope Belt','state':'sent'},{'name':'Wyrm Scale','state':'needs_review'},{'name':'Battle Stone','state':'pending'}]
+    online.post('/market/collector/runs',headers=auth,json=data)
+    rid=online.get('/admin/market/collector-monitor',headers=headers()).json()['runs'][0]['id'];path=f'/admin/market/collector-monitor/runs/{rid}/discard'
+    for names,code in [(['Rope Belt'],409),(['Battle Stone'],409),(['Unknown'],422),(['Wyrm Scale','Wyrm Scale'],422),(['Wyrm Scale','Rope Belt'],409),([],422)]:
+        assert online.post(path,headers=headers(),json={'names':names}).status_code==code
+    assert online.get('/market/collector/discards?world=Deslumbra',headers=auth).json()['commands']==[]
+    assert online.post(path,headers=headers(),json={'names':['Wyrm Scale']}).status_code==200
+    command=online.get('/market/collector/discards?world=Deslumbra',headers=auth).json()['commands'][0]
+    assert online.post('/market/collector/discards',headers=auth,json={'world':'Deslumbra','id':command['id'],'status':'already_sent'}).status_code==200
+    view=online.get('/admin/market/collector-monitor',headers=headers()).json()['runs'][0]
+    assert view['items'][1]['state']=='sent'and view['counts']['sent']==2

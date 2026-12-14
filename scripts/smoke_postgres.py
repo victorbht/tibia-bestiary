@@ -448,3 +448,22 @@ with TestClient(app)as client:
         row=connection.execute(text('SELECT started_at,updated_at FROM tracker.collectorrun WHERE run_key=:key'),{'key':run['run_key']}).one()
         assert all(value.minute%10==0 and value.second==0 for value in row)
 print('PostgreSQL: collector run reports, coarse clocks, receipts and RLS passed')
+
+
+# Remote discards are administrator-only, isolated by collector and confirmed asynchronously.
+with TestClient(app)as client:
+    monitor=client.get('/admin/market/collector-monitor?group=imbuement',headers=headers).json()
+    rid=next(r['id']for r in monitor['runs']if r['items']and r['items'][0]['name']=='Rope Belt')
+    response=client.post(f'/admin/market/collector-monitor/runs/{rid}/discard',headers=headers,json={'names':['Rope Belt']})
+    assert response.status_code==200,response.text
+    command=client.get('/market/collector/discards?world=Deslumbra',headers=auth).json()['commands'][0]
+    ack={'world':'Deslumbra','id':command['id'],'status':'applied'}
+    assert client.post('/market/collector/discards',headers=auth,json=ack).json()['saved']
+    assert client.post('/market/collector/discards',headers=auth,json=ack).json()['duplicate']
+    result=client.get('/admin/market/collector-monitor?group=imbuement',headers=headers).json()
+    assert next(r for r in result['runs']if r['id']==rid)['counts']['discarded']==1
+    with engine.connect()as connection:
+        assert connection.execute(text("SELECT relrowsecurity FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='tracker' AND c.relname='collectordiscard'")).scalar()
+        clocks=connection.execute(text('SELECT created_at,updated_at FROM tracker.collectordiscard WHERE id=:id'),{'id':command['id']}).one()
+        assert all(value.minute%10==0 and value.second==0 for value in clocks)
+print('PostgreSQL: remote discard requests, collector acknowledgement, coarse clocks and RLS passed')

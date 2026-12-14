@@ -310,3 +310,21 @@ alinhados da tabela, evitando perder preços em janelas com fontes maiores.
 Preços ausentes, ilegíveis ou conflitantes continuam exigindo revisão; linhas
 posteriores não substituem a primeira. Reinicie leitores abertos para carregar
 a atualização e use a opção 11 para reler as capturas salvas e sincronizar.
+
+
+### Gerenciar pendências pelo tracker
+
+Administradores podem abrir **Monitor de coleta → Rodadas recentes**, expandir
+uma rodada e usar **Descartar** na leitura ou **Descartar pendências** na rodada.
+A confirmação solicita o descarte; não indica que o arquivo já foi apagado.
+O monitor mostra **Descarte aguardando coletor** até a confirmação do computador.
+O leitor atualizado, aberto na opção 6 ou pela sincronização 11, consulta os
+pedidos antes de ler/enviar as capturas. Reinicie leitores antigos após atualizar.
+Não existe controle remoto de teclado ou do jogo por esse fluxo.
+
+Os pedidos são restritos ao coletor, mundo, rodada e item correspondentes. O
+computador reconhece a rodada pelo seu registro privado e cancela só o hash
+associado à captura. Nenhum caminho, hash de imagem ou horário exato é exposto
+no monitor. Uma máquina sem a rodada local não confirma a exclusão. Cotações
+já enviadas são preservadas e informadas como tal. Falhas de conexão mantêm o
+pedido e seu comprovante local para uma nova tentativa sem repetir a exclusão.

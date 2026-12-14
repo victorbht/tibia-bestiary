@@ -5,6 +5,7 @@ from pathlib import Path
 import subprocess
 import sys
 from preview import PARSER_VERSION
+from collector_commands import DISCARD_COMMANDS_VERSION
 from world_context import paths_for
 
 
@@ -16,7 +17,7 @@ def active_reader(api,world,output=None):
         except BlockingIOError:
             file=output/'reader-runtime.json'
             info=json.loads(file.read_text())if file.exists()else{}
-            if info.get('parser_version')!=PARSER_VERSION or not info.get('automatic_upload')or info.get('api')!=api or info.get('world','').casefold()!=world.casefold():
+            if info.get('discard_commands_version')!=DISCARD_COMMANDS_VERSION or info.get('parser_version')!=PARSER_VERSION or not info.get('automatic_upload')or info.get('api')!=api or info.get('world','').casefold()!=world.casefold():
                 raise ValueError('Reinicie o leitor contínuo: Ctrl+C no Terminal antigo e depois opção 6 no atalho. Ele precisa carregar o catálogo atualizado e o envio automático.')
             return True
     return False
