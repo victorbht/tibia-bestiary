@@ -32,7 +32,7 @@ def apply_event(job,event):
     item=next((r for r in job['items']if r['name']==name),None)
     if not item:return
     if kind=='captured':item.update(state='captured',capture_hash=event.get('hash'),issue=None)
-    elif kind=='item_failed':item.update(state='failed',issue=event.get('issue','capture'))
+    elif kind=='item_failed':item.update(state='needs_review'if event.get('review')is True else'failed',issue=event.get('issue','capture'))
     elif kind=='read'and event.get('hash')==item.get('capture_hash')and event.get('state')=='no_offers':item.update(state='no_offers',issue=None)
     elif kind=='read'and event.get('hash')==item.get('capture_hash')and event.get('state')!='read':item.update(state='needs_review',issue='reading')
     elif kind=='delivery'and event.get('hash')==item.get('capture_hash'):

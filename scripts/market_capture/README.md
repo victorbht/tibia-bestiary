@@ -354,3 +354,17 @@ as alternativas podia inflar a primeira linha e separar incorretamente palavras
 já reconhecidas, como “blemished” e “spawn abdomen”. A comparação continua
 exigindo o nome completo do catálogo, alinhamento e proximidade entre linhas;
 linhas distantes ou um nome incompleto não são completados a partir da busca.
+
+
+### Continuar após uma falha individual
+
+Uma falha ao localizar ou confirmar o nome de um item deixa somente esse item
+em **Revisar**. O diagnóstico fica salvo no computador e nenhuma captura sem
+validação entra na pasta de envio. A rodada consulta os itens seguintes e seu
+resumo distingue os enviados dos que precisam de revisão. A opção 10 ou F
+permite repetir as falhas da última rodada depois, sem repetir os acertos.
+
+Antes de prosseguir, o coletor reconfirma foco, janela, Market, calibração,
+espaço livre, limite de tempo e arquivo STOP. Falhas nessas verificações,
+problemas no controle da janela e interrupção pelo operador encerram a rodada.
+Um resultado ambíguo como Blood Onyx não é substituído por Blood Onyx Core.

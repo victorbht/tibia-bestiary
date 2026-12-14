@@ -77,9 +77,9 @@ def test_focus_loss_stops_before_selection_or_capture(tmp_path):
     assert report['items'][0]['status']=='needs_review'
 
 
-def test_wrong_selection_does_not_publish_a_file_to_watcher(tmp_path):
+def test_wrong_selection_is_reviewed_without_publishing_its_file(tmp_path):
     fake=FakeClient(wrong_item=True);report=run(fake,tmp_path)
-    assert report['status']=='stopped'
+    assert report['status']=='partial'
     assert len(list(tmp_path.glob('*.png')))==1
     assert fake.actions[-1]==('search','Gold Token')
     assert report['items'][-1]['name']=='Gold Token' and report['items'][-1]['status']=='needs_review'
@@ -161,7 +161,7 @@ def test_successful_calibration_leaves_no_diagnostic_image(tmp_path):
     assert not folder.exists() and not fake.actions
 
 
-def test_partial_typed_name_stops_before_click_and_preserves_failed_result(tmp_path):
+def test_partial_typed_name_is_reviewed_without_click_and_next_item_is_collected(tmp_path):
     class PartialSearch(FakeClient):
         def read(self,path):
             image=json.loads(json.dumps(super().read(path)))
@@ -171,8 +171,8 @@ def test_partial_typed_name_stops_before_click_and_preserves_failed_result(tmp_p
             return image
     fake=PartialSearch();output=tmp_path/'captures';diagnostics=tmp_path/'diagnostics'
     report=run(fake,output,diagnostics=diagnostics)
-    assert report['status']=='stopped' and fake.actions==[('search','Tibia Coin')]
-    assert not list(output.glob('*.png'))
+    assert report['status']=='partial' and fake.actions==[('search','Tibia Coin'),('search','Gold Token'),('click',None)]
+    assert len(list(output.glob('*.png')))==1
     row=report['items'][0]
     assert row['failed_stage']=='search_result' and row['status']=='needs_review'
     diagnostic=Path(row['diagnostic_report']);assert diagnostic.is_file()
@@ -201,3 +201,45 @@ def test_calibration_prompts_are_explicit_stdout_before_each_empty_input(monkeyp
     assert 'campo Search' in prompts[0] and 'primeira linha de itens' in prompts[1]
     assert 'Ponto 2/2 registrado' in text and 'Validando' in text
     assert points==[[380,500],[380,500]]
+
+
+@pytest.mark.parametrize('failure_stage',['search_result','selected_item'])
+def test_middle_item_recognition_error_does_not_stop_following_item(tmp_path,failure_stage):
+    class MiddleError(FakeClient):
+        def read(self,path):
+            image=super().read(path)
+            if self.name=='Gold Token'and (failure_stage=='search_result'or self.actions[-1][0]=='click'):
+                image=json.loads(json.dumps(image))
+                image['lines']=[r for r in image['lines']if r['text'].casefold()!='gold token']
+            return image
+    fake=MiddleError()
+    report=client.run(fake,config(),['Tibia Coin','Gold Token','Silver Token'],tmp_path,'Deslumbra','America/Sao_Paulo',sleep=lambda _:None,diagnostics=tmp_path/'diagnostics')
+    assert report['status']=='partial'
+    assert [r['status']for r in report['items']]==['captured','needs_review','captured']
+    assert report['items'][1]['failed_stage']==failure_stage
+    assert fake.actions[-2:]==[('search','Silver Token'),('click',None)]
+    assert len(list(tmp_path.glob('*.png')))==2
+    assert Path(report['items'][1]['diagnostic_report']).is_file()
+
+
+def test_focus_loss_when_skipping_failed_item_still_stops_all_input(tmp_path,monkeypatch):
+    fake=FakeClient(wrong_item=True)
+    original=client.locate_item;lost=[False]
+    def locate(ocr,name,cfg):
+        try:return original(ocr,name,cfg)
+        except client.ItemRecognitionError:lost[0]=True;raise
+    base_state=fake.state
+    fake.state=lambda:{**base_state(),'pid':99}if lost[0]else base_state()
+    monkeypatch.setattr(client,'locate_item',locate)
+    report=client.run(fake,config(),['Tibia Coin','Gold Token','Silver Token'],tmp_path,'Deslumbra','America/Sao_Paulo',sleep=lambda _:None)
+    assert report['status']=='stopped'
+    assert ('search','Silver Token')not in fake.actions
+
+
+def test_invalid_market_still_stops_instead_of_blindly_skipping(tmp_path):
+    class MissingMarket(FakeClient):
+        def read(self,path):return {'width':1920,'height':1080,'lines':[]}
+    fake=MissingMarket()
+    report=run(fake,tmp_path)
+    assert report['status']=='stopped'and not fake.actions
+    assert len(report['items'])==1

@@ -119,16 +119,20 @@ def list_items(ocr):
     return result_items(ocr,sell['x'],buy['y'],end['y'])
 
 
+class ItemRecognitionError(ValueError):
+    """This item is uncertain; a verified Market may proceed to the next query."""
+
+
 def locate_item(ocr,name,config):
     rows=[r for r in list_items(ocr)if canonical(r['name'])==canonical(name)]
-    if len(rows)!=1:raise ValueError(f'Não foi possível localizar o nome exato de {name} na lista de resultados. Nenhum preço publicado.')
+    if len(rows)!=1:raise ItemRecognitionError(f'Não foi possível localizar o nome exato de {name} na lista de resultados. Nenhum preço publicado.')
     b=rows[0]['box']
     return [config['result'][0],config['bounds'][1]+(b['y']+b['height']/2)*config['bounds'][3]]
 
 
 def verify_item(ocr,name,config,point=None):
     y=((point or config['result'])[1]-config['bounds'][1])/config['bounds'][3]
-    if len(matching_item(list_items(ocr),name,y))!=1:raise ValueError(f'Não foi possível confirmar a seleção de {name}. Nenhum preço publicado.')
+    if len(matching_item(list_items(ocr),name,y))!=1:raise ItemRecognitionError(f'Não foi possível confirmar a seleção de {name}. Nenhum preço publicado.')
 
 
 class MacClient:
@@ -217,6 +221,18 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                     client.action('click',pid,point,expected_bounds=config['bounds']);sleep(settle);guard()
                     stage='selected_item';observed=datetime.now(ZoneInfo(zone))
                     client.snapshot(image,config['bounds']);ocr=client.read(image);guard();verify_item(ocr,name,config,point)
+                except ItemRecognitionError as error:
+                    # Only a per-item mismatch is recoverable. Recheck foreground,
+                    # bounds, STOP, deadline, disk space and Market before continuing.
+                    guard();verify_regions(ocr,config)
+                    if diagnostics is not None:
+                        folder=diagnostics/datetime.now(ZoneInfo(zone)).strftime('%Y%m%d-%H%M%S-%f')
+                        path=save_diagnostic(folder,image,ocr,error)
+                        row['diagnostic_report']=str(path)
+                    row.update(status='needs_review',failed_stage=stage,elapsed_seconds=round(monotonic()-item_started,2))
+                    emit('item_failed',name=name,issue='selection',review=True)
+                    print(f'Para revisar: {name}. Seguindo para o próximo item.',flush=True)
+                    continue
                 except (ValueError,OSError,subprocess.SubprocessError)as error:
                     if diagnostics is not None and not is_full(error):
                         folder=diagnostics/datetime.now(ZoneInfo(zone)).strftime('%Y%m%d-%H%M%S-%f')
@@ -240,7 +256,7 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
                 row.update(status='captured',elapsed_seconds=round(monotonic()-item_started,2),source_file=destination.name,source_sha256=hashlib.sha256(destination.read_bytes()).hexdigest(),observed_at=observed.isoformat())
                 emit('captured',name=name,hash=digest)
                 print(f'Capturado: {name}',flush=True)
-        report['status']='completed'
+        report['status']='partial'if any(r['status']=='needs_review'for r in report['items'])else'completed'
     except KeyboardInterrupt:report['status']='interrupted';report['reason']='Interrompido pelo operador.'
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         report['status']='stopped';report['reason']=MESSAGE if is_full(error)else str(error)

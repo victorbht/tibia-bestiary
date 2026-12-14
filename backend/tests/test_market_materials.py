@@ -145,3 +145,20 @@ def test_lower_result_never_supplies_selected_material_name():
     ocr['lines'].append({**first,'text':'Rope Belt','box':{**first['box'],'y':first['box']['y']+.025}})
     result=parse_capture(ocr)
     assert result['name']is None and result['status']=='needs_review'
+
+
+def test_mixed_round_records_review_then_success_and_has_no_leftover_pending(tmp_path):
+    import importlib.util
+    root=Path(__file__).resolve().parents[2]/'scripts/market_capture'
+    spec=importlib.util.spec_from_file_location('continue_material_workflow',root/'material_workflow.py')
+    workflow=importlib.util.module_from_spec(spec);spec.loader.exec_module(workflow)
+    db=workflow.queue.connect(tmp_path/'queue.db')
+    with db:rid=workflow.open_round(db,'deslumbra','imbuement',3)
+    items=workflow.pending(db,rid,3)
+    report={'status':'partial','items':[{'name':r['name'],'status':'needs_review'if i==1 else'captured','elapsed_seconds':2}for i,r in enumerate(items)]}
+    with db:workflow.record_report(db,'deslumbra',rid,report)
+    states=[r[0]for r in db.execute('SELECT status FROM attempts WHERE round_id=? ORDER BY position',(rid,))]
+    assert states==['success','review','success']
+    assert not workflow.pending(db,rid,3)
+    assert db.execute('SELECT ended FROM rounds WHERE id=?',(rid,)).fetchone()[0]is not None
+    db.close()

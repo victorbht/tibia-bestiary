@@ -177,3 +177,11 @@ def test_wrapping_does_not_merge_distinct_rows_or_choose_another_body_part():
     for r in ocr['lines']:
         if r['text'].casefold()=='spawn head':r['box']['y']+=.05
     assert client.list_items(ocr)==[]
+
+
+def test_ambiguous_blood_onyx_cannot_be_replaced_by_lower_blood_onyx_core():
+    ocr=json.loads((Path(__file__).parent/'fixtures/market_ambiguous_blood_onyx.json').read_text())
+    assert [r['name']for r in client.list_items(ocr)]==['Blood Onyx Core']
+    cfg={'bounds':[0,0,2040,1364],'result':[200,690]}
+    with pytest.raises(client.ItemRecognitionError):client.locate_item(ocr,'Blood Onyx',cfg)
+    with pytest.raises(client.ItemRecognitionError):client.verify_item(ocr,'Blood Onyx',cfg)

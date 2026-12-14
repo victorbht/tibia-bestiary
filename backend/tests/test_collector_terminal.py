@@ -138,3 +138,12 @@ def test_empty_offers_have_a_separate_terminal_status_not_review(isolated,capsys
     assert job['items'][0]['state']=='no_offers'and job['items'][0]['issue']is None
     ui.summary(job);text=capsys.readouterr().out
     assert 'Sem ofertas visíveis'in text and 'Para revisar    0'in text
+
+
+def test_recoverable_item_error_stays_in_review_while_next_query_advances(isolated):
+    job=reports.new_job('Deslumbra','all')
+    ui.apply_event(job,{'event':'start','items':['Blood Onyx','Rope Belt']})
+    ui.apply_event(job,{'event':'item_failed','name':'Blood Onyx','issue':'selection','review':True})
+    ui.apply_event(job,{'event':'captured','name':'Rope Belt','hash':'good'})
+    ui.apply_event(job,{'event':'delivery','name':'Rope Belt','hash':'good','state':'sent'})
+    assert [r['state']for r in job['items']]==['needs_review','sent']
