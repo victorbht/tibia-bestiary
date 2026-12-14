@@ -12,7 +12,7 @@ from sender import request_json,APIError
 from world_context import paths_for
 
 REPORTS=CONFIG.parent/'console-runs'
-STATES=('pending','captured','sent','duplicate','needs_review','failed','discarded')
+STATES=('pending','captured','sent','duplicate','needs_review','failed','discarded','no_offers')
 ISSUES={'selection':'Nome do item não confirmado','reading':'Leitura precisa de revisão','price':'Preço precisa de revisão','connection':'Aguardando envio','storage':'Espaço insuficiente','interrupted':'Interrompido','capture':'Consulta não concluída','authorization':'Verifique a autorização','unknown':'Consulte os detalhes'}
 
 
@@ -55,6 +55,7 @@ def reconcile(job):
                     if state=='discarded':item.update(state='discarded',issue=None);continue
                     if state in ('sent','duplicate','withdrawn'):item.update(state='duplicate'if state!='sent'else'sent',issue=None);continue
                     if state in ('needs_price_review','needs_review','invalid','conflict'):item.update(state='needs_review',issue='price'if state=='needs_price_review'else'reading');continue
+                if row and json.loads(row[0]).get('status')=='no_offers':item.update(state='no_offers',issue=None);continue
                 if row and json.loads(row[0]).get('status')!='read':item.update(state='needs_review',issue='reading')
                 elif item['state']not in ('sent','duplicate'):item.update(state='captured',issue='connection')
     except (sqlite3.Error,OSError,ValueError):return
@@ -102,7 +103,7 @@ def flush_reports(api,world):
         before=json.dumps(job['items'],sort_keys=True);reconcile(job)
         if before!=json.dumps(job['items'],sort_keys=True):job['sequence']+=1
         if job['status']!='running':
-            job['status']='completed'if job['items']and all(i['state']in ('sent','duplicate')for i in job['items'])else'interrupted'if job['status']=='interrupted'else'partial'
+            job['status']='completed'if job['items']and all(i['state']in ('sent','duplicate','no_offers')for i in job['items'])else'interrupted'if job['status']=='interrupted'else'partial'
         ack=REPORTS/(job['run_key']+'.ack')
         synced=int(ack.read_text())if ack.exists()else 0
         if synced>=job['sequence']:continue

@@ -27,7 +27,7 @@ def catalog():
 class ItemState(BaseModel):
     model_config=ConfigDict(extra='forbid')
     name:StrictStr=Field(min_length=2,max_length=200)
-    state:Literal['pending','captured','sent','duplicate','needs_review','failed','discarded']
+    state:Literal['pending','captured','sent','duplicate','needs_review','failed','discarded','no_offers']
     issue:Literal['selection','reading','price','connection','storage','interrupted','capture','authorization','unknown']|None=None
     @field_validator('name')
     @classmethod
@@ -51,7 +51,7 @@ class RunInput(BaseModel):
         if len(keys)!=len(set(keys)):raise ValueError('Itens repetidos na rodada.')
         data=catalog()
         if self.group!='all'and any(self.group not in data[k]['groups']for k in keys):raise ValueError('Item fora do grupo informado.')
-        if self.status=='completed'and any(i.state not in ('sent','duplicate')for i in self.items):raise ValueError('Existem itens ainda não enviados.')
+        if self.status=='completed'and any(i.state not in ('sent','duplicate','no_offers')for i in self.items):raise ValueError('Existem itens ainda não enviados.')
         return self
 
 
@@ -64,8 +64,8 @@ def serialize(row,actions=()):
         if action and action.status in ('applied','not_found'):
             item.update(state='discarded',issue=None)
         elif action and action.status=='already_sent':item.update(state='sent',issue=None)
-        item['can_discard']=item['state']in ('captured','needs_review','failed')and action is None
-    counts={s:sum(i['state']==s for i in items)for s in ('pending','captured','sent','duplicate','needs_review','failed','discarded')}
+        item['can_discard']=item['state']in ('captured','needs_review','failed','no_offers')and action is None
+    counts={s:sum(i['state']==s for i in items)for s in ('pending','captured','sent','duplicate','needs_review','failed','discarded','no_offers')}
     status='resolved'if counts['discarded']and not sum(counts[s]for s in ('pending','captured','needs_review','failed'))else row.status
     return {'id':row.id,'world':row.world,'group':row.group_name,'status':status,'counts':counts,'total':len(items),
         'items':[{**i,'issue_label':ISSUES.get(i.get('issue'))}for i in items],
@@ -133,7 +133,7 @@ def request_discard(run_id:int,body:DiscardInput,request:Request,response:Respon
     if None in names or len(set(names))!=len(names):raise HTTPException(422,'Selecione itens válidos, sem repetições.')
     items={i['name']:i for i in json.loads(row.items_json)}
     existing={a.item_name:a for a in session.exec(select(CollectorDiscard).where(CollectorDiscard.run_id==row.id))}
-    if any(n not in items or (n not in existing and items[n]['state']not in ('captured','needs_review','failed'))for n in names):
+    if any(n not in items or (n not in existing and items[n]['state']not in ('captured','needs_review','failed','no_offers'))for n in names):
         raise HTTPException(409,'A seleção mudou ou contém itens sem pendências. Atualize o monitor.')
     now=approximate(datetime.now(timezone.utc))
     for name in names:

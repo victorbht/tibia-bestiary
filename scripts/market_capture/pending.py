@@ -44,7 +44,7 @@ def manage(world):
             if not rows:print('  Não há leituras pendentes neste mundo.');return 0
             print('\n  LEITURAS PENDENTES · '+world)
             for index,(_,row,status)in enumerate(rows,1):
-                reason='Aguardando envio'if row.get('status')=='read'and status in (None,'retry')else'Precisa de revisão'
+                reason='Sem ofertas visíveis'if row.get('status')=='no_offers'else'Aguardando envio'if row.get('status')=='read'and status in (None,'retry')else'Precisa de revisão'
                 print(f"  {index:>3}  {row.get('name')or'Item não identificado'} · {reason}")
             print('\n  Número: descartar uma leitura · T: descartar todas · Enter: voltar',flush=True)
             answer=input().strip().casefold()

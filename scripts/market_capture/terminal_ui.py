@@ -33,6 +33,7 @@ def apply_event(job,event):
     if not item:return
     if kind=='captured':item.update(state='captured',capture_hash=event.get('hash'),issue=None)
     elif kind=='item_failed':item.update(state='failed',issue=event.get('issue','capture'))
+    elif kind=='read'and event.get('hash')==item.get('capture_hash')and event.get('state')=='no_offers':item.update(state='no_offers',issue=None)
     elif kind=='read'and event.get('hash')==item.get('capture_hash')and event.get('state')!='read':item.update(state='needs_review',issue='reading')
     elif kind=='delivery'and event.get('hash')==item.get('capture_hash'):
         state=event.get('state')
@@ -42,14 +43,15 @@ def apply_event(job,event):
 
 
 def summary(job):
-    counts={state:sum(i['state']==state for i in job['items'])for state in ('pending','captured','sent','duplicate','needs_review','failed','discarded')}
+    counts={state:sum(i['state']==state for i in job['items'])for state in ('pending','captured','sent','duplicate','needs_review','failed','discarded','no_offers')}
     done=counts['sent']+counts['duplicate']
     heading('RESUMO DA RODADA',job['world']+' · '+{'anchors':'TC, GT e ST','imbuement':'Imbuements','weekly_task':'Weekly tasks','all':'Materiais'}.get(job['group'],job['group']))
     print(f"  ✓ Confirmados   {done:>3} / {len(job['items'])}\n  ◷ Aguardando    {counts['pending']+counts['captured']:>3}\n  ! Para revisar  {counts['needs_review']+counts['failed']:>3}\n")
     if not job['items']:print('  Nenhuma consulta foi iniciada. Abra os detalhes se precisar.\n')
     else:
-        labels={'pending':'Aguardando','captured':'Aguardando envio','sent':'Enviado','duplicate':'Já registrado','needs_review':'Revisar','failed':'Não concluído','discarded':'Descartado'}
+        labels={'pending':'Aguardando','captured':'Aguardando envio','sent':'Enviado','duplicate':'Já registrado','needs_review':'Revisar','failed':'Não concluído','discarded':'Descartado','no_offers':'Sem ofertas visíveis'}
         for row in job['items']:print(f"  {'✓'if row['state']in ('sent','duplicate')else'·'} {row['name'][:31]:31} {labels[row['state']]}")
+    if counts['no_offers']:print(f"\n  Sem ofertas visíveis: {counts['no_offers']} (nenhum preço inventado ou enviado)")
     if counts['discarded']:print(f"\n  Descartados localmente: {counts['discarded']}")
     print('\n  Os detalhes técnicos ficam disponíveis na opção D.')
 
@@ -123,7 +125,7 @@ def run_screen(command,world,group,api,*,record=True,discover=False,mode="collec
         if tty:print()
     # Reconcile with durable receipts, not the number of screenshots or old totals.
     reconcile(job)
-    job['status']='interrupted'if code==130 else'completed'if job['items']and all(i['state']in ('sent','duplicate')for i in job['items'])else'partial'
+    job['status']='interrupted'if code==130 else'completed'if job['items']and all(i['state']in ('sent','duplicate','no_offers')for i in job['items'])else'partial'
     job['sequence']+=1;save_job(job)
     if publisher:
         publisher.update(job);busy_call('Atualizando o painel do tracker',publisher.close)

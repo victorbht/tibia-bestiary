@@ -4,7 +4,7 @@ import re
 from app.services.market_capture_targets import resolve_item
 from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=7
+PARSER_VERSION=8
 
 
 
@@ -59,6 +59,7 @@ def parse_capture(ocr,selection=None):
             h=buy_headers[0]['box'];b=items[0]['box']
             if h['y']+h['height']<=b['y']+min(b['height']/2,.008)<=h['y']+h['height']*2.4:result['name']=items[0]['name']
     if result['name']is None:result['warnings'].append('Item selecionado não reconhecido: o texto do campo de busca não substitui a seleção.')
+    empty=[]
     for side,start,stop in [('sell_offer',sell,buy),('buy_offer',buy,end)]:
         candidates=[h for h in headers if start['box']['y']<h['box']['y']<stop['box']['y']]
         if len(candidates)!=1:
@@ -75,6 +76,10 @@ def parse_capture(ocr,selection=None):
             b=line['box'];center_x=b['x']+b['width']/2;center_y=b['y']+b['height']/2
             if top<=center_y<=min(bottom,stop['box']['y']-header['height']) and left<=center_x<=right:
                 first_row.append(line)
+        if not first_row and side in ocr.get('empty_sides',[]):
+            empty.append(side)
+            result['warnings'].append('Sem ofertas visíveis de '+('compra'if side=='buy_offer'else'venda')+' nesta captura.')
+            continue
         values=[(integer(line.get('text','')),line)for line in first_row]
         if not values or any(value is None or line.get('confidence',0)<.8 for value,line in values):
             result['warnings'].append(f'{side}: primeira linha de preço não foi reconhecida com segurança; revisão necessária.')
@@ -86,6 +91,8 @@ def parse_capture(ocr,selection=None):
         result[side]=value
         result['evidence'][side]={'text':line['text'],'ocr_score':line['confidence'],'box':line['box'],
                                   'visible_rows_read':1,'uncertain_rows':0}
+    if result['name']and empty and all(result[side]is not None or side in empty for side in ('buy_offer','sell_offer')):
+        result['status']='no_offers'
     if result['buy_offer']is not None and result['sell_offer']is not None and result['buy_offer']>result['sell_offer']:
         result['warnings'].append('Ofertas cruzadas: confira as colunas e a leitura.')
     elif result['name'] and result['buy_offer']is not None and result['sell_offer']is not None:

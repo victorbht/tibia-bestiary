@@ -328,3 +328,19 @@ associado à captura. Nenhum caminho, hash de imagem ou horário exato é expost
 no monitor. Uma máquina sem a rodada local não confirma a exclusão. Cotações
 já enviadas são preservadas e informadas como tal. Falhas de conexão mantêm o
 pedido e seu comprovante local para uma nova tentativa sem repetir a exclusão.
+
+
+### Nomes longos e ausência de ofertas
+
+A versão 8 recorta a coluna real do nome a partir dos cabeçalhos e do primeiro
+texto visível, evitando cortar palavras ou incluir o contador do sprite. O OCR
+dessa área pode usar o catálogo fechado completo como vocabulário; o nome
+pesquisado nunca completa uma leitura parcial nem identifica sozinho o item.
+Os preços continuam sem correção linguística e exigem leitura numérica exata.
+
+Tabelas sem ofertas são classificadas separadamente como **Sem ofertas visíveis**.
+A ausência de texto reconhecido não basta: o leitor também verifica uma área
+uniforme e escura em três colunas das primeiras linhas. A cotação incompleta
+não é enviada, não recebe preço zero e não entra na contagem de erros. Se a
+imagem ou o preço forem ilegíveis, permanece **Revisar**. Reinicie leitores
+abertos e use 11 para reprocessar as capturas existentes com esta versão.

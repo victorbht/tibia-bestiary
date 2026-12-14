@@ -467,3 +467,12 @@ with TestClient(app)as client:
         clocks=connection.execute(text('SELECT created_at,updated_at FROM tracker.collectordiscard WHERE id=:id'),{'id':command['id']}).one()
         assert all(value.minute%10==0 and value.second==0 for value in clocks)
 print('PostgreSQL: remote discard requests, collector acknowledgement, coarse clocks and RLS passed')
+
+with TestClient(app)as client:
+    report={'run_key':'pg_empty_offers_12345','world':'Deslumbra','group':'imbuement','status':'completed','sequence':1,'items':[{'name':'Damselfly Wing','state':'no_offers','issue':None}]}
+    response=client.post('/market/collector/runs',headers=auth,json=report)
+    assert response.status_code==200,response.text
+    view=client.get('/admin/market/collector-monitor?group=imbuement',headers=headers).json()
+    row=next(r for r in view['runs']if r['items']and r['items'][0]['name']=='Damselfly Wing')
+    assert row['counts']['no_offers']==1 and row['counts']['needs_review']==row['counts']['sent']==0
+print('PostgreSQL: empty offers are distinct from failed readings and sent quotes')

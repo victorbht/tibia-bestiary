@@ -134,3 +134,12 @@ def test_discard_rejects_confirmed_uncollected_unknown_and_mixed_selection(onlin
     assert online.post('/market/collector/discards',headers=auth,json={'world':'Deslumbra','id':command['id'],'status':'already_sent'}).status_code==200
     view=online.get('/admin/market/collector-monitor',headers=headers()).json()['runs'][0]
     assert view['items'][1]['state']=='sent'and view['counts']['sent']==2
+
+
+def test_monitor_counts_empty_offers_separately_from_errors_and_sent_quotes(online,monkeypatch):
+    key=credential(online,monkeypatch);auth={'Authorization':'Bearer '+key['token']}
+    data=run_body();data.update(status='completed',items=[{'name':'Damselfly Wing','state':'no_offers','issue':None}])
+    response=online.post('/market/collector/runs',headers=auth,json=data);assert response.status_code==200,response.text
+    run=online.get('/admin/market/collector-monitor',headers=headers()).json()['runs'][0]
+    assert run['counts']['no_offers']==1 and run['counts']['sent']==run['counts']['needs_review']==0
+    assert run['items'][0]['state']=='no_offers'and run['items'][0]['issue_label']is None

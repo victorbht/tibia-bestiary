@@ -105,3 +105,24 @@ def test_taller_window_never_uses_second_row_or_other_columns(mode):
     else:ocr['lines'].append({**first,'text':'632'})
     result=parse_capture(ocr,fixture['selection'])
     assert result['sell_offer']is None and result['status']=='needs_review'
+
+
+EMPTY_FIXTURES=json.loads((Path(__file__).parent/'fixtures/market_empty_buy_offers.json').read_text())
+
+@pytest.mark.parametrize('fixture',EMPTY_FIXTURES,ids=lambda f:f['selection']['name'])
+def test_confirmed_empty_table_is_not_a_failed_read_or_invented_zero(fixture):
+    result=parse_capture(fixture['ocr'],fixture['selection'])
+    assert result['status']=='no_offers'and result['buy_offer']is None
+    assert result['sell_offer']in (30,300)
+    assert 'buy_offer'not in result['evidence']
+    assert any('Sem ofertas visíveis de compra'in s for s in result['warnings'])
+    unknown=copy.deepcopy(fixture['ocr']);unknown.pop('empty_sides')
+    assert parse_capture(unknown,fixture['selection'])['status']=='needs_review'
+
+
+def test_empty_marker_cannot_override_visible_conflicting_price_evidence():
+    fixture=copy.deepcopy(EMPTY_FIXTURES[0]);ocr=fixture['ocr']
+    header=next(l['box']for l in ocr['lines']if l['text']=='Piece Price'and l['box']['y']>.4)
+    ocr['lines'].append({'text':'1O','confidence':.3,'box':{**header,'y':header['y']+header['height']*1.2}})
+    result=parse_capture(ocr,fixture['selection'])
+    assert result['status']=='needs_review'and result['buy_offer']is None

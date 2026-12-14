@@ -104,7 +104,7 @@ class FolderReader:
         captures=[json.loads(row[0])for row in self.db.execute(query)]
         data={'format':'tibia-market-capture-preview','version':1,'preview_only':True,'world':self.world,'timezone':self.zone,
               'generated_at':datetime.now(timezone.utc).isoformat(),'captures':captures}
-        files={'preview.json':json.dumps(data,ensure_ascii=False,indent=2),'review.json':json.dumps({**data,'captures':[r for r in captures if r['status']!='read']},ensure_ascii=False,indent=2),
+        files={'preview.json':json.dumps(data,ensure_ascii=False,indent=2),'review.json':json.dumps({**data,'captures':[r for r in captures if r['status']not in ('read','no_offers')]},ensure_ascii=False,indent=2),
                'preview.html':render(data,self.sender.summary(self.db)if self.sender else None).replace('<meta charset="utf-8">','<meta charset="utf-8"><meta http-equiv="refresh" content="5">')}
         if self.sender:files['delivery.json']=json.dumps(self.sender.summary(self.db),ensure_ascii=False,indent=2)
         for name,content in files.items():

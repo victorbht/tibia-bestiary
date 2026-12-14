@@ -135,3 +135,14 @@ def test_once_reader_waits_for_transient_delivery_failure(tmp_path,monkeypatch,f
     assert watch.main()==0
     result=json.loads((output/'delivery.json').read_text());assert result['sent']==1 and result['pending']==0
     assert elapsed[0]>=15 and calls.count('/market/captures')==(1 if failure_stage=='status'else 2)
+
+
+def test_no_offers_are_not_uploaded_or_counted_as_errors():
+    import sqlite3
+    db=sqlite3.connect(':memory:');db.execute('CREATE TABLE captures(hash TEXT PRIMARY KEY,payload TEXT)')
+    row={'name':'Damselfly Wing','status':'no_offers','buy_offer':None,'sell_offer':30}
+    db.execute('INSERT INTO captures VALUES(?,?)',('empty',json.dumps(row)))
+    sender=Sender('https://example.test','fake','Deslumbra','America/Sao_Paulo',transport=lambda *a:pytest.fail('No price may be sent for an empty side'))
+    sender.ready=True;sender.process(db)
+    result=sender.summary(db)
+    assert result['no_offers']==1 and result['needs_review']==result['pending']==result['sent']==0

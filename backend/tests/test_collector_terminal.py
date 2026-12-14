@@ -130,3 +130,11 @@ def test_details_keep_diagnostics_without_showing_internal_protocol(isolated,cap
     ui.LAST={**job,'log_file':str(path)};ui.show_details()
     text=capsys.readouterr().out
     assert 'Real diagnostic reason'in text and '@tracker'not in text
+
+
+def test_empty_offers_have_a_separate_terminal_status_not_review(isolated,capsys):
+    job=reports.new_job('Deslumbra','imbuement');job['items']=[{'name':'Damselfly Wing','state':'captured','capture_hash':'empty'}]
+    ui.apply_event(job,{'event':'read','name':'Damselfly Wing','hash':'empty','state':'no_offers'})
+    assert job['items'][0]['state']=='no_offers'and job['items'][0]['issue']is None
+    ui.summary(job);text=capsys.readouterr().out
+    assert 'Sem ofertas visíveis'in text and 'Para revisar    0'in text

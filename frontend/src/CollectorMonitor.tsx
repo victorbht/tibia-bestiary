@@ -7,7 +7,7 @@ type Item={name:string;state:string;issue_label?:string|null;can_discard?:boolea
 type Run={id:number;world:string;group:string;status:string;total:number;updated_at:string;counts:Record<string,number>;items:Item[]};
 type Data={world:string;coverage:Coverage[];runs:Run[];items:{key:string;name:string;state:string;last_seen:string|null}[];total:number;limit:number;offset:number;freshness_hours:number};
 const groups:Record<string,string>={all:'Todos os itens',anchors:'TC · GT · ST',imbuement:'Imbuements',weekly_task:'Weekly tasks'};
-const states:Record<string,string>={pending:'Aguardando',captured:'Aguardando envio',sent:'Enviado',duplicate:'Já registrado',needs_review:'Revisar',failed:'Não concluído',fresh:'Atualizado',stale:'Antigo',missing:'Sem cotação',discarded:'Descartado'};
+const states:Record<string,string>={pending:'Aguardando',captured:'Aguardando envio',sent:'Enviado',duplicate:'Já registrado',needs_review:'Revisar',failed:'Não concluído',fresh:'Atualizado',stale:'Antigo',missing:'Sem cotação',discarded:'Descartado',no_offers:'Sem ofertas visíveis'};
 const clock=(value:string)=>quoteTime({observed_at:value,source:'system_capture',timestamp_precision:'10_minutes'});
 export default function CollectorMonitor({request}:{request:Request}){
  const[world,setWorld]=useState('Deslumbra'),[group,setGroup]=useState('all'),[state,setState]=useState('all'),[query,setQuery]=useState(''),[offset,setOffset]=useState(0),[revision,setRevision]=useState(0),[data,setData]=useState<Data|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[action,setAction]=useState<{run:Run;names:string[]}|null>(null),[acting,setActing]=useState(false);
@@ -31,7 +31,7 @@ export default function CollectorMonitor({request}:{request:Request}){
   const sent=run.counts.sent+run.counts.duplicate,review=run.counts.needs_review+run.counts.failed,eligible=run.items.filter(i=>i.can_discard);
   return <details key={run.id} className="collector-run"><summary>
    <span className={`collector-status ${run.status}`}><Activity size={15}/>{({running:'Em andamento',completed:'Concluída',partial:'Com pendências',interrupted:'Interrompida',resolved:'Pendências resolvidas'}as Record<string,string>)[run.status]}</span>
-   <strong>{groups[run.group]}</strong><span>{sent}/{run.total} confirmados{review?` · ${review} para revisar`:''}{run.counts.discarded?` · ${run.counts.discarded} descartados`:''}</span><time>{clock(run.updated_at)}</time><ChevronDown size={16}/>
+   <strong>{groups[run.group]}</strong><span>{sent}/{run.total} confirmados{review?` · ${review} para revisar`:''}{run.counts.discarded?` · ${run.counts.discarded} descartados`:''}{run.counts.no_offers?` · ${run.counts.no_offers} sem ofertas`:''}</span><time>{clock(run.updated_at)}</time><ChevronDown size={16}/>
   </summary><div className="collector-run-items">
    {!!eligible.length&&<div className="collector-run-actions"><small>Descarte somente as leituras que não deseja aproveitar.</small><button className="secondary collector-discard-button" disabled={acting} onClick={()=>setAction({run,names:eligible.map(i=>i.name)})}><Trash2 size={15}/> Descartar pendências ({eligible.length})</button></div>}
    {run.items.length?run.items.map(item=><div key={item.name}>

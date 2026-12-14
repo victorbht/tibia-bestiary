@@ -144,3 +144,15 @@ def test_conflicting_exact_names_on_same_line_cannot_use_requested_name_as_hint(
     first=next(row for row in ocr['lines']if row['text']=='Tibia Coins')
     ocr['lines'].append({**first,'text':'Gold Token'})
     with pytest.raises(ValueError):client.locate_item(ocr,'Tibia Coin',config())
+
+
+@pytest.mark.parametrize('fixture',json.loads((Path(__file__).parent/'fixtures/market_long_item_names.json').read_text()),ids=lambda f:f['name'])
+def test_long_names_use_full_image_text_after_narrow_name_crop(fixture):
+    items=client.list_items(fixture['ocr'])
+    assert [r['name']for r in items]==[fixture['name']]
+
+
+def test_ocr_name_dictionary_is_the_closed_catalog_not_the_requested_search():
+    from app.services.market_capture_targets import capture_items
+    words=json.loads((Path(__file__).resolve().parents[2]/'scripts/market_capture/ocr_catalog.json').read_text())
+    assert set(words)==set(capture_items().values())
