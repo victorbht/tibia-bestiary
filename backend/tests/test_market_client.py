@@ -96,3 +96,33 @@ def test_world_context_cannot_change_silently(tmp_path):
     (tmp_path/'.market-client-context.json').write_text(json.dumps({'world':'antica','timezone':'America/Sao_Paulo'}))
     fake=FakeClient();report=run(fake,tmp_path)
     assert report['status']=='stopped' and not fake.actions and not list(tmp_path.glob('*.png'))
+
+
+@pytest.mark.parametrize('minimum,maximum',[(5,3),(-1,2),(0,61),(float('nan'),3),(1,float('inf'))])
+def test_interval_validation_rejects_invalid_ranges(minimum,maximum):
+    with pytest.raises(ValueError):client.validate_intervals(minimum,maximum)
+
+
+def test_random_interval_is_between_items_only_and_recorded(tmp_path):
+    draws=[];waits=[]
+    def choose(lo,hi):draws.append((lo,hi));return 1.5
+    report=client.run(FakeClient(),config(),['Tibia Coin','Gold Token'],tmp_path,'Deslumbra','America/Sao_Paulo',sleep=waits.append,interval_min=1,interval_max=2,choose=choose)
+    assert report['status']=='completed' and draws==[(1,2)]
+    assert report['intervals']==[{'before_item':'Gold Token','seconds':1.5,'completed':True}]
+    assert sum(waits)==9.5  # Four 2-second settling waits plus one interval.
+
+
+def test_focus_loss_during_interval_stops_before_next_search(tmp_path):
+    fake=FakeClient(lost_at=8)
+    report=run(fake,tmp_path,interval_min=1,interval_max=2,choose=lambda *_:1)
+    assert report['status']=='stopped' and fake.actions==[('search','Tibia Coin'),('click',None)]
+    assert len(report['items'])==1 and report['intervals'][0]['completed']is False
+
+
+def test_duration_limit_remains_active_during_interval(tmp_path):
+    elapsed=[0]
+    def sleep(seconds):elapsed[0]+=seconds
+    report=client.run(FakeClient(),config(),['Tibia Coin','Gold Token'],tmp_path,'Deslumbra','America/Sao_Paulo',sleep=sleep,monotonic=lambda:elapsed[0],max_seconds=5,interval_min=4,interval_max=4)
+    assert report['status']=='stopped' and elapsed[0]==5
+    assert len(report['items'])==1 and report['items'][0]['status']=='captured'
+    assert report['intervals'][0]['completed']is False

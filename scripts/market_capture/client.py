@@ -9,6 +9,7 @@ import math
 from pathlib import Path
 import platform
 import re
+import random
 import subprocess
 import sys
 import tempfile
@@ -94,9 +95,15 @@ class MacClient:
     def read(self,path):return json.loads(subprocess.run([str(self.recognizer),str(path)],check=True,capture_output=True,text=True,timeout=60).stdout)
 
 
-def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic):
+def validate_intervals(minimum,maximum):
+    if any(type(v) not in (float,int) or not math.isfinite(v) for v in (minimum,maximum)) or not 0<=minimum<=maximum<=60:
+        raise ValueError('Intervalos devem estar entre 0 e 60 segundos, com mínimo menor ou igual ao máximo.')
+
+
+def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=time.sleep,monotonic=time.monotonic,interval_min=0,interval_max=0,choose=random.uniform):
+    validate_intervals(interval_min,interval_max)
     validate_config(config);output.mkdir(parents=True,exist_ok=True)
-    report={'world':world,'timezone':zone,'started_at':datetime.now(ZoneInfo(zone)).isoformat(),'items':[],'status':'running','publishes_prices':False}
+    report={'world':world,'timezone':zone,'started_at':datetime.now(ZoneInfo(zone)).isoformat(),'items':[],'status':'running','publishes_prices':False,'interval_range_seconds':[interval_min,interval_max],'intervals':[]}
     started=monotonic();deadline=started+max_seconds;pid=None
     def guard():
         if (output/'STOP').exists():raise ValueError('Parada solicitada pelo arquivo STOP.')
@@ -108,7 +115,16 @@ def run(client,config,items,output,world,zone,settle=2.0,max_seconds=300,sleep=t
         if marker.exists() and json.loads(marker.read_text())!=context:raise ValueError('Esta pasta de capturas pertence a outro mundo ou fuso. Use outra pasta.')
         if not marker.exists():marker.write_text(json.dumps(context))
         current=guard();pid=current['pid']
-        for name in items:
+        for index,name in enumerate(items):
+            if index and interval_max:
+                delay=choose(interval_min,interval_max)
+                if not math.isfinite(delay) or not interval_min<=delay<=interval_max:raise ValueError('Intervalo sorteado inválido.')
+                entry={'before_item':name,'seconds':round(delay,3),'completed':False};report['intervals'].append(entry)
+                print(f'Próxima consulta em {delay:.1f}s: {name}',flush=True)
+                remaining=delay
+                while remaining>0:
+                    guard();step=min(.25,remaining);sleep(step);remaining-=step
+                guard();entry['completed']=True
             item_started=monotonic();row={'name':name,'status':'pending'};report['items'].append(row)
             guard()
             with tempfile.TemporaryDirectory(prefix='market-query-') as temp:
@@ -147,14 +163,17 @@ def main():
     parser.add_argument('--timezone',default='America/Sao_Paulo')
     parser.add_argument('--output',type=Path,default=Path.home()/'Desktop/capturas-market')
     parser.add_argument('--settle',type=float,default=2)
+    parser.add_argument('--interval-min',type=float,default=3,help='Pausa mínima entre itens, em segundos.')
+    parser.add_argument('--interval-max',type=float,default=7,help='Pausa máxima entre itens, em segundos.')
     parser.add_argument('--max-minutes',type=float,default=5)
     args=parser.parse_args()
     try:
         items=targets(args.items,args.limit);ZoneInfo(args.timezone)
+        validate_intervals(args.interval_min,args.interval_max)
         if not re.fullmatch('[A-Za-z]{2,40}',args.world):raise ValueError('Mundo inválido.')
         if not math.isfinite(args.settle) or not 1<=args.settle<=30 or not math.isfinite(args.max_minutes) or not 0<args.max_minutes<=60:raise ValueError('Informe espera entre 1 e 30 segundos e duração de até 60 minutos.')
         if args.command=='plan':
-            print(json.dumps({'world':args.world,'items':items,'max_minutes':args.max_minutes,'settle_seconds':args.settle,'controls_client':False},ensure_ascii=False,indent=2));return 0
+            print(json.dumps({'world':args.world,'items':items,'max_minutes':args.max_minutes,'settle_seconds':args.settle,'interval_range_seconds':[args.interval_min,args.interval_max],'controls_client':False},ensure_ascii=False,indent=2));return 0
         if platform.system()!='Darwin':raise ValueError('Controle disponível apenas no macOS.')
         lock_dir=Path.home()/'Library/Caches/TibiaTracker';lock_dir.mkdir(parents=True,exist_ok=True)
         lock=(lock_dir/'market-client.lock').open('a')
@@ -178,7 +197,7 @@ def main():
             config=validate_config(json.loads(args.config.read_text()))
             if (args.output/'STOP').exists():raise ValueError('Remova o arquivo STOP para iniciar outra rodada.')
             print('Em 5 segundos, começará a rodada. Volte ao Tibia com o Market aberto. Trocar de aplicativo interrompe a rodada.',flush=True);time.sleep(5)
-            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60)
+            report=run(client,config,items,args.output,args.world,args.timezone,args.settle,args.max_minutes*60,interval_min=args.interval_min,interval_max=args.interval_max)
             print(json.dumps(report,ensure_ascii=False,indent=2));return 0 if report['status']=='completed'else 2
     except (ValueError,OSError,subprocess.SubprocessError) as error:
         print(str(error),file=sys.stderr);return 2

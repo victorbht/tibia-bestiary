@@ -154,3 +154,13 @@ Para consultar materiais da lista de alvos:
 `--settle 2` define uma espera fixa de dois segundos após a busca e após a seleção, antes de verificar o resultado. Pode ser aumentado para conexões lentas. O limite de duração é conferido entre etapas; uma leitura em andamento pode levar até o timeout do OCR para terminar. A rodada não percorre páginas/rolagens nem garante o melhor preço global.
 
 A pesquisa e a confirmação do nome aceitam a lista de materiais, mas **a extração dos preços e a API continuam limitadas a TC/GT/ST**. Materiais adicionais ficarão para revisão no leitor atual. O relatório desta rodada não atualiza automaticamente os estados da fila `queue.py` e não comprova publicação de preços. Este controlador salva imagens; o envio permanece separado e confirmado pela API existente. Nenhuma cotação é publicada por `client.py`.
+
+### Intervalos entre consultas
+
+A rodada usa, por padrão, uma pausa sorteada entre **3 e 7 segundos** antes de pesquisar o próximo item. Essa pausa é adicional à espera fixa `--settle` e ao tempo do OCR. Não há pausa extra antes do primeiro item ou após o último.
+
+    python3 scripts/market_capture/client.py run --interval-min 3 --interval-max 7
+
+Para uma pausa fixa, informe mínimo e máximo iguais. Para desativar, use ambos em zero. Valores devem estar entre 0 e 60 segundos, com mínimo menor ou igual ao máximo. `plan` mostra a faixa sem controlar o cliente, e `client-run.json` registra as pausas sorteadas e se chegaram ao fim.
+
+Durante a pausa, foco, janela, arquivo STOP e limite de duração continuam sendo verificados, em intervalos de até 0,25 segundo. Intervalos variáveis mudam o ritmo da rodada; não garantem camuflagem, conformidade com as regras do jogo ou proteção contra detecção pelo BattlEye.
