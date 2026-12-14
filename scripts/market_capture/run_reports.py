@@ -24,8 +24,8 @@ def save_job(job):
     return destination
 
 
-def new_job(world,group):
-    job={'run_key':uuid.uuid4().hex,'world':world,'group':group,'status':'running','sequence':1,'items':[],'local_order':time.time(),'synced_sequence':0,'pid':os.getpid()}
+def new_job(world,group,reportable=True):
+    job={'run_key':uuid.uuid4().hex,'world':world,'group':group,'status':'running','sequence':1,'items':[],'local_order':time.time(),'synced_sequence':0,'pid':os.getpid(),'reportable':reportable}
     save_job(job);return job
 
 
@@ -91,6 +91,7 @@ class Publisher:
 def flush_reports(api,world):
     token=load_token(api);sent=0
     for job in reversed(recent_jobs(world)[:100]):
+        if not job.get('reportable',True):continue
         if job['status']=='running':
             try:
                 pid=job.get('pid')

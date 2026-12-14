@@ -102,3 +102,11 @@ def test_usage_instructions_and_start_notice_are_never_hidden(isolated,capsys):
     text=capsys.readouterr().out
     assert 'ORIENTAÇÕES DE USO'in text and 'Market'in text and 'Ctrl+C'in text
     assert 'INÍCIO EM 5 SEGUNDOS'in text and 'TECHNICAL_STACK_HIDDEN'not in text
+
+
+def test_diagnostics_and_reader_sessions_are_not_uploaded_as_collection_rounds(isolated,monkeypatch):
+    job=reports.new_job('Deslumbra','all',reportable=False)
+    job['status']='partial';reports.save_job(job)
+    monkeypatch.setattr(reports,'load_token',lambda *a:'test-only')
+    monkeypatch.setattr(reports,'request_json',lambda *a:pytest.fail('Local diagnostics must not be published as collection rounds'))
+    assert reports.flush_reports('https://example.test','Deslumbra')==0

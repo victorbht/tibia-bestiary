@@ -55,7 +55,7 @@ def summary(job):
 
 def run_screen(command,world,group,api,*,record=True,discover=False,mode="collect"):
     global LAST
-    job=new_job(world,group);job['track_discovered']=discover;LAST=job
+    job=new_job(world,group,reportable=record);job['track_discovered']=discover;job['mode']=mode;LAST=job
     REPORTS.mkdir(parents=True,exist_ok=True,mode=0o700)
     log=REPORTS/(job['run_key']+'.log');job['log_file']=str(log);save_job(job)
     publisher=Publisher(api,world)if record else None
@@ -157,7 +157,7 @@ def busy_call(label,callback):
 def record_error(error,world='Deslumbra'):
     global LAST
     import traceback
-    job=new_job(world,'all');job['status']='partial';job['sequence']+=1
+    job=new_job(world,'all',reportable=False);job['status']='partial';job['sequence']+=1
     path=REPORTS/(job['run_key']+'.log')
     path.write_text(''.join(traceback.format_exception(type(error),error,error.__traceback__)));path.chmod(0o600)
     job['log_file']=str(path);save_job(job);LAST=job

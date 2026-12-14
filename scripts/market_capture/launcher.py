@@ -50,7 +50,7 @@ def run_action(choice):
             world=select_world(names,world)
             if settings:settings['world']=world;save_settings(settings)
         if choice=='12':
-            rows=recent_jobs(world)
+            rows=[r for r in recent_jobs(world)if r.get('reportable',True)]
             if rows:ui.LAST=rows[0];ui.summary(rows[0])
             else:print('  Ainda não há rodadas registradas neste mundo.')
             return 0
@@ -67,7 +67,7 @@ def run_action(choice):
             folder,output=paths_for(world)
             command=['watch.py',str(folder),'--output',str(output),*common,'--api',api,'--apply']+(['--once']if choice=='11'else[]);group='all'
         elif choice=='10':
-            previous=next((r for r in recent_jobs(world)if r['items']),None)
+            previous=next((r for r in recent_jobs(world)if r['items']and r.get('reportable',True)),None)
             failed=[r['name']for r in previous['items']if r['state']in ('failed','needs_review')]if previous else[]
             if not failed:print('  Não há falhas para repetir na última rodada deste mundo.');return 0
             REPORTS.mkdir(parents=True,exist_ok=True,mode=0o700)
