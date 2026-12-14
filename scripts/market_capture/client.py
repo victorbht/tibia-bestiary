@@ -58,6 +58,25 @@ def validate_config(config):
     return config
 
 
+def calibration_points(client):
+    points=[];initial=None
+    print('\n  CALIBRAÇÃO DO MARKET · 2 ETAPAS',flush=True)
+    print('  Abra o Market com um item pesquisado na lista. Não mova a janela.',flush=True)
+    for step,label in enumerate(('o centro do campo Search','o nome da primeira linha de itens, ao lado do sprite'),1):
+        print(f'\n  ETAPA {step}/2 — Posicione o mouse sobre {label}.',flush=True)
+        print('  Pressione Enter aqui. Depois, volte ao Tibia e mantenha o mouse nesse ponto.',flush=True)
+        input()
+        print('  ▶ CAPTURA EM 5 SEGUNDOS — volte ao Tibia agora.',flush=True)
+        time.sleep(5)
+        current=client.state()
+        if initial and (bounds(current)!=bounds(initial) or current['pid']!=initial['pid']):raise ValueError('A janela mudou durante a calibração.')
+        initial=current;points.append([current['mouseX'],current['mouseY']])
+        print(f'  ✓ Ponto {step}/2 registrado.',flush=True)
+        if step==1:print('  Volte ao Terminal para iniciar a segunda etapa.',flush=True)
+    print('\n  Validando os pontos do Market…',flush=True)
+    return initial,points
+
+
 def check_state(config,current,pid=None):
     if current['bundle']!=config['bundle'] or bounds(current)!=config['bounds'] or pid is not None and current['pid']!=pid:raise ValueError('A janela mudou. Interrompido; refaça a calibração.')
 
@@ -296,12 +315,7 @@ def main():
                     print(f'Diagnóstico local: {report}\n'+(str(failure)if failure else'Market reconhecido. Nenhuma ação executada no jogo.'))
                     return 2 if failure else 0
             if args.command=='calibrate':
-                points=[];initial=None
-                for label in ('o centro do campo Search','o centro da primeira linha de itens (ao lado do sprite)'):
-                    input(f'Abra o Market. Após Enter, volte ao Tibia e posicione o mouse sobre {label}. Você terá 5 segundos. ');time.sleep(5)
-                    current=client.state()
-                    if initial and (bounds(current)!=bounds(initial) or current['pid']!=initial['pid']):raise ValueError('A janela mudou durante a calibração.')
-                    initial=current;points.append([current['mouseX'],current['mouseY']])
+                initial,points=calibration_points(client)
                 config=validate_config({'version':1,'bundle':initial['bundle'],'bounds':bounds(initial),'search':points[0],'result':points[1]})
                 validate_calibration(client,config,args.diagnostics)
                 args.config.parent.mkdir(parents=True,exist_ok=True);args.config.write_text(json.dumps(config,indent=2));print(f'Calibração salva: {args.config}');return 0

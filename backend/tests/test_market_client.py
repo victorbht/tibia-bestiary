@@ -179,3 +179,25 @@ def test_partial_typed_name_stops_before_click_and_preserves_failed_result(tmp_p
     assert (diagnostic.parent/'capture.png').is_file()
     assert any(r['text']=='Ti'for r in json.loads((diagnostic.parent/'ocr.json').read_text())['lines'])
     assert diagnostic.stat().st_mode&0o777==0o600
+
+
+def test_calibration_prompts_are_explicit_stdout_before_each_empty_input(monkeypatch,capsys):
+    prompts=[];waits=[]
+    class CalibrationClient:
+        def state(self):
+            return {**FakeClient().state(),'mouseX':380,'mouseY':500}
+    def enter(*args):
+        assert args==(), 'input prompts can disappear into captured stderr on a real Terminal'
+        text=capsys.readouterr().out
+        step=len(prompts)+1
+        assert f'ETAPA {step}/2' in text and 'Pressione Enter' in text
+        if step==2:assert 'Volte ao Terminal' in text
+        prompts.append(text)
+    monkeypatch.setattr('builtins.input',enter)
+    monkeypatch.setattr(client.time,'sleep',lambda seconds:waits.append(seconds))
+    state,points=client.calibration_points(CalibrationClient())
+    text=capsys.readouterr().out
+    assert len(prompts)==2 and waits==[5,5]
+    assert 'campo Search' in prompts[0] and 'primeira linha de itens' in prompts[1]
+    assert 'Ponto 2/2 registrado' in text and 'Validando' in text
+    assert points==[[380,500],[380,500]]
