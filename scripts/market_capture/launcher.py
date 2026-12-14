@@ -48,7 +48,7 @@ def run_action(choice):
                 names=busy_call('Carregando mundos autorizados',lambda:request_json(api,'/market/collector',load_token(api))).get('worlds',[])
             else:names=json.loads((HERE.parents[1]/'backend/app/data/worlds.json').read_text())['names']
             world=select_world(names,world)
-            if settings:settings['world']=world;save_settings(settings)
+            if settings:settings['world']=world;save_settings(settings,path=CONFIG)
         if choice=='12':
             rows=[r for r in recent_jobs(world)if r.get('reportable',True)]
             if rows:ui.LAST=rows[0];ui.summary(rows[0])

@@ -22,7 +22,7 @@ def main():
         world=allowed_world(info,args.world)if args.world else allowed_world(info,previous or '')or next(iter(info.get('worlds',[])),None)
         if not world:raise ValueError('A credencial não permite este mundo.')
         store_token(api,token)
-        save_settings({'api':api,'world':world,'automatic_upload':True})
+        save_settings({'api':api,'world':world,'automatic_upload':True},path=CONFIG)
         print('Envio automático configurado. Escolha o mundo no atalho antes de cada rodada; a mesma chave será usada nos mundos autorizados.');return 0
     except (ValueError,OSError,APIError,subprocess.SubprocessError)as error:print(str(error),file=sys.stderr);return 2
 

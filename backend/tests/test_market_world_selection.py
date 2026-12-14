@@ -33,7 +33,7 @@ def test_launcher_uses_live_authorized_list_and_passes_world_to_round(tmp_path,m
     monkeypatch.setattr(launcher,'load_token',lambda api:'test-only')
     monkeypatch.setattr(launcher,'request_json',lambda *a:{'worlds':['Antica','Deslumbra']})
     monkeypatch.setattr(launcher,'select_world',lambda names,previous:'Antica'if names==['Antica','Deslumbra']else pytest.fail())
-    saved=[];monkeypatch.setattr(launcher,'save_settings',lambda data:saved.append(data))
+    saved=[];monkeypatch.setattr(launcher,'save_settings',lambda data,**kwargs:saved.append(data))
     monkeypatch.setattr('builtins.input',lambda _:'9')
     commands=[]
     monkeypatch.setattr(launcher,'run_screen',lambda cmd,*a,**k:commands.append(cmd)or 0)

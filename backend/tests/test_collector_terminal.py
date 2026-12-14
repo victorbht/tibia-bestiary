@@ -110,3 +110,15 @@ def test_diagnostics_and_reader_sessions_are_not_uploaded_as_collection_rounds(i
     monkeypatch.setattr(reports,'load_token',lambda *a:'test-only')
     monkeypatch.setattr(reports,'request_json',lambda *a:pytest.fail('Local diagnostics must not be published as collection rounds'))
     assert reports.flush_reports('https://example.test','Deslumbra')==0
+
+
+def test_launcher_saves_preferences_only_to_its_explicit_config_path(tmp_path,monkeypatch):
+    import world_context
+    config=tmp_path/'selected-config.json';config.write_text(json.dumps({'api':'https://example.test','world':'Deslumbra'}))
+    protected=tmp_path/'protected-config.json';protected.write_text('unchanged')
+    monkeypatch.setattr(launcher,'CONFIG',config);monkeypatch.setattr(world_context,'CONFIG',protected)
+    monkeypatch.setattr(launcher,'select_world',lambda *a:'Antica')
+    monkeypatch.setattr(launcher,'run_screen',lambda *a,**k:0)
+    assert launcher.run_action('9')==0
+    assert json.loads(config.read_text())['world']=='Antica'
+    assert protected.read_text()=='unchanged'

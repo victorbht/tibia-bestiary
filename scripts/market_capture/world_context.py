@@ -20,11 +20,12 @@ def allowed_world(info,world):
     return next((w for w in names if isinstance(w,str)and w.casefold()==world.casefold()),None)
 
 
-def save_settings(settings):
-    CONFIG.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
-    with tempfile.NamedTemporaryFile(dir=CONFIG.parent,delete=False)as output:
-        path=Path(output.name);output.write(json.dumps(settings).encode())
-    os.chmod(path,0o600);path.replace(CONFIG)
+def save_settings(settings,path=None):
+    destination=Path(path or CONFIG)
+    destination.parent.mkdir(parents=True,exist_ok=True,mode=0o700)
+    with tempfile.NamedTemporaryFile(dir=destination.parent,delete=False)as output:
+        temporary=Path(output.name);output.write(json.dumps(settings).encode())
+    os.chmod(temporary,0o600);temporary.replace(destination)
 
 
 def select_world(names,previous=None,ask=input):
