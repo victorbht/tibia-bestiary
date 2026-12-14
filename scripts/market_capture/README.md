@@ -344,3 +344,13 @@ uniforme e escura em três colunas das primeiras linhas. A cotação incompleta
 não é enviada, não recebe preço zero e não entra na contagem de erros. Se a
 imagem ou o preço forem ilegíveis, permanece **Revisar**. Reinicie leitores
 abertos e use 11 para reprocessar as capturas existentes com esta versão.
+
+
+### Caixas de OCR sobrepostas em nomes quebrados
+
+A versão 9 compara as alternativas reais de cada linha ao unir nomes quebrados,
+permitindo uma pequena sobreposição entre as caixas das letras. A união de todas
+as alternativas podia inflar a primeira linha e separar incorretamente palavras
+já reconhecidas, como “blemished” e “spawn abdomen”. A comparação continua
+exigindo o nome completo do catálogo, alinhamento e proximidade entre linhas;
+linhas distantes ou um nome incompleto não são completados a partir da busca.

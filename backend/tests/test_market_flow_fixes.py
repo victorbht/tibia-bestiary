@@ -156,3 +156,24 @@ def test_ocr_name_dictionary_is_the_closed_catalog_not_the_requested_search():
     from app.services.market_capture_targets import capture_items
     words=json.loads((Path(__file__).resolve().parents[2]/'scripts/market_capture/ocr_catalog.json').read_text())
     assert set(words)==set(capture_items().values())
+
+
+@pytest.mark.parametrize('ocr',json.loads((Path(__file__).parent/'fixtures/market_overlapping_wrapped_name.json').read_text()))
+def test_overlapping_alternative_boxes_do_not_break_wrapped_item_name(ocr):
+    rows=client.list_items(ocr)
+    assert [r['name']for r in rows]==['Blemished Spawn Abdomen']
+    box=rows[0]['box']
+    assert .48<box['y']<.5 and box['height']<.05
+    incomplete=copy.deepcopy(ocr)
+    incomplete['lines']=[r for r in incomplete['lines']if r['text'].casefold()!='spawn abdomen']
+    assert client.list_items(incomplete)==[]
+
+
+def test_wrapping_does_not_merge_distinct_rows_or_choose_another_body_part():
+    ocr=copy.deepcopy(json.loads((Path(__file__).parent/'fixtures/market_overlapping_wrapped_name.json').read_text())[0])
+    for r in ocr['lines']:
+        if r['text'].casefold()=='spawn abdomen':r['text']='spawn head'
+    assert [r['name']for r in client.list_items(ocr)]==['Blemished Spawn Head']
+    for r in ocr['lines']:
+        if r['text'].casefold()=='spawn head':r['box']['y']+=.05
+    assert client.list_items(ocr)==[]

@@ -24,8 +24,13 @@ def result_items(ocr,left,top,bottom):
     groups=[]
     for band in sorted(bands,key=lambda r:r['box']['y']):
         if groups:
-            a=groups[-1][-1]['box'];b=band['box'];gap=b['y']-(a['y']+a['height'])
-            if -.003<=gap<=max(a['height'],b['height'],.008)*.8 and abs(a['x']-b['x'])<.004:
+            def wraps(first,second):
+                if min(first.get('confidence',0),second.get('confidence',0))<.8:return False
+                a=first['box'];b=second['box'];gap=b['y']-(a['y']+a['height'])
+                # Compare actual OCR alternatives, not their inflated union.
+                # Adjacent glyph boxes can overlap slightly on wrapped text.
+                return -min(a['height'],b['height'])*.35<=gap<=max(a['height'],b['height'],.008)*.8 and abs(a['x']-b['x'])<.004
+            if any(wraps(a,b)for a in groups[-1][-1]['rows']for b in band['rows']):
                 groups[-1].append(band);continue
         groups.append([band])
     found=[]

@@ -4,7 +4,7 @@ import re
 from app.services.market_capture_targets import resolve_item
 from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=8
+PARSER_VERSION=9
 
 
 
