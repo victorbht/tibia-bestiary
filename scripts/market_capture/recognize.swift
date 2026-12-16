@@ -84,14 +84,24 @@ func recognize(_ path: String) throws -> Capture {
     let context=CIContext()
     for heading in priceHeaders {
         let h=heading.box,left=max(0,h.x-h.width*0.5),right=min(1,h.x+h.width*1.25)
-        let tableLabels:Set<String>=["name","amount","totalprice","endsat"]
+        let tableLabels:Set<String>=["name","amount","totalprice","endsat","totalpriceendsat"]
         let aligned=lines.filter { row in
             tableLabels.contains(normalized(row.text)) && row.confidence>=0.8 &&
             row.box.height>=h.height*0.5 && row.box.height<=h.height*1.6 &&
             abs(row.box.y+row.box.height/2-(h.y+h.height/2))<=h.height*0.6
         }
         let rowScale=aligned.reduce(h.height){max($0,$1.box.height)}
-        let top=h.y+h.height,bottom=min(1,h.y+rowScale*2.2)
+        let shortHeight=aligned.reduce(h.height){min($0,$1.box.height)}
+        let top=h.y+h.height
+        var bottom=min(1,h.y+rowScale*2.2)
+        if let name=aligned.first(where:{normalized($0.text)=="name"}) {
+            let anchors=lines.filter { row in
+                let b=row.box,x=b.x+b.width/2,y=b.y+b.height/2
+                return row.confidence>=0.8 && b.x>=name.box.x && b.x<h.x+h.width*5 &&
+                    !(left<=x && x<=right) && top<=y && y<=h.y+shortHeight*2.5
+            }.map{$0.box.y+$0.box.height/2}
+            if let first=anchors.min() {bottom=first+shortHeight*0.35}
+        }
         func inside(_ row:Line)->Bool {
             let b=row.box,x=b.x+b.width/2,y=b.y+b.height/2
             return left<=x && x<=right && top<=y && y<=bottom
@@ -100,12 +110,21 @@ func recognize(_ path: String) throws -> Capture {
         let originalValues=Set(original.compactMap{row in row.confidence>=0.8 ? number(row.text):nil})
         if !original.isEmpty && original.allSatisfy({$0.confidence>=0.8 && number($0.text) != nil}) && originalValues.count==1 {continue}
         if originalValues.count>1 {continue}
-        let pixels=CGRect(x:left*Double(cg.width),y:top*Double(cg.height),width:(right-left)*Double(cg.width),height:(bottom-top)*Double(cg.height)).integral
+        // Include the complete glyph; membership is still checked by its centre.
+        let cropBottom=min(1,bottom+shortHeight*0.6)
+        let pixels=CGRect(x:left*Double(cg.width),y:top*Double(cg.height),width:(right-left)*Double(cg.width),height:(cropBottom-top)*Double(cg.height)).integral
         guard let crop=cg.cropping(to:pixels)else{continue}
         let region=CGRect(x:pixels.minX/Double(cg.width),y:pixels.minY/Double(cg.height),width:pixels.width/Double(cg.width),height:pixels.height/Double(cg.height))
         let base=CIImage(cgImage:crop)
+        // Unaffordable offers are red. Isolate chroma so red digits remain
+        // legible against the neutral grey table, without changing geometry.
+        let red=base.applyingFilter("CIColorMatrix",parameters:[
+            "inputRVector":CIVector(x:1,y:-1,z:0,w:0),
+            "inputGVector":CIVector(x:1,y:-1,z:0,w:0),
+            "inputBVector":CIVector(x:1,y:-1,z:0,w:0)])
         var readings:[[Line]]=[]
-        for image in [base,base.applyingFilter("CIColorControls",parameters:[kCIInputContrastKey:2.0,kCIInputBrightnessKey:0.1,kCIInputSaturationKey:0]),base.applyingFilter("CIColorInvert")] {
+        let variants=[base,base.applyingFilter("CIColorControls",parameters:[kCIInputContrastKey:2.0,kCIInputBrightnessKey:0.1,kCIInputSaturationKey:0]),base.applyingFilter("CIColorInvert"),red,red.applyingFilter("CIColorInvert")]
+        for image in variants {
             let scaled=image.applyingFilter("CILanczosScaleTransform",parameters:[kCIInputScaleKey:4.0,kCIInputAspectRatioKey:1.0])
             if let enhanced=context.createCGImage(scaled,from:scaled.extent) {
                 readings.append(try read(enhanced,region:region).filter{$0.confidence>=0.8 && number($0.text) != nil && inside($0)})

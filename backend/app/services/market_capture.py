@@ -4,7 +4,7 @@ import re
 from app.services.market_capture_targets import resolve_item
 from app.services.market_selection import result_items,matching_item
 
-PARSER_VERSION=11
+PARSER_VERSION=12
 
 
 
@@ -23,13 +23,24 @@ def integer(text):
 def first_row_limits(lines,header):
     # Font glyphs have different OCR heights. Use the aligned table headings,
     # rather than the short letters in Piece Price alone, to locate row one.
-    h=header;scale=h['height'];center=h['y']+scale/2
+    h=header;scale=h['height'];short_height=scale;center=h['y']+scale/2;aligned=[]
     for line in lines:
         b=line['box']
-        if key(line.get('text','')) not in {'name','amount','totalprice','endsat'} or line.get('confidence',0)<.8:continue
+        if key(line.get('text','')) not in {'name','amount','totalprice','endsat','totalpriceendsat'} or line.get('confidence',0)<.8:continue
         if .5*h['height']<=b['height']<=1.6*h['height'] and abs(b['y']+b['height']/2-center)<=h['height']*.6:
             scale=max(scale,b['height'])
-    return h['y']+h['height'],h['y']+scale*2.2
+            short_height=min(short_height,b['height'])
+            aligned.append(line)
+    top=h['y']+h['height'];bottom=h['y']+scale*2.2
+    names=[r['box']['x']for r in aligned if key(r['text'])=='name']
+    if names:
+        left=h['x']-h['width']*.5;right=h['x']+h['width']*1.25
+        anchors=[r['box']['y']+r['box']['height']/2 for r in lines
+                 if r.get('confidence',0)>=.8 and names[0]<=r['box']['x']<h['x']+h['width']*5
+                 and not left<=r['box']['x']+r['box']['width']/2<=right
+                 and top<=r['box']['y']+r['box']['height']/2<=h['y']+short_height*2.5]
+        if anchors:bottom=min(anchors)+short_height*.35
+    return top,bottom
 
 
 def parse_capture(ocr,selection=None):

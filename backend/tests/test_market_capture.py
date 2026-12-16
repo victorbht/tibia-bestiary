@@ -126,3 +126,27 @@ def test_empty_marker_cannot_override_visible_conflicting_price_evidence():
     ocr['lines'].append({'text':'1O','confidence':.3,'box':{**header,'y':header['y']+header['height']*1.2}})
     result=parse_capture(ocr,fixture['selection'])
     assert result['status']=='needs_review'and result['buy_offer']is None
+
+
+RED_FIRST_ROWS=json.loads((Path(__file__).parent/'fixtures/market_red_first_rows.json').read_text())
+
+@pytest.mark.parametrize('fixture',RED_FIRST_ROWS,ids=lambda f:f['expected']['name'])
+def test_red_first_rows_and_short_headers_do_not_select_the_second_offer(fixture):
+    result=parse_capture(fixture['ocr'],fixture['selection'])
+    assert result['status']=='read'
+    for field,value in fixture['expected'].items():assert result[field]==value
+
+
+@pytest.mark.parametrize('mode',['missing','uncertain','conflicting'])
+def test_red_first_row_must_not_fall_back_to_a_lower_offer(mode):
+    fixture=copy.deepcopy(RED_FIRST_ROWS[-1]);ocr=fixture['ocr']
+    parsed=parse_capture(ocr,fixture['selection'])
+    box=parsed['evidence']['buy_offer']['box']
+    first=[r for r in ocr['lines']if r['box']==box]
+    assert first
+    if mode=='missing':ocr['lines']=[r for r in ocr['lines']if r not in first]
+    elif mode=='uncertain':
+        for row in first:row['confidence']=.3
+    else:ocr['lines'].append({**first[0],'text':'999'})
+    result=parse_capture(ocr,fixture['selection'])
+    assert result['buy_offer']is None and result['status']=='needs_review'
