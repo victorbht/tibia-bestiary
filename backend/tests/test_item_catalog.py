@@ -103,6 +103,11 @@ def test_shared_index_expands_search_without_inventing_equipment(online):
 
 def test_snapshot_details_are_available_without_external_request(online,monkeypatch):
     from app.services import item_catalog
+    from datetime import datetime,timezone
+    # Test the fresh-snapshot path independently of the bundled file's age.
+    reference=item_catalog.REFERENCES['green dragon leather']
+    monkeypatch.setitem(item_catalog.REFERENCES,'green dragon leather',{
+        **reference,'details':{**reference['details'],'checked_at':datetime.now(timezone.utc).isoformat()}})
     def fail(*args,**kwargs):raise AssertionError('Fresh bundled details must not require network')
     monkeypatch.setattr(item_catalog,'urlopen',fail)
     row=online.get('/items/details?name=Green%20Dragon%20Leather',headers=headers()).json()
