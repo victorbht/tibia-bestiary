@@ -55,3 +55,24 @@ def test_creature_combat_reuses_reference_without_translating_or_exposing_prose(
     value = module.get_creature_combat("Dragon")
     assert value["resistances"]["firePercent"] == 0
     assert "notes" not in value and "strategy" not in value
+
+
+def test_oberon_guide_is_complete_in_portuguese_without_external_requests(monkeypatch):
+    import app.services.boss_details as module
+    def offline(*args,**kwargs):raise AssertionError('Stored Oberon guide must work offline')
+    monkeypatch.setattr(module,'_cached_details',offline)
+    data=module.get_boss_details('Grand Master Oberon')
+    assert data['text_language']=='pt-BR' and data['untranslated_fields']==[]
+    assert all(data[field]for field in ('location','strategy','notes','spawn_type'))
+    assert 'chat local' in data['strategy'] and 'imune' in data['strategy']
+    assert '20 horas' in data['notes'] and '15 minutos' in data['notes']
+    assert {'physical','earth','death','holy'}<=set(data['attack_elements'])
+
+
+def test_oberon_conflicting_elemental_references_are_not_presented_as_confirmed():
+    from app.services.boss_details import get_boss_details
+    from app.services.creature_loot import stored_boss_loot
+    data=get_boss_details('Grand Master Oberon')
+    assert {'earthPercent','firePercent','energyPercent','holyPercent'}<=set(data['resistance_uncertain'])
+    assert 'divergem' in data['notes'] and len(data['additional_sources'])>=2
+    assert any(item['name']=='Falcon Plate'for item in stored_boss_loot('Grand Master Oberon')['items'])

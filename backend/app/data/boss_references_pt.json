@@ -4395,26 +4395,46 @@
     "grand master oberon": {
       "reference": {
         "name": "Grand Master Oberon",
-        "attack_elements": [],
+        "attack_elements": [
+          "death",
+          "earth",
+          "holy",
+          "physical"
+        ],
         "hitpoints": 30000,
         "experience": 20000,
-        "location": "Falcon Bastion.",
-        "strategy": null,
-        "notes": "He is a son of Cadwgan Etzel and Ansegild. He is a brother of Scarlett and Kesar Etzel, and a half-brother of Eldoran Etzel. He is the leader of the Order of the Falcon.\nPart of The Secret Library Quest.",
+        "location": "Falcon Bastion, Zao. The first route starts at the old Falcon hideout in Edron: use the bucket-and-chalk ritual at night in the game. Advance through The Order of the Falcon section of The Secret Library Quest and defeat the mini-bosses that unlock the barriers leading to Oberon.",
+        "strategy": "Before entering, decide who will answer the debate and prepare the responses from The Grand Master of Verbal Debate books.\nKeep the boss facing away from the other players to avoid his holy beam. Expect physical, earth, death and holy attacks.\nDuring the fight, Oberon fully heals 3 times, summons a Falcon Knight or Falcon Paladin and becomes immune. Answer his argument correctly in local chat to resume dealing damage. Attacking alone does not end this phase.\nRepeat the debate mechanic and finish the fight before the room timer expires. Be careful with the Falcons on the route as well as inside the encounter.",
+        "notes": "Requires level 250 and access to the boss room. Up to 5 players may enter, with a 15-minute battle limit and a 20-hour cooldown. The first victory awards Millennial Falcon. Collecting the debate books and defeating Oberon also awards Master Debater. Earth, fire, energy and holy damage modifiers differ between the consulted sources and are marked as unconfirmed.",
         "spawn_type": "Triggered",
         "resistances": {
           "physicalPercent": 90,
-          "earthPercent": 100,
-          "firePercent": 100,
+          "earthPercent": 80,
+          "firePercent": 90,
           "deathPercent": 50,
-          "energyPercent": 100,
-          "holyPercent": 120,
+          "energyPercent": 95,
+          "holyPercent": 100,
           "icePercent": 100
         },
-        "resistance_uncertain": [],
-        "source": "TibiaData / TibiaWiki",
-        "source_url": "https://tibia.fandom.com/wiki/Grand_Master_Oberon",
-        "updated_at": "2026-04-09T00:03:37.560445"
+        "resistance_uncertain": [
+          "earthPercent",
+          "firePercent",
+          "energyPercent",
+          "holyPercent"
+        ],
+        "source": "TibiaWiki BR / TibiaGG",
+        "source_url": "https://tibiawiki.com.br/wiki/Grand_Master_Oberon",
+        "updated_at": null,
+        "additional_sources": [
+          {
+            "name": "Acesso e mecânica — TibiaWiki BR",
+            "url": "https://tibiawiki.com.br/wiki/Secret_Library_Quest"
+          },
+          {
+            "name": "Combate e confronto dos modificadores — TibiaGG",
+            "url": "https://tibia.gg/en/wiki/grand-master-oberon"
+          }
+        ]
       },
       "terms": [
         "The Secret Library Quest",
@@ -4426,12 +4446,13 @@
         "Kesar Etzel"
       ],
       "portuguese": {
-        "location": "Falcon Bastion.",
-        "notes": "Ele é filho de Cadwgan Etzel e Ansegild. Ele é irmão de Scarlett e Kesar Etzel, e meio-irmão de Eldoran Etzel. Ele é o líder do Order of the Falcon.\nParte de The Secret Library Quest.",
-        "spawn_type": "Acionado por mecanismo ou evento"
+        "location": "Falcon Bastion, em Zao. O primeiro caminho começa no antigo refúgio dos Falcons em Edron: faça o ritual com balde e giz durante a noite do jogo. Avance na etapa The Order of the Falcon de The Secret Library Quest e derrote os mini-bosses que liberam as barreiras até Oberon.",
+        "notes": "Requer nível 250 e acesso à sala do boss. Podem entrar até 5 jogadores, com limite de 15 minutos por batalha e intervalo de 20 horas entre tentativas. A primeira vitória concede Millennial Falcon. Recolher os livros de debate e derrotar Oberon também concede Master Debater. Os modificadores de dano de Terra, Fogo, Energia e Sagrado divergem entre as fontes consultadas e estão sinalizados como não confirmados.",
+        "strategy": "Antes de entrar, combinem quem responderá ao debate e preparem as respostas dos livros The Grand Master of Verbal Debate.\nMantenham o boss voltado para longe dos demais jogadores para evitar o feixe de Sagrado. Preparem-se para ataques físicos, de Terra, Morte e Sagrado.\nDurante a luta, Oberon recupera toda a vida 3 vezes, invoca um Falcon Knight ou Falcon Paladin e fica imune. Respondam corretamente ao argumento dele no chat local para voltar a causar dano. Apenas atacar não encerra essa fase.\nRepitam a mecânica do debate e terminem antes de acabar o tempo da sala. Tenham cuidado também com os Falcons no caminho até o encontro.",
+        "spawn_type": "Acionado pela alavanca da sala"
       },
-      "prepared_at": "2026-12-13T18:55:57.297783+00:00",
-      "translation_method": "offline_machine_translation",
+      "prepared_at": "2026-12-19T01:37:53.187406+00:00",
+      "translation_method": "human_reviewed_reference",
       "pending_fields": []
     },
     "grandfather tridian": {
