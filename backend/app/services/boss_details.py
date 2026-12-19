@@ -101,8 +101,13 @@ def get_boss_reference(name):
 
 def get_boss_details(name, session=None):
     from app.services.stored_boss_references import stored_reference, localize_stored
+    from app.services.boss_debates import get_boss_debate
     saved=stored_reference(name)
-    if saved:return localize_stored(saved)
+    if saved:
+        result=localize_stored(saved)
+        debate=get_boss_debate(name)
+        if debate:result['debate']=debate
+        return result
     details, terms = _cached_details(name, int(time.time() // 3600))
     from app.services.translation_cache import cached_translations
     cached=cached_translations(session,details,terms)if session is not None else{}

@@ -1,0 +1,20 @@
+{
+  "grand master oberon": {
+    "instruction": "Identifique a fala, copie a resposta em inglês e cole no chat local do Tibia.",
+    "entries": [
+      {"id":"world","phrase":"The world will suffer for its idle laziness!","aliases":["The world will suffer for its iddle laziness!"],"answer":"Are you ever going to fight or do you prefer talking!"},
+      {"id":"people","phrase":"People fall at my feet when they see me coming!","answer":"Even before they smell your breath?"},
+      {"id":"existence","phrase":"I will remove you from this plane of existence!","answer":"Too bad you barely exist at all!"},
+      {"id":"ultah","phrase":"ULTAH SALID'AR, ESDO LO!","answer":"SEHWO ASIMO, TOLIDO ESD"},
+      {"id":"dragons","phrase":"Dragons will soon rule this world, I am their herald!","answer":"Excuse me but I still do not get the message!"},
+      {"id":"knights","phrase":"I lead the most honourable and formidable following of knights!","answer":"Then why are we fighting alone right now?"},
+      {"id":"worm","phrase":"You appear like a worm among men!","answer":"How appropriate, you look like something worms already got the better of!"},
+      {"id":"mortality","phrase":"This will be the end of mortal men!","aliases":["This will be the end of mortal man!"],"answer":"Then let me show you the concept of mortality before it!"},
+      {"id":"chivalry","phrase":"The true virtues of chivalry are my belief!","aliases":["The true virtue of chivalry are my belief!","The true virtues of chilvary are my belief!"],"answer":"Dare strike up a Minnesang and you will receive your last accolade!"}
+    ],
+    "sources": [
+      {"name":"TibiaWiki BR — The Order of the Falcon","url":"https://tibiawiki.com.br/wiki/The_Order_of_the_Falcon_Quest"},
+      {"name":"Transcrições da comunidade — r/TibiaMMO","url":"https://www.reddit.com/r/TibiaMMO/comments/uxaawn/oberon_boss_fight_read_it_timesaver/"}
+    ]
+  }
+}
