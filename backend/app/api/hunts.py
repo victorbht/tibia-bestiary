@@ -1,4 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
+from pydantic import BaseModel,Field,StrictInt,StrictBool
 from fastapi.responses import RedirectResponse
 from sqlmodel import Session
 from sqlmodel import select
@@ -25,6 +26,31 @@ from app.services.hunt_service import (
 )
 
 router = APIRouter(prefix="/characters/{character_id}/hunt-analyser", tags=["hunt-analyser"])
+
+
+class HuntTransferInput(BaseModel):
+    destination_character_id:StrictInt=Field(gt=0)
+    include_paw_fur:StrictBool=False
+
+
+class HuntTransferConfirmation(HuntTransferInput):
+    token:str=Field(pattern=r'^[0-9a-f]{64}$')
+
+
+@router.post('/imports/{import_id}/transfer/preview')
+def transfer_preview(character_id:int,import_id:int,payload:HuntTransferInput,request:Request,session:Session=Depends(get_session)):
+    from app.services.hunt_transfer import preview_transfer
+    return preview_transfer(session,character_id,import_id,payload.destination_character_id,payload.include_paw_fur,getattr(request.state,'owner_id',None))
+
+
+@router.post('/imports/{import_id}/transfer')
+def transfer_import(character_id:int,import_id:int,payload:HuntTransferConfirmation,request:Request,session:Session=Depends(get_session)):
+    from app.services.hunt_transfer import transfer_hunt
+    from sqlalchemy.exc import IntegrityError
+    try:return transfer_hunt(session,character_id,import_id,payload.destination_character_id,payload.token,payload.include_paw_fur,getattr(request.state,'owner_id',None))
+    except IntegrityError:
+        session.rollback()
+        raise HTTPException(409,'A hunt ou o destino mudou durante a transferência. Atualize o histórico e confira uma nova prévia.')
 
 
 @router.get("/daily-kills")

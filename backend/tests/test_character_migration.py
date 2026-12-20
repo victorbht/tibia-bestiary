@@ -109,3 +109,15 @@ def test_old_hunts_gain_optional_spot_without_automatic_association(tmp_path,mon
     database.init_db();database.init_db()
     with engine.connect() as connection:
         assert tuple(connection.execute(text('SELECT raw_text,duration_seconds,spot_slug FROM huntimport')).one())==('old report',1200,None)
+
+
+def test_old_hunts_gain_empty_progress_ledger_without_changing_the_session(tmp_path,monkeypatch):
+    engine=create_engine(f"sqlite:///{tmp_path / 'hunt-ledger.db'}")
+    SQLModel.metadata.create_all(engine)
+    with engine.begin()as connection:
+        connection.execute(text('ALTER TABLE huntimport DROP COLUMN progress_json'))
+        connection.execute(text("INSERT INTO huntimport (character_id,raw_text,content_hash,loot_items_json,analyser_data_json,duration_seconds,created_at) VALUES (1,'preserved report','preserved hash','[]','',1200,'2026-12-04')"))
+    monkeypatch.setattr(database,'engine',engine);monkeypatch.setattr(database,'IS_POSTGRES',False)
+    database.init_db();database.init_db()
+    with engine.connect()as connection:
+        assert tuple(connection.execute(text('SELECT raw_text,content_hash,duration_seconds,progress_json FROM huntimport')).one())==('preserved report','preserved hash',1200,'{}')

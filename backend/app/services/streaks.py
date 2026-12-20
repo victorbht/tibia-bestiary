@@ -5,6 +5,7 @@ from zoneinfo import ZoneInfo
 from sqlmodel import Session, select
 from app.models import CharacterGoal, DailyGoalRule, HuntImport, BestiaryUpdate, Creature
 from app.services.hunt_analyser import parse_hunt_analyser
+from app.services.hunt_ledger import baseline
 
 ZONE = ZoneInfo('America/Sao_Paulo')
 MILESTONES = (3, 7, 14, 30, 100)
@@ -64,8 +65,9 @@ def daily_hunt_totals(session: Session, character_id: int, start: date, end: dat
                 continue
             times, previous = baselines.get(creature.id, ([], []))
             index = bisect_right(times, _utc(hunt.created_at)) - 1
-            if index >= 0:
-                totals[day] = totals.get(day, 0) + min(count, max(0, creature.kills_required - previous[index]))
+            before=baseline(hunt,creature.id,previous[index]if index>=0 else None)
+            if before is not None:
+                totals[day] = totals.get(day, 0) + min(count, max(0, creature.kills_required - before))
     return totals
 
 

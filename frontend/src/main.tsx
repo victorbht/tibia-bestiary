@@ -106,6 +106,7 @@ const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatu
 import { menuLocation } from "./navigation";
 import { nextBossStage, closestBossStages } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
+import HuntTransferPanel from "./HuntTransferPanel";
 const loadBossReference = (id:number) => api<BossReference>(`/bosses/${id}/details`);
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -3748,7 +3749,7 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
       try { setDetail(await api(`/characters/${characterId}/changes/${detail.id}`)); } catch { /* preserve the reviewed entry */ }
     } finally { setBusy(false); }
   }
-  const kinds: Record<string, string> = { manual_bestiary: "Bestiary", manual_bosstiary: "Bosstiary", paw_fur: "Paw and Fur", hunt_import: "Importação", hunt_edit: "Edição de hunt", hunt_rollback: "Remoção de hunt", baseline: "Progresso inicial", undo: "Reversão" };
+  const kinds: Record<string, string> = { manual_bestiary: "Bestiary", manual_bosstiary: "Bosstiary", paw_fur: "Paw and Fur", hunt_import: "Importação", hunt_edit: "Edição de hunt", hunt_rollback: "Remoção de hunt", hunt_transfer_in: "Hunt recebida", hunt_transfer_out: "Hunt transferida", baseline: "Progresso inicial", undo: "Reversão" };
   const fields: Record<string, string> = { kills: "Kills", echo_warden_completed: "Echo Warden", animus_mastery: "Animus Mastery", completed_runs: "Tasks concluídas", boss_killed: "Boss da task", active: "Task ativa", present: "Registro da hunt" };
   const display = (value: number | boolean, key: string) => typeof value === "boolean" ? key === "present" ? value ? "Existe" : "Não existe" : value ? "Sim" : "Não" : formatNumber(value);
   return <Dialog title={`Alterações e recuperação · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
@@ -3959,6 +3960,10 @@ function HuntHistoryPage({
           {!detail && busy && <CreatureLoading label="Abrindo a sessão…" />}
           {detail && <>
           <section className="hunt-detail dialog-stack wide">
+            <HuntTransferPanel characterId={characterId} huntId={detail.id} request={api} onBusyChange={setBusy} onTransferred={async () => {
+              detailRequest.current++; setDetail(null); setSelectedImportId(null);
+              await loadImports(); await onChanged(); setNotice("Hunt transferida. As contagens foram retiradas deste personagem e aplicadas ao destino.");
+            }}/>
             <HuntSpotSelector characterId={characterId} request={api} value={spotDraft} onChange={setSpotDraft} disabled={busy} />
             <button type="button" className="small-button" disabled={busy || spotDraft === (detail.spot_slug ?? null)} onClick={async () => {
               setBusy(true); setError("");

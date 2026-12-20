@@ -303,6 +303,8 @@ def import_hunt_analyser(
     paw_fur_imported = apply_paw_fur_hunt_updates(session, character_id, paw_fur_updates or [])
     if paw_fur_imported is None:
         return {"duplicate": False, "error": "invalid_paw_fur_update"}
+    from app.services.hunt_ledger import make_ledger
+    hunt_record.progress_json=json.dumps(make_ledger(session,character_id,imported,paw_fur_imported),ensure_ascii=False)
     session.flush()
     if significant_kills > 0:
         from app.services.streaks import start_streak_tracking
@@ -506,6 +508,8 @@ def rollback_hunt_import(session: Session, character_id: int, import_id: int) ->
     if hunt_import is None or hunt_import.character_id != character_id:
         return None
     before = capture_state(session, character_id, import_id)
+    from app.services.hunt_ledger import unapply_recorded_tasks
+    unapply_recorded_tasks(session,hunt_import)
 
     creatures = _creature_map(session)
     bosses = _boss_map(session)
@@ -663,6 +667,12 @@ def update_hunt_import_kill(
 
     hunt_import.raw_text = new_text
     hunt_import.content_hash = new_hash
+    from app.services.hunt_ledger import read_ledger
+    ledger=read_ledger(hunt_import)
+    if ledger is not None:
+        if target_creature is not None and str(target_creature.id)in ledger['bestiary']:ledger['bestiary'][str(target_creature.id)]['kills']=kills
+        if target_boss is not None and str(target_boss.id)in ledger['bosstiary']:ledger['bosstiary'][str(target_boss.id)]['kills']=kills
+        hunt_import.progress_json=json.dumps(ledger,ensure_ascii=False)
     if not hunt_import.loot_items_json.lstrip().startswith("{"):
         hunt_import.loot_items_json = _dump_loot_items(parse_looted_items(new_text))
     if not hunt_import.analyser_data_json:
@@ -703,8 +713,10 @@ def _build_import_summary(session: Session, hunt_import: HuntImport, include_ite
                 BestiaryUpdate.source == "hunt_analyser",
             ).order_by(BestiaryUpdate.created_at.desc(), BestiaryUpdate.id.desc())
         ).first()
-        if update is not None:
-            valid = min(row.kills, max((creature.kills_required or 0) - update.previous_kills, 0))
+        from app.services.hunt_ledger import baseline
+        previous=baseline(hunt_import,creature.id,update.previous_kills if update else None)
+        if previous is not None:
+            valid = min(row.kills, max((creature.kills_required or 0) - previous, 0))
             significant_kills += valid
             if valid:
                 significant_creatures.append({"creature_id": creature.id, "name": creature.name, "kills": valid})

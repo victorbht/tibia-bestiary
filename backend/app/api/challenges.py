@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field, StrictInt
 from sqlmodel import Session, select
 
 from app.database import begin_character_write, get_session
-from app.models import Character, Creature, CommunityChallenge, ChallengeParticipant, ProgressChange
+from app.models import Character, Creature, CommunityChallenge, ChallengeParticipant, ProgressChange,HuntImport
 from app.api.online import require_online
 
 router = APIRouter(prefix="/online/challenges", tags=["challenges"])
@@ -135,7 +135,12 @@ def build_challenge_detail(challenge_id: int, owner_id: str, session: Session):
         ProgressChange.created_at >= row.created_at, ProgressChange.created_at < row.ends_at,
         ProgressChange.undone_at == None, ProgressChange.undo_of == None, ProgressChange.kind != "baseline")).all() if ids else []
     by_character = {}
+    # Transfers are corrections, not fresh challenge progress. Original hunt
+    # events stop scoring for a character that no longer owns that hunt.
+    hunt_owners=dict(session.exec(select(HuntImport.id,HuntImport.character_id)).all())
     for event in events:
+        if event.kind in ('hunt_transfer_in','hunt_transfer_out'):continue
+        if any(change['kind']=='hunt'and change['key']in hunt_owners and hunt_owners[change['key']]!=event.character_id for change in json.loads(event.changes_json)):continue
         by_character.setdefault(event.character_id, []).append(event)
     leaders = []
     for participant in visible:

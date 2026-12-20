@@ -6,6 +6,7 @@ from sqlmodel import Session, select
 from app.models import BestiaryUpdate, Boss, Creature, HuntImport
 from app.services.hunt_analyser import parse_hunt_analyser, parse_hunt_duration_seconds, parse_hunt_metadata
 from app.services.hunt_service import normalize_name, _stored_loot_items, _collected_gold, _per_hour
+from app.services.hunt_ledger import baseline
 
 
 def _stamp(value):
@@ -58,8 +59,9 @@ def history_page(session: Session, character_id: int, page: int, page_size: int,
             if creature:
                 times, values = timeline.get(creature.id, ([], []))
                 index = bisect_right(times, _stamp(hunt.created_at))-1
-                if index >= 0:
-                    valid += min(row.kills, max((creature.kills_required or 0)-values[index], 0))
+                previous=baseline(hunt,creature.id,values[index]if index>=0 else None)
+                if previous is not None:
+                    valid += min(row.kills, max((creature.kills_required or 0)-previous, 0))
                 else:
                     valid_known = False
         kills = sum(row.kills for row in rows)

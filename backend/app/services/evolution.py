@@ -103,8 +103,10 @@ def build_evolution(session: Session, character_id: int, days: int, tz: str, end
                 continue
             times, previous = imports_by_creature.get(creature.id, ([], []))
             index = bisect_right(times, utc(hunt.created_at)) - 1
-            if index >= 0:
-                by_day[day]["hunt_valid_kills"] += min(kill.kills, max(creature.kills_required - previous[index], 0))
+            from app.services.hunt_ledger import baseline
+            before=baseline(hunt,creature.id,previous[index]if index>=0 else None)
+            if before is not None:
+                by_day[day]["hunt_valid_kills"] += min(kill.kills, max(creature.kills_required - before, 0))
 
     current = dict.fromkeys(METRICS, 0)
     for model, kind, key in ((BestiaryProgress, "bestiary", "creature_id"), (BosstiaryProgress, "bosstiary", "boss_id")):

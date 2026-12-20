@@ -12,7 +12,7 @@ MODELS = {
     "bestiary": (BestiaryProgress, "creature_id", ("kills", "echo_warden_completed", "animus_mastery")),
     "bosstiary": (BosstiaryProgress, "boss_id", ("kills",)),
     "paw_fur": (PawFurProgress, "task_slug", ("kills", "completed_runs", "boss_killed", "active")),
-    "hunt": (HuntImport, "id", ("raw_text", "content_hash", "loot_items_json", "analyser_data_json", "spot_slug", "duration_seconds", "created_at")),
+    "hunt": (HuntImport, "id", ("raw_text", "content_hash", "loot_items_json", "analyser_data_json", "progress_json", "spot_slug", "duration_seconds", "created_at")),
 }
 
 
@@ -90,6 +90,8 @@ def undo_block_reason(session: Session, event: ProgressChange, current: dict | N
         if other.id <= event.id:
             continue
         if keys & _dependencies(json.loads(other.changes_json)):
+            if other.kind in ('hunt_transfer_in','hunt_transfer_out'):
+                return 'Uma transferência posterior alterou estes dados. Para trocar o personagem novamente, use Transferir no histórico da hunt.'
             return f"Desfaça primeiro a alteração #{other.id}: {other.title}."
     hunt_id = next((row["key"] for row in changes if row["kind"] == "hunt"), None)
     state = current if current is not None else capture_state(session, event.character_id, hunt_id)
@@ -99,7 +101,7 @@ def undo_block_reason(session: Session, event: ProgressChange, current: dict | N
         if row["kind"] == "hunt" and isinstance(expected, dict):
             # Older journal entries predate these optional metadata columns.
             # Only migration defaults are compatible; new associations still block undo.
-            expected = {"analyser_data_json": "", "spot_slug": None, **expected}
+            expected = {"analyser_data_json": "", "progress_json":"{}", "spot_slug": None, **expected}
         if row["kind"] == "bestiary" and isinstance(expected, dict):
             expected = {"animus_mastery": False, **expected}
         if (actual["state"] if actual else None) != expected:

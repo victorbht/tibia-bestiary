@@ -69,12 +69,14 @@ def personal_performance(session: Session, character_id: int, pending_by_spot: d
                 continue
             times, values = timeline.get(creature.id, ([], []))
             index = bisect_right(times, _stamp(hunt.created_at))-1
-            if index < 0:
+            from app.services.hunt_ledger import baseline
+            previous=baseline(hunt,creature.id,values[index]if index>=0 else None)
+            if previous is None:
                 known = False
                 if creature.id in pending_by_spot[hunt.spot_slug]:
                     pending_known = False
                 continue
-            amount = min(row.kills, max((creature.kills_required or 0)-values[index], 0))
+            amount = min(row.kills, max((creature.kills_required or 0)-previous, 0))
             valid += amount
             if creature.id in pending_by_spot[hunt.spot_slug]:
                 pending_valid += amount

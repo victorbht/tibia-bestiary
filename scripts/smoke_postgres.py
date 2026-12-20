@@ -494,3 +494,28 @@ with TestClient(app)as client:
         row=connection.execute(text("SELECT buy_offer,sell_offer,observed_at,created_at FROM tracker.systemmarketavailability WHERE source_sha256=:digest"),{'digest':liquidity_digest}).one()
         assert row[0]is row[1]is None and all(t.minute%10==0 and t.second==0 for t in row[2:])
 print('PostgreSQL: market availability, null sides, public liquidity signals, dedup, coarse clocks and RLS passed')
+
+# A transfer changes both owners' progress in one transaction and keeps the hunt.
+with TestClient(app)as client:
+    transfer_source=client.post('/characters',headers=headers,json={'name':'Transfer Source','world':'Yubra'}).json()['id']
+    transfer_destination=client.post('/characters',headers=headers,json={'name':'Transfer Destination','world':'Yubra'}).json()['id']
+    response=client.post(f'/characters/{transfer_source}/hunt-analyser/import',headers=headers,json={'text':'Killed Monsters:\n 7x dragon'})
+    assert response.status_code==200,response.text
+    transfer_hid=client.get(f'/characters/{transfer_source}/hunt-analyser/history',headers=headers).json()['items'][0]['id']
+    transfer_url=f'/characters/{transfer_source}/hunt-analyser/imports/{transfer_hid}/transfer'
+    draft=client.post(transfer_url+'/preview',headers=headers,json={'destination_character_id':transfer_destination})
+    assert draft.status_code==200,draft.text
+    response=client.post(transfer_url,headers=headers,json={'destination_character_id':transfer_destination,'token':draft.json()['token']})
+    assert response.status_code==200,response.text
+    assert client.get(f'/characters/{transfer_source}/hunt-analyser/history',headers=headers).json()['total']==0
+    detail=client.get(f'/characters/{transfer_destination}/hunt-analyser/imports/{transfer_hid}',headers=headers)
+    assert detail.status_code==200,detail.text
+    assert detail.json()['summary']['significant_kills']==7
+    for cid,expected in ((transfer_source,0),(transfer_destination,7)):
+        rows=client.get(f'/characters/{cid}/bestiary',headers=headers).json()['items']
+        assert next(r for r in rows if r['name']=='Dragon')['kills']==expected
+    with engine.connect()as connection:
+        ledger=connection.execute(text('SELECT progress_json FROM tracker.huntimport WHERE id=:id'),{'id':transfer_hid}).scalar()
+        import json
+        assert json.loads(ledger)['version']==1
+print('PostgreSQL: atomic hunt transfer, linked baselines, both progress totals and preserved hunt identity passed')

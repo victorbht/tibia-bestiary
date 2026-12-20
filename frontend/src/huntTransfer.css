@@ -1,0 +1,30 @@
+.hunt-transfer{min-width:0;margin:16px 0;color:var(--theme-fg-neutral-strong,#243b2c)}
+.hunt-transfer,.hunt-transfer *{box-sizing:border-box}
+.hunt-transfer button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.hunt-transfer-panel{display:grid;gap:14px;min-width:0;margin-top:12px;padding:16px;border:1px solid var(--theme-border-green-border,#dce5d4);border-radius:12px;background:var(--theme-bg-neutral-surface,#fff);overflow-wrap:anywhere;font-size:13px;line-height:1.6}
+.hunt-transfer-panel h3,.hunt-transfer-panel p{margin:0}
+.hunt-transfer-panel>button,.hunt-transfer-preview>button{justify-self:start}
+.hunt-transfer-panel p,.hunt-transfer-panel small{color:var(--theme-fg-neutral-muted,#53664f)}
+.hunt-transfer-target{display:grid;gap:6px;min-width:0;font-weight:600}
+.hunt-transfer-target select{width:100%;min-width:0;max-width:100%;padding:10px;border:1px solid var(--theme-border-green-border,#dce5d4);border-radius:8px;background:var(--theme-bg-neutral-surface,#fff);color:inherit;font:inherit;text-overflow:ellipsis}
+.hunt-transfer-checkbox{display:flex;align-items:flex-start;gap:9px;cursor:pointer}
+.hunt-transfer-checkbox input{flex:0 0 auto;width:16px;height:16px;margin:4px 0 0;accent-color:var(--theme-fg-green-strong,#26765c)}
+.hunt-transfer .hunt-transfer-note{font-size:12px}
+.hunt-transfer-preview{display:grid;gap:14px;min-width:0;border-top:1px solid var(--theme-border-green-border,#dce5d4);padding-top:16px}
+.hunt-transfer-route{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center}
+.hunt-transfer-route>div{display:grid;gap:4px;min-width:0;padding:12px;border-radius:8px;background:var(--theme-bg-green-page,#e5f6e9)}
+.hunt-transfer-route strong{font-size:16px}
+.hunt-transfer-arrow{font-size:24px;color:var(--theme-fg-green-strong,#26765c)}
+.hunt-transfer details{min-width:0}
+.hunt-transfer summary{cursor:pointer;font-weight:600}
+.hunt-transfer-creatures{list-style:none;padding:0;margin:10px 0;display:grid;gap:8px}
+.hunt-transfer-creatures li{display:grid;gap:3px;padding:10px;border:1px solid var(--theme-border-green-border,#dce5d4);border-radius:8px;min-width:0;font-variant-numeric:tabular-nums}
+.hunt-transfer-creatures small{display:inline-block;font-weight:400}
+.hunt-transfer-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;font-size:12px}
+.hunt-transfer-tasks>div{min-width:0}
+.hunt-transfer-tasks ul{padding-left:18px;margin:6px 0}
+.hunt-transfer .hunt-transfer-error{color:var(--theme-fg-red-muted,#a63131)}
+.hunt-transfer .hunt-transfer-success{color:var(--theme-fg-green-strong,#26765c);font-weight:600}
+.hunt-transfer button:disabled,.hunt-transfer input:disabled,.hunt-transfer select:disabled{cursor:wait;opacity:.65}
+.hunt-transfer :is(button,select,input,summary):focus-visible{outline:2px solid var(--theme-fg-green-strong,#26765c);outline-offset:3px}
+@media(max-width:540px){.hunt-transfer-panel{padding:12px}.hunt-transfer-route{grid-template-columns:minmax(0,1fr)}.hunt-transfer-arrow{justify-self:center;transform:rotate(90deg)}.hunt-transfer-tasks{grid-template-columns:minmax(0,1fr)}.hunt-transfer button{width:100%}.hunt-transfer-target select{font-size:16px}}
