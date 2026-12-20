@@ -24,6 +24,12 @@
 .hunt-transfer-tasks>div{min-width:0}
 .hunt-transfer-tasks ul{padding-left:18px;margin:6px 0}
 .hunt-transfer .hunt-transfer-error{color:var(--theme-fg-red-muted,#a63131)}
+.hunt-transfer-overlap{display:grid;gap:12px;min-width:0;padding:14px;border:1px solid var(--theme-border-amber-border,#d4ac56);border-radius:10px;background:var(--theme-bg-amber-tint,#fff6df)}
+.hunt-transfer-overlap h4{margin:0;font-size:14px}
+.hunt-transfer-session{display:grid;gap:5px;min-width:0;padding:10px;background:var(--theme-bg-neutral-surface,#fff);border:1px solid var(--theme-border-neutral-border,#dce5d4);border-radius:8px}
+.hunt-transfer-session>span{font-size:12px;font-variant-numeric:tabular-nums}
+.hunt-transfer-session ul{margin:8px 0;padding-left:20px}
+.hunt-transfer-conflicts{display:grid;gap:8px;max-height:320px;overflow:auto;overscroll-behavior:contain}
 .hunt-transfer .hunt-transfer-success{color:var(--theme-fg-green-strong,#26765c);font-weight:600}
 .hunt-transfer button:disabled,.hunt-transfer input:disabled,.hunt-transfer select:disabled{cursor:wait;opacity:.65}
 .hunt-transfer :is(button,select,input,summary):focus-visible{outline:2px solid var(--theme-fg-green-strong,#26765c);outline-offset:3px}

@@ -519,3 +519,24 @@ with TestClient(app)as client:
         import json
         assert json.loads(ledger)['version']==1
 print('PostgreSQL: atomic hunt transfer, linked baselines, both progress totals and preserved hunt identity passed')
+
+# Coincident clocks can be independent sessions; an explicit review is required.
+with TestClient(app)as client:
+    report=lambda count,start,end:f'Session data: From 2026-12-18, {start} to 2026-12-18, {end}\nKilled Monsters:\n {count}x dragon'
+    response=client.post(f'/characters/{transfer_source}/hunt-analyser/import',headers=headers,json={'text':report(4,'10:00:00','11:00:00')})
+    assert response.status_code==200,response.text
+    hid=client.get(f'/characters/{transfer_source}/hunt-analyser/history',headers=headers).json()['items'][0]['id']
+    response=client.post(f'/characters/{transfer_destination}/hunt-analyser/import',headers=headers,json={'text':report(2,'10:30:00','11:30:00')})
+    assert response.status_code==200,response.text
+    url=f'/characters/{transfer_source}/hunt-analyser/imports/{hid}/transfer'
+    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':transfer_destination})
+    assert draft.status_code==200,draft.text
+    assert len(draft.json()['overlapping_hunts'])==1
+    body={'destination_character_id':transfer_destination,'token':draft.json()['token']}
+    assert client.post(url,headers=headers,json=body).status_code==409
+    response=client.post(url,headers=headers,json={**body,'confirm_distinct_sessions':True})
+    assert response.status_code==200,response.text
+    rows=client.get(f'/characters/{transfer_destination}/bestiary',headers=headers).json()['items']
+    assert next(r for r in rows if r['name']=='Dragon')['kills']==13
+    assert client.get(f'/characters/{transfer_destination}/hunt-analyser/history',headers=headers).json()['total']==3
+print('PostgreSQL: overlapping-session review, mandatory acknowledgement and preserved destination progress passed')

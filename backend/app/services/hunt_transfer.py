@@ -8,6 +8,7 @@ from app.database import begin_character_write
 from app.models import Character,HuntImport,Creature,Boss,BestiaryProgress,BestiaryUpdate,BosstiaryProgress,PawFurProgress,ProgressChange
 from app.services.hunt_ledger import attribution
 from app.services.hunt_overlap import stored_segments,grouped_counts
+from app.services.hunt_analyser import parse_hunt_metadata
 from app.services.progress_history import capture_state,record_change
 
 
@@ -49,6 +50,14 @@ def _destination_counts(session,hunt):
     return result
 
 
+def _session_review(hunt,intervals):
+    metadata=parse_hunt_metadata(hunt.raw_text)
+    creatures=[{'name':name,'kills':kills}for name,kills in grouped_counts(hunt.raw_text).values()]
+    return {'id':hunt.id,'intervals':[[a.isoformat(),b.isoformat()]for a,b in intervals],
+            'total_kills':sum(row['kills']for row in creatures),'creatures':creatures,
+            'xp_gain':metadata.get('xp_gain'),'balance':metadata.get('balance')}
+
+
 def _rebase(session,character_id,hunt,all_hunts,events,affected,incoming):
     """Rebuild explicit baselines from current totals minus proven later hunt increments.
 
@@ -87,10 +96,17 @@ def _plan(session,source_id,hunt_id,destination_id,include_paw_fur,owner_id=None
         raise HTTPException(404,'Personagem de destino não encontrado.')
     if source_id==destination_id:raise HTTPException(422,'Escolha outro personagem para receber a hunt.')
     hunts={cid:session.exec(select(HuntImport).where(HuntImport.character_id==cid).order_by(HuntImport.created_at,HuntImport.id)).all()for cid in (source_id,destination_id)}
+    source_text,source_intervals=stored_segments(hunt)
+    overlaps=[]
     for other in hunts[destination_id]:
         if other.content_hash==hunt.content_hash:raise HTTPException(409,'Esta hunt já está registrada no personagem de destino.')
-        if any(a<d and c<b for a,b in stored_segments(hunt)[1]for c,d in stored_segments(other)[1]):
-            raise HTTPException(409,'O personagem de destino já tem uma hunt neste período. Revise a sobreposição antes de transferir para evitar duplicar kills, loot, XP e profit.')
+        other_text,other_intervals=stored_segments(other)
+        if any(a<d and c<b for a,b in source_intervals for c,d in other_intervals):
+            # Edited reports still share the original analyser snapshot. They
+            # cannot be declared distinct just because their adjusted hashes differ.
+            if source_text.strip()==other_text.strip():
+                raise HTTPException(409,'Este relatório do Hunt Analyser já está no destino, mesmo com ajustes diferentes. Não é possível transferir outra cópia da mesma sessão.')
+            overlaps.append(_session_review(other,other_intervals))
     events={cid:session.exec(select(ProgressChange).where(ProgressChange.character_id==cid).order_by(ProgressChange.id)).all()for cid in hunts}
     outgoing=attribution(session,hunt,events[source_id]);incoming=_destination_counts(session,hunt)
     identities={cid:{(kind,key)for kind in ('bestiary','bosstiary','paw_fur')for key,value in ledger[kind].items()if value['kills']>0}for cid,ledger in ((source_id,outgoing),(destination_id,incoming))}
@@ -128,7 +144,8 @@ def _plan(session,source_id,hunt_id,destination_id,include_paw_fur,owner_id=None
     token=hashlib.sha256(json.dumps({'state':state,'events':{str(cid):[e.id for e in rows]for cid,rows in events.items()},'target':destination_id,'paw':include_paw_fur,'hunt':hunt_id},sort_keys=True,default=str).encode()).hexdigest()
     valid=sum(min(r['added_kills'],max(0,session.get(Creature,r['key']).kills_required-incoming['bestiary'][str(r['key'])]['previous_kills']))for r in moves if r['catalog']=='bestiary')
     public={'token':token,'source':{'id':source_id,'name':source.name},'destination':{'id':destination_id,'name':destination.name},'created_at':hunt.created_at,'creatures':[{k:v for k,v in r.items()if k!='key'}for r in moves],
-            'source_paw_fur':source_paw,'destination_paw_fur':destination_paw,'significant_kills':valid,'total_kills':sum(count for _,count in grouped_counts(hunt.raw_text).values())}
+            'source_paw_fur':source_paw,'destination_paw_fur':destination_paw,'significant_kills':valid,'total_kills':sum(count for _,count in grouped_counts(hunt.raw_text).values()),
+            'source_hunt':_session_review(hunt,source_intervals),'overlapping_hunts':overlaps}
     return public,hunt,ledgers,moves,source_paw,destination_paw
 
 
@@ -136,10 +153,12 @@ def preview_transfer(session,source_id,hunt_id,destination_id,include_paw_fur=Fa
     return _plan(session,source_id,hunt_id,destination_id,include_paw_fur,owner_id)[0]
 
 
-def transfer_hunt(session,source_id,hunt_id,destination_id,token,include_paw_fur=False,owner_id=None):
+def transfer_hunt(session,source_id,hunt_id,destination_id,token,include_paw_fur=False,owner_id=None,confirm_distinct_sessions=False):
     begin_character_write(session)
     preview,hunt,ledgers,moves,source_paw,destination_paw=_plan(session,source_id,hunt_id,destination_id,include_paw_fur,owner_id)
     if preview['token']!=token:raise HTTPException(409,'Os dados mudaram desde a prévia. Confira uma nova prévia antes de transferir.')
+    if preview['overlapping_hunts']and not confirm_distinct_sessions:
+        raise HTTPException(409,'Há hunts com horários coincidentes no destino. Confira os relatórios da prévia e confirme que são sessões diferentes antes de transferir. Nenhum dado foi alterado.')
     before={cid:capture_state(session,cid,hunt_id)for cid in (source_id,destination_id)}
     from app.services.bosstiary_service import set_boss_progress_absolute
     from app.services.bestiary_service import set_progress_absolute
@@ -160,8 +179,9 @@ def transfer_hunt(session,source_id,hunt_id,destination_id,token,include_paw_fur
             record=hunt if row_id==hunt.id else session.get(HuntImport,row_id)
             record.progress_json=json.dumps(ledger,ensure_ascii=False);session.add(record)
     session.add(hunt)
-    record_change(session,source_id,before[source_id],'hunt_transfer_out',f"Hunt #{hunt.id} transferida para {preview['destination']['name']}",hunt_id=hunt.id,reversible=False)
-    record_change(session,destination_id,before[destination_id],'hunt_transfer_in',f"Hunt #{hunt.id} recebida de {preview['source']['name']}",hunt_id=hunt.id,reversible=False)
+    note=' · Sessões distintas confirmadas'if preview['overlapping_hunts']else''
+    record_change(session,source_id,before[source_id],'hunt_transfer_out',f"Hunt #{hunt.id} transferida para {preview['destination']['name']}"+note,hunt_id=hunt.id,reversible=False)
+    record_change(session,destination_id,before[destination_id],'hunt_transfer_in',f"Hunt #{hunt.id} recebida de {preview['source']['name']}"+note,hunt_id=hunt.id,reversible=False)
     from app.services.streaks import start_streak_tracking
     if preview['significant_kills']:start_streak_tracking(session,destination_id)
     session.commit()

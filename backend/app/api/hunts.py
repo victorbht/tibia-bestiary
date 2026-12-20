@@ -35,6 +35,7 @@ class HuntTransferInput(BaseModel):
 
 class HuntTransferConfirmation(HuntTransferInput):
     token:str=Field(pattern=r'^[0-9a-f]{64}$')
+    confirm_distinct_sessions:StrictBool=False
 
 
 @router.post('/imports/{import_id}/transfer/preview')
@@ -47,7 +48,7 @@ def transfer_preview(character_id:int,import_id:int,payload:HuntTransferInput,re
 def transfer_import(character_id:int,import_id:int,payload:HuntTransferConfirmation,request:Request,session:Session=Depends(get_session)):
     from app.services.hunt_transfer import transfer_hunt
     from sqlalchemy.exc import IntegrityError
-    try:return transfer_hunt(session,character_id,import_id,payload.destination_character_id,payload.token,payload.include_paw_fur,getattr(request.state,'owner_id',None))
+    try:return transfer_hunt(session,character_id,import_id,payload.destination_character_id,payload.token,payload.include_paw_fur,getattr(request.state,'owner_id',None),confirm_distinct_sessions=payload.confirm_distinct_sessions)
     except IntegrityError:
         session.rollback()
         raise HTTPException(409,'A hunt ou o destino mudou durante a transferência. Atualize o histórico e confira uma nova prévia.')

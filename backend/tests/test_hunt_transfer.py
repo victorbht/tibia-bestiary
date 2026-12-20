@@ -110,7 +110,7 @@ def test_transfer_of_edited_hunt_keeps_later_additive_progress(client):
     assert kills(1)==11 and kills(2)==35
 
 
-@pytest.mark.parametrize('kind',['same','missing','duplicate','overlap','underflow','manual','missing_provenance'])
+@pytest.mark.parametrize('kind',['same','missing','duplicate','underflow','manual','missing_provenance'])
 def test_unsafe_transfers_are_rejected_without_changing_characters(client,kind):
     destination()
     period=('2026-12-18, 10:00:00','2026-12-18, 11:00:00')
@@ -119,7 +119,6 @@ def test_unsafe_transfers_are_rejected_without_changing_characters(client,kind):
     if kind=='same':target=1
     elif kind=='missing':target=999
     elif kind=='duplicate':imported(client,2,{'text':text(period=period)})
-    elif kind=='overlap':imported(client,2,{'text':text(5,period=('2026-12-18, 10:30:00','2026-12-18, 12:00:00'))})
     elif kind=='underflow':db_run(lambda s:setattr(s.exec(select(BestiaryProgress).where(BestiaryProgress.character_id==1,BestiaryProgress.creature_id==1)).one(),'kills',2))
     elif kind=='manual':client.patch('/characters/1/bestiary/1',json={'kills':123})
     elif kind=='missing_provenance':
@@ -254,3 +253,73 @@ def test_transferred_hunt_stops_scoring_at_origin_and_is_not_new_challenge_progr
     assert r.status_code==200,r.text
     assert detail(online,first)['leaderboard'][0]['score']==0
     assert detail(online,second)['leaderboard'][0]['score']==0
+
+
+@pytest.mark.parametrize('period',[
+    ('2026-12-18, 10:30:00','2026-12-18, 12:00:00'),
+    ('2026-12-18, 10:00:00','2026-12-18, 11:00:00'),
+    ('2026-12-18, 10:10:00','2026-12-18, 10:40:00'),
+])
+def test_distinct_overlapping_sessions_need_explicit_confirmation_and_keep_both_reports(client,period):
+    destination()
+    hid=imported(client,body={'text':text(20,boss=1,period=('2026-12-18, 10:00:00','2026-12-18, 11:00:00'))})
+    other=imported(client,2,{'text':text(5,period=period)})
+    before=db_run(lambda s:{h.id:(h.raw_text,h.loot_items_json,h.analyser_data_json,h.created_at)for h in s.exec(select(HuntImport)).all()})
+    p=preview(client,hid)
+    assert p.status_code==200,p.text
+    data=p.json()
+    assert data['source_hunt']['id']==hid and data['source_hunt']['total_kills']==21
+    assert [h['id']for h in data['overlapping_hunts']]==[other]
+    assert data['overlapping_hunts'][0]['total_kills']==5
+    assert data['overlapping_hunts'][0]['xp_gain']==1500
+    assert data['overlapping_hunts'][0]['balance']==80
+    body={'destination_character_id':2,'token':data['token']}
+    url=f'/characters/1/hunt-analyser/imports/{hid}/transfer'
+    assert client.post(url,json=body).status_code==409
+    assert kills(1)==20 and kills(2)==5
+    assert db_run(lambda s:s.get(HuntImport,hid).character_id)==1
+    assert client.post(url,json={**body,'confirm_distinct_sessions':True}).status_code==200
+    assert kills(1)==0 and kills(2)==25
+    def verify(s):
+        hunts=s.exec(select(HuntImport)).all()
+        assert len(hunts)==2 and all(h.character_id==2 for h in hunts)
+        for h in hunts:assert (h.raw_text,h.loot_items_json,h.analyser_data_json,h.created_at)==before[h.id]
+        assert 'Sessões distintas confirmadas'in s.exec(select(ProgressChange).where(ProgressChange.kind=='hunt_transfer_in')).one().title
+        assert s.exec(select(BosstiaryProgress).where(BosstiaryProgress.character_id==2)).one().kills==1
+    db_run(verify)
+
+
+def test_edited_copy_of_same_analyser_cannot_bypass_duplicate_guard(client):
+    destination()
+    report=text(20,period=('2026-12-18, 10:00:00','2026-12-18, 11:00:00'))
+    hid=imported(client,body={'text':report})
+    imported(client,2,{'text':report,'adjustments':[{'name':'dragon lord','kills':23}]})
+    response=preview(client,hid)
+    assert response.status_code==409,response.text
+    assert 'mesma sessão'in response.json()['detail']
+    assert kills(1)==20 and kills(2)==23
+
+
+def test_new_destination_session_invalidates_accepted_overlap_preview(client):
+    destination()
+    hid=imported(client,body={'text':text(20,period=('2026-12-18, 10:00:00','2026-12-18, 11:00:00'))})
+    imported(client,2,{'text':text(5,period=('2026-12-18, 10:30:00','2026-12-18, 11:30:00'))})
+    p=preview(client,hid).json()
+    imported(client,2,{'text':text(3,period=('2026-12-18, 12:00:00','2026-12-18, 13:00:00'))})
+    response=client.post(f'/characters/1/hunt-analyser/imports/{hid}/transfer',json={'destination_character_id':2,'token':p['token'],'confirm_distinct_sessions':True})
+    assert response.status_code==409 and 'mudaram'in response.json()['detail']
+    assert kills(1)==20 and kills(2)==8
+
+
+def test_overlap_review_only_uses_effective_intervals_for_accumulated_reports(client):
+    destination()
+    # This report covers two hours, but only its second hour was applied.
+    imported(client,2,{'text':text(3,period=('2026-12-18, 10:00:00','2026-12-18, 11:00:00'))})
+    accumulated=imported(client,2,{'text':text(8,period=('2026-12-18, 10:00:00','2026-12-18, 12:00:00'))})
+    hid=imported(client,body={'text':text(20,period=('2026-12-18, 11:30:00','2026-12-18, 12:30:00'))})
+    p=preview(client,hid)
+    assert p.status_code==200,p.text
+    conflicts=p.json()['overlapping_hunts']
+    assert len(conflicts)==1 and conflicts[0]['id']==accumulated
+    assert conflicts[0]['intervals']==[['2026-12-18T11:00:00','2026-12-18T12:00:00']]
+    assert conflicts[0]['total_kills']==5
