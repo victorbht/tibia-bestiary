@@ -1448,6 +1448,20 @@ button.creature-avatar-trigger:hover { outline: 2px solid var(--theme-border-gre
   gap: 10px;
 }
 
+.hunt-recipient {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--theme-border-neutral-border, #cfd7d2);
+  border-radius: 10px;
+  background: var(--theme-bg-neutral-page, #f4f6f3);
+  color: var(--theme-fg-neutral-strong, #17201b);
+}
+.hunt-recipient > span { display: flex; align-items: center; gap: 8px; font-weight: 700; }
+.hunt-recipient select { width: 100%; min-width: 0; }
+.hunt-recipient small { color: var(--theme-fg-neutral-muted, #526158); font-weight: 400; }
+
 .file-picker {
   align-items: center;
   background: var(--theme-bg-neutral-tint, #e8efe9);

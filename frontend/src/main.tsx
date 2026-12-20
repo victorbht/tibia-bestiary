@@ -1582,13 +1582,13 @@ function App() {
       {huntOpen && selectedCharacterId && (
         <HuntDialog
           characterId={selectedCharacterId}
-          characterName={selectedCharacter?.name ?? ""}
+          characters={characters}
           initialText={huntDraft}
           onClose={() => {setHuntDraft("");setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
-          onImported={async () => {
+          onImported={async (recipient) => {
             setHistoryRevision(value => value + 1);
             await afterProgressChange();
-            setToast({ tone: "ok", message: "Hunt importada" });
+            setToast({ tone: "ok", message: `Hunt importada para ${recipient.name}` });
           }}
         />
       )}
@@ -3452,18 +3452,38 @@ function BazaarDialog({ characterId, onClose }: { characterId: number; onClose: 
 
 function HuntDialog({
   characterId,
-  characterName,
+  characters,
   onClose,
   onImported,
   initialText,
 }: {
   characterId: number;
-  characterName: string;
+  characters: Character[];
   onClose: () => void;
-  onImported: () => Promise<void>;
+  onImported: (recipient: Character) => Promise<void>;
   initialText?:string;
 }) {
+  const [recipientId, setRecipientId] = useState(characterId);
   const [text, setText] = useState(initialText??"");
+  const recipient = characters.find(row => row.id === recipientId);
+  if (!recipient) return <Dialog title="Importar hunt" onClose={onClose}><p role="alert" className="form-error">O personagem escolhido não está disponível. Feche e abra o registro da hunt novamente.</p></Dialog>;
+  // Each recipient owns its preview and pending requests. Switching keeps the
+  // report, but discards all character-specific adjustments, tasks and impact.
+  return <HuntImportForm key={recipient.id} characterId={recipient.id} characterName={recipient.name}
+    characters={characters} onRecipientChange={setRecipientId} text={text} setText={setText}
+    onClose={onClose} onImported={() => onImported(recipient)} />;
+}
+
+function HuntImportForm({ characterId, characterName, characters, onRecipientChange, text, setText, onClose, onImported }: {
+  characterId: number;
+  characterName: string;
+  characters: Character[];
+  onRecipientChange: (id: number) => void;
+  text: string;
+  setText: (value: string) => void;
+  onClose: () => void;
+  onImported: () => Promise<void>;
+}) {
   const [preview, setPreview] = useState<{
     spot_suggestions?: SpotSuggestion[];
     duplicated: boolean;
@@ -3573,6 +3593,7 @@ function HuntDialog({
   async function loadFile(event: React.ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    setBusy(true);
     setError("");
     try {
       const content = await file.text();
@@ -3582,6 +3603,8 @@ function HuntDialog({
       setPawFurConfirm({});
     } catch {
       setError("Não foi possível ler o arquivo selecionado");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -3591,13 +3614,21 @@ function HuntDialog({
   return (
     <Dialog title={`Importar hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
       <div className="dialog-stack wide">
+        <label className="hunt-recipient">
+          <span><User size={18} aria-hidden="true" /> Atribuir hunt a</span>
+          <select value={characterId} disabled={busy} onChange={event => onRecipientChange(Number(event.target.value))}>
+            {characters.map(character => <option key={character.id} value={character.id}>{character.name}{character.world ? ` · ${character.world}` : ""}</option>)}
+          </select>
+          <small>Ao trocar, gere uma nova prévia para este personagem.</small>
+        </label>
         <label className="file-picker">
           <FolderOpen size={16} />
           Selecionar JSON exportado
-          <input type="file" accept=".json,application/json,text/plain" onChange={loadFile} />
+          <input type="file" accept=".json,application/json,text/plain" disabled={busy} onChange={loadFile} />
         </label>
         <textarea
           value={text}
+          disabled={busy}
           onChange={(event) => {
             setText(event.target.value);
             setPreview(null);
@@ -3611,7 +3642,7 @@ function HuntDialog({
             Preview
           </button>
           <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>
-            Confirmar importação
+            Confirmar em {characterName}
           </button>
         </div>
         {preview && <HuntSpotSelector key={spotPromptVersion} autoOpen={!!preview.spot_suggestions?.length} characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
