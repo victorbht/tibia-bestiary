@@ -140,7 +140,7 @@ def build_challenge_detail(challenge_id: int, owner_id: str, session: Session):
     hunt_owners=dict(session.exec(select(HuntImport.id,HuntImport.character_id)).all())
     for event in events:
         if event.kind in ('hunt_transfer_in','hunt_transfer_out'):continue
-        if any(change['kind']=='hunt'and change['key']in hunt_owners and hunt_owners[change['key']]!=event.character_id for change in json.loads(event.changes_json)):continue
+        if any(change['kind']=='hunt'and hunt_owners.get(change['key'])!=event.character_id for change in json.loads(event.changes_json)):continue
         by_character.setdefault(event.character_id, []).append(event)
     leaders = []
     for participant in visible:

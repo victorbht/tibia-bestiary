@@ -529,10 +529,10 @@ with TestClient(app)as client:
     response=client.post(f'/characters/{transfer_destination}/hunt-analyser/import',headers=headers,json={'text':report(2,'10:30:00','11:30:00')})
     assert response.status_code==200,response.text
     url=f'/characters/{transfer_source}/hunt-analyser/imports/{hid}/transfer'
-    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':transfer_destination})
+    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':transfer_destination,'overlap_mode':'distinct'})
     assert draft.status_code==200,draft.text
     assert len(draft.json()['overlapping_hunts'])==1
-    body={'destination_character_id':transfer_destination,'token':draft.json()['token']}
+    body={'destination_character_id':transfer_destination,'token':draft.json()['token'],'overlap_mode':'distinct'}
     assert client.post(url,headers=headers,json=body).status_code==409
     response=client.post(url,headers=headers,json={**body,'confirm_distinct_sessions':True})
     assert response.status_code==200,response.text
@@ -540,3 +540,35 @@ with TestClient(app)as client:
     assert next(r for r in rows if r['name']=='Dragon')['kills']==13
     assert client.get(f'/characters/{transfer_destination}/hunt-analyser/history',headers=headers).json()['total']==3
 print('PostgreSQL: overlapping-session review, mandatory acknowledgement and preserved destination progress passed')
+
+# Accumulated sessions transfer only the unrecorded difference; duplicates only
+# correct the source and never create an empty destination hunt.
+with TestClient(app)as client:
+    source=client.post('/characters',headers=headers,json={'name':'Delta Source'}).json()['id']
+    target=client.post('/characters',headers=headers,json={'name':'Delta Target'}).json()['id']
+    text=lambda n,end:f'Session data: From 2026-12-18, 10:00:00 to 2026-12-18, {end}\nXP Gain: {n*100}\nLoot: {n*10}\nSupplies: {n}\nBalance: {n*9}\nKilled Monsters:\n {n}x dragon\nLooted Items:\n {n}x a gold coin'
+    total=text(10,'12:00:00');previous=text(4,'11:00:00')
+    for cid,report in ((source,total),(target,previous)):
+        result=client.post(f'/characters/{cid}/hunt-analyser/import',headers=headers,json={'text':report});assert result.status_code==200,result.text
+    hid=client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['items'][0]['id']
+    url=f'/characters/{source}/hunt-analyser/imports/{hid}/transfer'
+    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':target})
+    assert draft.status_code==200,draft.text
+    assert draft.json()['difference']['transferred_kills']==6
+    response=client.post(url,headers=headers,json={'destination_character_id':target,'token':draft.json()['token']})
+    assert response.status_code==200,response.text
+    detail=client.get(f'/characters/{target}/hunt-analyser/imports/{hid}',headers=headers).json()
+    assert detail['summary']['total_kills']==6 and detail['summary']['xp_gain']==600 and detail['summary']['duration_seconds']==3600
+    rows=client.get(f'/characters/{target}/bestiary',headers=headers).json()['items']
+    assert next(r for r in rows if r['name']=='Dragon')['kills']==10
+    assert client.post(f'/characters/{source}/hunt-analyser/import',headers=headers,json={'text':total}).status_code==200
+    duplicate=client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['items'][0]['id']
+    url=f'/characters/{source}/hunt-analyser/imports/{duplicate}/transfer'
+    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':target})
+    assert draft.status_code==200,draft.text
+    assert draft.json()['difference']['fully_covered']
+    response=client.post(url,headers=headers,json={'destination_character_id':target,'token':draft.json()['token']})
+    assert response.status_code==200,response.text
+    assert client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['total']==0
+    assert client.get(f'/characters/{target}/hunt-analyser/history',headers=headers).json()['total']==2
+print('PostgreSQL: differential transfer, accumulated metadata, source cleanup and full-coverage dedup passed')

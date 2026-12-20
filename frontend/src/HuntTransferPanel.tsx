@@ -20,6 +20,8 @@ type Preview = {
   significant_kills: number;
   total_kills: number;
   created_at: string;
+  overlap_mode: "difference"|"distinct";
+  difference: {fully_covered:boolean;discounted_hunt_ids:number[];discounted_kills:number;transferred_kills:number;duration_seconds:number;xp_gain:number|null;balance:number|null;loot:number|null;supplies:number|null}|null;
   source_hunt: SessionReview;
   overlapping_hunts: SessionReview[];
 };
@@ -54,6 +56,8 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
   const [includeTasks, setIncludeTasks] = useState(false);
   const [preview, setPreview] = useState<Preview | null>(null);
   const [distinctSessions, setDistinctSessions] = useState(false);
+  const [overlapMode, setOverlapMode] = useState<'difference'|'distinct'>('difference');
+  const [fullyCovered, setFullyCovered] = useState(false);
   const [pending, setPending] = useState<'preview' | 'transfer' | null>(null);
   const [error, setError] = useState('');
   const [stale, setStale] = useState(false);
@@ -96,11 +100,11 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
     setDistinctSessions(false);
   }
   async function submit(confirm: boolean) {
-    if (lock.current || loading || !destination || transferred || (confirm && (!preview || stale || (!!preview.overlapping_hunts?.length && !distinctSessions)))) return;
+    if (lock.current || loading || !destination || transferred || (confirm && (!preview || stale || (preview.overlap_mode === 'distinct' && !!preview.overlapping_hunts?.length && !distinctSessions)))) return;
     lock.current = true;
     const current = ++version.current;
     const valid = () => alive.current && version.current === current;
-    const fields = { destination_character_id: Number(destination), include_paw_fur: includeTasks };
+    const fields = { destination_character_id: Number(destination), include_paw_fur: includeTasks, overlap_mode: overlapMode };
     setPending(confirm ? 'transfer' : 'preview');
     setError('');
     if (!confirm) { setPreview(null); setStale(false); setDistinctSessions(false); }
@@ -108,12 +112,13 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
     try {
       const path = `/characters/${characterId}/hunt-analyser/imports/${huntId}/transfer`;
       if (confirm) {
-        const result = await request<{ transferred: true; hunt_id: number; source_character_id: number; destination_character_id: number }>(path, {
+        const result = await request<{ transferred: true; hunt_id: number; source_character_id: number; destination_character_id: number; fully_covered?:boolean }>(path, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...fields, token: preview!.token, confirm_distinct_sessions: distinctSessions }),
         });
         committed = true;
         if (!valid()) return;
         setTransferred(true);
+        setFullyCovered(!!result.fully_covered);
         setPreview(null);
         await onTransferred(result);
       } else {
@@ -121,7 +126,7 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(fields),
         });
         if (valid()) {
-          if (result.source.id !== characterId || result.destination.id !== fields.destination_character_id || !result.token) {
+          if (result.source.id !== characterId || result.destination.id !== fields.destination_character_id || result.overlap_mode !== fields.overlap_mode || !result.token) {
             throw new Error('A prévia não corresponde aos personagens selecionados. Gere uma nova prévia.');
           }
           setPreview(result);
@@ -149,7 +154,7 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
     <button type="button" className="secondary small-button" aria-expanded={open} aria-controls={id} disabled={busy} onClick={() => setOpen(value => !value)}>Transferir para outro personagem</button>
     {open && <div id={id} className="hunt-transfer-panel" aria-busy={busy}>
       <h3>Transferir hunt</h3>
-      <p>Loot, XP, profit e a data da sessão serão movidos para o personagem de destino, junto com as kills de bestiary e bosstiary.</p>
+      <p>A origem terá toda a contribuição desta hunt retirada. No destino, o cálculo padrão desconta o que já foi registrado e aplica apenas a diferença.</p>
       {loadError && <div role="alert"><p className="hunt-transfer-error">{loadError}</p><button type="button" className="secondary small-button" disabled={busy} onClick={() => setRetry(value => value + 1)}>Tentar carregar novamente</button></div>}
       {loading && <p role="status">Carregando seus personagens…</p>}
       {loaded && !characters.length && <p role="status">Você precisa de outro personagem próprio para transferir esta hunt.</p>}
@@ -160,6 +165,12 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
             {characters.map(character => <option key={character.id} value={character.id}>{[character.name,character.world,character.vocation].filter(Boolean).join(' · ')}</option>)}
           </select>
         </label>
+        <label className="hunt-transfer-target">Quando os horários coincidirem
+          <select value={overlapMode} disabled={busy} onChange={event => { invalidate(); setOverlapMode(event.target.value as 'difference'|'distinct'); }}>
+            <option value="difference">Descontar o já registrado (padrão)</option>
+            <option value="distinct">São sessões diferentes: manter ambas</option>
+          </select>
+        </label>
         <label className="hunt-transfer-checkbox"><input type="checkbox" checked={includeTasks} disabled={busy} onChange={event => { invalidate(); setIncludeTasks(event.target.checked); }} /><span>Contabilizar também nas tasks ativas do destino</span></label>
         <p className="hunt-transfer-note">As contagens desta hunt serão removidas das tasks da origem. No destino, só serão adicionadas às tasks ativas se você marcar a opção acima e confirmar a transferência.</p>
         <button type="button" className="secondary small-button" disabled={busy || !destination} onClick={() => void submit(false)}>{pending === 'preview' ? 'Gerando prévia…' : stale ? 'Atualizar prévia' : 'Gerar prévia'}</button>
@@ -168,11 +179,16 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
       {preview && !transferred && <div className="hunt-transfer-preview">
         {!!preview.overlapping_hunts?.length && <section className="hunt-transfer-overlap" aria-label="Conferir horários coincidentes">
           <h4>Há hunts com horários coincidentes</h4>
-          <p>Compare os relatórios. Se forem sessões diferentes, você pode manter ambas. Se o analyser acumulou a mesma hunt, não confirme: os dados não serão descontados ou mesclados automaticamente.</p>
+          <p>{preview.difference ? 'O que já está no destino foi descontado. Todas as kills desta hunt serão retiradas da origem.' : 'Compare os relatórios. Use este modo somente para sessões diferentes; ele não desconta o analyser acumulado.'}</p>
           <SessionComparison title="Hunt a transferir" session={preview.source_hunt} />
           <div className="hunt-transfer-conflicts">{preview.overlapping_hunts.map(session => <SessionComparison key={session.id} title="Já registrada no destino" session={session} />)}</div>
-          <label className="hunt-transfer-checkbox"><input type="checkbox" checked={distinctSessions} disabled={busy} onChange={event => setDistinctSessions(event.target.checked)} /><span>Conferi os relatórios: são sessões diferentes e quero manter ambas.</span></label>
+          {preview.overlap_mode === 'distinct' && <label className="hunt-transfer-checkbox"><input type="checkbox" checked={distinctSessions} disabled={busy} onChange={event => setDistinctSessions(event.target.checked)} /><span>Conferi os relatórios: são sessões diferentes e quero manter ambas.</span></label>}
         </section>}
+        {preview.difference && <div className="hunt-transfer-difference" role="status">
+          <strong>{preview.difference.fully_covered ? 'Esta sessão já está integralmente no destino' : 'Somente a diferença será registrada no destino'}</strong>
+          <span>{number(preview.difference.discounted_kills)} kills já registradas · +{number(preview.difference.transferred_kills)} kills a adicionar</span>
+          {preview.difference.fully_covered ? <p>A hunt errada será retirada da origem, sem criar outra cópia ou alterar os registros do destino. A correção ficará no histórico de alterações.</p> : <span>XP: {preview.difference.xp_gain == null ? 'Indisponível' : number(preview.difference.xp_gain)} · Profit: {preview.difference.balance == null ? 'Indisponível' : `${number(preview.difference.balance)} gp`} · Tempo: {Math.floor(preview.difference.duration_seconds / 60)} min</span>}
+        </div>}
         <div className="hunt-transfer-route">
           <div><small>Origem · remover</small><strong>{preview.source.name}</strong><span>−{number(sum('removed_kills'))} kills</span><small>Bestiary: −{number(sum('removed_kills', 'bestiary'))} · Bosses: −{number(sum('removed_kills', 'bosstiary'))}</small></div>
           <span className="hunt-transfer-arrow" aria-label="para">→</span>
@@ -191,9 +207,9 @@ function TransferPanel({ characterId, huntId, request, onTransferred, onBusyChan
           <TaskSummary title="Tasks da origem · remover" rows={preview.source_paw_fur} direction="−" />
           {includeTasks ? <TaskSummary title="Tasks ativas do destino · adicionar" rows={preview.destination_paw_fur} direction="+" /> : <p>Tasks do destino: nenhuma kill será adicionada.</p>}
         </div>
-        <button type="button" disabled={busy || stale || (!!preview.overlapping_hunts?.length && !distinctSessions)} onClick={() => void submit(true)}>{pending === 'transfer' ? 'Transferindo…' : 'Confirmar transferência'}</button>
+        <button type="button" disabled={busy || stale || (preview.overlap_mode === 'distinct' && !!preview.overlapping_hunts?.length && !distinctSessions)} onClick={() => void submit(true)}>{pending === 'transfer' ? 'Transferindo…' : 'Confirmar transferência'}</button>
       </div>}
-      {transferred && <p role="status" className="hunt-transfer-success">Hunt transferida com sucesso.</p>}
+      {transferred && <p role="status" className="hunt-transfer-success">{fullyCovered ? 'Origem corrigida. A sessão já estava no destino e não foi duplicada.' : 'Hunt transferida com sucesso.'}</p>}
     </div>}
   </section>;
 }

@@ -3993,7 +3993,7 @@ function HuntHistoryPage({
           <section className="hunt-detail dialog-stack wide">
             <HuntTransferPanel characterId={characterId} huntId={detail.id} request={api} onBusyChange={setBusy} onTransferred={async () => {
               detailRequest.current++; setDetail(null); setSelectedImportId(null);
-              await loadImports(); await onChanged(); setNotice("Hunt transferida. As contagens foram retiradas deste personagem e aplicadas ao destino.");
+              await loadImports(); await onChanged(); setNotice("Origem corrigida. A transferência respeitou as contagens já registradas no destino.");
             }}/>
             <HuntSpotSelector characterId={characterId} request={api} value={spotDraft} onChange={setSpotDraft} disabled={busy} />
             <button type="button" className="small-button" disabled={busy || spotDraft === (detail.spot_slug ?? null)} onClick={async () => {

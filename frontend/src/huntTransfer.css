@@ -34,3 +34,5 @@
 .hunt-transfer button:disabled,.hunt-transfer input:disabled,.hunt-transfer select:disabled{cursor:wait;opacity:.65}
 .hunt-transfer :is(button,select,input,summary):focus-visible{outline:2px solid var(--theme-fg-green-strong,#26765c);outline-offset:3px}
 @media(max-width:540px){.hunt-transfer-panel{padding:12px}.hunt-transfer-route{grid-template-columns:minmax(0,1fr)}.hunt-transfer-arrow{justify-self:center;transform:rotate(90deg)}.hunt-transfer-tasks{grid-template-columns:minmax(0,1fr)}.hunt-transfer button{width:100%}.hunt-transfer-target select{font-size:16px}}
+
+.hunt-transfer-difference{display:grid;gap:6px;padding:12px;border-radius:8px;background:var(--theme-bg-green-page,#e5f6e9)}
