@@ -572,3 +572,23 @@ with TestClient(app)as client:
     assert client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['total']==0
     assert client.get(f'/characters/{target}/hunt-analyser/history',headers=headers).json()['total']==2
 print('PostgreSQL: differential transfer, accumulated metadata, source cleanup and full-coverage dedup passed')
+
+# A later snapshot from the same analyser start covers the smaller mistaken hunt.
+with TestClient(app)as client:
+    source=client.post('/characters',headers=headers,json={'name':'Cumulative Prefix Source'}).json()['id']
+    target=client.post('/characters',headers=headers,json={'name':'Cumulative Prefix Target'}).json()['id']
+    report=lambda n,end:f'Session data: From 2026-12-20, 15:44:30 to 2026-12-20, {end}\nXP Gain: {n*100}\nLoot: {n*10}\nSupplies: {n}\nBalance: {n*9}\nKilled Monsters:\n {n}x dragon\nLooted Items:\n {n}x a gold coin'
+    for cid,payload in ((source,report(370,'16:36:37')),(target,report(581,'17:08:52'))):
+        result=client.post(f'/characters/{cid}/hunt-analyser/import',headers=headers,json={'text':payload});assert result.status_code==200,result.text
+    hid=client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['items'][0]['id']
+    url=f'/characters/{source}/hunt-analyser/imports/{hid}/transfer'
+    draft=client.post(url+'/preview',headers=headers,json={'destination_character_id':target})
+    assert draft.status_code==200,draft.text
+    assert draft.json()['difference']['fully_covered']and draft.json()['difference']['transferred_kills']==0
+    response=client.post(url,headers=headers,json={'destination_character_id':target,'token':draft.json()['token']})
+    assert response.status_code==200,response.text
+    assert client.get(f'/characters/{source}/hunt-analyser/history',headers=headers).json()['total']==0
+    assert client.get(f'/characters/{target}/hunt-analyser/history',headers=headers).json()['total']==1
+    rows=client.get(f'/characters/{target}/bestiary',headers=headers).json()['items']
+    assert next(row for row in rows if row['name']=='Dragon')['kills']==581
+print('PostgreSQL: verified cumulative-prefix coverage removes only mistaken source progress')

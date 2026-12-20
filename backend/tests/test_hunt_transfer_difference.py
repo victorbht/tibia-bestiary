@@ -193,3 +193,45 @@ def test_full_coverage_with_missing_destination_metrics_does_not_discard_known_s
     response=preview(client,hid)
     assert response.status_code==409 and 'Faltam valores'in response.json()['detail']
     assert kills(1)==100 and kills(2)==100
+
+
+def test_later_cumulative_snapshot_with_same_start_already_contains_entire_source_hunt(client):
+    destination()
+    source=report(370,start='15:44:30',end='16:36:37')
+    target=report(581,start='15:44:30',end='17:08:52')
+    hid=imported(client,body={'text':source});existing=imported(client,2,{'text':target})
+    before=db_run(lambda s:(s.get(HuntImport,existing).raw_text,s.get(HuntImport,existing).loot_items_json,s.get(HuntImport,existing).duration_seconds,s.get(HuntImport,existing).progress_json))
+    p=preview(client,hid)
+    assert p.status_code==200,p.text
+    assert p.json()['difference']['fully_covered']
+    assert p.json()['difference']['discounted_hunt_ids']==[existing]
+    assert p.json()['creatures'][0]['removed_kills']==370
+    assert p.json()['creatures'][0]['added_kills']==0
+    assert move(client,hid).status_code==200
+    assert kills(1)==0 and kills(2)==581
+    assert client.get('/characters/2/hunt-analyser/history').json()['total']==1
+    after=db_run(lambda s:(s.get(HuntImport,existing).raw_text,s.get(HuntImport,existing).loot_items_json,s.get(HuntImport,existing).duration_seconds,s.get(HuntImport,existing).progress_json))
+    assert before==after
+
+
+@pytest.mark.parametrize('target',[
+    report(581,start='15:40:00',end='17:08:52'),
+    report(581,start='15:44:30',end='17:08:52').replace('581x dragon lord','369x dragon lord'),
+    report(581,start='15:44:30',end='17:08:52').replace('581x a gold coin','369x a gold coin'),
+    report(581,start='15:44:30',end='17:08:52',**{'XP Gain':100}),
+    report(581,start='15:44:30',end='17:08:52').replace('XP Gain: 87150','Missing: 87150'),
+])
+def test_containment_without_matching_cumulative_start_and_counters_is_not_enough(client,target):
+    destination();hid=imported(client,body={'text':report(370,start='15:44:30',end='16:36:37')})
+    imported(client,2,{'text':target})
+    before=(kills(1),kills(2))
+    assert preview(client,hid).status_code==409
+    assert before==(kills(1),kills(2))
+
+
+def test_later_cumulative_profit_can_decrease_without_rejecting_verified_kills(client):
+    destination()
+    hid=imported(client,body={'text':report(370,start='15:44:30',end='16:36:37')})
+    imported(client,2,{'text':report(581,start='15:44:30',end='17:08:52',**{'Supplies':10000,'Balance':-1285})})
+    assert move(client,hid).status_code==200
+    assert kills(1)==0 and kills(2)==581

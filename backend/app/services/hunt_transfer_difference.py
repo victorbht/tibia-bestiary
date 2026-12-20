@@ -61,6 +61,40 @@ def _text(intervals,kills,loot,metrics):
     return text.replace('Killed Monsters:',metadata+'\nKilled Monsters:',1),duration
 
 
+def _covering_cumulative(hunt,source,intervals,others):
+    """A later cumulative snapshot with the identical start includes this prefix.
+
+    Containment alone is insufficient: all original and credited creature/item
+    counters and known monotonic metrics must also be present and nondecreasing.
+    Profit is signed and may decrease as later supplies are consumed.
+    """
+    if len(intervals)!=1:return None
+    start,end=intervals[0]
+    candidates=[]
+    for other in others:
+        text,ranges=stored_segments(other)
+        if len(ranges)==1 and ranges[0][0]==start and ranges[0][1]>end:
+            candidates.append((ranges[0][1],other,text))
+    failure=None
+    for _,other,text in sorted(candidates,key=lambda row:row[0]):
+        try:
+            _subtract_counts(grouped_counts(other.raw_text),[grouped_counts(hunt.raw_text)])
+            _subtract_counts(_loot(other),[_loot(hunt)])
+            _subtract_counts(grouped_counts(text),[grouped_counts(source)])
+            _subtract_counts(grouped_counts(text,True),[grouped_counts(source,True)])
+            current=parse_hunt_metadata(hunt.raw_text);later=parse_hunt_metadata(other.raw_text)
+            for key in ('raw_xp_gain','xp_gain','loot','supplies'):
+                if current.get(key)is not None and(later.get(key)is None or current[key]<0 or later[key]<current[key]):
+                    conflict('A hunt maior do destino não comprova todos os valores de XP, loot e supplies desta sessão. Revise os relatórios.')
+            if current.get('balance')is not None and later.get('balance')is None:
+                conflict('A hunt maior do destino não informa o profit acumulado desta sessão. Revise os relatórios.')
+            return other
+        except HTTPException as error:failure=error
+    if failure is not None:
+        conflict('A hunt maior do destino tem contagens ou valores incompatíveis com este relatório. A cobertura integral não pôde ser confirmada.')
+    return None
+
+
 def destination_payload(hunt,others,mode):
     """Compute before writing; preserve corrected kills/loot and raw OCR counters separately."""
     if mode not in ('difference','distinct'):raise HTTPException(422,'Modo de sobreposição inválido.')
@@ -75,6 +109,12 @@ def destination_payload(hunt,others,mode):
     base={'raw_text':hunt.raw_text,'loot_items_json':hunt.loot_items_json,'analyser_data_json':hunt.analyser_data_json,
           'duration_seconds':hunt.duration_seconds,'fully_covered':False,'difference':None,'overlaps':overlapping}
     if mode=='distinct'or(not overlapping and not exact):return base
+    covering=_covering_cumulative(hunt,source,intervals,overlapping)
+    if covering is not None:
+        total=sum(count for _,count in grouped_counts(hunt.raw_text).values())
+        return {**base,'fully_covered':True,'overlaps':[covering],'difference':{
+            'fully_covered':True,'discounted_hunt_ids':[covering.id],'discounted_kills':total,'transferred_kills':0,
+            'duration_seconds':0,'raw_xp_gain':0,'xp_gain':0,'loot':0,'supplies':0,'balance':0}}
     found=overlapping or exact
     if not overlapping:
         # Untimed reports can only be reconciled when the complete report matches.
