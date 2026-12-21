@@ -46,6 +46,7 @@ class EquipmentItem(BaseModel):
             if len(names)!=len(set(names)): raise ValueError('Não repita o mesmo imbuement no item.')
             if len(names)>(ref.get('imbue_slots') or 0): raise ValueError('Quantidade de imbuements excede os slots cadastrados.')
             if any(n not in options['imbuement_options'] for n in names): raise ValueError('Imbuement incompatível com este equipamento.')
+            if any(i.rank>options['imbuement_max_rank'][i.name]for i in self.imbuements):raise ValueError('Potência de imbuement incompatível com este equipamento.')
             self.name=self.catalog_name=ref['name']
             for key in ('armor','defense','defense_modifier','protections'):
                 setattr(self,key,ref.get(key))

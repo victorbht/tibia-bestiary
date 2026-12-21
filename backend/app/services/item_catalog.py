@@ -12,9 +12,10 @@ from app.services.item_relevance import item_relevance,_IMBUEMENT_GROUPS
 from app.services.delivery_tasks import DELIVERY_TASKS
 from app.services.quest_catalog import QUESTS
 from app.services.boss_details import plain_wiki
+from app.services.equipment_rules import required_vocations
 
 CATALOG=json.loads((Path(__file__).resolve().parents[1]/'data/item_catalog.json').read_text())
-EQUIPMENT={canonical_item_name(i['name']):i for i in CATALOG['items']}
+EQUIPMENT={canonical_item_name(i['name']):{**i,'vocations':required_vocations(i)}for i in CATALOG['items']}
 _REFERENCE_PATH=Path(__file__).resolve().parents[1]/'data/item_references.json'
 REFERENCE_CATALOG=json.loads(_REFERENCE_PATH.read_text())if _REFERENCE_PATH.exists()else {'items':[]}
 REFERENCES={canonical_item_name(i['name']):i for i in REFERENCE_CATALOG['items']}

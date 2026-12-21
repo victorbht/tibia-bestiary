@@ -1,0 +1,5 @@
+import type {CharacterEquipment,EquipmentItem,EquipmentPrice,Slot,equipmentTotals} from './equipment.mjs';
+import type {CatalogEquipment} from './equipmentSuggestions.mjs';
+export type EquipmentPreset={id:string;name:string;source_url:string;required_level:number;available:boolean;items:(CatalogEquipment&{max_tier:number;imbuement_options:string[];imbuement_max_rank?:Record<string,number>})[]};
+export function presetEquipment(preset:EquipmentPreset,includeImbuements?:boolean):Partial<Record<Slot,EquipmentItem>>;
+export function compareEquipment(before:CharacterEquipment,after:CharacterEquipment,catalog:CatalogEquipment[],prices?:EquipmentPrice[],world?:string|null):{before:ReturnType<typeof equipmentTotals>;after:ReturnType<typeof equipmentTotals>;changes:{slot:Slot;before:EquipmentItem|null;after:EquipmentItem|null;purchase:boolean;price:number|null;priceUpdatedAt:string|null}[];cost:number;unknownPrices:number;baselineMissing:boolean;issues:{setId:string;slot:string;name:string;reason:string}[]};

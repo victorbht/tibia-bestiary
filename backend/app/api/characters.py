@@ -23,8 +23,9 @@ def _validate_name(session: Session, name: str, character_id: int | None = None)
 @router.post("", response_model=Character)
 def create_character(payload: CharacterCreate, request: Request, session: Session = Depends(get_session)):
     begin_character_write(session)
+    from app.services.equipment_validation import validate_character_equipment
     character = Character(
-        equipment=payload.equipment.model_dump(),
+        equipment=validate_character_equipment(payload.equipment,payload.vocation,payload.level),
         gender=payload.gender,
         skills=payload.skills.model_dump(exclude_none=True),
         owner_id=request.state.owner_id,
@@ -78,8 +79,12 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
     if not character:
         raise HTTPException(status_code=404, detail="Character not found")
 
+    previous_profile=(character.vocation,character.level)
     if 'equipment' in payload.model_fields_set:
-        character.equipment=payload.equipment.model_dump() if payload.equipment else {}
+        from app.services.equipment_validation import validate_character_equipment
+        vocation=payload.vocation if 'vocation'in payload.model_fields_set else character.vocation
+        level=payload.level if payload.level is not None else character.level
+        character.equipment=validate_character_equipment(payload.equipment,vocation,level) if payload.equipment else {}
     if 'gender' in payload.model_fields_set:
         character.gender=payload.gender
     if 'skills' in payload.model_fields_set:
@@ -99,6 +104,10 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
         character.level = payload.level
     if "vocation" in payload.model_fields_set:
         character.vocation = (payload.vocation or "").strip() or None
+
+    if 'equipment'not in payload.model_fields_set and previous_profile!=(character.vocation,character.level)and(character.equipment or {}).get('sets'):
+        from app.services.equipment_validation import validate_character_equipment
+        character.equipment=validate_character_equipment(character.equipment,character.vocation,character.level)
 
     session.add(character)
     session.commit()

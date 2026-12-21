@@ -1,9 +1,6 @@
 from datetime import datetime,timezone
 from app.services.item_catalog import EQUIPMENT
-
-def vocation_family(value):
-    v=' '.join((value or '').lower().split())
-    return {'elite knight':'knight','royal paladin':'paladin','master sorcerer':'sorcerer','elder druid':'druid','exalted monk':'monk'}.get(v,v if v in ('knight','paladin','sorcerer','druid','monk')else None)
+from app.services.equipment_rules import vocation_family
 
 def equipment_options(character,session=None,*,picker=False):
     family=vocation_family(character.vocation)
@@ -18,4 +15,6 @@ def equipment_options(character,session=None,*,picker=False):
         else:rows.append(item)
     from app.services.market_prices import equipment_purchase_prices
     prices=equipment_purchase_prices(session,character)if session else (character.equipment or {}).get('prices',[])
-    return {'items':rows,'level':character.level,'vocation':character.vocation,'world':character.world,'prices':prices,'coverage':'catalogue_subset','missing_profile':not family or character.level<=0}
+    from app.services.equipment_validation import equipment_issues
+    from app.services.equipment_presets import presets_for
+    return {'items':rows,'level':character.level,'vocation':character.vocation,'world':character.world,'prices':prices,'coverage':'catalogue_subset','missing_profile':not family or character.level<=0,'issues':equipment_issues(character.equipment,character.vocation,character.level),'presets':presets_for(character)if picker else []}

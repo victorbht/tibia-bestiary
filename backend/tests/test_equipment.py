@@ -8,9 +8,9 @@ def gear(slots=None):
     return {'active_id':'test','sets':[{'id':'test','name':'Meu conjunto','slots':slots or {'body':{'name':'Armor','armor':15,'protections':{'physical':8},'protections_confirmed':True}}}]}
 
 def test_gear_persists_is_private_and_preserved_by_other_edits(online):
-    saved=online.patch('/characters/1',headers=headers(),json={'equipment':gear()})
+    saved=online.patch('/characters/1',headers=headers(),json={'vocation':'Knight','level':100,'equipment':gear({'body':{'name':'Plate Armor'}})})
     assert saved.status_code==200,saved.text
-    assert saved.json()['equipment']['sets'][0]['slots']['body']['armor']==15
+    assert saved.json()['equipment']['sets'][0]['slots']['body']['armor']==10
     assert online.patch('/characters/1',headers=headers(),json={'level':200}).json()['equipment']==saved.json()['equipment']
     assert online.patch('/characters/1',headers=headers('bob'),json={'equipment':{}}).status_code==404
     assert online.get('/characters/1',headers=headers('bob')).status_code==404
@@ -56,7 +56,7 @@ def test_snapshot_equipment_roundtrip(online):
 
 def test_catalog_equipment_uses_authoritative_attributes_and_roundtrips_customization(online):
     value=gear({'body':{'name':'Forged attributes','catalog_name':'Falcon Plate','armor':999,'protections':{'physical':99},'tier':4,'imbuements':[{'name':'Vampirism','rank':3},{'name':'Dragon Hide','rank':2}]}})
-    saved=online.patch('/characters/1',headers=headers(),json={'equipment':value})
+    saved=online.patch('/characters/1',headers=headers(),json={'vocation':'Elite Knight','level':300,'equipment':value})
     assert saved.status_code==200,saved.text
     item=saved.json()['equipment']['sets'][0]['slots']['body']
     assert item['name']=='Falcon Plate' and item['armor']==18

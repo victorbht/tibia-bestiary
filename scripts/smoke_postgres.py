@@ -27,10 +27,10 @@ with TestClient(app) as client:
     profile=client.patch(f'/characters/{character_id}',headers=headers,json={'gender':'female','skills':{'magic_level':91,'shielding':50}})
     assert profile.status_code==200,profile.text
     assert profile.json()['gender']=='female' and profile.json()['skills']=={'magic_level':91,'shielding':50}
-    equipment={'active_id':'smoke','sets':[{'id':'smoke','name':'Smoke set','slots':{'body':{'name':'Test armor','armor':15,'protections':{'physical':8},'protections_confirmed':True}}}]}
-    saved_equipment=client.patch(f'/characters/{character_id}',headers=headers,json={'equipment':equipment})
+    equipment={'active_id':'smoke','sets':[{'id':'smoke','name':'Smoke set','slots':{'body':{'name':'Plate Armor'}}}]}
+    saved_equipment=client.patch(f'/characters/{character_id}',headers=headers,json={'equipment':equipment,'vocation':'Knight','level':100})
     assert saved_equipment.status_code==200,saved_equipment.text
-    assert client.get(f'/characters/{character_id}',headers=headers).json()['equipment']['sets'][0]['slots']['body']['protections']=={'physical':8}
+    assert client.get(f'/characters/{character_id}',headers=headers).json()['equipment']['sets'][0]['slots']['body']['armor']==10
     price_response=client.put(f'/characters/{character_id}/equipment-prices',headers=headers,json={'prices':[{'name':'Zaoan Helmet','unit_price':100000}]})
     assert price_response.status_code==200,price_response.text
     assert price_response.json()['equipment']['prices'][0]['world']=='Yubra'
@@ -592,3 +592,18 @@ with TestClient(app)as client:
     rows=client.get(f'/characters/{target}/bestiary',headers=headers).json()['items']
     assert next(row for row in rows if row['name']=='Dragon')['kills']==581
 print('PostgreSQL: verified cumulative-prefix coverage removes only mistaken source progress')
+
+# Equipment saves enforce the character's current vocation, level and real item stats.
+with TestClient(app)as client:
+    cid=client.post('/characters',headers=headers,json={'name':'Equipment Compatibility Smoke','vocation':'Elder Druid','level':400}).json()['id']
+    options=client.get(f'/characters/{cid}/equipment-options?picker=true',headers=headers).json()
+    assert not any(row['name']=='Plain Carving Wand'for row in options['items'])
+    assert all(not row['vocations']or 'druid'in row['vocations']for row in options['items'])
+    set_for=lambda name:{'active_id':'gear','sets':[{'id':'gear','name':'Equipment','slots':{'body':{'name':name}}}]}
+    response=client.patch(f'/characters/{cid}',headers=headers,json={'equipment':set_for('Falcon Plate')})
+    assert response.status_code==422,response.text
+    response=client.patch(f'/characters/{cid}',headers=headers,json={'equipment':set_for('Plate Armor')})
+    assert response.status_code==200,response.text
+    assert response.json()['equipment']['sets'][0]['slots']['body']['armor']==10
+    assert client.get(f'/characters/{cid}/equipment-options?picker=true',headers=headers).json()['issues']==[]
+print('PostgreSQL: vocation-aware equipment selection, rejection and catalogue normalization passed')
