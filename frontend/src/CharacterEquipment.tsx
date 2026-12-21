@@ -24,7 +24,7 @@ export default function CharacterEquipment({equipment,onSave,base,request,charac
  const [catalog,setCatalog]=useState<PickerItem[]>([]),[loading,setLoading]=useState(true),[catalogError,setCatalogError]=useState(''),[query,setQuery]=useState('');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[saved,setSaved]=useState(false);
  const [reload,setReload]=useState(0);
- const [view,setView]=useState<'inventory'|'plan'|'summary'>('inventory');
+ const [view,setView]=useState<'inventory'|'presets'|'plan'|'summary'>('inventory');
  const [pickerView,setPickerView]=useState<'search'|'customize'>('search');
  const [profile,setProfile]=useState<{vocation:string|null;level:number}|null>(null);
  const [presets,setPresets]=useState<EquipmentPreset[]>([]),[prices,setPrices]=useState<EquipmentPrice[]>([]),[world,setWorld]=useState<string|null>(null);
@@ -41,14 +41,14 @@ export default function CharacterEquipment({equipment,onSave,base,request,charac
  async function save(){setBusy(true);setError('');try{await onSave(draft);setSaved(true)}catch(e){setError(e instanceof Error?e.message:'Não foi possível salvar.')}finally{setBusy(false)}}
  return <div className="dialog-stack wide gear-editor gear-inventory-editor">
  {profile&&<p className="gear-profile"><Shield size={17}/><strong>{profile.vocation||'Vocação não informada'}</strong><span>Level {profile.level}</span></p>}
- <nav className="gear-view-tabs" aria-label="Visualização dos equipamentos">{([['inventory','Inventário',Shirt],['plan','Comparar e presets',Layers],['summary','Proteções e resumo',Shield]] as const).map(([key,label,Icon])=><button type="button" key={key} aria-pressed={view===key} onClick={()=>{setView(key);setSlot(null)}}><Icon size={17}/>{label}</button>)}</nav><div className="gear-view-content">
+ <nav className="gear-view-tabs" aria-label="Visualização dos equipamentos">{([['inventory','Inventário',Shirt],['presets','Sets padrão',Layers],['plan','Comparar',Swords],['summary','Proteções e resumo',Shield]] as const).map(([key,label,Icon])=><button type="button" key={key} aria-pressed={view===key} onClick={()=>{setView(key);setSlot(null)}}><Icon size={17}/>{label}</button>)}</nav><div key={view} className="gear-view-content">
  {loading&&<p role="status">Conferindo os equipamentos deste personagem…</p>}
  {catalogError&&<p role="alert" className="form-error">{catalogError} <button type="button" className="secondary" disabled={busy} onClick={()=>setReload(value=>value+1)}>Atualizar catálogo</button></p>}
- {view==='plan'&&!loading&&!catalogError&&<EquipmentComparison baseline={equipment} draft={draft} catalog={catalog} prices={prices} world={world} presets={presets} disabled={busy} onReset={()=>{change(structuredClone(equipment));setSlot(null)}} onPreset={(preset,includeImbuements)=>{
+ {(view==='plan'||view==='presets')&&!loading&&!catalogError&&<EquipmentComparison mode={view==='presets'?'presets':'comparison'} baseline={equipment} draft={draft} catalog={catalog} prices={prices} world={world} presets={presets} disabled={busy} onReset={()=>{change(structuredClone(equipment));setSlot(null)}} onPreset={(preset,includeImbuements)=>{
    if(!preset.available||preset.items.some(ref=>!catalog.some(row=>row.name===ref.name))){setError('Este preset ainda não é compatível com o level ou a vocação do personagem.');return}
    if(!active&&sets.length>=8){setError('Selecione um conjunto existente para testar o preset.');return}
    const next={id:active?.id??crypto.randomUUID(),name:preset.name,slots:presetEquipment(preset,includeImbuements)};
-   change({...draft,active_id:next.id,sets:active?sets.map(set=>set.id===active.id?next:set):[...sets,next]});setSlot(null);setView('inventory');
+   change({...draft,active_id:next.id,sets:active?sets.map(set=>set.id===active.id?next:set):[...sets,next]});setSlot(null);setView('plan');
  }}/>}
  {view==='inventory'&&<><div className="gear-toolbar"><label>Conjunto<select disabled={busy} value={draft.active_id??''} onChange={e=>{change({...draft,active_id:e.target.value||null});setSlot(null)}}><option value="">Selecione</option>{sets.map(s=><option key={s.id} value={s.id}>{s.name}</option>)}</select></label><button disabled={busy||sets.length>=8} onClick={()=>{const id=crypto.randomUUID();change({...draft,active_id:id,sets:[...sets,{id,name:`Conjunto ${sets.length+1}`,slots:{}}]});setSlot(null)}}><Plus size={16}/> Novo conjunto</button></div>
  {active&&<><details className="gear-set-settings"><summary><SlidersHorizontal size={15}/> Gerenciar conjunto</summary><div className="gear-toolbar"><label>Nome do conjunto<input value={active.name} maxLength={60} disabled={busy} onChange={e=>change({...draft,sets:sets.map(s=>s.id===active.id?{...s,name:e.target.value}:s)})}/></label><button className="secondary" disabled={busy} onClick={()=>{const remaining=sets.filter(s=>s.id!==active.id);change({...draft,sets:remaining,active_id:remaining[0]?.id??null});setSlot(null)}}><Trash2 size={16}/> Remover conjunto</button></div></details>

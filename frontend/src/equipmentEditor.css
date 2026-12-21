@@ -19,3 +19,17 @@
 .dialog:has(.gear-inventory-editor){max-height:calc(100dvh - 40px);overflow:hidden}.gear-inventory-editor .gear-view-content{max-height:min(60dvh,450px)}.gear-client-inventory .gear-slot-tier{position:absolute;top:2px;right:3px;font-size:9px;font-weight:700;color:var(--theme-fg-green-strong,#26765c)}.gear-presets article>a{color:var(--theme-fg-green-strong,#26765c)}@media(max-width:600px){.gear-workbench:has(.gear-item-form)>.gear-inventory-stage{display:none}.gear-slot-scroll{max-height:37dvh}.gear-inventory-editor .gear-view-content{max-height:60dvh}}
 
 .gear-inventory-editor .gear-item-form{display:flex;flex-direction:column;height:330px;max-height:330px}.gear-inventory-editor .gear-slot-heading{flex-shrink:0;margin-bottom:0}.gear-inventory-editor .gear-picker-tabs,.gear-inventory-editor .gear-slot-actions{flex-shrink:0}.gear-inventory-editor .gear-slot-scroll{flex:1;min-height:0;max-height:none}.gear-inventory-editor .gear-slot-actions{margin-top:0}.gear-inventory-editor .gear-client-inventory{grid-template-rows:repeat(4,62px)}.gear-inventory-editor .gear-client-inventory>button{height:62px}.gear-inventory-stage{padding:10px}.gear-slot-heading .small-button{padding:6px 8px;font-size:11px}@media(max-width:600px){.gear-inventory-editor .gear-item-form{height:calc(60dvh - 100px);max-height:none;min-height:230px}.gear-inventory-editor .gear-client-inventory{grid-template-rows:repeat(4,57px)}.gear-inventory-editor .gear-client-inventory>button{height:57px}}
+/* Inventory badges have their own compact row; global imbuement image sizes must not leak in. */
+.gear-inventory-editor .gear-client-inventory{grid-template-rows:repeat(4,76px)}
+.gear-inventory-editor .gear-client-inventory>button{height:76px;justify-content:flex-start}
+.gear-client-inventory .gear-sprite{order:0;height:36px;min-height:36px}
+.gear-client-inventory .gear-sprite img{width:36px;height:36px}
+.gear-client-inventory>button>small:first-of-type{order:2;margin-top:auto;flex-shrink:0}
+.gear-client-inventory .gear-imbue-preview{position:static;order:1;align-items:center;justify-content:center;gap:2px;height:12px;min-height:12px;background:none;flex-shrink:0}
+.gear-client-inventory .gear-imbue-preview>span{display:flex;width:12px;height:12px;overflow:hidden;flex:0 0 12px}
+.gear-client-inventory .gear-imbue-preview .imbue-game-icon{width:12px;height:12px;min-width:0;border:0;border-radius:2px;background:transparent;overflow:hidden;flex:0 0 12px}
+.gear-client-inventory .gear-imbue-preview .imbue-game-icon img,.gear-client-inventory .gear-imbue-preview .imbue-game-icon svg{width:12px;height:12px;max-width:12px;max-height:12px;display:block}
+.gear-client-inventory .gear-imbue-preview .imbue-icon-tier{display:none}
+@media(max-width:600px){.gear-inventory-editor .gear-client-inventory{grid-template-rows:repeat(4,70px)}.gear-inventory-editor .gear-client-inventory>button{height:70px}.gear-client-inventory .gear-sprite{height:32px;min-height:32px}.gear-client-inventory .gear-sprite img{width:32px;height:32px}}
+
+.gear-presets[hidden]{display:none}.gear-inventory-editor .gear-view-tabs button{min-width:0}@media(max-width:600px){.gear-inventory-editor .gear-view-tabs button{font-size:10px;padding:7px 3px}}
