@@ -10,7 +10,6 @@ import { ThemeControl } from "./Theme";
 import BadgeCelebration from "./BadgeCelebration";
 import WeeklyTaskReminder from "./WeeklyTaskReminder";
 import { weeklyReminderLoginKey } from "./weeklyReminderSession";
-const CommunityDirectory = React.lazy(() => import("./CommunityDirectory"));
 const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
 const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
@@ -195,9 +194,6 @@ function AccountDialog({ children, onClose, busy, label = "Minha conta" }: { chi
   </dialog>, document.body);
 }
 
-function GuildDirectory({ preferredId, initialProfileId }: { preferredId?: number; initialProfileId?: number }) {
-  return <React.Suspense fallback={<CreatureLoading label="Carregando comunidade…" />}><CommunityDirectory api={onlineApi} preferredId={preferredId} initialProfileId={initialProfileId} /></React.Suspense>;
-}
 
 type ImportPreview = {
   name: string; entries: number; valid_kills: number; exported_at: string;
@@ -233,11 +229,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     return () => window.removeEventListener("tracker:open-import", openImport);
   }, []);
   useEffect(() => {
-    const openCommunity = (event: Event) => {
-      setPreferredId((event as CustomEvent<{ characterId?: number }>).detail?.characterId);
-      setInitialProfileId(undefined);
-      setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice("");
-    };
+    const openCommunity = () => {setOpen(false)};
     window.addEventListener("tracker:open-community", openCommunity);
     return () => window.removeEventListener("tracker:open-community", openCommunity);
   }, []);
@@ -256,7 +248,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   }, []);
   useEffect(() => {
     const showAchievements = () => setAchievementsOpen(true);
-    const manageSharing = () => { setAchievementsOpen(false); setInitialProfileId(undefined); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); };
+    const manageSharing = () => {setAchievementsOpen(false);window.dispatchEvent(new Event("tracker:open-preferences"));};
     window.addEventListener("tracker:open-achievements", showAchievements);
     window.addEventListener("tracker:manage-badge-sharing", manageSharing);
     return () => { window.removeEventListener("tracker:open-achievements", showAchievements); window.removeEventListener("tracker:manage-badge-sharing", manageSharing); };
@@ -294,7 +286,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
     </div>
     {leaderboardOpen && <AccountDialog label="Ranking da comunidade" busy={false} onClose={() => setLeaderboardOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · PERSONAGENS PÚBLICOS</span><h2>Ranking</h2><p>Encontre seu lugar e sua próxima conquista.</p></div><button className="online-icon" aria-label="Fechar ranking" onClick={() => setLeaderboardOpen(false)}><X size={20} /></button></header>
-      <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando ranking…" />}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); setInitialProfileId(id); setCommunityMode(true); setTab("guild"); setOpen(true); setError(""); setNotice(""); }} /></React.Suspense></div>
+      <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando ranking…" />}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); window.dispatchEvent(new CustomEvent("tracker:open-community",{detail:{profileId:id}})); }} /></React.Suspense></div>
     </AccountDialog>}
     {achievementsOpen && <AccountDialog label="Minhas conquistas" busy={false} onClose={() => setAchievementsOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">SUA JORNADA · BADGES</span><h2>Minhas conquistas</h2><p>Cada marco merece ser reconhecido.</p></div><button className="online-icon" aria-label="Fechar conquistas" onClick={() => setAchievementsOpen(false)}><X size={20} /></button></header>
@@ -313,7 +305,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </nav>}
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
-      {tab === "guild" && <GuildDirectory preferredId={preferredId} initialProfileId={initialProfileId} />}
+      {tab === "guild" && <section className="online-section"><h3>Perfis da comunidade</h3><p>Explore os personagens em uma página completa, com resumo, equipamentos e comparação.</p><button onClick={()=>window.dispatchEvent(new Event("tracker:open-community"))}><Users size={18}/> Abrir comunidade</button></section>}
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {

@@ -121,3 +121,17 @@ def test_old_hunts_gain_empty_progress_ledger_without_changing_the_session(tmp_p
     database.init_db();database.init_db()
     with engine.connect()as connection:
         assert tuple(connection.execute(text('SELECT raw_text,content_hash,duration_seconds,progress_json FROM huntimport')).one())==('preserved report','preserved hash',1200,'{}')
+
+
+def test_profile_detail_privacy_migrates_hidden_without_changing_characters(tmp_path, monkeypatch):
+    engine = create_engine(f"sqlite:///{tmp_path / 'profile-privacy.db'}")
+    SQLModel.metadata.create_all(engine)
+    with engine.begin() as connection:
+        connection.execute(text('ALTER TABLE character DROP COLUMN equipment_public'))
+        connection.execute(text('ALTER TABLE character DROP COLUMN skills_public'))
+        connection.execute(text("INSERT INTO character (name, guild_public, badges_public, is_main, level) VALUES ('Existing Public Character', 1, 0, 0, 470)"))
+    monkeypatch.setattr(database, "engine", engine)
+    monkeypatch.setattr(database, "IS_POSTGRES", False)
+    database.init_db(); database.init_db()
+    with engine.connect() as connection:
+        assert tuple(connection.execute(text('SELECT name, level, guild_public, equipment_public, skills_public FROM character')).one()) == ('Existing Public Character', 470, 1, 0, 0)

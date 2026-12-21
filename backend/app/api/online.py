@@ -51,20 +51,35 @@ def delete_own_account(payload: DeleteAccountInput, request: Request, response: 
 
 
 class VisibilityInput(BaseModel):
-    public: bool
+    model_config = {'extra': 'forbid'}
+    public: StrictBool | None = None
+    equipment_public: StrictBool | None = None
+    skills_public: StrictBool | None = None
+
+    @model_validator(mode='after')
+    def has_preferences(self):
+        if not self.model_fields_set or any(getattr(self, field) is None for field in self.model_fields_set):
+            raise ValueError('Informe uma preferência de privacidade válida.')
+        return self
 
 
 @router.patch("/characters/{character_id}/visibility")
-def visibility(character_id: int, payload: VisibilityInput, session: Session = Depends(get_session)):
+def visibility(character_id: int, payload: VisibilityInput, request: Request, session: Session = Depends(get_session)):
     require_online()
     begin_character_write(session)
     character = session.get(Character, character_id)
-    character.guild_public = payload.public
-    if not payload.public:
-        character.badges_public = False
+    if character is None or character.owner_id != request.state.owner_id:
+        raise HTTPException(404, "Personagem não encontrado.")
+    if 'public' in payload.model_fields_set:
+        character.guild_public = payload.public
+        if not payload.public:
+            character.badges_public = False
+    for field in ('equipment_public', 'skills_public'):
+        if field in payload.model_fields_set:
+            setattr(character, field, getattr(payload, field))
     session.add(character)
     session.commit()
-    return {"id": character.id, "public": character.guild_public}
+    return {"id": character.id, "public": character.guild_public, "equipment_public": character.equipment_public, "skills_public": character.skills_public}
 
 
 class BadgeVisibilityInput(BaseModel):
@@ -193,8 +208,12 @@ def profile_identity(public_id: int, request: Request, session: Session = Depend
 def profile(public_id: int, request: Request, session: Session = Depends(get_session)):
     require_online()
     character = visible_character(public_id, request, session)
+    from app.services.public_character import public_character_details
+    owned = character.owner_id == request.state.owner_id
     return {"character": {"id": character.id, "name": character.name, "world": character.world,
-            "level": character.level, "vocation": character.vocation, "frame_id": visible_frame(session, character)},
+            "level": character.level, "vocation": character.vocation, "gender": character.gender,
+            "public": character.guild_public, "owned": owned, "frame_id": visible_frame(session, character)},
+            **public_character_details(character, owned),
             "bestiary": build_bestiary_rows(session, public_id),
             "bosstiary": build_bosstiary_rows(session, public_id), "badges": public_badges(session, character)}
 

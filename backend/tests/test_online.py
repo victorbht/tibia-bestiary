@@ -405,3 +405,39 @@ def test_community_comparison_requires_both_selected_characters_public(online):
     assert online.get('/online/profiles/1',headers=headers()).status_code==200
     online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':False})
     assert online.get(f'/online/profiles/2/compare?mine={other}',headers=headers()).status_code==404
+
+
+def test_character_profile_detail_privacy_is_opt_in_and_owner_only(online):
+    online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':True})
+    response=online.patch('/characters/2',headers=headers('bob'),json={'level':350,'vocation':'Elite Knight','gender':'male','skills':{'sword':123,'magic_level':0},'equipment':{'active_id':'active','sets':[{'id':'active','name':'Private label','slots':{'body':{'name':'Falcon Plate','catalog_name':'Falcon Plate'}}},{'id':'plan','name':'Secret purchase plan','slots':{}}],'prices':[{'name':'Falcon Plate','unit_price':9000000,'world':'Deslumbra','updated_at':'2026-12-21'}]}})
+    assert response.status_code==200,response.text
+    public=online.get('/online/profiles/2',headers=headers()).json()
+    assert public['skills'] is None and public['equipment'] is None
+    assert public['privacy']=={'equipment_public':False,'skills_public':False}
+    assert public['character']['public'] is True and public['character']['owned'] is False
+    own=online.get('/online/profiles/2',headers=headers('bob')).json()
+    assert own['skills']=={'sword':123,'magic_level':0}
+    assert own['equipment']['active_id']=='equipped'
+    assert 'prices' not in own['equipment']
+    assert len(own['equipment']['sets'])==1
+    assert 'Secret purchase plan' not in str(own)
+    assert online.patch('/online/characters/2/visibility',headers=headers(),json={'skills_public':True}).status_code==404
+    assert online.patch('/online/characters/99999/visibility',headers=headers(),json={'equipment_public':True}).status_code==404
+    for payload in ({},{'skills_public':None},{'equipment_public':'true'},{'unknown':True}):
+        assert online.patch('/online/characters/2/visibility',headers=headers('bob'),json=payload).status_code==422
+
+
+def test_character_profile_shares_only_selected_details_and_revokes_immediately(online):
+    assert online.patch('/characters/2',headers=headers('bob'),json={'skills':{'distance':99}}).status_code==200
+    assert online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':True,'skills_public':True}).status_code==200
+    shared=online.get('/online/profiles/2',headers=headers()).json()
+    assert shared['skills']=={'distance':99} and shared['equipment'] is None
+    assert online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'skills_public':False,'equipment_public':True}).status_code==200
+    shared=online.get('/online/profiles/2',headers=headers()).json()
+    assert shared['skills'] is None and shared['equipment']=={'active_id':None,'sets':[]}
+    assert online.get('/characters/2',headers=headers()).status_code==404
+    online.patch('/online/characters/2/visibility',headers=headers('bob'),json={'public':False})
+    assert online.get('/online/profiles/2',headers=headers()).status_code==404
+    assert online.get('/online/profiles/2/identity',headers=headers()).status_code==404
+    assert online.get('/online/profiles/2/compare?mine=1',headers=headers()).status_code==404
+    assert online.get('/online/profiles/2',headers=headers('bob')).status_code==200
