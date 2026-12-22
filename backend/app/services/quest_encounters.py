@@ -23,4 +23,4 @@ def attach_encounters(items,session):
         for group in reference['groups']:
             images=boss_images if group['kind']=='boss'else _CREATURE_IMAGES
             groups.append({**group,'creatures':[{**c,'image_url':images.get(c['name'].casefold())}for c in group['creatures']]})
-        item['encounters']={**reference,'reviewed_at':ENCOUNTERS['reviewed_at'],'groups':groups}
+        item['encounters']={**reference,'reviewed_at':reference.get('reviewed_at',ENCOUNTERS['reviewed_at']),'groups':groups}

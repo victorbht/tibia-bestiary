@@ -19,6 +19,9 @@ EQUIPMENT={canonical_item_name(i['name']):{**i,'vocations':required_vocations(i)
 _REFERENCE_PATH=Path(__file__).resolve().parents[1]/'data/item_references.json'
 REFERENCE_CATALOG=json.loads(_REFERENCE_PATH.read_text())if _REFERENCE_PATH.exists()else {'items':[]}
 REFERENCES={canonical_item_name(i['name']):i for i in REFERENCE_CATALOG['items']}
+from app.services.rattica_reference import DATA as RATTICA
+EQUIPMENT.update({canonical_item_name(i['name']):{**i,'vocations':required_vocations(i)}for i in RATTICA['equipment']})
+REFERENCES.update({canonical_item_name(i['name']):i for i in RATTICA['items']})
 ITEM_GROUPS={'products':{'Creature Products'},'consumables':{'Food','Liquids','Runes'},'containers':{'Containers'},'valuables':{'Valuables','Metals'},'tools':{'Tools','Keys','Kitchen Tools','Painting Equipment','Musical Instruments','Taming Items'},'tokens':{'Game Tokens'}}
 
 QUEST_REQUIREMENT_TEXT=' '.join(m['requirement']for q in QUESTS for m in q['milestones']).casefold()
@@ -27,6 +30,8 @@ NAMES={canonical_item_name(n):n for n in ['Tibia Coin','Gold Token','Silver Toke
 @lru_cache(maxsize=12000)
 def quest_links(name):
     key=canonical_item_name(name);links=[]
+    if key in RATTICA['item_relations']:
+        return [{'name':'I Smell a Rat','slug':'i-smell-a-rat','source_url':'https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest','relation':'mentioned_in_reference','details':RATTICA['item_relations'][key]['details']}]
     equipment=EQUIPMENT.get(key)
     if key not in QUEST_REQUIREMENT_TEXT and 'quest'not in str((equipment or{}).get('notes','')).casefold():return []
     for q in QUESTS:
@@ -43,7 +48,7 @@ def safe_notes(raw):
 def item_summary(name):
     equipment=EQUIPMENT.get(canonical_item_name(name))
     reference=REFERENCES.get(canonical_item_name(name),{});asset_id=reference.get('image_asset_id')
-    return {'name':name,'equipment':equipment,'tags':item_relevance(name),'category':equipment.get('category')if equipment else reference.get('category'),'image_url':f'https://tibiadata.bytewizards.de/api/v1/assets/{asset_id}'if type(asset_id)is int else None}
+    return {'name':name,'equipment':equipment,'tags':item_relevance(name),'category':equipment.get('category')if equipment else reference.get('category'),'image_url':f'https://tibiadata.bytewizards.de/api/v1/assets/{asset_id}'if type(asset_id)is int else reference.get('image_url')}
 
 def search_catalog(session,q='',kind='all',offset=0,limit=24,**filters):
     names=dict(NAMES)
@@ -90,6 +95,7 @@ def details(session,name):
     snapshot=reference.get('details')
     if snapshot:
         seed_result={**item_summary(reference['name']),'dropped_by':snapshot['dropped_by'],'quests':quest_links(reference['name']),'notes':safe_notes(snapshot.get('notes')),'source_url':reference.get('source_url'),'checked_at':snapshot['checked_at'],'source_updated_at':snapshot.get('source_updated_at'),'coverage':'partial'}
+        if key in RATTICA['item_relations']:return seed_result
         if old is None or str(old.get('checked_at',''))<snapshot['checked_at']:old=seed_result
     if old:
         try:

@@ -350,6 +350,21 @@ extend('new-frontier',[
  milestone('mage-tower','Mage’s Tower · missão 2','Concluir a missão 2 de The New Frontier e confirmar a rota até a torre de Zao.',('another-dimension-yielothax',),('Raging Mage',))])
 next(q for q in QUESTS if q['slug']=='threatened-dreams')['completion_uses_saved_milestones']=True
 
+# Rattica: prerequisites and optional access are separate manual confirmations.
+QUESTS += (quest('i-smell-a-rat','I Smell a Rat · Rattica',['hunts','bosses','qol'],None,200,'https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest',[
+ milestone('musk','Disfarce e entrada nos esgotos','Ouvir Walton; comprar Musk Catcher com Gorn por 100 gp; coletar odores de Rat, Cave Rat e Mutated Rat; passar pela água do esgoto e usar Pick ou Secret Agent Tool na pedra.'),
+ milestone('rattica','Labirinto e Rattica','Concluir o labirinto com Ratcket e confirmar a chegada a Rattica. Labyrinth Voucher permite tentar novamente sem o cooldown.',('rattica-outskirts','rattica-underbelly','rattica-warrens')),
+ milestone('ratvice','Pesquisa de Paratcelsus','Ler os sete Piece of Ratvice e falar com Paratcelsus. Os documentos são objetos do cenário, não loot para carregar.'),
+ milestone('ratlantis','Ratlantis e Socrates','Interagir com Ratstorative Potion, fechar as quatro válvulas ao mesmo tempo e entrar em dupla em Ratlantis. Obter Ancient Key de Angry Crab ou Hungry Shark, abrir a passagem e libertar Socrates; a poção não vira item no inventário.'),
+ milestone('temple','Temple of Greed','Confirmar com Socrates a entrada do templo e os portais dos aristocratas.',bosses=('Ratasha','Rathilda','Rathena')),
+ milestone('aristocrats','Os três aristocratas','Derrotar Ratasha, Rathilda e Rathena. Usar os portais roxos para recolher os baús.',bosses=('The Greedking',)),
+ milestone('greedking','Rattila e The Greedking','Enfrentar a fase de Rattila e derrotar The Greedking; conferir os baús e retornar a Walton. Rattila não é uma entrada própria no Bosstiary.'),
+ milestone('greater-hex','Greed Dimension · Greater Hex','Derrotar The Greedking com três Hexes ativos e confirmar o acesso individual com Avarice à Greed Dimension.',('greed-dimension',)),
+ milestone('ratcket','Atalho e utilidades de Ratcket','Opcional: confirmar o atalho por 30 Greed Marks e a troca de Cheese of Rot, Cheese of Plague e Cheese of Pestilence por Wheel of Cheese. Greed Marks é saldo de quest, não item físico.')],
+ notes='Premium. Encontros e alavancas exigem dupla. Level recomendado de preparo, não requisito confirmado: as fontes divergem entre 100 e 150 para início; a referência BR indica 150 sem preencher o campo de level obrigatório. Bosses têm cooldown de 20 horas e limite de 10 minutos. Greed Dimension e atalho de Ratcket são confirmações separadas. Greed Monger concede recompensas aleatórias; não há promessa de lucro.',
+ level_note='Preparação sugerida: 200+ em dupla. Requisitos de portas devem ser confirmados no jogo; level não garante segurança.'),)
+
+next(q for q in QUESTS if q['slug']=='i-smell-a-rat')['reviewed_at']='2026-12-22'
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
 SPOT_REQUIREMENTS={}

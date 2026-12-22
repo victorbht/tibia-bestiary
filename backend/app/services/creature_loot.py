@@ -60,7 +60,8 @@ def normalize_loot(payload, name, *, source='TibiaData / TibiaWiki', source_url=
 @lru_cache(maxsize=1)
 def boss_loot_catalog():
     path=Path(__file__).resolve().parents[1]/'data/boss_loot_references.json'
-    return json.loads(path.read_text(encoding='utf-8'))['bosses']
+    from app.services.rattica_reference import DATA
+    return {**json.loads(path.read_text(encoding='utf-8'))['bosses'],**DATA['loot']}
 
 
 def stored_boss_loot(name):
@@ -68,6 +69,7 @@ def stored_boss_loot(name):
     if not entry or not entry.get('items'):return None
     result=normalize_loot({'name':name,'lootStatistics':entry['items']},name,source=entry['source'],source_url=entry['source_url'],checked_at=entry['checked_at'])
     result['source_revision']=entry.get('source_revision')
+    result['reference_note']=entry.get('note')
     result['reference_incomplete']=bool(entry.get('unparsed_fields'))
     return result
 

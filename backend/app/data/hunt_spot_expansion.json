@@ -4868,6 +4868,125 @@
       "conditions": [
         "Confira a entrada da caverna e a etapa de Between the Lines; boss e variante Vicious ficam separados."
       ]
+    },
+    {
+      "slug": "rattica-outskirts",
+      "name": "Rattica Outskirts",
+      "location": "Subsolo de Thais · Rattica",
+      "recommended_level": "150+ (estimativa conservadora; a referência de local sugere 150, sem garantia de segurança)",
+      "access_notes": "Premium e acesso de I Smell a Rat. Composição confirmada nas referências; densidade sem contagem exata. Proteger contra energia, físico e morte em Rattica.",
+      "tags": [
+        "bestiary",
+        "quest",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki BR, composição e localização verificadas | https://www.tibiawiki.com.br/wiki/Rattica_Outskirts | https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "creatures": [
+        {
+          "name": "Giant Rat",
+          "density": "principal"
+        }
+      ],
+      "requirements": [
+        "i-smell-a-rat:rattica"
+      ]
+    },
+    {
+      "slug": "rattica-underbelly",
+      "name": "Rattica Underbelly",
+      "location": "Subsolo de Thais · Rattica",
+      "recommended_level": "200+ (estimativa conservadora; a referência de local sugere 150, sem garantia de segurança)",
+      "access_notes": "Premium e acesso de I Smell a Rat. Composição confirmada nas referências; densidade sem contagem exata. Proteger contra energia, físico e morte em Rattica.",
+      "tags": [
+        "bestiary",
+        "quest",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki BR, composição e localização verificadas | https://www.tibiawiki.com.br/wiki/Rattica_Underbelly | https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "creatures": [
+        {
+          "name": "Giant Rat",
+          "density": "não aferida"
+        },
+        {
+          "name": "Greedcarrier Rat",
+          "density": "não aferida"
+        },
+        {
+          "name": "Hoarder Rat",
+          "density": "não aferida"
+        }
+      ],
+      "requirements": [
+        "i-smell-a-rat:rattica"
+      ]
+    },
+    {
+      "slug": "rattica-warrens",
+      "name": "Rattica Warrens",
+      "location": "Subsolo de Thais · Rattica",
+      "recommended_level": "200+ (estimativa conservadora; a referência de local sugere 150, sem garantia de segurança)",
+      "access_notes": "Premium e acesso de I Smell a Rat. Composição confirmada nas referências; densidade sem contagem exata. Proteger contra energia, físico e morte em Rattica.",
+      "tags": [
+        "bestiary",
+        "quest",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki BR, composição e localização verificadas | https://www.tibiawiki.com.br/wiki/Rattica_Warrens | https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "creatures": [
+        {
+          "name": "Giant Rat",
+          "density": "não aferida"
+        },
+        {
+          "name": "Greedcarrier Rat",
+          "density": "não aferida"
+        },
+        {
+          "name": "Hoarder Rat",
+          "density": "não aferida"
+        }
+      ],
+      "requirements": [
+        "i-smell-a-rat:rattica"
+      ]
+    },
+    {
+      "slug": "greed-dimension",
+      "name": "Greed Dimension",
+      "location": "Subsolo de Thais · Rattica",
+      "recommended_level": "250+ (estimativa conservadora; a referência de local sugere 150, sem garantia de segurança)",
+      "access_notes": "Acesso pessoal após The Greedking em Greater Hex, via Avarice. Proteger contra físico, gelo e sagrado. A referência cita dificuldade semelhante a Asura Palace. Densidades não aferidas.",
+      "tags": [
+        "bestiary",
+        "quest",
+        "verified"
+      ],
+      "confidence": "alta",
+      "source": "TibiaWiki BR, composição e localização verificadas | https://www.tibiawiki.com.br/wiki/Greed_Dimension | https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "creatures": [
+        {
+          "name": "Greed Elemental",
+          "density": "não aferida"
+        },
+        {
+          "name": "Greedweaver",
+          "density": "não aferida"
+        },
+        {
+          "name": "Greater Greed",
+          "density": "não aferida"
+        }
+      ],
+      "requirements": [
+        "i-smell-a-rat:greater-hex"
+      ],
+      "conditions": [
+        "Confirme no jogo o acesso pessoal com Avarice após vencer The Greedking com 3 Hexes. Concluir a versão básica da quest não libera esta dimensão."
+      ]
     }
   ],
   "updates": [

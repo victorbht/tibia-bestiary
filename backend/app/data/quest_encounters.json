@@ -668,6 +668,106 @@
           ]
         }
       ]
+    },
+    "i-smell-a-rat": {
+      "source_url": "https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "note": "Separação por preparação, caça, encontros e acesso opcional. Rattila e as criaturas de mecânica não são adicionados ao Bestiary/Bosstiary só por aparecerem na quest.",
+      "groups": [
+        {
+          "title": "Preparação do disfarce",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Rat"
+            },
+            {
+              "name": "Cave Rat"
+            },
+            {
+              "name": "Mutated Rat"
+            }
+          ]
+        },
+        {
+          "title": "Rattica · criaturas de caça",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Giant Rat"
+            },
+            {
+              "name": "Greedcarrier Rat"
+            },
+            {
+              "name": "Hoarder Rat"
+            }
+          ]
+        },
+        {
+          "title": "Ratlantis submersa",
+          "kind": "conditional",
+          "condition": "Encontro em dupla para obter Ancient Key; não é uma hunt regular de Bestiary.",
+          "creatures": [
+            {
+              "name": "Angry Crab"
+            },
+            {
+              "name": "Hungry Shark"
+            }
+          ]
+        },
+        {
+          "title": "Temple of Greed · Bosstiary",
+          "kind": "boss",
+          "condition": "Após o acesso do templo; Greedking exige os três aristocratas.",
+          "creatures": [
+            {
+              "name": "Ratasha"
+            },
+            {
+              "name": "Rathilda"
+            },
+            {
+              "name": "Rathena"
+            },
+            {
+              "name": "The Greedking"
+            }
+          ]
+        },
+        {
+          "title": "Fases e invocações",
+          "kind": "conditional",
+          "condition": "Rattila faz parte do encontro de The Greedking; Ratinue Guard aparece nas ondas de Ratasha. Sem entrada própria confirmada no catálogo de progresso.",
+          "creatures": [
+            {
+              "name": "Rattila"
+            },
+            {
+              "name": "Ratinue Guard"
+            }
+          ]
+        },
+        {
+          "title": "Greed Dimension · acesso opcional",
+          "kind": "conditional",
+          "condition": "Derrotar The Greedking em Greater Hex e confirmar acesso pessoal com Avarice.",
+          "creatures": [
+            {
+              "name": "Greed Elemental"
+            },
+            {
+              "name": "Greedweaver"
+            },
+            {
+              "name": "Greater Greed"
+            }
+          ]
+        }
+      ],
+      "reviewed_at": "2026-12-22"
     }
   }
 }

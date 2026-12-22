@@ -24,7 +24,7 @@ def test_expansion_uses_real_unique_spots_and_catalogue_names():
         assert spot.location and spot.recommended_level and spot.access_notes
         assert len({normalize_name(c.name)for c in spot.creatures})==len(spot.creatures)
         assert all(normalize_name(c.name)in names for c in spot.creatures)
-        assert all(c.density in ('principal','alta','média','baixa')for c in spot.creatures)
+        assert all(c.density in ('principal','alta','média','baixa','não aferida')for c in spot.creatures)
         assert all(r in MILESTONES for r in SPOT_REQUIREMENTS.get(spot.slug,[]))
 
 

@@ -78,4 +78,8 @@ def item_relevance(item_name: str) -> list[dict]:
                 "source_url": WEEKLY_TASK_SOURCE if key == "wyrm scale" else DELIVERY_TASK_SOURCE,
             }
         )
+    if key in {'musk catcher','labyrinth voucher','wheel of cheese','cheese of rot','cheese of plague','cheese of pestilence','pact of greed','condensed greed','ancient key'}:
+        from app.services.rattica_reference import ITEMS
+        reference=ITEMS.get(key)
+        if reference:tags.append({'key':'quest','label':'I Smell a Rat','detail':reference['details']['notes'],'source_url':reference['source_url']})
     return tags

@@ -57,6 +57,9 @@ def resolve_item_sprite_url(item_name: str) -> str | None:
         if normalized.startswith(article):
             normalized = normalized[len(article) :]
             break
+    from app.services.rattica_reference import ITEMS
+    reference=ITEMS.get(normalized)
+    if reference and reference.get('image_url'):return reference['image_url']
     if normalized in ITEM_SPRITE_FALLBACKS:
         return ITEM_SPRITE_FALLBACKS[normalized]
     request = Request(

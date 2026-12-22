@@ -2,13 +2,332 @@
   "reviewed_at": "2026-12-12",
   "text_kind": "reference_summary",
   "quests": {
-    "barbarian-test": {"name":"The Ice Islands","source_url":"https://tibia.gg/en/wiki/barbarian-test-quest","milestones":{"buddel":{"missions":["Barbarian Test 1: Barbarian Booze","Barbarian Test 2: The Bear Hugging","Barbarian Test 3: The Mammoth Pushing"],"hint":"Confira os três testes e o retorno a Sven; esta linha aparece em The Ice Islands."}}},
-    "ice-islands": {"name":"The Ice Islands","source_url":"https://tibia.gg/en/wiki/the-ice-islands","milestones":{"tyrsung":{"missions":["Nibelor 2: Ecological Terrorism"],"hint":"Confira a missão com Siflind e a passagem com Buddel."},"helheim":{"missions":["The Secret of Helheim"],"hint":"Confira a investigação solicitada por Hjaern e a viagem à ilha."},"inukaya":{"missions":["Nibelor 5: Cure the Dogs"],"hint":"Confira a entrega dos ingredientes a Nilsor e o trenó liberado."},"formorgar":{"missions":["Formorgar Mines 1: The Mission"],"hint":"Lurik deve ter solicitado a investigação das minas. Elevadores têm acesso separado."}}},
-    "blood-brothers": {"name":"Blood Brothers","source_url":"https://tibia.gg/en/wiki/blood-brothers","milestones":{"vengoth":{"missions":["Mission 04: The Dark Lands"],"hint":"Confira a missão e a autorização de viagem com Harlow."},"castle":{"missions":["Mission 05: Into the Castle","Mission 06: A Black History"],"hint":"Confira as portas e a torre desejada; viagem a Vengoth não confirma o castelo inteiro."}}},
-    "new-frontier": {"name":"The New Frontier","source_url":"https://tibia.gg/en/wiki/the-new-frontier","milestones":{"zao":{"missions":["Mission 1: New Land"],"hint":"Confira a rota de Farmine à superfície. Outras regiões têm etapas próprias."},"mage-tower":{"missions":["Mission 2: From Kazordoon With Love"],"hint":"Confira a missão 2 e a rota da torre. O portal depende também da world change."},"muggy-plains":{"missions":["Mission 8: An Offer You Can't Refuse"],"hint":"Confira a etapa com Zalamon e a passagem para Muggy Plains."}}},
-    "threatened-dreams": {"name":"Threatened Dreams","source_url":"https://tibia.gg/en/wiki/threatened-dreams","milestones":{"feyrist":{"missions":["Troubled Animals"],"hint":"Confira a missão concluída e a passagem pelo santuário."},"fairy-treasure":{"missions":["The Fairy Treasure"],"hint":"Confira o mapa e o Butterfly Ring; é uma linha paralela."},"kroazur":{"missions":["A Dream Come True"],"hint":"Confira os abates da missão com Maelyrra e o portal; não basta o total do Bestiary."},"fairies":{"missions":["A Dream Come True"],"hint":"Confira fadas libertadas e recipientes obtidos."},"three-lights":{"missions":["A Dream Come True"],"hint":"Confira o carregamento das três luzes."},"dream-true":{"missions":["A Dream Come True"],"hint":"Confira o reparo da barreira e o retorno a Maelyrra."},"swan-cloak":{"missions":["The Swan Feather Cloak"],"hint":"Confira a entrega das penas e o prazo de espera."},"key-recipe":{"missions":["Sweet Dreams"],"hint":"Confira a receita após o resgate da Forest Fury."},"candia":{"missions":["Sweet Dreams"],"hint":"Confira a Gingerbread Key e a passagem para Candia."},"candy-language":{"missions":["Sweet Dreams"],"hint":"Confira o uso do Candy Lipstick."},"stolen-sweets":{"missions":["Sweet Dreams"],"hint":"Confira a entrega dos doces solicitados."},"sugar-daddy":{"missions":["Sweet Dreams"],"hint":"Confira a missão de Candis e o portal de Sugar Daddy."},"chocolate-mines":{"missions":["Sweet Dreams"],"hint":"Confira as paredes reparadas e a entrega dos meles."},"family-feud":{"missions":["Sweet Dreams"],"hint":"Confira a etapa de Dulcineo e Tooth Fairy."},"cherry":{"missions":["Sweet Dreams"],"hint":"Confira o retorno à Sugar Plum Fairy após encontrar o taffy bunny."}}},
-    "ape-city": {"name":"The Ape City","source_url":"https://tibia.gg/en/wiki/the-ape-city","milestones":{"forbidden":{"missions":["Mission 8: Evidence of Holy Ape"],"hint":"Confira a missão e a passagem com The Blind Prophet."},"banuta":{"missions":["Mission 9: The Deepest Catacombs"],"hint":"Confira a entrada das catacumbas; pisos de Wrath of the Emperor ficam separados."}}},
-    "within-tides": {"name":"Within the Tides","source_url":"https://tibia.gg/en/wiki/within-the-tides","milestones":{"marapur":{"missions":["Of Feathers and Flowers"],"hint":"Confira as penas e a viagem a Marapur com Tarun."},"timira":{"missions":["Coastal Concerns"],"hint":"Confira a investigação e a rota de Timira; viajar a Marapur não confirma o boss."}}},
-    "inquisition": {"name":"The Inquisition","source_url":"https://tibia.gg/en/wiki/the-inquisition","milestones":{"forge":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a etapa final e a entrada de Demon Forge com Henricus."},"crystal":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a liberação do selo Crystal Caves."},"blood":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a liberação do selo Blood Halls."},"vats":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a liberação do selo The Vats."},"arcanum":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a liberação do selo The Arcanum."},"hive":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira a liberação do selo The Hive."},"blessings":{"missions":["Mission 7: The Shadow Nexus"],"hint":"Confira o retorno final a Henricus e a negociação de bênçãos."}}}
+    "barbarian-test": {
+      "name": "The Ice Islands",
+      "source_url": "https://tibia.gg/en/wiki/barbarian-test-quest",
+      "milestones": {
+        "buddel": {
+          "missions": [
+            "Barbarian Test 1: Barbarian Booze",
+            "Barbarian Test 2: The Bear Hugging",
+            "Barbarian Test 3: The Mammoth Pushing"
+          ],
+          "hint": "Confira os três testes e o retorno a Sven; esta linha aparece em The Ice Islands."
+        }
+      }
+    },
+    "ice-islands": {
+      "name": "The Ice Islands",
+      "source_url": "https://tibia.gg/en/wiki/the-ice-islands",
+      "milestones": {
+        "tyrsung": {
+          "missions": [
+            "Nibelor 2: Ecological Terrorism"
+          ],
+          "hint": "Confira a missão com Siflind e a passagem com Buddel."
+        },
+        "helheim": {
+          "missions": [
+            "The Secret of Helheim"
+          ],
+          "hint": "Confira a investigação solicitada por Hjaern e a viagem à ilha."
+        },
+        "inukaya": {
+          "missions": [
+            "Nibelor 5: Cure the Dogs"
+          ],
+          "hint": "Confira a entrega dos ingredientes a Nilsor e o trenó liberado."
+        },
+        "formorgar": {
+          "missions": [
+            "Formorgar Mines 1: The Mission"
+          ],
+          "hint": "Lurik deve ter solicitado a investigação das minas. Elevadores têm acesso separado."
+        }
+      }
+    },
+    "blood-brothers": {
+      "name": "Blood Brothers",
+      "source_url": "https://tibia.gg/en/wiki/blood-brothers",
+      "milestones": {
+        "vengoth": {
+          "missions": [
+            "Mission 04: The Dark Lands"
+          ],
+          "hint": "Confira a missão e a autorização de viagem com Harlow."
+        },
+        "castle": {
+          "missions": [
+            "Mission 05: Into the Castle",
+            "Mission 06: A Black History"
+          ],
+          "hint": "Confira as portas e a torre desejada; viagem a Vengoth não confirma o castelo inteiro."
+        }
+      }
+    },
+    "new-frontier": {
+      "name": "The New Frontier",
+      "source_url": "https://tibia.gg/en/wiki/the-new-frontier",
+      "milestones": {
+        "zao": {
+          "missions": [
+            "Mission 1: New Land"
+          ],
+          "hint": "Confira a rota de Farmine à superfície. Outras regiões têm etapas próprias."
+        },
+        "mage-tower": {
+          "missions": [
+            "Mission 2: From Kazordoon With Love"
+          ],
+          "hint": "Confira a missão 2 e a rota da torre. O portal depende também da world change."
+        },
+        "muggy-plains": {
+          "missions": [
+            "Mission 8: An Offer You Can't Refuse"
+          ],
+          "hint": "Confira a etapa com Zalamon e a passagem para Muggy Plains."
+        }
+      }
+    },
+    "threatened-dreams": {
+      "name": "Threatened Dreams",
+      "source_url": "https://tibia.gg/en/wiki/threatened-dreams",
+      "milestones": {
+        "feyrist": {
+          "missions": [
+            "Troubled Animals"
+          ],
+          "hint": "Confira a missão concluída e a passagem pelo santuário."
+        },
+        "fairy-treasure": {
+          "missions": [
+            "The Fairy Treasure"
+          ],
+          "hint": "Confira o mapa e o Butterfly Ring; é uma linha paralela."
+        },
+        "kroazur": {
+          "missions": [
+            "A Dream Come True"
+          ],
+          "hint": "Confira os abates da missão com Maelyrra e o portal; não basta o total do Bestiary."
+        },
+        "fairies": {
+          "missions": [
+            "A Dream Come True"
+          ],
+          "hint": "Confira fadas libertadas e recipientes obtidos."
+        },
+        "three-lights": {
+          "missions": [
+            "A Dream Come True"
+          ],
+          "hint": "Confira o carregamento das três luzes."
+        },
+        "dream-true": {
+          "missions": [
+            "A Dream Come True"
+          ],
+          "hint": "Confira o reparo da barreira e o retorno a Maelyrra."
+        },
+        "swan-cloak": {
+          "missions": [
+            "The Swan Feather Cloak"
+          ],
+          "hint": "Confira a entrega das penas e o prazo de espera."
+        },
+        "key-recipe": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira a receita após o resgate da Forest Fury."
+        },
+        "candia": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira a Gingerbread Key e a passagem para Candia."
+        },
+        "candy-language": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira o uso do Candy Lipstick."
+        },
+        "stolen-sweets": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira a entrega dos doces solicitados."
+        },
+        "sugar-daddy": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira a missão de Candis e o portal de Sugar Daddy."
+        },
+        "chocolate-mines": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira as paredes reparadas e a entrega dos meles."
+        },
+        "family-feud": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira a etapa de Dulcineo e Tooth Fairy."
+        },
+        "cherry": {
+          "missions": [
+            "Sweet Dreams"
+          ],
+          "hint": "Confira o retorno à Sugar Plum Fairy após encontrar o taffy bunny."
+        }
+      }
+    },
+    "ape-city": {
+      "name": "The Ape City",
+      "source_url": "https://tibia.gg/en/wiki/the-ape-city",
+      "milestones": {
+        "forbidden": {
+          "missions": [
+            "Mission 8: Evidence of Holy Ape"
+          ],
+          "hint": "Confira a missão e a passagem com The Blind Prophet."
+        },
+        "banuta": {
+          "missions": [
+            "Mission 9: The Deepest Catacombs"
+          ],
+          "hint": "Confira a entrada das catacumbas; pisos de Wrath of the Emperor ficam separados."
+        }
+      }
+    },
+    "within-tides": {
+      "name": "Within the Tides",
+      "source_url": "https://tibia.gg/en/wiki/within-the-tides",
+      "milestones": {
+        "marapur": {
+          "missions": [
+            "Of Feathers and Flowers"
+          ],
+          "hint": "Confira as penas e a viagem a Marapur com Tarun."
+        },
+        "timira": {
+          "missions": [
+            "Coastal Concerns"
+          ],
+          "hint": "Confira a investigação e a rota de Timira; viajar a Marapur não confirma o boss."
+        }
+      }
+    },
+    "inquisition": {
+      "name": "The Inquisition",
+      "source_url": "https://tibia.gg/en/wiki/the-inquisition",
+      "milestones": {
+        "forge": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a etapa final e a entrada de Demon Forge com Henricus."
+        },
+        "crystal": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a liberação do selo Crystal Caves."
+        },
+        "blood": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a liberação do selo Blood Halls."
+        },
+        "vats": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a liberação do selo The Vats."
+        },
+        "arcanum": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a liberação do selo The Arcanum."
+        },
+        "hive": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira a liberação do selo The Hive."
+        },
+        "blessings": {
+          "missions": [
+            "Mission 7: The Shadow Nexus"
+          ],
+          "hint": "Confira o retorno final a Henricus e a negociação de bênçãos."
+        }
+      }
+    },
+    "i-smell-a-rat": {
+      "name": "I Smell a Rat",
+      "source_url": "https://www.tibiawiki.com.br/wiki/I_Smell_a_Rat_Quest",
+      "milestones": {
+        "musk": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira a investigação de Walton e o disfarce completo."
+        },
+        "rattica": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira a travessia do labirinto e a entrada em Rattica."
+        },
+        "ratvice": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira os sete documentos e o contato com Paratcelsus."
+        },
+        "ratlantis": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira as válvulas, a chave temporária e Socrates."
+        },
+        "temple": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira a autorização do templo após libertar Socrates."
+        },
+        "aristocrats": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira a conclusão dos três aristocratas."
+        },
+        "greedking": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira The Greedking e o retorno final a Walton."
+        },
+        "greater-hex": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Acesso opcional: confirme Greater Hex e Avarice, sem presumir acesso pela conclusão básica."
+        },
+        "ratcket": {
+          "missions": [
+            "I Smell a Rat"
+          ],
+          "hint": "Confira o saldo de Greed Marks e as utilidades desbloqueadas com Ratcket."
+        }
+      }
+    }
   }
 }

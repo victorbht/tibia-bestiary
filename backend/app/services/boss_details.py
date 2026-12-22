@@ -115,6 +115,8 @@ def get_boss_details(name, session=None):
 
 
 def get_creature_combat(name):
+    from app.services.rattica_reference import DATA
+    if name.casefold() in DATA['combat']:return DATA['combat'][name.casefold()]
     # Reuse the public source cache; combat data does not need text translation.
     details, _ = _cached_details(name, int(time.time() // 3600))
     return {key: details[key] for key in ("name", "resistances", "resistance_uncertain", "source", "source_url", "updated_at")}

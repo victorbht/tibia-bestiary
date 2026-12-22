@@ -28,6 +28,7 @@ class HuntSpot:
 
 
 DENSITY_WEIGHT = {
+    "não aferida": 0, # Confirmed presence without a sourced density assessment.
     "principal": 4,
     "alta": 3,
     "média": 2,

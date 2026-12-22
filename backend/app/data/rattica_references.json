@@ -1,0 +1,2330 @@
+{
+  "checked_at": "2026-12-22T19:28:45.933029+00:00",
+  "source": "TibiaWiki BR (CC BY-SA 3.0), referências por página e revisão",
+  "catalog": {
+    "creatures": [
+      {
+        "name": "Giant Rat",
+        "bestiary_class": "Mammal",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/0/00/Giant_Rat.gif",
+        "external_id": null
+      },
+      {
+        "name": "Greedcarrier Rat",
+        "bestiary_class": "Mammal",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/8/8a/Greedcarrier_Rat.gif",
+        "external_id": null
+      },
+      {
+        "name": "Hoarder Rat",
+        "bestiary_class": "Mammal",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/4/4e/Hoarder_Rat.gif",
+        "external_id": null
+      },
+      {
+        "name": "Greed Elemental",
+        "bestiary_class": "Elemental",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/3/38/Greed_Elemental.gif",
+        "external_id": null
+      },
+      {
+        "name": "Greedweaver",
+        "bestiary_class": "Elemental",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/5/5c/Greedweaver.gif",
+        "external_id": null
+      },
+      {
+        "name": "Greater Greed",
+        "bestiary_class": "Elemental",
+        "difficulty": "Hard",
+        "kills_required": 2500,
+        "stage_1_kills": 100,
+        "stage_2_kills": 1000,
+        "stage_3_kills": 2500,
+        "charm_points": 50,
+        "image_url": "https://www.tibiawiki.com.br/images/2/28/Greater_Greed.gif",
+        "external_id": null
+      }
+    ],
+    "bosses": [
+      {
+        "name": "Ratasha",
+        "category": "Bane",
+        "stage_1_kills": 25,
+        "stage_2_kills": 100,
+        "stage_3_kills": 300,
+        "stage_1_points": 5,
+        "stage_2_points": 15,
+        "stage_3_points": 30,
+        "image_url": "https://www.tibiawiki.com.br/images/7/7e/Ratasha.gif",
+        "external_id": null
+      },
+      {
+        "name": "Rathilda",
+        "category": "Bane",
+        "stage_1_kills": 25,
+        "stage_2_kills": 100,
+        "stage_3_kills": 300,
+        "stage_1_points": 5,
+        "stage_2_points": 15,
+        "stage_3_points": 30,
+        "image_url": "https://www.tibiawiki.com.br/images/1/1f/Rathilda.gif",
+        "external_id": null
+      },
+      {
+        "name": "Rathena",
+        "category": "Bane",
+        "stage_1_kills": 25,
+        "stage_2_kills": 100,
+        "stage_3_kills": 300,
+        "stage_1_points": 5,
+        "stage_2_points": 15,
+        "stage_3_points": 30,
+        "image_url": "https://www.tibiawiki.com.br/images/6/6a/Rathena.gif",
+        "external_id": null
+      },
+      {
+        "name": "The Greedking",
+        "category": "Archfoe",
+        "stage_1_kills": 5,
+        "stage_2_kills": 20,
+        "stage_3_kills": 60,
+        "stage_1_points": 10,
+        "stage_2_points": 30,
+        "stage_3_points": 60,
+        "image_url": "https://www.tibiawiki.com.br/images/3/37/The_Greedking.gif",
+        "external_id": null
+      }
+    ]
+  },
+  "combat": {
+    "giant rat": {
+      "name": "Giant Rat",
+      "resistances": {
+        "physicalPercent": 110.0,
+        "earthPercent": 110.0,
+        "firePercent": 100.0,
+        "deathPercent": 75.0,
+        "energyPercent": 100.0,
+        "holyPercent": 75.0,
+        "icePercent": 75.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Giant_Rat",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greedcarrier rat": {
+      "name": "Greedcarrier Rat",
+      "resistances": {
+        "physicalPercent": 110.0,
+        "earthPercent": 110.0,
+        "firePercent": 100.0,
+        "deathPercent": 75.0,
+        "energyPercent": 100.0,
+        "holyPercent": 75.0,
+        "icePercent": 75.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedcarrier_Rat",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "hoarder rat": {
+      "name": "Hoarder Rat",
+      "resistances": {
+        "physicalPercent": 110.0,
+        "earthPercent": 110.0,
+        "firePercent": 100.0,
+        "deathPercent": 75.0,
+        "energyPercent": 100.0,
+        "holyPercent": 75.0,
+        "icePercent": 75.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Hoarder_Rat",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greed elemental": {
+      "name": "Greed Elemental",
+      "resistances": {
+        "physicalPercent": 95.0,
+        "earthPercent": 90.0,
+        "firePercent": 90.0,
+        "deathPercent": 115.0,
+        "energyPercent": 110.0,
+        "holyPercent": 85.0,
+        "icePercent": 110.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greed_Elemental",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greedweaver": {
+      "name": "Greedweaver",
+      "resistances": {
+        "physicalPercent": 100.0,
+        "earthPercent": 85.0,
+        "firePercent": 85.0,
+        "deathPercent": 110.0,
+        "energyPercent": 110.0,
+        "holyPercent": 85.0,
+        "icePercent": 115.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedweaver",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greater greed": {
+      "name": "Greater Greed",
+      "resistances": {
+        "physicalPercent": 105.0,
+        "earthPercent": 75.0,
+        "firePercent": 75.0,
+        "deathPercent": 110.0,
+        "energyPercent": 115.0,
+        "holyPercent": 65.0,
+        "icePercent": 110.0
+      },
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greater_Greed",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "ratasha": {
+      "name": "Ratasha",
+      "resistances": {},
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratasha",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "rathilda": {
+      "name": "Rathilda",
+      "resistances": {},
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathilda",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "rathena": {
+      "name": "Rathena",
+      "resistances": {},
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathena",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "the greedking": {
+      "name": "The Greedking",
+      "resistances": {},
+      "resistance_uncertain": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Greedking",
+      "updated_at": "2026-12-22T19:28:45.933029+00:00"
+    }
+  },
+  "boss_references": {
+    "ratasha": {
+      "reference": {
+        "name": "Ratasha",
+        "resistances": {},
+        "resistance_uncertain": [],
+        "source": "TibiaWiki BR",
+        "source_url": "https://www.tibiawiki.com.br/wiki/Ratasha",
+        "updated_at": "2026-12-22T19:28:45.933029+00:00",
+        "attack_elements": [
+          "physical",
+          "death",
+          "energy"
+        ],
+        "hitpoints": 50000,
+        "experience": 17500,
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Enfrente em dupla. Elimine os Ratinue Guards das ondas antes do retorno de Ratasha e evite os queijos de Agony nos cantos. Use o portal roxo após a vitória para recolher o baú.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "portuguese": {
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Enfrente em dupla. Elimine os Ratinue Guards das ondas antes do retorno de Ratasha e evite os queijos de Agony nos cantos. Use o portal roxo após a vitória para recolher o baú.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "terms": [],
+      "prepared_at": "2026-12-22T19:28:45.933029+00:00",
+      "source_revision": 453588
+    },
+    "rathilda": {
+      "reference": {
+        "name": "Rathilda",
+        "resistances": {},
+        "resistance_uncertain": [],
+        "source": "TibiaWiki BR",
+        "source_url": "https://www.tibiawiki.com.br/wiki/Rathilda",
+        "updated_at": "2026-12-22T19:28:45.933029+00:00",
+        "attack_elements": [
+          "physical",
+          "earth",
+          "death",
+          "energy"
+        ],
+        "hitpoints": 50000,
+        "experience": 17500,
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Aguarde o gêiser ativo e leve Rathilda até ele para remover temporariamente a imunidade. Elimine o slime invocado e evite as linhas dos queijos de Agony. Use o portal roxo após a vitória.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "portuguese": {
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Aguarde o gêiser ativo e leve Rathilda até ele para remover temporariamente a imunidade. Elimine o slime invocado e evite as linhas dos queijos de Agony. Use o portal roxo após a vitória.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "terms": [],
+      "prepared_at": "2026-12-22T19:28:45.933029+00:00",
+      "source_revision": 453587
+    },
+    "rathena": {
+      "reference": {
+        "name": "Rathena",
+        "resistances": {},
+        "resistance_uncertain": [],
+        "source": "TibiaWiki BR",
+        "source_url": "https://www.tibiawiki.com.br/wiki/Rathena",
+        "updated_at": "2026-12-22T19:28:45.933029+00:00",
+        "attack_elements": [
+          "physical",
+          "death",
+          "energy"
+        ],
+        "hitpoints": 50000,
+        "experience": 17500,
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Mantenha Rathena longe dos Tasty Cheeses e evite os ataques dos queijos de Agony. Os queijos e contadores fazem parte da mecânica; siga a referência da sala. Use o portal roxo após a vitória.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "portuguese": {
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Mantenha Rathena longe dos Tasty Cheeses e evite os ataques dos queijos de Agony. Os queijos e contadores fazem parte da mecânica; siga a referência da sala. Use o portal roxo após a vitória.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "terms": [],
+      "prepared_at": "2026-12-22T19:28:45.933029+00:00",
+      "source_revision": 453589
+    },
+    "the greedking": {
+      "reference": {
+        "name": "The Greedking",
+        "resistances": {},
+        "resistance_uncertain": [],
+        "source": "TibiaWiki BR",
+        "source_url": "https://www.tibiawiki.com.br/wiki/The_Greedking",
+        "updated_at": "2026-12-22T19:28:45.933029+00:00",
+        "attack_elements": [],
+        "hitpoints": 75000,
+        "experience": 100000,
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Antes do primeiro ataque, cada jogador escolhe de 0 a 3 Hexes nos pisos. Rattila é a primeira fase, não uma entrada independente de Bosstiary: ataque-o e recolha os fragmentos com cuidado até 100 cargas. Então enfrente The Greedking e entre no portal roxo para buscar o baú. Greater Hex libera a Greed Dimension.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "portuguese": {
+        "location": "Temple of Greed, Rattica, sob Thais.",
+        "strategy": "Antes do primeiro ataque, cada jogador escolhe de 0 a 3 Hexes nos pisos. Rattila é a primeira fase, não uma entrada independente de Bosstiary: ataque-o e recolha os fragmentos com cuidado até 100 cargas. Então enfrente The Greedking e entre no portal roxo para buscar o baú. Greater Hex libera a Greed Dimension.",
+        "notes": "Requer progresso em I Smell a Rat. Sala para até 2 jogadores, limite de 10 minutos e cooldown de 20 horas. Recompensas em baú/bolsas; consulte a fonte para o resultado de cada bolsa. Resistências percentuais não foram publicadas como valores confirmados nesta revisão.",
+        "spawn_type": "Quest"
+      },
+      "terms": [],
+      "prepared_at": "2026-12-22T19:28:45.933029+00:00",
+      "source_revision": 453512
+    }
+  },
+  "loot": {
+    "giant rat": {
+      "name": "Giant Rat",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Small Ruby",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Teeth",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Tail",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Red Gem",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Knight Axe",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Rat Family Painting",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Labyrinth Voucher",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Cookie",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Cheese",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Giant_Rat",
+      "source_revision": 451685,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greedcarrier rat": {
+      "name": "Greedcarrier Rat",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Small Amethyst",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Teeth",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Ears",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Tail",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Warrior Helmet",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Gold Ingot",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Warrior's Shield",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Warrior's Axe",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedcarrier_Rat",
+      "source_revision": 454706,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "hoarder rat": {
+      "name": "Hoarder Rat",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Death Ring",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Catnip",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Teeth",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Rat Ears",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Hoarder Claw",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Stealth Ring",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Power Ring",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Time Ring",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Spellbook of Warding",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Wand of Defiance",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Ring of Blue Plasma",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Ring of Green Plasma",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Hoarder_Rat",
+      "source_revision": 451820,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greed elemental": {
+      "name": "Greed Elemental",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Small Ruby",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Miasmic Pustule",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Red Gem",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Golden Sickle",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Eye of Greed",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Ice Rapier",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Skull Staff",
+          "rarity": "rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greed_Elemental",
+      "source_revision": 451821,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greedweaver": {
+      "name": "Greedweaver",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Small Emerald",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Small Topaz",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Greed Gland",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Almost a Treasure",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Blue Gem",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Life Ring",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Spider Silk",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Ornate Crossbow",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Leviathan's Amulet",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedweaver",
+      "source_revision": 451822,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "greater greed": {
+      "name": "Greater Greed",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Small Diamond",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Small Sapphire",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Virulent Pustule",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Glacier Amulet",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "Glacial Rod",
+          "rarity": "semi-rare"
+        },
+        {
+          "itemName": "White Gem",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Pact of Greed",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Condensed Greed",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Glacier Robe",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greater_Greed",
+      "source_revision": 453600,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00"
+    },
+    "ratasha": {
+      "name": "Ratasha",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Mana Potion",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Health Potion",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Red Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Green Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Yellow Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Cheese of Rot",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "White Gem",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Ruby",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratasha",
+      "source_revision": 453588,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "note": "A referência inclui recompensas do baú e das bolsas da luta. Não são todos drops diretos do corpo; a raridade segue a categoria publicada, sem chance numérica presumida."
+    },
+    "rathilda": {
+      "name": "Rathilda",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Mana Potion",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Health Potion",
+          "rarity": "always"
+        },
+        {
+          "itemName": "Green Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Yellow Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Red Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Cheese of Plague",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "White Gem",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Emerald",
+          "rarity": "very rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathilda",
+      "source_revision": 453587,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "note": "A referência inclui recompensas do baú e das bolsas da luta. Não são todos drops diretos do corpo; a raridade segue a categoria publicada, sem chance numérica presumida."
+    },
+    "rathena": {
+      "name": "Rathena",
+      "items": [
+        {
+          "itemName": "Platinum Coin",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Mana Potion",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Strong Health Potion",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Red Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Green Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Yellow Gem",
+          "rarity": "uncommon"
+        },
+        {
+          "itemName": "Cheese of Pestilence",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "White Gem",
+          "rarity": "rare"
+        }
+      ],
+      "fields": [
+        "loot",
+        "lootcomum",
+        "lootincomum",
+        "lootsemiraro",
+        "lootraro",
+        "lootmuitoraro",
+        "lootevent",
+        "lootraid"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathena",
+      "source_revision": 453589,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "note": "A referência inclui recompensas do baú e das bolsas da luta. Não são todos drops diretos do corpo; a raridade segue a categoria publicada, sem chance numérica presumida."
+    },
+    "the greedking": {
+      "name": "The Greedking",
+      "items": [
+        {
+          "itemName": "Blue Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Green Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Yellow Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Violet Gem",
+          "rarity": "common"
+        },
+        {
+          "itemName": "Cheesy Stylish Ratmobile Key",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Diamond",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Emerald",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Topaz",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Amethyst",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Giant Ruby",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Greedking's Claw",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Greedking's Crown",
+          "rarity": "rare"
+        },
+        {
+          "itemName": "Arcane Ratbook",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Black Rat Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Dusk Rat Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Pearl Rat Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Rat Claws",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Rodent Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Ratguard",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Soil Rat Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Verdant Ratbook",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Verdant Rat Quiver",
+          "rarity": "very rare"
+        },
+        {
+          "itemName": "Bag (Rat)",
+          "rarity": null
+        },
+        {
+          "itemName": "Rat Dusk Bag",
+          "rarity": null
+        },
+        {
+          "itemName": "Rat Pearl Bag",
+          "rarity": null
+        }
+      ],
+      "fields": [
+        "reward_table"
+      ],
+      "unparsed_fields": [],
+      "source": "TibiaWiki BR",
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Greedking",
+      "source_revision": 453512,
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "note": "A referência inclui recompensas do baú e das bolsas da luta. Não são todos drops diretos do corpo; a raridade segue a categoria publicada, sem chance numérica presumida."
+    }
+  },
+  "items": [
+    {
+      "name": "Musk Catcher",
+      "category": "Quest Items",
+      "primary_type": "Quest Items",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Musk_Catcher",
+      "source_revision": 451700,
+      "image_url": "https://www.tibiawiki.com.br/images/b/b8/Musk_Catcher.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [],
+        "notes": "Comprar com Gorn por 100 gp para coletar os odores de Rat, Cave Rat e Mutated Rat.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Labyrinth Voucher",
+      "category": "Quest Items",
+      "primary_type": "Quest Items",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Labyrinth_Voucher",
+      "source_revision": 451769,
+      "image_url": "https://www.tibiawiki.com.br/images/3/39/Labyrinth_Voucher.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Giant Rat"
+        ],
+        "notes": "Remove o cooldown de uma tentativa do labirinto da quest.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Rat Tail",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Tail",
+      "source_revision": 451734,
+      "image_url": "https://www.tibiawiki.com.br/images/8/81/Rat_Tail.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Giant Rat",
+          "Greedcarrier Rat"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 250,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Rat Teeth",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Teeth",
+      "source_revision": 451732,
+      "image_url": "https://www.tibiawiki.com.br/images/1/15/Rat_Teeth.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Giant Rat",
+          "Greedcarrier Rat",
+          "Hoarder Rat"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 150,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Rat Ears",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Ears",
+      "source_revision": 451733,
+      "image_url": "https://www.tibiawiki.com.br/images/0/00/Rat_Ears.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Greedcarrier Rat",
+          "Hoarder Rat"
+        ],
+        "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 350,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Hoarder Claw",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Hoarder_Claw",
+      "source_revision": 451735,
+      "image_url": "https://www.tibiawiki.com.br/images/e/e5/Hoarder_Claw.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Hoarder Rat"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 600,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Cheese of Rot",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheese_of_Rot",
+      "source_revision": 451712,
+      "image_url": "https://www.tibiawiki.com.br/images/c/cf/Cheese_of_Rot.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Ratasha"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 15000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Cheese of Plague",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheese_of_Plague",
+      "source_revision": 451714,
+      "image_url": "https://www.tibiawiki.com.br/images/3/31/Cheese_of_Plague.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Rathilda"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 15000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Cheese of Pestilence",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheese_of_Pestilence",
+      "source_revision": 451713,
+      "image_url": "https://www.tibiawiki.com.br/images/9/98/Cheese_of_Pestilence.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Rathena"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 15000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Wheel of Cheese",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Wheel_of_Cheese",
+      "source_revision": 451715,
+      "image_url": "https://www.tibiawiki.com.br/images/5/5d/Wheel_of_Cheese.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência. Reinicia o cooldown dos bosses da quest; também pode ser obtido trocando Cheese of Rot, Cheese of Plague e Cheese of Pestilence com Ratcket.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 75000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Ratasha's Bag",
+      "category": "Containers",
+      "primary_type": "Containers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratasha%27s_Bag",
+      "source_revision": 451744,
+      "image_url": "https://www.tibiawiki.com.br/images/c/c1/Ratasha%27s_Bag.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Ratasha"
+        ],
+        "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Rathena's Bag",
+      "category": "Containers",
+      "primary_type": "Containers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathena%27s_Bag",
+      "source_revision": 451746,
+      "image_url": "https://www.tibiawiki.com.br/images/a/a9/Rathena%27s_Bag.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Rathena"
+        ],
+        "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Rathilda's Bag",
+      "category": "Containers",
+      "primary_type": "Containers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathilda%27s_Bag",
+      "source_revision": 451745,
+      "image_url": "https://www.tibiawiki.com.br/images/6/60/Rathilda%27s_Bag.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Rathilda"
+        ],
+        "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Bag (Rat)",
+      "category": "Containers",
+      "primary_type": "Containers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Bag_%28Rat%29",
+      "source_revision": 451836,
+      "image_url": "https://www.tibiawiki.com.br/images/7/73/Bag_%28Rat%29.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Greed Backpack",
+      "category": "Containers",
+      "primary_type": "Containers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greed_Backpack",
+      "source_revision": 452057,
+      "image_url": "https://www.tibiawiki.com.br/images/5/57/Greed_Backpack.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Cheesy Luxury Ratmobile Key",
+      "category": "Taming Items",
+      "primary_type": "Taming Items",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheesy_Luxury_Ratmobile_Key",
+      "source_revision": 451729,
+      "image_url": "https://www.tibiawiki.com.br/images/5/59/Cheesy_Luxury_Ratmobile_Key.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Cheesy Prestigious Ratmobile Key",
+      "category": "Taming Items",
+      "primary_type": "Taming Items",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheesy_Prestigious_Ratmobile_Key",
+      "source_revision": 452058,
+      "image_url": "https://www.tibiawiki.com.br/images/7/7e/Cheesy_Prestigious_Ratmobile_Key.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Cheesy Stylish Ratmobile Key",
+      "category": "Taming Items",
+      "primary_type": "Taming Items",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Cheesy_Stylish_Ratmobile_Key",
+      "source_revision": 451731,
+      "image_url": "https://www.tibiawiki.com.br/images/0/00/Cheesy_Stylish_Ratmobile_Key.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Ancient Key",
+      "category": "Keys",
+      "primary_type": "Keys",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ancient_Key",
+      "source_revision": 451728,
+      "image_url": "https://www.tibiawiki.com.br/images/5/53/Ancient_Key.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Angry Crab",
+          "Hungry Shark"
+        ],
+        "notes": "Chave temporária do encontro submerso de Ratlantis; obtida de Angry Crab ou Hungry Shark.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Rat Claws",
+      "category": "Fist Fighting Weapons",
+      "primary_type": "Fist Fighting Weapons",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Claws",
+      "source_revision": 451718,
+      "image_url": "https://www.tibiawiki.com.br/images/a/a3/Rat_Claws.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Ratguard",
+      "category": "Shields",
+      "primary_type": "Shields",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratguard",
+      "source_revision": 451724,
+      "image_url": "https://www.tibiawiki.com.br/images/8/85/Ratguard.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Arcane Ratbook",
+      "category": "Spellbooks",
+      "primary_type": "Spellbooks",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Arcane_Ratbook",
+      "source_revision": 451726,
+      "image_url": "https://www.tibiawiki.com.br/images/d/d0/Arcane_Ratbook.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Verdant Ratbook",
+      "category": "Spellbooks",
+      "primary_type": "Spellbooks",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Verdant_Ratbook",
+      "source_revision": 451725,
+      "image_url": "https://www.tibiawiki.com.br/images/d/d9/Verdant_Ratbook.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Black Rat Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Black_Rat_Quiver",
+      "source_revision": 451719,
+      "image_url": "https://www.tibiawiki.com.br/images/d/d4/Black_Rat_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Soil Rat Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Soil_Rat_Quiver",
+      "source_revision": 451720,
+      "image_url": "https://www.tibiawiki.com.br/images/7/75/Soil_Rat_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Verdant Rat Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Verdant_Rat_Quiver",
+      "source_revision": 451721,
+      "image_url": "https://www.tibiawiki.com.br/images/c/cf/Verdant_Rat_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Dusk Rat Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Dusk_Rat_Quiver",
+      "source_revision": 451722,
+      "image_url": "https://www.tibiawiki.com.br/images/b/b6/Dusk_Rat_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Pearl Rat Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Pearl_Rat_Quiver",
+      "source_revision": 451723,
+      "image_url": "https://www.tibiawiki.com.br/images/b/b0/Pearl_Rat_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Rodent Quiver",
+      "category": "Quivers",
+      "primary_type": "Quivers",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rodent_Quiver",
+      "source_revision": 452024,
+      "image_url": "https://www.tibiawiki.com.br/images/e/e9/Rodent_Quiver.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    },
+    {
+      "name": "Greedking's Claw",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedking%27s_Claw",
+      "source_revision": 451775,
+      "image_url": "https://www.tibiawiki.com.br/images/b/b4/Greedking%27s_Claw.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 150000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Greedking's Crown",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greedking%27s_Crown",
+      "source_revision": 451774,
+      "image_url": "https://www.tibiawiki.com.br/images/f/f1/Greedking%27s_Crown.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "The Greedking"
+        ],
+        "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 300000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Condensed Greed",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Condensed_Greed",
+      "source_revision": 452025,
+      "image_url": "https://www.tibiawiki.com.br/images/2/27/Condensed_Greed.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Greater Greed"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Pode ser consumido para receber 30 Greed Marks; vender ao NPC perde essa alternativa de uso.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 4000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Greed Gland",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Greed_Gland",
+      "source_revision": 451736,
+      "image_url": "https://www.tibiawiki.com.br/images/d/d0/Greed_Gland.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Greedweaver"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 800,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Pact of Greed",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Pact_of_Greed",
+      "source_revision": 452026,
+      "image_url": "https://www.tibiawiki.com.br/images/0/0f/Pact_of_Greed.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Greater Greed"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Ao usar, por 60 minutos, cada Greater Greed abatido na Greed Dimension concede 1 Greed Mark adicional.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 8000,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Leviathan's Amulet",
+      "category": "Amulets and Necklaces",
+      "primary_type": "Amulets and Necklaces",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Leviathan%27s_Amulet",
+      "source_revision": 452649,
+      "image_url": "https://www.tibiawiki.com.br/images/d/d3/Leviathan%27s_Amulet.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Animated Feather",
+          "Greedweaver",
+          "Icecold Book",
+          "Leviathan",
+          "Liodile",
+          "Sea Serpent",
+          "Squid Warden"
+        ],
+        "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 3000,
+        "buyers": [
+          "Rashid"
+        ]
+      }
+    },
+    {
+      "name": "Rat Family Painting",
+      "category": "Creature Products",
+      "primary_type": "Creature Products",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Family_Painting",
+      "source_revision": 451740,
+      "image_url": "https://www.tibiawiki.com.br/images/4/45/Rat_Family_Painting.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [
+          "Giant Rat"
+        ],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      },
+      "npc_reference": {
+        "npc_value": 3500,
+        "buyers": [
+          "Yasir"
+        ]
+      }
+    },
+    {
+      "name": "Piece of Ratwear",
+      "category": "Capacetes",
+      "primary_type": "Capacetes",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Piece_of_Ratwear",
+      "source_revision": 453279,
+      "image_url": "https://www.tibiawiki.com.br/images/2/2c/Piece_of_Ratwear.gif",
+      "checked_at": "2026-12-22T19:28:45.933029+00:00",
+      "details": {
+        "dropped_by": [],
+        "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome.",
+        "checked_at": "2026-12-22T19:28:45.933029+00:00"
+      }
+    }
+  ],
+  "equipment": [
+    {
+      "name": "Rat Claws",
+      "slot": "weapon",
+      "level": 150,
+      "vocations": [
+        "monk"
+      ],
+      "armor": null,
+      "defense": 16,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 2,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Elemental Bond: Energy",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rat_Claws",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Fist Fighting Weapons",
+      "classification": 3,
+      "weapon_type": "Fist",
+      "hands": 2,
+      "attack": 40,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Ratguard",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "knight"
+      ],
+      "armor": null,
+      "defense": 50,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 3.0,
+        "death": 3.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "shield",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Shield Bash -> +10% critical hit chance, Shield Bash -> +20% critical extra damage",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratguard",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Shields",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Arcane Ratbook",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "sorcerer"
+      ],
+      "armor": null,
+      "defense": 30,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "spellbook",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Magic Level +3, Death Magic Level +1 · Death Echo -> +5% critical extra damage",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Arcane_Ratbook",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Spellbooks",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Verdant Ratbook",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "druid"
+      ],
+      "armor": null,
+      "defense": 30,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 2.0
+      },
+      "imbue_slots": 1,
+      "offhand_kind": "spellbook",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Magic Level +3, Earth Magic Level +1 · Forked Thorns -> +5% critical extra damage",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Verdant_Ratbook",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Spellbooks",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Black Rat Quiver",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Black_Rat_Quiver",
+      "checked_at": "2026-12-22",
+      "source_updated_at": null,
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Soil Rat Quiver",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Ethereal Spear -> Base Damage +4%",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Soil_Rat_Quiver",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Verdant Rat Quiver",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Ethereal Spear -> Base Damage +8%",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Verdant_Rat_Quiver",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Dusk Rat Quiver",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Ethereal Spear -> Base Damage +12%",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Dusk_Rat_Quiver",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Pearl Rat Quiver",
+      "slot": "offhand",
+      "level": 150,
+      "vocations": [
+        "paladin"
+      ],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": "Ethereal Spear -> Base Damage +20%",
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Pearl_Rat_Quiver",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Rodent Quiver",
+      "slot": "offhand",
+      "level": 0,
+      "vocations": [],
+      "armor": null,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {},
+      "imbue_slots": 0,
+      "offhand_kind": "quiver",
+      "temporary": false,
+      "duration": null,
+      "charges": null,
+      "bonuses": null,
+      "dropped_by": [
+        "The Greedking"
+      ],
+      "notes": "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rodent_Quiver",
+      "checked_at": "2026-12-22",
+      "source_updated_at": null,
+      "category": "Quivers",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    },
+    {
+      "name": "Leviathan's Amulet",
+      "slot": "neck",
+      "level": 80,
+      "vocations": [],
+      "armor": 0,
+      "defense": null,
+      "defense_modifier": null,
+      "protections": {
+        "physical": 60.0,
+        "ice": 40.0
+      },
+      "imbue_slots": null,
+      "offhand_kind": "shield",
+      "temporary": true,
+      "duration": null,
+      "charges": "5",
+      "bonuses": null,
+      "dropped_by": [
+        "Animated Feather",
+        "Greedweaver",
+        "Icecold Book",
+        "Leviathan",
+        "Liodile",
+        "Sea Serpent",
+        "Squid Warden"
+      ],
+      "notes": "Item associado a I Smell a Rat e à região de Rattica.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Leviathan%27s_Amulet",
+      "source_updated_at": null,
+      "checked_at": "2026-12-22",
+      "category": "Amulets and Necklaces",
+      "classification": null,
+      "weapon_type": null,
+      "hands": null,
+      "attack": null,
+      "elemental_attack": {},
+      "damage_type": null,
+      "damage_range": null,
+      "range": null,
+      "attribute_checked_at": "2026-12-22"
+    }
+  ],
+  "item_relations": {
+    "musk catcher": {
+      "name": "Musk Catcher",
+      "details": [
+        "Comprar com Gorn por 100 gp para coletar os odores de Rat, Cave Rat e Mutated Rat."
+      ]
+    },
+    "labyrinth voucher": {
+      "name": "Labyrinth Voucher",
+      "details": [
+        "Remove o cooldown de uma tentativa do labirinto da quest."
+      ]
+    },
+    "rat tail": {
+      "name": "Rat Tail",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "rat teeth": {
+      "name": "Rat Teeth",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "rat ears": {
+      "name": "Rat Ears",
+      "details": [
+        "Item associado a I Smell a Rat e à região de Rattica."
+      ]
+    },
+    "hoarder claw": {
+      "name": "Hoarder Claw",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "cheese of rot": {
+      "name": "Cheese of Rot",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket."
+      ]
+    },
+    "cheese of plague": {
+      "name": "Cheese of Plague",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket."
+      ]
+    },
+    "cheese of pestilence": {
+      "name": "Cheese of Pestilence",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Guardar para a troca dos três queijos diferentes por Wheel of Cheese com Ratcket."
+      ]
+    },
+    "wheel of cheese": {
+      "name": "Wheel of Cheese",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência. Reinicia o cooldown dos bosses da quest; também pode ser obtido trocando Cheese of Rot, Cheese of Plague e Cheese of Pestilence com Ratcket."
+      ]
+    },
+    "ratasha's bag": {
+      "name": "Ratasha's Bag",
+      "details": [
+        "Item associado a I Smell a Rat e à região de Rattica."
+      ]
+    },
+    "rathena's bag": {
+      "name": "Rathena's Bag",
+      "details": [
+        "Item associado a I Smell a Rat e à região de Rattica."
+      ]
+    },
+    "rathilda's bag": {
+      "name": "Rathilda's Bag",
+      "details": [
+        "Item associado a I Smell a Rat e à região de Rattica."
+      ]
+    },
+    "bag (rat)": {
+      "name": "Bag (Rat)",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "greed backpack": {
+      "name": "Greed Backpack",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "cheesy luxury ratmobile key": {
+      "name": "Cheesy Luxury Ratmobile Key",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "cheesy prestigious ratmobile key": {
+      "name": "Cheesy Prestigious Ratmobile Key",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "cheesy stylish ratmobile key": {
+      "name": "Cheesy Stylish Ratmobile Key",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "ancient key": {
+      "name": "Ancient Key",
+      "details": [
+        "Chave temporária do encontro submerso de Ratlantis; obtida de Angry Crab ou Hungry Shark."
+      ]
+    },
+    "rat claws": {
+      "name": "Rat Claws",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "ratguard": {
+      "name": "Ratguard",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "arcane ratbook": {
+      "name": "Arcane Ratbook",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "verdant ratbook": {
+      "name": "Verdant Ratbook",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "black rat quiver": {
+      "name": "Black Rat Quiver",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "soil rat quiver": {
+      "name": "Soil Rat Quiver",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "verdant rat quiver": {
+      "name": "Verdant Rat Quiver",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "dusk rat quiver": {
+      "name": "Dusk Rat Quiver",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "pearl rat quiver": {
+      "name": "Pearl Rat Quiver",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "rodent quiver": {
+      "name": "Rodent Quiver",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "greedking's claw": {
+      "name": "Greedking's Claw",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "greedking's crown": {
+      "name": "Greedking's Crown",
+      "details": [
+        "Associado às recompensas de The Greedking; pode sair de baú ou bolsa, conforme a referência."
+      ]
+    },
+    "condensed greed": {
+      "name": "Condensed Greed",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Pode ser consumido para receber 30 Greed Marks; vender ao NPC perde essa alternativa de uso."
+      ]
+    },
+    "greed gland": {
+      "name": "Greed Gland",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "pact of greed": {
+      "name": "Pact of Greed",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome. Ao usar, por 60 minutos, cada Greater Greed abatido na Greed Dimension concede 1 Greed Mark adicional."
+      ]
+    },
+    "leviathan's amulet": {
+      "name": "Leviathan's Amulet",
+      "details": [
+        "Item associado a I Smell a Rat e à região de Rattica."
+      ]
+    },
+    "rat family painting": {
+      "name": "Rat Family Painting",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    },
+    "piece of ratwear": {
+      "name": "Piece of Ratwear",
+      "details": [
+        "Também é recompensa aleatória do Greed Monger, não um drop de criatura desse nome."
+      ]
+    }
+  }
+}

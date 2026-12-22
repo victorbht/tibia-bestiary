@@ -24,7 +24,7 @@ def item_npc_values(session: Session, item_names: list[str]) -> dict[str, dict]:
     if not keys:
         return {}
     rows = session.exec(select(ItemNpcValue).where(ItemNpcValue.item_name.in_(keys))).all()
-    return {
+    result = {
         row.item_name: {
             "unit_npc_value": row.npc_value or None,
             "npc_buyers": json.loads(row.buyers_json),
@@ -34,6 +34,14 @@ def item_npc_values(session: Session, item_names: list[str]) -> dict[str, dict]:
         }
         for row in rows
     }
+    from app.services.rattica_reference import ITEMS
+    for key in keys:
+        reference=ITEMS.get(key,{})
+        npc=reference.get('npc_reference')
+        if npc and (key not in result or result[key]['unit_npc_value']is None):result[key]={'unit_npc_value':npc['npc_value'],'npc_buyers':npc['buyers'],
+                            'npc_sale_only':False,'npc_source_url':reference['source_url'],
+                            'npc_value_updated_at':datetime.fromisoformat(reference['checked_at'])}
+    return result
 
 
 def sync_item_npc_values(session: Session, item_names: list[str]) -> dict:
@@ -77,6 +85,12 @@ def sync_item_npc_values(session: Session, item_names: list[str]) -> dict:
 
 
 def _fetch_item_npc_value(item_name: str) -> dict:
+    from app.services.rattica_reference import ITEMS
+    reference=ITEMS.get(canonical_item_name(item_name),{})
+    npc=reference.get('npc_reference')
+    if npc:return {'display_name':reference['name'],'npc_value':npc['npc_value'],'buyers':npc['buyers'],
+                   'primary_type':reference['category'],'notes':reference['details']['notes'],
+                   'npc_sale_only':False,'source_url':reference['source_url']}
     request = Request(
         f"{ITEM_DATA_API_URL}/{quote(item_name, safe='')}",
         headers={"User-Agent": "TibiaBestiaryTracker/1.0", "Accept": "application/json"},

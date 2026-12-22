@@ -74,6 +74,10 @@ def test_new_verified_markers_and_source_paths():
                 'https://tibia.gg/en/wiki/magician-quarter-research-centre',
                 'https://www.tibiawiki.com.br/wiki/Northern_Terramite_Tunnels',
                 'https://www.tibiawiki.com.br/wiki/Southern_Terramite_Tunnels',
+                'https://www.tibiawiki.com.br/wiki/Rattica_Outskirts',
+                'https://www.tibiawiki.com.br/wiki/Rattica_Underbelly',
+                'https://www.tibiawiki.com.br/wiki/Rattica_Warrens',
+                'https://www.tibiawiki.com.br/wiki/Greed_Dimension',
             }
 
 

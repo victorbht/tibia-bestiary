@@ -52,6 +52,8 @@ async def lifespan(app: FastAPI):
                 for row in catalog[key]:
                     if row["name"] not in names:
                         session.add(model(**row))
+            from app.services.rattica_reference import apply_catalog
+            apply_catalog(session)
             session.commit()
     if online_enabled() and get_session not in app.dependency_overrides:
         from app.services.community_market import backfill_shared_quotes

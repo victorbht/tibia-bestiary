@@ -9,7 +9,8 @@ PATH=Path(__file__).resolve().parents[1]/'data/boss_references_pt.json'
 
 @lru_cache(maxsize=1)
 def catalog():
-    return json.loads(PATH.read_text(encoding='utf-8'))['bosses']
+    from app.services.rattica_reference import DATA
+    return {**json.loads(PATH.read_text(encoding='utf-8'))['bosses'],**DATA['boss_references']}
 
 
 def stored_reference(name):return catalog().get(name.casefold())

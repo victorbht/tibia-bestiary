@@ -813,6 +813,62 @@
       "source": "https://tibia.gg/en/wiki/dark-pyramid",
       "reference_label": "Dark Pyramid",
       "note": "Ponto de referência na superfície da Dark Pyramid, não a sala dos Putrid Mummies. Para a Caverna Exanima, desça até Angelo e cumpra o acesso da Cults of Tibia; as duas hunts são distintas."
+    },
+    {
+      "id": "rattica-outskirts",
+      "name": "Rattica Outskirts · referência de localização",
+      "x": 32389,
+      "y": 32326,
+      "z": 10,
+      "kind": "hunt",
+      "spot_slugs": [
+        "rattica-outskirts"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Rattica_Outskirts",
+      "reference_label": "Rattica Outskirts",
+      "note": "Ponto da área publicado na referência. Não representa necessariamente a entrada ou o circuito completo; confirme o piso e os acessos."
+    },
+    {
+      "id": "rattica-underbelly",
+      "name": "Rattica Underbelly · referência de localização",
+      "x": 32363,
+      "y": 32328,
+      "z": 14,
+      "kind": "hunt",
+      "spot_slugs": [
+        "rattica-underbelly"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Rattica_Underbelly",
+      "reference_label": "Rattica Underbelly",
+      "note": "Ponto da área publicado na referência. Não representa necessariamente a entrada ou o circuito completo; confirme o piso e os acessos."
+    },
+    {
+      "id": "rattica-warrens",
+      "name": "Rattica Warrens · referência de localização",
+      "x": 32378,
+      "y": 32330,
+      "z": 12,
+      "kind": "hunt",
+      "spot_slugs": [
+        "rattica-warrens"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Rattica_Warrens",
+      "reference_label": "Rattica Warrens",
+      "note": "Ponto da área publicado na referência. Não representa necessariamente a entrada ou o circuito completo; confirme o piso e os acessos."
+    },
+    {
+      "id": "greed-dimension",
+      "name": "Greed Dimension · referência de localização",
+      "x": 32252,
+      "y": 32191,
+      "z": 14,
+      "kind": "hunt",
+      "spot_slugs": [
+        "greed-dimension"
+      ],
+      "source": "https://www.tibiawiki.com.br/wiki/Greed_Dimension",
+      "reference_label": "Greed Dimension",
+      "note": "Ponto da área publicado na referência. Não representa necessariamente a entrada ou o circuito completo; confirme o piso e os acessos."
     }
   ]
 }
