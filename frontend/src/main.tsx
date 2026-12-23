@@ -1,3 +1,5 @@
+import './bossAppearance.css';
+import {bossAppearanceOptions, matchesBossAppearance} from './bossAppearance.mjs';
 const LiveHuntMonitor=React.lazy(()=>import('./LiveHuntMonitor'));
 import WeeklyHuntComparison from './WeeklyHuntComparison';
 import CharacterStamina from './CharacterStamina';
@@ -219,6 +221,8 @@ type Boss = {
 };
 
 type BosstiaryItem = {
+  appearance_types?: string[];
+  appearance_sources?: string[];
   boss_id: number;
   name: string;
   category: "Bane" | "Archfoe" | "Nemesis" | string;
@@ -784,6 +788,7 @@ function App() {
   const [status, setStatus] = useState("all");
   const [bossStatus, setBossStatus] = useState("all");
   const [classFilter, setClassFilter] = useState("all");
+  const [bossAppearanceFilter, setBossAppearanceFilter] = useState("all");
   const [bossCategoryFilter, setBossCategoryFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
   const [eventOnly, setEventOnly] = useState(false);
@@ -1141,6 +1146,7 @@ function App() {
     }
     return bosses.map((boss) => ({
       boss_id: boss.id,
+      appearance_types: [] as string[],
       name: boss.name,
       category: boss.category,
       image_url: boss.image_url,
@@ -1171,10 +1177,10 @@ function App() {
           (bossStatus === "progress" && row.kills > 0 && !row.completed) ||
           (bossStatus === "not_started" && row.kills === 0);
         const matchesCategory = bossCategoryFilter === "all" || row.category === bossCategoryFilter;
-        return matchesQuery && matchesStatus && matchesCategory;
+        return matchesQuery && matchesStatus && matchesCategory && matchesBossAppearance(row, bossAppearanceFilter);
       })
       .sort((a, b) => compareBossRows(a, b, bossSortState));
-  }, [allBosstiaryRows, bossCategoryFilter, bossQuery, bossSortState, bossStatus]);
+  }, [allBosstiaryRows, bossAppearanceFilter, bossCategoryFilter, bossQuery, bossSortState, bossStatus]);
 
   useEffect(() => {
     setPage(1);
@@ -1182,7 +1188,7 @@ function App() {
 
   useEffect(() => {
     setBossPage(1);
-  }, [bossCategoryFilter, bossPageSize, bossQuery, bossSortState, bossStatus]);
+  }, [bossAppearanceFilter, bossCategoryFilter, bossPageSize, bossQuery, bossSortState, bossStatus]);
 
   const totalPages = Math.max(Math.ceil(catalogRows.length / pageSize), 1);
   const currentPage = Math.min(page, totalPages);
@@ -1403,7 +1409,7 @@ function App() {
               if (target) { openCreatureDetails(target); return; }
               setQuery(name); setStatus("all"); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false);
             }}
-            onBoostBoss={name => { setBossQuery(name); setBossStatus("all"); setBossCategoryFilter("all"); setBossPage(1); setTrackerMode("bosstiary"); setHomeOpen(false); }}
+            onBoostBoss={name => { setBossQuery(name); setBossStatus("all"); setBossCategoryFilter("all"); setBossAppearanceFilter("all"); setBossPage(1); setTrackerMode("bosstiary"); setHomeOpen(false); }}
             onStatus={value => { setStatus(value); setQuery(""); setClassFilter("all"); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
             onClass={name => { setClassFilter(name); setStatus("all"); setQuery(""); setDifficultyFilter("all"); setEchoOnly(false); setAnimusFilter("all"); setPage(1); setViewMode("catalog"); setTrackerMode("bestiary"); setHomeOpen(false); }}
           />
@@ -1427,6 +1433,11 @@ function App() {
                   <option key={item}>{item}</option>
                 ))}
               </select>
+              <label className="boss-appearance-filter"><span>Aparição / acesso</span><select aria-label="Filtrar aparição ou acesso do boss" value={bossAppearanceFilter} onChange={event=>setBossAppearanceFilter(event.target.value)}>
+                <option value="all">Todas as aparições</option>
+                {bossAppearanceOptions.map(([key,label])=><option key={key} value={key}>{label}</option>)}
+              </select></label>
+              {bossAppearanceFilter!=="all"&&<button type="button" className="secondary" onClick={()=>setBossAppearanceFilter("all")}>Limpar aparição</button>}
               <select
                 value={`${bossSortState.key}:${bossSortState.direction}`}
                 onChange={(event) => setBossSortState(parseSortValue(event.target.value))}

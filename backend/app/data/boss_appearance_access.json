@@ -1,0 +1,25 @@
+{
+  "reviewed_at": "2026-12-23",
+  "bosses": {
+    "grand master oberon": {
+      "types": ["lever", "portal"],
+      "source_url": "https://www.tibiawiki.com.br/wiki/Secret_Library_Quest"
+    },
+    "timira the many-headed": {
+      "types": ["lever", "portal"],
+      "source_url": "https://www.tibiawiki.com.br/wiki/Within_the_Tides_Quest"
+    },
+    "drume": {
+      "types": ["lever"],
+      "source_url": "https://tibiawiki.com.br/wiki/Patches/12.70.0000"
+    },
+    "scarlett etzel": {
+      "types": ["portal"],
+      "source_url": "https://www.tibiawiki.com.br/wiki/Grave_Danger_Quest"
+    },
+    "the percht queen": {
+      "types": ["event"],
+      "source_url": "https://www.tibiawiki.com.br/wiki/Winterlight_Solstice"
+    }
+  }
+}
