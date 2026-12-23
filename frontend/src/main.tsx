@@ -1,3 +1,4 @@
+import LetterTools from './LetterTools';
 import {BossPersonalFilters,BossReadinessBadge,BossPersonalAccess} from './BossReadiness';
 import {bossReadiness} from './bossEligibility';
 import './bossAppearance.css';
@@ -815,7 +816,7 @@ function App() {
   const [syncingBosses, setSyncingBosses] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
   const [bountyInitialTab,setBountyInitialTab]=useState("ranking");
-  const [planningTool,setPlanningTool]=useState<"bounties"|"blessings"|"charms"|null>(null);
+  const [planningTool,setPlanningTool]=useState<"bounties"|"blessings"|"charms"|"letters"|null>(null);
   const [exportLoading,setExportLoading]=useState(false);
   const exportRequest=useRef(0);
   const [exportData, setExportData] = useState<{ text: string; fileName: string } | null>(null);
@@ -1328,7 +1329,7 @@ function App() {
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
     else if (id === "imbuements") setImbuementsOpen(true);
-    else if (id === "bounties" || id === "blessings" || id === "charms") {setBountyInitialTab("ranking");setPlanningTool(id);}
+    else if (id === "bounties" || id === "blessings" || id === "charms" || id === "letters") {setBountyInitialTab("ranking");setPlanningTool(id);}
     else if (id === "stamina") setStaminaOpen(true);
     else if (id === "party-share") setPartyShareOpen(true);
     else if (id === "bazaar") setBazaarOpen(true);
@@ -1656,7 +1657,7 @@ function App() {
         </button>
       )}
     {exportLoading && <Dialog title="Preparando ficha técnica" onClose={()=>{exportRequest.current++;setExportLoading(false)}}><CreatureLoading label="Reunindo perfil, progresso e acessos…"/></Dialog>}
-    {planningTool && <Dialog title={planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className="planning-dialog">{planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties initialTab={bountyInitialTab} key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner onTalisman={()=>{setBountyInitialTab("talisman");setPlanningTool("bounties")}} key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
+    {planningTool && <Dialog title={planningTool==='letters'?'Letters de hunt':planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className={planningTool==='letters'?"letters-dialog":"planning-dialog"}>{planningTool==='letters'?<LetterTools characterName={selectedCharacter?.name} vocation={selectedCharacter?.vocation}/>:planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties initialTab={bountyInitialTab} key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner onTalisman={()=>{setBountyInitialTab("talisman");setPlanningTool("bounties")}} key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
     </main></QuestAccessProvider>
   );
 }

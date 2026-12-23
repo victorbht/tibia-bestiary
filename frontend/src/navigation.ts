@@ -27,6 +27,7 @@ export const navigation:NavGroup[]=[
   {id:'blessings',label:'Calculadora de Blessings',icon:'shield',keywords:'bless henricus henricus inquisition preço bênçãos'},
   {id:'imbuements',label:'Comparar imbuements',icon:'sparkles',keywords:'scroll gold token calculadora custo'},
   {id:'party-share',label:'Exp share',icon:'calculator',keywords:'party grupo experiência exp níveis compartilhar calculadora share xp'},
+  {id:'letters',label:'Letters de hunt',icon:'mail',keywords:'carta letter cartas fila next ascii praga ek party cave livre copiar'},
   {id:'stamina',label:'Calcular stamina',icon:'clock',keywords:'tempo recuperação calculadora'},
  ]},
  {id:'community',label:'Comunidade',icon:'users',items:[

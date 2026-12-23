@@ -1,8 +1,8 @@
 import{useEffect,useState}from'react';
-import{LayoutDashboard,ShieldCheck,BarChart3,Trophy,Star,Swords,Upload,History,Target,PawPrint,Archive,Sparkles,Clock,Users,User,Download,RotateCcw,Database,Settings,UserPlus,Search,ChevronDown,X,CircleHelp,Calculator,BookOpen,Map}from'lucide-react';
+import{LayoutDashboard,ShieldCheck,BarChart3,Trophy,Star,Swords,Upload,History,Target,PawPrint,Archive,Sparkles,Clock,Users,User,Download,RotateCcw,Database,Settings,UserPlus,Search,ChevronDown,X,CircleHelp,Calculator,BookOpen,Map,Mail}from'lucide-react';
 import type{LucideIcon}from'lucide-react';
 import{visibleNavigation}from'./navigation';
-const icons:Record<string,LucideIcon>={shield:ShieldCheck,chart:BarChart3,trophy:Trophy,star:Star,swords:Swords,upload:Upload,history:History,target:Target,paw:PawPrint,archive:Archive,sparkles:Sparkles,clock:Clock,users:Users,user:User,download:Download,undo:RotateCcw,database:Database,settings:Settings,userplus:UserPlus,help:CircleHelp,calculator:Calculator,book:BookOpen,map:Map};
+const icons:Record<string,LucideIcon>={shield:ShieldCheck,chart:BarChart3,trophy:Trophy,star:Star,swords:Swords,upload:Upload,history:History,target:Target,paw:PawPrint,archive:Archive,sparkles:Sparkles,clock:Clock,users:Users,user:User,download:Download,undo:RotateCcw,database:Database,settings:Settings,userplus:UserPlus,help:CircleHelp,calculator:Calculator,book:BookOpen,map:Map,mail:Mail};
 export default function TrackerNavigation({online,admin,hasCharacter,active,onNavigate,collapsed,onExpand,syncing}:{online:boolean;admin:boolean;hasCharacter:boolean;active:string;onNavigate:(id:string)=>void;collapsed:boolean;onExpand:()=>void;syncing:boolean}){
  const[open,setOpen]=useState(''),[query,setQuery]=useState('');
  const[desktop,setDesktop]=useState(()=>window.matchMedia('(min-width:1051px)').matches);
