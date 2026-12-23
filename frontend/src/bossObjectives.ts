@@ -14,3 +14,9 @@ export function closestBossStages<T extends BossStages>(rows:T[]) {
   return first.remaining-second.remaining||second.points-first.points||a.name.localeCompare(b.name);
  });
 }
+
+export function compareNextBossReward(a:BossStages,b:BossStages){
+ const first=nextBossStage(a),second=nextBossStage(b);
+ if(!first||!second)return first?-1:second?1:a.name.localeCompare(b.name,'pt-BR');
+ return first.remaining-second.remaining||second.points-first.points||a.name.localeCompare(b.name,'pt-BR');
+}
