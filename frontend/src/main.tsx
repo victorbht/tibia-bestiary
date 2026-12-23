@@ -221,6 +221,9 @@ type Boss = {
 };
 
 type BosstiaryItem = {
+  required_level?: number | null;
+  recommended_level?: number | null;
+  level_note?: string | null;
   appearance_types?: string[];
   appearance_sources?: string[];
   boss_id: number;
@@ -2681,7 +2684,7 @@ function BossTable({
         </div>
       </div>
       {layout === "icons" ? <div className="bestiary-icon-grid" role="list" aria-label="Bosses em ícones">{rows.map(item => <article role="listitem" key={item.boss_id} className={`bestiary-icon-card ${item.completed ? "complete" : item.kills > 0 ? "in-progress" : "not-started"}`}>
-        <div className="bestiary-icon-tools"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button></div><button type="button" className="bestiary-icon-main" onClick={() => onDetails(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span><span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Estágio ${item.current_stage}/3 · faltam ${formatNumber(item.remaining_kills)}`}</span></button>
+        <div className="bestiary-icon-tools"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button></div><button type="button" className="bestiary-icon-main" onClick={() => onDetails(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>{(item.required_level!=null||item.recommended_level!=null)&&<small className="boss-level-inline" title={item.level_note??'Consulte os requisitos no detalhe do boss.'}>{item.required_level!=null&&<span>Mín. {item.required_level}</span>}{item.recommended_level!=null&&<span>Rec. {item.recommended_level}+</span>}</small>}<span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Estágio ${item.current_stage}/3 · faltam ${formatNumber(item.remaining_kills)}`}</span></button>
         <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`}>Editar</button></div>
       </article>)}</div> : <table>
         <thead>
@@ -2702,7 +2705,7 @@ function BossTable({
                   <BossAvatar item={item} />
                   <div>
                     <button type="button" className="boss-name-button" onClick={() => onDetails(item)} title="Ver informações do boss"><strong>{item.name}</strong></button>
-                    <span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>
+                    <span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>{(item.required_level!=null||item.recommended_level!=null)&&<small className="boss-level-inline" title={item.level_note??'Consulte os requisitos no detalhe do boss.'}>{item.required_level!=null&&<span>Mín. {item.required_level}</span>}{item.recommended_level!=null&&<span>Rec. {item.recommended_level}+</span>}</small>}
                   </div>
                 </div>
               </td>

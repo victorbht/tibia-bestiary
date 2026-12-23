@@ -10,7 +10,16 @@ PATH=Path(__file__).resolve().parents[1]/'data/boss_references_pt.json'
 @lru_cache(maxsize=1)
 def catalog():
     from app.services.rattica_reference import DATA
-    return {**json.loads(PATH.read_text(encoding='utf-8'))['bosses'],**DATA['boss_references']}
+    entries = {**json.loads(PATH.read_text(encoding='utf-8'))['bosses'], **DATA['boss_references']}
+    overrides = json.loads(PATH.with_name('boss_guide_overrides.json').read_text(encoding='utf-8'))['bosses']
+    for name, patch in overrides.items():
+        if name not in entries:
+            continue
+        previous = entries[name]
+        entries[name] = {**previous, **patch,
+                         'reference': {**previous['reference'], **patch.get('reference', {})},
+                         'portuguese': {**previous.get('portuguese', {}), **patch.get('portuguese', {})}}
+    return entries
 
 
 def stored_reference(name):return catalog().get(name.casefold())

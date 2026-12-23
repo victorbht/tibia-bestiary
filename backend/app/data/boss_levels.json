@@ -1,0 +1,66 @@
+{
+  "reviewed_at": "2026-12-23",
+  "groups": [
+    {
+      "bosses": [
+        "Grand Master Oberon",
+        "Grand Commander Soeren",
+        "Preceptor Lazare",
+        "Grand Chaplain Gaunder",
+        "Grand Canon Dominus",
+        "Dazed Leaf Golem"
+      ],
+      "required_level": 250,
+      "recommended_level": 300,
+      "level_source_url": "https://tibia.gg/pt-br/wiki/the-order-of-the-falcon",
+      "level_note": "O mínimo é exigido pelo acesso ao Falcon Bastion. O recomendado é a referência da quest para equipe; não é uma recomendação solo."
+    },
+    {
+      "bosses": [
+        "Scarlett Etzel",
+        "Gaffir",
+        "Custodian",
+        "Guard Captain Quaid"
+      ],
+      "required_level": 250,
+      "recommended_level": 300,
+      "level_source_url": "https://tibia.gg/en/wiki/the-order-of-the-cobra",
+      "level_note": "O mínimo é exigido pelo acesso ao Cobra Bastion. O recomendado é a referência da quest; preparo para solo depende da vocação, skills e equipamentos."
+    },
+    {
+      "bosses": [
+        "Drume"
+      ],
+      "required_level": 250,
+      "recommended_level": 300,
+      "level_source_url": "https://www.tibiawiki.com.br/index.php?title=The_Order_of_the_Lion_Quest",
+      "level_note": "Acesso da Order of the Lion, incluindo as investigações dos Falcons e Cobras. Recomendação da quest para equipe, não para solo."
+    },
+    {
+      "bosses": [
+        "Brain Head",
+        "Irgix the Flimsy",
+        "Unaz the Mean",
+        "Vok the Freakish",
+        "Thaian",
+        "The Unwelcome",
+        "The Fear Feaster",
+        "The Dread Maiden",
+        "The Pale Worm"
+      ],
+      "required_level": 250,
+      "recommended_level": 350,
+      "level_source_url": "https://www.tibiawiki.com.br/wiki/Feaster_of_Souls_Quest",
+      "level_note": "Mínimo de acesso da Feaster of Souls Quest. O recomendado considera a quest em equipe; os três bosses de Netherworld são solo, e The Pale Worm aceita até dez jogadores."
+    },
+    {
+      "bosses": [
+        "Timira the Many-Headed"
+      ],
+      "required_level": null,
+      "recommended_level": null,
+      "level_source_url": "https://www.tibiawiki.com.br/wiki/Within_the_Tides_Quest",
+      "level_note": "A Within the Tides Quest apresenta 200+ como referência geral. Isso não confirma um nível recomendado específico para Timira; mínimo obrigatório e recomendação da luta permanecem não confirmados."
+    }
+  ]
+}

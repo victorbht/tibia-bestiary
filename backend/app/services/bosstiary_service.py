@@ -9,6 +9,7 @@ from sqlmodel import Session, select
 
 from app.models import Boss, BosstiaryProgress
 from app.services.boss_appearance import appearance_metadata
+from app.services.boss_levels import boss_level_metadata
 
 BOSS_CATEGORIES = {
     "Bane": {
@@ -72,6 +73,7 @@ def build_bosstiary_rows(session: Session, character_id: int) -> list[dict[str, 
             {
                 "boss_id": boss.id,
                 **appearance_metadata(boss.name),
+                **boss_level_metadata(boss.name),
                 "name": boss.name,
                 "category": boss.category,
                 "image_url": boss.image_url,

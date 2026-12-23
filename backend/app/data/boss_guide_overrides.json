@@ -1,0 +1,17 @@
+{
+  "bosses": {
+    "the fear feaster": {
+      "reference": {
+        "strategy": "1. Up to 5 players. The blocker holds the boss and Fears; shooters manage the summons.\n\n2. Kill Phobias (Tarantulas). Horrors (Undead Jesters) heal the boss: keep them targeting shooters rather than the blocker. Controlled Horrors need not die; mages should watch incoming damage.\n\n3. About 30 seconds after starting, the group reaches the Symbol of Fear. Destroy it quickly: Death damage increases over time. Its destruction enables returning.\n\n4. Resume attacking the boss and repeat until victory.",
+        "strategy_source_url": "https://tibia.gg/en/wiki/feaster-of-souls"
+      },
+      "portuguese": {
+        "strategy": "1. Até 5 jogadores. O blocker segura o boss e os Fears; os atacantes controlam as invocações.\n\n2. Elimine as Phobias (Tarantulas). Horrors (Undead Jesters) podem curar o boss: mantenha-os mirando nos atacantes, longe do blocker. Não precisam morrer enquanto estiverem controlados. Mages devem vigiar o dano recebido.\n\n3. Cerca de 30 segundos após o início, o grupo vai ao Symbol of Fear. Destruam o totem rapidamente: o dano de morte aumenta com o tempo. Isso libera o retorno à sala principal.\n\n4. Retomem o dano no boss e repitam as fases até vencer."
+      },
+      "prepared_at": "2026-12-23T09:23:23.723820+00:00",
+      "reviewed_fields": [
+        "strategy"
+      ]
+    }
+  }
+}
