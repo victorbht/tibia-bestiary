@@ -147,6 +147,7 @@ type Creature = {
 };
 
 type BestiaryItem = {
+  events?: string[];
   creature_id: number;
   name: string;
   bestiary_class?: string | null;
@@ -785,6 +786,7 @@ function App() {
   const [classFilter, setClassFilter] = useState("all");
   const [bossCategoryFilter, setBossCategoryFilter] = useState("all");
   const [difficultyFilter, setDifficultyFilter] = useState("all");
+  const [eventOnly, setEventOnly] = useState(false);
   const [echoOnly, setEchoOnly] = useState(false);
   const [animusFilter, setAnimusFilter] = useState("all");
   const [sortState, setSortState] = useState<SortState>({ key: "remaining", direction: "asc" });
@@ -1128,10 +1130,10 @@ function App() {
         const matchesDifficulty = difficultyFilter === "all" || row.difficulty === difficultyFilter;
         const matchesEcho = !echoOnly || Boolean(row.echo_warden_completed);
         const matchesAnimus = animusFilter === "all" || (animusFilter === "done" ? Boolean(row.animus_mastery) : !row.animus_mastery);
-        return matchesQuery && matchesStatus && matchesClass && matchesDifficulty && matchesEcho && matchesAnimus;
+        return matchesQuery && matchesStatus && matchesClass && matchesDifficulty && matchesEcho && matchesAnimus && (!eventOnly || Boolean(row.events?.length));
       })
       .sort((a, b) => compareRows(a, b, sortState));
-  }, [allBestiaryRows, classFilter, difficultyFilter, echoOnly, animusFilter, query, sortState, status]);
+  }, [allBestiaryRows, classFilter, difficultyFilter, echoOnly, eventOnly, animusFilter, query, sortState, status]);
 
   const allBosstiaryRows = useMemo(() => {
     if (bosstiary.length > 0) {
@@ -1176,7 +1178,7 @@ function App() {
 
   useEffect(() => {
     setPage(1);
-  }, [classFilter, difficultyFilter, echoOnly, animusFilter, query, sortState, status, pageSize]);
+  }, [classFilter, difficultyFilter, echoOnly, eventOnly, animusFilter, query, sortState, status, pageSize]);
 
   useEffect(() => {
     setBossPage(1);
@@ -1507,7 +1509,7 @@ function App() {
                   </select>
                   <label className="checkbox-filter">
                     <input type="checkbox" checked={echoOnly} onChange={(event) => setEchoOnly(event.target.checked)} />
-                    <span>Echo Warden</span>
+                    <span>Echo Warden</span></label><label className="checkbox-filter" title="Criaturas de eventos sazonais catalogados, começando pelo Lightbearer"><input type="checkbox" checked={eventOnly} onChange={event=>setEventOnly(event.target.checked)}/><span>Criaturas de evento</span>
                   </label>
                   <select aria-label="Filtrar Animus Mastery" value={animusFilter} onChange={event => setAnimusFilter(event.target.value)}>
                     <option value="all">Animus: todos</option><option value="done">Animus conquistado</option><option value="pending">Animus pendente</option>

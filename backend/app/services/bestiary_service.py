@@ -3,6 +3,7 @@ from datetime import datetime, timezone
 from sqlmodel import Session, select
 
 from app.models import BestiaryProgress, BestiaryUpdate, Creature
+from app.services.event_creatures import creature_events
 
 ECHO_WARDEN_POINTS_BY_DIFFICULTY = {
     "harmless": 1, "trivial": 2, "easy": 5, "medium": 10, "hard": 15, "challenging": 30,
@@ -151,6 +152,7 @@ def build_bestiary_rows(session: Session, character_id: int) -> list[dict]:
         rows.append(
             {
                 "creature_id": creature.id,
+                "events": creature_events(creature.name),
                 "name": creature.name,
                 "bestiary_class": creature.bestiary_class,
                 "difficulty": creature.difficulty,

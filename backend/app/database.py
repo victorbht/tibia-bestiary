@@ -44,7 +44,7 @@ def _init_postgres() -> None:
         inspector = inspect(connection)
         if inspector.has_table("character", schema="tracker"):
             columns = {column["name"] for column in inspector.get_columns("character", schema="tracker")}
-            for column in ("is_main", "badges_public", "equipment_public", "skills_public"):
+            for column in ("is_main", "badges_public", "equipment_public", "skills_public", "activity_public"):
                 if column not in columns:
                     connection.execute(text(f'ALTER TABLE tracker."character" ADD COLUMN {column} BOOLEAN NOT NULL DEFAULT FALSE'))
             if 'frame_id' not in columns:
@@ -124,6 +124,7 @@ def ensure_schema_updates() -> None:
         "badges_public": "BOOLEAN NOT NULL DEFAULT 0",
         "equipment_public": "BOOLEAN NOT NULL DEFAULT 0",
         "skills_public": "BOOLEAN NOT NULL DEFAULT 0",
+        "activity_public": "BOOLEAN NOT NULL DEFAULT 0",
         "level": "INTEGER NOT NULL DEFAULT 0",
         "vocation": "VARCHAR",
     }

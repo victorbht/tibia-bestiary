@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 def public_character_details(character, owned=False):
     result = {'privacy': {'equipment_public': character.equipment_public,
-                          'skills_public': character.skills_public},
+                          'skills_public': character.skills_public, 'activity_public': character.activity_public},
               'skills': None, 'equipment': None}
     if owned or character.skills_public:
         raw = character.skills or {}

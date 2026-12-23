@@ -55,6 +55,7 @@ class VisibilityInput(BaseModel):
     public: StrictBool | None = None
     equipment_public: StrictBool | None = None
     skills_public: StrictBool | None = None
+    activity_public: StrictBool | None = None
 
     @model_validator(mode='after')
     def has_preferences(self):
@@ -74,12 +75,12 @@ def visibility(character_id: int, payload: VisibilityInput, request: Request, se
         character.guild_public = payload.public
         if not payload.public:
             character.badges_public = False
-    for field in ('equipment_public', 'skills_public'):
+    for field in ('equipment_public', 'skills_public', 'activity_public'):
         if field in payload.model_fields_set:
             setattr(character, field, getattr(payload, field))
     session.add(character)
     session.commit()
-    return {"id": character.id, "public": character.guild_public, "equipment_public": character.equipment_public, "skills_public": character.skills_public}
+    return {"id": character.id, "public": character.guild_public, "equipment_public": character.equipment_public, "skills_public": character.skills_public, "activity_public": character.activity_public}
 
 
 class BadgeVisibilityInput(BaseModel):
@@ -209,11 +210,13 @@ def profile(public_id: int, request: Request, session: Session = Depends(get_ses
     require_online()
     character = visible_character(public_id, request, session)
     from app.services.public_character import public_character_details
+    from app.services.profile_activity import recent_activity
     owned = character.owner_id == request.state.owner_id
     return {"character": {"id": character.id, "name": character.name, "world": character.world,
             "level": character.level, "vocation": character.vocation, "gender": character.gender,
             "public": character.guild_public, "owned": owned, "frame_id": visible_frame(session, character)},
             **public_character_details(character, owned),
+            "activities": recent_activity(session, character.id) if owned or character.activity_public else None,
             "bestiary": build_bestiary_rows(session, public_id),
             "bosstiary": build_bosstiary_rows(session, public_id), "badges": public_badges(session, character)}
 

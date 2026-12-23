@@ -10,6 +10,7 @@ class Character(SQLModel, table=True):
     badges_public: bool = False
     equipment_public: bool = Field(default=False, sa_column=Column(Boolean, nullable=False, server_default=text("false")))
     skills_public: bool = Field(default=False, sa_column=Column(Boolean, nullable=False, server_default=text("false")))
+    activity_public: bool = Field(default=False, sa_column=Column(Boolean, nullable=False, server_default=text("false")))
     frame_id: Optional[str] = None
     is_main: bool = False
     name: str = Field(index=True)
