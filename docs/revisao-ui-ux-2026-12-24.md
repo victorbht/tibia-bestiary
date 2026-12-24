@@ -54,7 +54,7 @@ O dashboard da amostra passou de aproximadamente 1.636 para cerca de 1.250 px de
 
 Os cenários completos podem ser repetidos com `node scripts/check_platform_ux.mjs`. A API de teste usa SQLite temporário, sobrescreve a configuração do banco antes dos imports e só escuta em localhost. O diretório do teste é removido ao final. `node scripts/check_dialog_shell.mjs` verifica isoladamente a interação dos modais e das celebrações.
 
-O CI passa a executar os fluxos e guardar capturas de dados sintéticos por sete dias. O histórico de produção, a privacidade dos personagens e as regras de cálculo não foram migrados nem substituídos nesta revisão.
+O CI passa a executar os fluxos. Em falhas, tenta anexar capturas de dados sintéticos por sete dias quando houver cota disponível; essa coleta de diagnóstico é opcional e não altera o resultado dos testes nem exige recursos pagos. As capturas de referência desta revisão estão incluídas na documentação. O histórico de produção, a privacidade dos personagens e as regras de cálculo não foram migrados nem substituídos nesta revisão.
 
 ## Próxima validação com usuários
 

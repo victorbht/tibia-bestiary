@@ -73,7 +73,8 @@ jobs:
         env:
           TRACKER_UI_EVIDENCE_DIR: ui-review-evidence
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: failure()
+        continue-on-error: true
         with:
           name: ui-review-synthetic-evidence
           path: ui-review-evidence
