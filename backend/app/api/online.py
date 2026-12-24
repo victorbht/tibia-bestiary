@@ -254,6 +254,8 @@ def compare_profile(public_id: int, mine: int, request: Request, session: Sessio
                 "my_animus": own.get("animus_mastery"), "their_animus": row.get("animus_mastery"),
                 "my_echo": own.get("echo_warden_completed"), "their_echo": row.get("echo_warden_completed")})
         payload[key] = rows
+    from app.services.equipment_comparison import shared_equipment_comparison
+    payload["equipment"] = shared_equipment_comparison(my_character, theirs)
     payload["summaries"] = summaries
     payload["badges"] = {"mine": public_badges(session, my_character), "theirs": public_badges(session, theirs)}
     return payload

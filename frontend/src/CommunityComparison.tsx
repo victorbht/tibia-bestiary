@@ -5,6 +5,7 @@ import VocationIcon from "./VocationIcon";
 
 export type ComparisonRow = { name: string; image_url?: string | null; mine: number; theirs: number; required: number; difference: number; my_animus?: boolean | null; their_animus?: boolean | null; my_echo: boolean | null; their_echo: boolean | null };
 export type CommunityComparisonData = { mine: string; theirs: string; bestiary: ComparisonRow[]; bosstiary: ComparisonRow[];
+  equipment?: import("./CommunityEquipmentComparison").EquipmentComparisonData;
   vocations?: { mine: string | null; theirs: string | null };
   badges?: { mine: PublicBadgeSet; theirs: PublicBadgeSet };
   summaries: Record<"bestiary" | "bosstiary", { my_points: number; their_points: number; my_completed: number; their_completed: number }> };
