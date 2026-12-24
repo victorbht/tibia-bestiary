@@ -223,3 +223,16 @@ Diretrizes para implementação:
 - Teleport de Gray Beach para Fiehonja, vinculado a Drowned Library e Deepling Outpost, e embarque com Dalbrect para Isle of the Kings.
 - Nomes e notas distinguem embarque, teleport, passagem e entrada. Não há promessa de rota automática nem de chegada direta ao circuito da hunt.
 - Fonte de cada coordenada: marcadores do TibiaMaps, commit bceedc3da9c1de0afaed6d356d7a79ef8b876864.
+
+## Próxima revisão obrigatória — UI/UX e experiência do jogador
+
+Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação dedicada da experiência do usuário, além de código, dados e infraestrutura. Executar fluxos de primeiro acesso, importação, troca de personagem, Minha jornada, planejamento, Mercado e comunidade em mobile/desktop e claro/escuro. Avaliar clareza, esforço, recuperação de erros, acessibilidade e consistência. Roteiro e critérios: [Próxima revisão de UI/UX](proxima-revisao-ui-ux.md).
+
+## Rodada de confiabilidade e Minha jornada — 24/12/2026
+
+- CI passa a descobrir todos os testes JavaScript do diretório de scripts.
+- Requisições com tempo máximo e recuperação limitada de leituras transitórias; gravações nunca são repetidas automaticamente.
+- Barreira de recuperação de erros por área e na raiz da interface.
+- Card compartilhável carrega recursos por URL e incorpora apenas as imagens efetivamente usadas ao gerar o PNG.
+- Ferramenta de backup privado e teste de restauração isolada; destino e ativação em produção adiados por escolha do usuário.
+- Página Minha jornada reúne objetivos existentes, permite fixar um principal por personagem e mantém seus registros de origem; sem inferência de progresso ou exposição comunitária.

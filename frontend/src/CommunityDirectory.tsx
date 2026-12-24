@@ -11,7 +11,7 @@ type Character = { id: number; name: string; world: string | null; level: number
 type Api = (path: string, options?: RequestInit) => Promise<any>;
 const key = (character: Character) => character.profile_key ?? `character:${character.id}`;
 
-export default function CommunityDirectory({ api, preferredId, initialProfileId, onProfileRoute }: { api: Api; preferredId?: number; initialProfileId?: number; onProfileRoute?:(id:number|null)=>void }) {
+export default function CommunityDirectory({ api, preferredId, initialProfileId, initialCosmeticId, onProfileRoute }: { api: Api; preferredId?: number; initialProfileId?: number; initialCosmeticId?:string; onProfileRoute?:(id:number|null)=>void }) {
   const [characters, setCharacters] = useState<Character[]>([]);
   const [account, setAccount] = useState<string | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
@@ -89,6 +89,6 @@ export default function CommunityDirectory({ api, preferredId, initialProfileId,
       </article>)}</div>
       <p className="comparison-note">{selected.owned ? "Você decide quais personagens aparecem. Badges e moldura representam sua conta." : "Somente os personagens que este usuário tornou públicos aparecem aqui."}</p>
     </>}
-    {profile && <CommunityCharacterProfile key={profile.character.id} profile={profile} roster={roster} owned={owned} preferredId={preferredId} api={api} onOpenCharacter={openCharacter}/>}
+    {profile && <CommunityCharacterProfile key={profile.character.id} profile={profile} initialCosmeticId={profile.character.id===initialProfileId?initialCosmeticId:undefined} roster={roster} owned={owned} preferredId={preferredId} api={api} onOpenCharacter={openCharacter}/>}
   </section>;
 }

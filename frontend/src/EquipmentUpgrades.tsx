@@ -7,7 +7,7 @@ import EquipmentComparison from './EquipmentPlanPanel';
 import WorldSelect from './WorldSelect';
 import './equipmentUpgrades.css';
 type Request=<T>(path:string,options?:RequestInit)=>Promise<T>;
-type Props={baseline:CharacterEquipment;draft:CharacterEquipment;catalog:CatalogEquipment[];world:string|null;request:Request;characterId:number;base:string;editing?:EquipmentUpgrade|null;onSaved:()=>void;onEdit:(plan:EquipmentUpgrade)=>void;onReset:()=>void;mode:'list'|'preview'};
+type Props={initialPlanId?:string;baseline:CharacterEquipment;draft:CharacterEquipment;catalog:CatalogEquipment[];world:string|null;request:Request;characterId:number;base:string;editing?:EquipmentUpgrade|null;onSaved:()=>void;onEdit:(plan:EquipmentUpgrade)=>void;onReset:()=>void;mode:'list'|'preview'};
 const priorities={high:'Alta',medium:'Média',low:'Baixa'};
 const rank={high:0,medium:1,low:2};
 const n=(v:number)=>v.toLocaleString('pt-BR');
@@ -27,7 +27,7 @@ function UpgradeDraft(props:Props){
  {!!comparison.changes.length&&<form className="upgrade-save-form" onSubmit={e=>{e.preventDefault();void save()}}><label>Nome do upgrade<input required maxLength={60} value={name} onChange={e=>setName(e.target.value)} placeholder="Ex.: proteção de fogo para a próxima hunt"/></label><label>Prioridade<select value={priority} onChange={e=>setPriority(e.target.value as EquipmentUpgrade['priority'])}>{Object.entries(priorities).map(([k,v])=><option key={k} value={k}>{v}</option>)}</select></label><button disabled={busy||!world||!name.trim()||comparison.issues.length>0}><BookmarkPlus size={16}/>{busy?'Guardando…':props.editing?'Atualizar upgrade':'Guardar na lista'}</button><small>Guardar registra a meta de compra. Seu equipamento em uso continua o mesmo.</small></form>}{error&&<p role="alert" className="form-error">{error}</p>}</section>;
 }
 function UpgradeList(props:Props){
- const [plans,setPlans]=useState<EquipmentUpgrade[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[deleting,setDeleting]=useState('');
+ const [plans,setPlans]=useState<EquipmentUpgrade[]>([]),[loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(props.initialPlanId??''),[revision,setRevision]=useState(0),[busy,setBusy]=useState(false),[deleting,setDeleting]=useState('');
  useEffect(()=>{let live=true;setLoading(true);props.request<{items:EquipmentUpgrade[]}>(`/characters/${props.characterId}/equipment-upgrades`).then(v=>{if(live){setPlans(v.items);setError('')}}).catch(e=>{if(live)setError(e instanceof Error?e.message:'Não foi possível carregar os upgrades.')}).finally(()=>{if(live)setLoading(false)});return()=>{live=false}},[props.request,props.characterId,revision]);
  const plan=plans.find(p=>p.id===selected),quotes=useQuotes(props.request,props.characterId,plan?.world??'',revision);
  async function remove(){if(!plan||busy)return;setBusy(true);setError('');try{await props.request(`/characters/${props.characterId}/equipment-upgrades/${plan.id}`,{method:'DELETE'});setSelected('');setDeleting('');setRevision(v=>v+1)}catch(e){setError(e instanceof Error?e.message:'Não foi possível excluir.')}finally{setBusy(false)}}

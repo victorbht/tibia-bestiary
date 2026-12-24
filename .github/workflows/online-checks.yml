@@ -30,6 +30,15 @@ jobs:
         env:
           BESTIARY_DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tracker_test
           BESTIARY_DB_SSLMODE: disable
+      - name: Install PostgreSQL backup client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+      - name: Verify isolated database restore
+        run: python scripts/smoke_backup_restore.py
+        env:
+          BESTIARY_DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tracker_test
+          BESTIARY_DB_SSLMODE: disable
   appearance:
     runs-on: ubuntu-latest
     steps:
@@ -37,9 +46,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
-      - run: node --test scripts/test_market_time.mjs scripts/test_live_hunt.mjs scripts/test_market_board.mjs scripts/test_grouped_number.mjs scripts/test_stamina_alarm.mjs scripts/test_reconnect.mjs scripts/test_talisman.mjs scripts/test_blessings.mjs scripts/test_equipment_suggestions.mjs scripts/test_equipment.mjs scripts/test_character_profile.mjs scripts/test_vocation_card.mjs scripts/test_character_summary.mjs scripts/test_theme.mjs scripts/test_theme_transition.mjs scripts/test_npc_groups.mjs scripts/test_loot_valuation.mjs scripts/test_weekly_reminder_session.mjs scripts/test_boss_objectives.mjs scripts/test_imbuement_costs.mjs scripts/test_navigation.mjs scripts/test_damage_modifiers.mjs scripts/test_party_share.mjs scripts/test_stamina.mjs scripts/test_pwa.mjs scripts/test_map_math.mjs scripts/test_map_targets.mjs scripts/test_weapon_profile.mjs scripts/test_letters.mjs scripts/test_community_equipment.mjs scripts/test_quest_list.mjs
+      - run: node --test scripts/test_*.mjs
       - run: npm --prefix frontend ci
       - run: npm --prefix frontend run build
         env:
           VITE_API_BASE_URL: ""
       - run: node scripts/check_pwa_build.mjs
+      - name: Install browser for experience checks
+        run: frontend/node_modules/.bin/playwright install --with-deps chromium
+      - name: Check frontend recovery and journey
+        run: node scripts/check_frontend_experience.mjs

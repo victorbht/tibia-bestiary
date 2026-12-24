@@ -4,9 +4,7 @@
 
 Acesso: [tibiatracker.onrender.com](https://tibiatracker.onrender.com).
 
-Contas por convite, migracao do progresso offline e perfis publicos opcionais
-estao descritos em [ONLINE.md](ONLINE.md). O modo offline continua sendo o padrao
-do backend local; a imagem Docker exige a configuracao de autenticacao online.
+Contas por convite, importação do progresso e privacidade dos perfis estão descritas em [ONLINE.md](ONLINE.md). O desenvolvimento ativo prioriza o serviço online; o backend local continua disponível para desenvolvimento. A imagem Docker exige autenticação online.
 
 ## Versão portátil para Windows — suspensa
 
@@ -16,7 +14,7 @@ iniciam o empacotamento, e o job manual também está bloqueado.
 O código e as instruções históricas em [WINDOWS.md](WINDOWS.md) foram preservados.
 A instalação do site como aplicativo pelo navegador (PWA) continua disponível.
 
-MVP para controlar Bestiary do Tibia com atualização manual e importação por Hunt Analyser.
+Tracker de progresso do Tibia com Bestiary, Bosstiary, hunts, quests, equipamentos, cosméticos, Mercado e comunidade.
 
 ## Recursos implementados
 
@@ -54,6 +52,13 @@ Nenhum spot é criado como fallback. Uma criatura sem local cadastrado continua 
 - `GET /characters/{character_id}/hunt-objectives/ids`: IDs salvos para marcar as estrelas.
 - `PUT /characters/{character_id}/hunt-objectives/{creature_id}`: salva de forma idempotente.
 - `DELETE /characters/{character_id}/hunt-objectives/{creature_id}`: remove somente o favorito, preservando o progresso.
+
+## Confiabilidade e próximos passos
+
+- **Minha jornada**, em Progresso ou no Dashboard: objetivos existentes, principal privado por personagem e até três próximas ações. Não infere progresso nem substitui os registros de origem.
+- Recuperação de erros por área, consultas com tempo máximo e repetição limitada apenas de leituras; envios nunca são repetidos automaticamente.
+- [Backup operacional e restauração isolada](docs/backup-operacional.md). A ferramenta está pronta; destino e ativação em produção serão definidos depois.
+- A próxima revisão geral inclui a [avaliação de UI/UX centrada no usuário](docs/proxima-revisao-ui-ux.md).
 
 ## Versão do Python
 

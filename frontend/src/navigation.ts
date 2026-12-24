@@ -2,6 +2,7 @@ export type NavItem={id:string;label:string;icon:string;needsCharacter?:boolean;
 export type NavGroup={id:string;label:string;icon:string;items:NavItem[];onlineOnly?:boolean;adminOnly?:boolean};
 export const navigation:NavGroup[]=[
  {id:'progress',label:'Progresso',icon:'shield',items:[
+  {id:'journey',label:'Minha jornada',icon:'target',needsCharacter:true,keywords:'objetivo principal próximos passos favoritos quests cosméticos equipamento'},
   {id:'bestiary',label:'Bestiary',icon:'shield',keywords:'criaturas monstros echo charm'},
   {id:'classes',label:'Progresso por classe',icon:'chart'},
   {id:'bosstiary',label:'Bosstiary',icon:'trophy',keywords:'boss bosses pontos'},

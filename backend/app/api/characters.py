@@ -282,3 +282,33 @@ def cosmetic_plan(character_id:int,reward_id:str,world:str='',target:str='remain
     character=session.get(Character,character_id)
     if not character:raise HTTPException(404,'Personagem não encontrado.')
     return plan(session,character,reward_id,world,target)
+
+
+from pydantic import BaseModel,Field,StrictInt
+
+class JourneyPrimaryInput(BaseModel):
+    model_config={'extra':'forbid'}
+    primary:str|None=Field(default=None,max_length=180)
+    revision:StrictInt=Field(ge=0)
+
+@router.get('/{character_id}/journey')
+def character_journey(character_id:int,session:Session=Depends(get_session)):
+    from app.services.journey import overview
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,'Personagem não encontrado.')
+    return overview(session,character)
+
+@router.put('/{character_id}/journey/primary')
+def journey_primary(character_id:int,payload:JourneyPrimaryInput,session:Session=Depends(get_session)):
+    from app.services.journey import overview
+    from app.models import CharacterPlanning
+    begin_character_write(session)
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,'Personagem não encontrado.')
+    data=overview(session,character)
+    if payload.revision!=data['revision']:raise HTTPException(409,'A jornada mudou em outra janela. Atualize antes de salvar.')
+    if payload.primary and not any(row['key']==payload.primary for row in data['items']):raise HTTPException(409,'Este objetivo não está mais pendente. Atualize a jornada.')
+    row=session.get(CharacterPlanning,(character_id,'journey'))or CharacterPlanning(character_id=character_id,kind='journey')
+    row.data={'primary':payload.primary};row.revision=payload.revision+1
+    session.add(row);session.commit()
+    return overview(session,character)

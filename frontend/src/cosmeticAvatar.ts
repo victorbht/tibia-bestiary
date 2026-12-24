@@ -1,6 +1,6 @@
 import manifest from './questCosmeticSprites.json';
 const entries=Object.values(manifest).flat();
-const sprites=import.meta.glob<string>('./assets/quest-cosmetics/*.png',{eager:true,query:'?inline',import:'default'});
+const sprites=import.meta.glob<string>('./assets/quest-cosmetics/*.png',{eager:true,query:'?url',import:'default'});
 export function cosmeticAvatar(cosmetics:unknown,gender:unknown){
  const data=cosmetics as {avatar?:string;rewards?:Record<string,{status?:string}>}|null;
  if(!data?.avatar||data.rewards?.[data.avatar]?.status!=='owned'||gender!=='male'&&gender!=='female')return null;

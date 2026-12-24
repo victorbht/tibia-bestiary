@@ -14,7 +14,7 @@ convites e links de recuperação antigos em circulação.
 
 Esta entrega implementa contas gerenciadas pelo Supabase, convites, isolamento por
 proprietario, importacao do retrato offline, perfis publicos opcionais e comparacao
-de Bestiary/Bosstiary. Rankings e desafios ainda nao fazem parte desta entrega.
+de Bestiary/Bosstiary. Rankings e desafios de kills já estão disponíveis; regras e privacidade são verificadas no servidor.
 
 ## Autenticacao
 
@@ -101,8 +101,7 @@ implementados. Os arquivos offline permanecem intactos.
 
 ## Visibilidade
 
-Personagens comecam privados. Em Minha conta / Guild, atualize a lista e marque
-Visivel para a guild. Somente membros autenticados e ativos podem ver perfis
+Novos personagens criados online começam públicos; importações respeitam a opção escolhida. Em Configurações → Privacidade, ajuste a visibilidade de cada personagem. Somente membros autenticados e ativos podem ver perfis
 publicos. A listagem omite personagens privados de outras contas, e os endpoints
 de perfil/comparacao recusam o acesso direto. Perfis nao expõem e-mails, hunts
 ou loot. Publicar o progresso nao permite a outro membro editar o personagem.
@@ -126,3 +125,9 @@ No serviço online, `BESTIARY_MARKET_SHARED=1` é o padrão: ofertas de compra e
 No Supabase, a inicialização tenta habilitar `pg_cron` em `pg_catalog` e `pg_net` em `extensions`, criar `tracker.wake_stamina_delivery()` e agendar `tracker-stamina-push` a cada minuto. A função chama o endpoint interno somente quando há entregas vencidas, inclusive para acordar o serviço gratuito. O token dedicado autoriza apenas o processamento da fila; nunca é uma chave Supabase. O trabalhador do aplicativo funciona como complemento enquanto o servidor está ativo. O estado público `stamina_push_ready` informa se a instalação do agendamento concluiu. Se faltar permissão para instalar extensões, a interface não promete avisos em segundo plano; habilite as extensões como proprietário do banco e reinicie o serviço.
 
 Inscrições aceitam somente endpoints HTTPS de provedores suportados (Google FCM, Mozilla, Apple e Windows), com chaves P-256 válidas. O envio não segue redirecionamentos. Expiração 404/410 remove o dispositivo e suas entregas; falhas temporárias têm tentativas limitadas. Marcar retorno ao jogo ou substituir o registro cancela os trabalhos antigos; uma notificação já aceita pelo provedor pode não ser retraída. A exclusão da conta remove inscrições e entregas imediatamente. Não há cache offline de dados dos personagens.
+
+### Recuperação e operação
+
+A ferramenta de backup do schema `tracker` e o teste de restauração isolada estão documentados em [Backup operacional](docs/backup-operacional.md). Destino, retenção e execução de produção continuam pendentes por decisão do usuário. O backup do tracker não substitui o plano de recuperação de Auth/Storage/configurações do Supabase.
+
+Minha jornada e seu objetivo principal são privados por personagem e não entram no perfil público. As gravações usam revisão para detectar alterações concorrentes.

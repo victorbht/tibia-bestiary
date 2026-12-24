@@ -4,7 +4,7 @@ test('every function has one destination and a category',()=>{
  const ids=navigation.flatMap(g=>g.items.map(i=>i.id));assert.equal(ids.length,new Set(ids).size);
  for(const id of ids)assert.equal(menuLocation(id).length,2);
  assert.deepEqual(menuLocation('dashboard'),['Dashboard']);
- for(const id of ['bestiary','bosstiary','classes','evolution','hunt-import','hunt-history','quests','hunt-objectives','boss-objectives','weekly','paw-fur','loot','imbuements','stamina','profiles','ranking','challenges','achievements','bazaar','characters','offline-import','export','changes','sync','invites','faq'])assert.ok(ids.includes(id),id);
+ for(const id of ['journey','bestiary','bosstiary','classes','evolution','hunt-import','hunt-history','quests','hunt-objectives','boss-objectives','weekly','paw-fur','loot','imbuements','stamina','profiles','ranking','challenges','achievements','bazaar','characters','offline-import','export','changes','sync','invites','faq'])assert.ok(ids.includes(id),id);
 });
 test('administration never appears to ordinary members and online tools stay hidden offline',()=>{
  for(const online of [true,false])assert.ok(!visibleNavigation(online,false).some(g=>g.id==='admin'));
@@ -27,3 +27,5 @@ test('world map remains available without a character in either account mode',()
  for(const online of [true,false]){const map=visibleNavigation(online,false).flatMap(g=>g.items).find(i=>i.id==='world-map');assert.ok(map);assert.ok(!map.needsCharacter)}
  assert.deepEqual(menuLocation('world-map'),['Mundo de Tibia','Mapa interativo']);
 });
+
+test('journey is private character navigation with its own location',()=>{const item=visibleNavigation(true,false,'jornada').flatMap(g=>g.items).find(i=>i.id==='journey');assert.ok(item?.needsCharacter);assert.deepEqual(menuLocation('journey'),['Progresso','Minha jornada'])});

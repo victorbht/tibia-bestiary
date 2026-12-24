@@ -1,3 +1,7 @@
+const MyJourney=React.lazy(()=>import('./MyJourney'));
+import type {JourneyItem} from './MyJourney';
+import RecoveryBoundary from './RecoveryBoundary';
+import {requestJson,ApiError} from './httpRequest.mjs';
 import LetterTools from './LetterTools';
 import {BossPersonalFilters,BossReadinessBadge,BossPersonalAccess} from './BossReadiness';
 import {bossReadiness} from './bossEligibility';
@@ -556,13 +560,9 @@ type ClassProgress = {
   stageTotal: number;
 };
 
-class ApiError extends Error {
-  constructor(message: string, public status: number) { super(message); }
-}
-
 async function api<T>(path: string, options?: RequestInit): Promise<T> {
   const token = await accessToken();
-  const response = await fetch(`${API_BASE}${path}`, {
+  const data = await requestJson<T>(`${API_BASE}${path}`, {
     ...options,
     headers: {
       "Content-Type": "application/json",
@@ -571,18 +571,6 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
 
-  if (!response.ok) {
-    let detail = `HTTP ${response.status}`;
-    try {
-      const payload = await response.json();
-      detail = typeof payload.detail === "string" ? payload.detail : detail;
-    } catch {
-      // Keep the generic detail.
-    }
-    throw new ApiError(detail, response.status);
-  }
-
-  const data = await response.json() as T;
   if (token && options?.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
   return data;
 }
@@ -747,11 +735,13 @@ function App() {
   const [bosstiary, setBosstiary] = useState<BosstiaryItem[]>([]);
   const [trackerMode, setTrackerMode] = useState<TrackerMode>("bestiary");
   const [homeOpen, setHomeOpen] = useState(true);
+  const[journeyOpen,setJourneyOpen]=useState(false);
+  const[communityCosmetic,setCommunityCosmetic]=useState<string|undefined>();
   const [communityRevision,setCommunityRevision]=useState(0);
   const [communityOpen,setCommunityOpen]=useState(()=>window.location.hash.startsWith('#community'));
   const [communityProfileId,setCommunityProfileId]=useState<number|undefined>(()=>{const match=window.location.hash.match(/^#community\/character\/(\d+)$/);return match?Number(match[1]):undefined});
   useEffect(()=>{
-    const open=(event:Event)=>{const detail=(event as CustomEvent<{profileId?:number}>).detail;setCommunityProfileId(detail?.profileId);setCommunityRevision(v=>v+1);setCommunityOpen(true);setMobileMenuOpen(false);window.location.hash=detail?.profileId?`community/character/${detail.profileId}`:'community'};
+    const open=(event:Event)=>{const detail=(event as CustomEvent<{profileId?:number;cosmeticId?:string}>).detail;setJourneyOpen(false);setCommunityCosmetic(detail?.cosmeticId);setCommunityProfileId(detail?.profileId);setCommunityRevision(v=>v+1);setCommunityOpen(true);setMobileMenuOpen(false);window.location.hash=detail?.profileId?`community/character/${detail.profileId}`:'community'};
     const hash=()=>{if(window.location.hash.startsWith('#community')){const match=window.location.hash.match(/^#community\/character\/(\d+)$/);setCommunityProfileId(match?Number(match[1]):undefined);setCommunityOpen(true)}else setCommunityOpen(false)};
     const close=()=>{setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)};
     window.addEventListener('tracker:open-community',open);window.addEventListener('hashchange',hash);
@@ -766,7 +756,7 @@ function App() {
   const [mapFocus,setMapFocus]=useState<MapFocus>({});
   useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setMarketOpen(false);setItemCatalogOpen(false);setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
   const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
-  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;setSelectedCharacterId(detail.characterId)}setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;setJourneyOpen(false);if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;setSelectedCharacterId(detail.characterId)}setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
   useEffect(() => {const open=()=>{setWorldMapOpen(false);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -881,6 +871,7 @@ function App() {
   const [partyShareOpen, setPartyShareOpen] = useState(false);
   const [characterManagerOpen, setCharacterManagerOpen] = useState(false);
   const [equipmentOpen,setEquipmentOpen]=useState(false);
+  const[equipmentFocus,setEquipmentFocus]=useState<string|undefined>();
   const [itemCatalogOpen,setItemCatalogOpen]=useState(false);
   const [marketOpen,setMarketOpen]=useState(false);
   const [marketAsset,setMarketAsset]=useState<string|undefined>();
@@ -1298,21 +1289,35 @@ function App() {
     finally { if(seq===exportRequest.current)setExportLoading(false); }
   }
 
-  const activeNavigation = communityOpen?"profiles":collectorMonitorOpen?"collector-monitor":liveOpen?"live-hunt":planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
+  function openJourneyItem(row:JourneyItem){
+    if(!selectedCharacterId)return;
+    if(row.action.kind==='quest'){window.dispatchEvent(new CustomEvent('tracker:open-quests',{detail:{questSlug:row.action.quest_slug,characterId:selectedCharacterId}}));return}
+    if(row.action.kind==='cosmetic'){if(!online){setToast({tone:'error',message:'A coleção do perfil está disponível no serviço online.'});return}window.dispatchEvent(new CustomEvent('tracker:open-community',{detail:{profileId:selectedCharacterId,cosmeticId:row.action.reward_id}}));return}
+    if(row.action.kind==='creature'){const item=allBestiaryRows.find(c=>c.creature_id===row.action.creature_id);if(item)openCreatureDetails(item);else navigateMenu('hunt-objectives');return}
+    if(row.action.kind==='boss'){const item=bosstiary.find(c=>c.boss_id===row.action.boss_id);if(item)setBossDetailTarget(item);else navigateMenu('boss-objectives');return}
+    if(row.action.kind==='weekly'){setObjectiveInitialTab('weekly');setObjectivesOpen(true)}
+    else if(row.action.kind==='paw')setPawFurOpen(true);
+    else if(row.action.kind==='equipment'){setEquipmentFocus(row.action.plan_id);setEquipmentOpen(true)}
+  }
+
+  const activeNavigation = communityOpen?"profiles":journeyOpen?"journey":collectorMonitorOpen?"collector-monitor":liveOpen?"live-hunt":planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
   function navigateMenu(id: string) {
+    setJourneyOpen(id==='journey');
+    if(id==='journey'){setPlanningTool(null);setLiveOpen(false)}
     if(id!=='profiles'){setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)}
     setCollectorMonitorOpen(id === "collector-monitor");
     if(id === "collector-monitor"){setPlanningTool(null);setLiveOpen(false);}
     setMobileMenuOpen(false);
-    if (["item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setItemCatalogOpen(id === "item-catalog");
-    if (["item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setMarketOpen(id === "market");
-    if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
-    if (["world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
-    if (["world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["world-board","today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (["journey","item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setItemCatalogOpen(id === "item-catalog");
+    if (["journey","item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setMarketOpen(id === "market");
+    if (["journey","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
+    if (["journey","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
+    if (["journey","world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
+    if (["journey","world-board","today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "market-collectors":"tracker:open-market-collectors", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
-    if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
+    if (id === "journey") {setHomeOpen(false);}
+    else if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
     else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
     else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
@@ -1337,12 +1342,14 @@ function App() {
     else if (id === "bazaar") setBazaarOpen(true);
     else if (id === "market") {setMarketAsset(undefined);setMarketOpen(true);}
     else if (id === "item-catalog") {setCatalogueItem(undefined);setItemCatalogOpen(true);}
-    else if (id === "equipment") setEquipmentOpen(true);
+    else if (id === "equipment") {setEquipmentFocus(undefined);setEquipmentOpen(true);}
     else if (id === "characters") setCharacterManagerOpen(true);
     else if (id === "export") openExportDialog();
     else if (id === "changes") setChangesOpen(true);
     else if (id === "sync") void syncCatalog();
   }
+
+  useEffect(()=>{const open=()=>navigateMenu('journey');window.addEventListener('tracker:open-journey',open);return()=>window.removeEventListener('tracker:open-journey',open)},[]);
 
   return (
     <QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
@@ -1373,7 +1380,7 @@ function App() {
         </section>
       </aside>
 
-        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>setEquipmentOpen(false)}><CharacterEquipment key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} characterId={selectedCharacter.id} request={api} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
+        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>{setEquipmentOpen(false);setEquipmentFocus(undefined)}}><CharacterEquipment initialUpgradeId={equipmentFocus} key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} characterId={selectedCharacter.id} request={api} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
         {characterManagerOpen && (
           <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
         )}
@@ -1392,9 +1399,9 @@ function App() {
         </header>
 
 
-        <PageTransition route={activeNavigation}>
+        <RecoveryBoundary resetKey={`${activeNavigation}-${selectedCharacterId}`}><PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} initialCosmeticId={communityCosmetic} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : journeyOpen&&selectedCharacterId?<React.Suspense fallback={<CreatureLoading label="Carregando jornada…"/>}><MyJourney key={selectedCharacterId} characterId={selectedCharacterId} request={api} onOpen={openJourneyItem}/></React.Suspense> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+historyFocus.spotSlug:'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>navigateMenu('evolution')}/>
         ) : homeOpen ? (
           <HomeDashboard onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -1564,7 +1571,7 @@ function App() {
             )}
           </>
         )}
-        </PageTransition>
+        </PageTransition></RecoveryBoundary>
       </section>
 
       {objectivesOpen && selectedCharacterId && <HuntObjectivesDialog key={objectiveInitialTab} initialTab={objectiveInitialTab} characterId={selectedCharacterId} characterName={selectedCharacter?.name ?? ""}
@@ -1946,7 +1953,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
     const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,cosmetics:character.cosmetics,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
-    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
+    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onJourney={()=>window.dispatchEvent(new Event('tracker:open-journey'))} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">
     {<div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
@@ -4546,6 +4553,6 @@ function Dialog({ title, children, onClose, className = "" }: { title: string; c
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <ThemeProvider><PwaProvider><OnlineGate><App /></OnlineGate></PwaProvider></ThemeProvider>
+    <ThemeProvider><RecoveryBoundary><PwaProvider><OnlineGate><App /></OnlineGate></PwaProvider></RecoveryBoundary></ThemeProvider>
   </React.StrictMode>,
 );
