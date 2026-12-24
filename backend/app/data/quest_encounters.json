@@ -1157,6 +1157,32 @@
           ]
         }
       ]
+    },
+    "pirate-outfits": {
+      "source_url": "https://tibia.gg/en/wiki/pirate-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "note": "Os líderes piratas são uma opção para obter os quatro troféus do chapéu. Os itens podem ser comprados; não há exigência de derrotar pessoalmente estes bosses para entregar a tarefa.",
+      "groups": [
+        {
+          "kind": "boss",
+          "title": "Líderes piratas · alternativa de coleta",
+          "condition": "Opcionais na rota de compra dos troféus; encontros por invasão ou task, conforme a referência.",
+          "creatures": [
+            {
+              "name": "Lethal Lissy"
+            },
+            {
+              "name": "Ron the Ripper"
+            },
+            {
+              "name": "Brutus Bloodbeard"
+            },
+            {
+              "name": "Deadeye Devious"
+            }
+          ]
+        }
+      ]
     }
   }
 }

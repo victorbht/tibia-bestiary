@@ -1,0 +1,318 @@
+{
+  "rewards": {
+    "citizen": {
+      "source_url": "https://tibia.gg/en/wiki/citizen-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "quest_slug": "citizen-outfits",
+      "note": "Os dois addons podem ser feitos em qualquer ordem. Requer Premium para os addons.",
+      "stages": [
+        {
+          "target": "addon1",
+          "milestones": [
+            "backpack"
+          ],
+          "label": "Mochila",
+          "items": [
+            {
+              "name": "Minotaur Leather",
+              "quantity": 100,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Entregar os couros a Lubo ou Amber, aguardar 2 horas reais e buscar o addon."
+          ],
+          "access": []
+        },
+        {
+          "target": "addon2",
+          "milestones": [
+            "hat"
+          ],
+          "label": "Chapéu",
+          "items": [
+            {
+              "name": "Chicken Feather",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Honeycomb",
+              "quantity": 50,
+              "tradeable": true
+            },
+            {
+              "name": "Legion Helmet",
+              "quantity": 1,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Entregar os materiais a Hanna ou Norma e receber o addon."
+          ],
+          "access": []
+        }
+      ]
+    },
+    "nobleman": {
+      "source_url": "https://tibia.gg/en/wiki/nobleman-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "quest_slug": "nobleman-outfits",
+      "note": "Pagamento direto por addon. Parcelas já pagas não são conhecidas pelo tracker; o orçamento considera a taxa integral da etapa pendente.",
+      "stages": [
+        {
+          "target": "addon1",
+          "milestones": [
+            "head"
+          ],
+          "label": "Acessório da cabeça",
+          "items": [],
+          "npc_fee": 150000,
+          "personal_actions": [
+            "Encomendar e retirar com Irmana em Venore."
+          ],
+          "access": []
+        },
+        {
+          "target": "addon2",
+          "milestones": [
+            "clothing"
+          ],
+          "label": "Acessório da roupa",
+          "items": [],
+          "npc_fee": 150000,
+          "personal_actions": [
+            "Encomendar e retirar com Irmana em Venore."
+          ],
+          "access": []
+        }
+      ]
+    },
+    "knight": {
+      "source_url": "https://tibia.gg/en/wiki/knight-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "quest_slug": "knight-outfits",
+      "note": "Rota de compra dos materiais prontos. Giant Sword e Crown Armor são alternativas de fabricação e não são somadas novamente. Comprar os metais dispensa as trocas opcionais, mas não as etapas pessoais do capacete.",
+      "stages": [
+        {
+          "target": "addon1",
+          "milestones": [
+            "sword"
+          ],
+          "label": "Espada",
+          "items": [
+            {
+              "name": "Iron Ore",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Huge Chunk of Crude Iron",
+              "quantity": 1,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Entregar os materiais a Morgan e receber o addon."
+          ],
+          "access": []
+        },
+        {
+          "target": "addon2",
+          "milestones": [
+            "helmet-items",
+            "helmet"
+          ],
+          "label": "Capacete",
+          "items": [
+            {
+              "name": "Perfect Behemoth Fang",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Flask of Warrior's Sweat",
+              "quantity": 1,
+              "tradeable": true
+            },
+            {
+              "name": "Piece of Royal Steel",
+              "quantity": 1,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Aceitar a tarefa de Gregor e entregar os materiais na sequência solicitada.",
+            "Recuperar o capacete de Ramsay na sala da missão final de The Ape City em Deeper Banuta.",
+            "Reportar a Gregor e Sam; aguardar 2 horas e retirar o addon."
+          ],
+          "access": [
+            "ape-city:banuta"
+          ],
+          "material_milestones": [
+            "helmet-items"
+          ]
+        }
+      ]
+    },
+    "oriental": {
+      "source_url": "https://tibia.gg/en/wiki/oriental-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "quest_slug": "oriental-outfits",
+      "note": "Rota de compra dos materiais prontos. Calassa e as trocas por Boots of Haste ou Mystic Turban são alternativas de obtenção, não custos adicionais desta rota.",
+      "stages": [
+        {
+          "target": "addon1",
+          "milestones": [
+            "belt"
+          ],
+          "label": "Cimitarra / cinto",
+          "items": [
+            {
+              "name": "Coral Comb",
+              "quantity": 1,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Aceitar a encomenda e entregar o pente a Habdel ou Ishina. Comprar o pente é uma alternativa ao percurso em Calassa."
+          ],
+          "access": []
+        },
+        {
+          "target": "addon2",
+          "milestones": [
+            "turban"
+          ],
+          "label": "Turbante / véu",
+          "items": [
+            {
+              "name": "Ape Fur",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Fish Fin",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Enchanted Chicken Wing",
+              "quantity": 2,
+              "tradeable": true
+            },
+            {
+              "name": "Blue Piece of Cloth",
+              "quantity": 100,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Entregar os materiais na sequência pedida por Razan ou Miraia."
+          ],
+          "access": []
+        }
+      ]
+    },
+    "pirate": {
+      "source_url": "https://tibia.gg/en/wiki/pirate-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "quest_slug": "pirate-outfits",
+      "note": "O orçamento cobre os materiais consumidos. Viagens, supplies e custos das missões de acesso não estão incluídos.",
+      "stages": [
+        {
+          "target": "base",
+          "milestones": [
+            "outfit"
+          ],
+          "label": "Outfit básico",
+          "items": [],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Concluir a linha de Meriana/Nargor e pedir o outfit a Raymond Striker."
+          ],
+          "access": [
+            "shattered-isles:meriana",
+            "shattered-isles:nargor"
+          ],
+          "costs_reviewed": false
+        },
+        {
+          "target": "addon1",
+          "milestones": [
+            "sabre"
+          ],
+          "label": "Sabre",
+          "items": [
+            {
+              "name": "Eye Patch",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Peg Leg",
+              "quantity": 100,
+              "tradeable": true
+            },
+            {
+              "name": "Hook",
+              "quantity": 100,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Entregar os materiais a Duncan na ordem pedida e levar a indicação a Morgan."
+          ],
+          "access": [
+            "shattered-isles:meriana",
+            "shattered-isles:nargor"
+          ]
+        },
+        {
+          "target": "addon2",
+          "milestones": [
+            "hat"
+          ],
+          "label": "Chapéu",
+          "items": [
+            {
+              "name": "Ron the Ripper's Sabre",
+              "quantity": 1,
+              "tradeable": true
+            },
+            {
+              "name": "Deadeye Devious' Eye Patch",
+              "quantity": 1,
+              "tradeable": true
+            },
+            {
+              "name": "Lethal Lissy's Shirt",
+              "quantity": 1,
+              "tradeable": true
+            },
+            {
+              "name": "Brutus Bloodbeard's Hat",
+              "quantity": 1,
+              "tradeable": true
+            }
+          ],
+          "npc_fee": 0,
+          "personal_actions": [
+            "Aceitar a tarefa de Ariella e entregar os quatro troféus. Os itens podem ser comprados; matar os líderes não é obrigatório nesta rota."
+          ],
+          "access": [
+            "shattered-isles:meriana",
+            "shattered-isles:nargor"
+          ]
+        }
+      ]
+    }
+  }
+}

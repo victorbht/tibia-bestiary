@@ -755,8 +755,8 @@ function App() {
     const hash=()=>{if(window.location.hash.startsWith('#community')){const match=window.location.hash.match(/^#community\/character\/(\d+)$/);setCommunityProfileId(match?Number(match[1]):undefined);setCommunityOpen(true)}else setCommunityOpen(false)};
     const close=()=>{setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)};
     window.addEventListener('tracker:open-community',open);window.addEventListener('hashchange',hash);
-    for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests'])window.addEventListener(event,close);
-    return()=>{window.removeEventListener('tracker:open-community',open);window.removeEventListener('hashchange',hash);for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests'])window.removeEventListener(event,close)};
+    for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests','tracker:open-market'])window.addEventListener(event,close);
+    return()=>{window.removeEventListener('tracker:open-community',open);window.removeEventListener('hashchange',hash);for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests','tracker:open-market'])window.removeEventListener(event,close)};
   },[]);
   const [dashboardSection, setDashboardSection] = useState<"summary" | "progress" | "objectives" | "bosses" | "today" | "worldboard">("summary");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);

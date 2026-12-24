@@ -274,3 +274,11 @@ def save_character_cosmetics(character_id:int,payload:CosmeticInput,session:Sess
     update(character,payload)
     session.add(character);session.commit();session.refresh(character)
     return gallery(session,character,owned=True)
+
+
+@router.get('/{character_id}/cosmetics/{reward_id}/plan')
+def cosmetic_plan(character_id:int,reward_id:str,world:str='',target:str='remaining',session:Session=Depends(get_session)):
+    from app.services.cosmetic_planner import plan
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,'Personagem não encontrado.')
+    return plan(session,character,reward_id,world,target)
