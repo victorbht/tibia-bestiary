@@ -41,7 +41,7 @@ def checklist(session,character_id):
     boss_access={name:access(BOSS_REQUIREMENTS.get(name,()),BOSS_CONDITIONS.get(name,())) for name in dict.fromkeys([*BOSS_REQUIREMENTS,*BOSS_CONDITIONS])}
     enrich_guide(items,unlocked,spot_access,boss_access)
     attach_encounters(items,session)
-    return {'character':{'id':character.id,'name':character.name,'level':character.level},'quests':items,
+    return {'character':{'id':character.id,'name':character.name,'level':character.level,'gender':character.gender},'quests':items,
             'summary':{'quests':len(items),'completed':sum(i['status']=='completed' for i in items),'unlocked':len(unlocked),'milestones':len(MILESTONES)},
             'spot_access':spot_access,'boss_access':boss_access,'community_source':COMMUNITY_SOURCE}
 

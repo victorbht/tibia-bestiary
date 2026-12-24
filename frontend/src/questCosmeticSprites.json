@@ -1,0 +1,306 @@
+{
+  "citizen-outfits": [
+    {
+      "name": "Citizen",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/citizen",
+      "sprites": {
+        "male": "128.png",
+        "female": "136.png"
+      }
+    }
+  ],
+  "nobleman-outfits": [
+    {
+      "name": "Nobleman",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/nobleman",
+      "sprites": {
+        "male": "132.png",
+        "female": "140.png"
+      }
+    }
+  ],
+  "hunter-outfits": [
+    {
+      "name": "Hunter (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/hunter-outfit",
+      "sprites": {
+        "male": "129.png",
+        "female": "137.png"
+      }
+    }
+  ],
+  "knight-outfits": [
+    {
+      "name": "Knight",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/knight",
+      "sprites": {
+        "male": "131.png",
+        "female": "139.png"
+      }
+    }
+  ],
+  "barbarian-outfits": [
+    {
+      "name": "Barbarian",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/barbarian",
+      "sprites": {
+        "male": "143.png",
+        "female": "147.png"
+      }
+    }
+  ],
+  "warrior-outfits": [
+    {
+      "name": "Warrior",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/warrior",
+      "sprites": {
+        "male": "134.png",
+        "female": "142.png"
+      }
+    }
+  ],
+  "wizard-outfits": [
+    {
+      "name": "Wizard",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/wizard",
+      "sprites": {
+        "male": "145.png",
+        "female": "149.png"
+      }
+    }
+  ],
+  "druid-outfits": [
+    {
+      "name": "Druid (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/druid-outfit",
+      "sprites": {
+        "male": "144.png",
+        "female": "148.png"
+      }
+    }
+  ],
+  "assassin-outfits": [
+    {
+      "name": "Assassin (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/assassin-outfit",
+      "sprites": {
+        "male": "152.png",
+        "female": "156.png"
+      }
+    }
+  ],
+  "oriental-outfits": [
+    {
+      "name": "Oriental",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/oriental",
+      "sprites": {
+        "male": "146.png",
+        "female": "150.png"
+      }
+    }
+  ],
+  "pirate-outfits": [
+    {
+      "name": "Pirate",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/pirate",
+      "sprites": {
+        "male": "151.png",
+        "female": "155.png"
+      }
+    }
+  ],
+  "shaman-outfits": [
+    {
+      "name": "Shaman (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/shaman-outfit",
+      "sprites": {
+        "male": "154.png",
+        "female": "158.png"
+      }
+    }
+  ],
+  "beggar-outfits": [
+    {
+      "name": "Beggar (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/beggar-outfit",
+      "sprites": {
+        "male": "153.png",
+        "female": "157.png"
+      }
+    }
+  ],
+  "jester-outfits": [
+    {
+      "name": "Jester",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/jester",
+      "sprites": {
+        "male": "273.png",
+        "female": "270.png"
+      }
+    }
+  ],
+  "wayfarer-outfits": [
+    {
+      "name": "Wayfarer",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/wayfarer",
+      "sprites": {
+        "male": "366.png",
+        "female": "367.png"
+      }
+    }
+  ],
+  "rift-warrior-outfits": [
+    {
+      "name": "Rift Warrior (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/rift-warrior-outfit",
+      "sprites": {
+        "male": "846.png",
+        "female": "845.png"
+      }
+    }
+  ],
+  "dream-warrior-outfits": [
+    {
+      "name": "Dream Warrior (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/dream-warrior-outfit",
+      "sprites": {
+        "male": "1146.png",
+        "female": "1147.png"
+      }
+    }
+  ],
+  "new-frontier": [
+    {
+      "name": "Warmaster",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/warmaster",
+      "sprites": {
+        "male": "335.png",
+        "female": "336.png"
+      }
+    }
+  ],
+  "pirates-tail": [
+    {
+      "name": "Krakoloss",
+      "kind": "mount",
+      "source": "https://tibia.gg/en/wiki/krakoloss",
+      "sprites": {
+        "mount": "1363.png"
+      }
+    },
+    {
+      "name": "Rascoohan (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/rascoohan-outfit",
+      "sprites": {
+        "male": "1371.png",
+        "female": "1372.png"
+      }
+    }
+  ],
+  "within-tides": [
+    {
+      "name": "Giant Beaver (Mount)",
+      "kind": "mount",
+      "source": "https://tibia.gg/en/wiki/giant-beaver-mount",
+      "sprites": {
+        "mount": "1536.png"
+      }
+    }
+  ],
+  "inquisition": [
+    {
+      "name": "Demon Hunter",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/demon-hunter",
+      "sprites": {
+        "male": "289.png",
+        "female": "288.png"
+      }
+    }
+  ],
+  "service-yalahar": [
+    {
+      "name": "Yalaharian",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/yalaharian",
+      "sprites": {
+        "male": "324.png",
+        "female": "325.png"
+      }
+    }
+  ],
+  "fathers-burden": [
+    {
+      "name": "Wayfarer",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/wayfarer",
+      "sprites": {
+        "male": "366.png",
+        "female": "367.png"
+      },
+      "note": "Referência do Wayfarer: Old Cape é material para o addon."
+    }
+  ],
+  "between-lines": [
+    {
+      "name": "Illuminator (Outfit)",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/illuminator-outfit",
+      "sprites": {
+        "male": "1860.png",
+        "female": "1861.png"
+      }
+    }
+  ],
+  "bloody-tusks": [
+    {
+      "name": "Gloom Maw (Mount)",
+      "kind": "mount",
+      "source": "https://tibia.gg/en/wiki/gloom-maw-mount",
+      "sprites": {
+        "mount": "1866.png"
+      }
+    }
+  ],
+  "rotten-blood": [
+    {
+      "name": "Decaying Defender",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/decaying-defender",
+      "sprites": {
+        "male": "1662.png",
+        "female": "1663.png"
+      }
+    }
+  ],
+  "shards-broken-moon": [
+    {
+      "name": "Jaracal (Mount)",
+      "kind": "mount",
+      "source": "https://tibia.gg/en/wiki/jaracal-mount",
+      "sprites": {
+        "mount": "1962.png"
+      },
+      "note": "Referência da montaria: Skewered Fish é o item para domar Jaracal."
+    }
+  ]
+}
