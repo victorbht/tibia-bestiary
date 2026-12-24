@@ -14,7 +14,7 @@ export default function Preferences({online,request}:{online:boolean;request:Req
   if(saving!==null)return;setSaving(character.id);setError('');setNotice('');
   try{await request(`/online/characters/${character.id}/visibility`,{method:'PATCH',body:JSON.stringify(field==='guild_public'?{public:value}:{[field]:value})});setCharacters(rows=>rows.map(row=>row.id===character.id?{...row,[field]:value,...(field==='guild_public'&&!value?{badges_public:false}:{})}:row));setNotice(`Preferência de ${character.name} salva.`)}catch(err){setError(err instanceof Error?err.message:'Não foi possível salvar a preferência.')}finally{setSaving(null)}
  }
- return <section className="preferences-page" aria-label="Configurações"><div className="section-page-heading"><div><p className="eyebrow">Do seu jeito</p><h3><Settings size={22}/> Configurações</h3><p className="home-support">As alterações são salvas automaticamente.</p></div></div>
+ return <section className="preferences-page" aria-label="Configurações"><div className="section-page-heading"><div><p className="eyebrow">Do seu jeito</p><h3><Settings size={22}/> Suas preferências</h3><p className="home-support">As alterações são salvas automaticamente.</p></div></div>
   <section className="home-card preference-card"><h4><Palette size={19}/> Aparência</h4><p className="home-support">Escolha o tema para este dispositivo ou acompanhe a configuração do sistema.</p><ThemeControl/></section>
   {online&&<section className="home-card preference-card"><h4>Identidade da conta</h4><AccountAppearancePicker api={request}/></section>}
   <InstallAppCard/>

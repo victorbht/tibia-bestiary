@@ -245,3 +245,14 @@ Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação ded
 - Exclusão/restauração da versão pública sem apagar o histórico pessoal; correções posteriores são conferidas como outra versão.
 - Painel recolhido, paginação de 25 registros, controles responsivos e testes de interface claro/escuro e mobile.
 - Funcionalidades premium continuam reservadas. Backups de produção continuam sem destino/ativação, conforme opção do usuário.
+
+
+## Revisão geral de UI/UX — 24/12/2026
+
+- Localização e personagem ativo claros; barra única, navegação direta e busca das demais ferramentas.
+- Dashboard compacto, sem duplicação da entrada de hunt; criação inicial sem lista intermediária vazia.
+- Conferência de hunts por etapas e abas, ações fixas e destino explícito; atalho para o histórico correto.
+- Filtros progressivos dos catálogos e comparativos responsivos; um personagem público dispensa a seleção redundante do perfil.
+- Modais nativos compartilhados, foco e Esc consistentes; celebrações aguardam o fechamento das janelas.
+- Recuperação legível de erros na entrada online; administração preservada e sem controles inacessíveis a membros comuns.
+- Avaliação e limites: [Revisão geral de UI/UX](revisao-ui-ux-2026-12-24.md). Teste integrado com API e banco temporário passa a fazer parte do CI.

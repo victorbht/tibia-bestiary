@@ -1,5 +1,5 @@
 import{test}from'node:test';import assert from'node:assert/strict';
-import{navigation,visibleNavigation,menuLocation}from'../frontend/src/navigation.ts';
+import{navigation,visibleNavigation,menuLocation,menuSurfaces,pageNavigation}from'../frontend/src/navigation.ts';
 test('every function has one destination and a category',()=>{
  const ids=navigation.flatMap(g=>g.items.map(i=>i.id));assert.equal(ids.length,new Set(ids).size);
  for(const id of ids)assert.equal(menuLocation(id).length,2);
@@ -29,3 +29,18 @@ test('world map remains available without a character in either account mode',()
 });
 
 test('journey is private character navigation with its own location',()=>{const item=visibleNavigation(true,false,'jornada').flatMap(g=>g.items).find(i=>i.id==='journey');assert.ok(item?.needsCharacter);assert.deepEqual(menuLocation('journey'),['Progresso','Minha jornada'])});
+
+test('direct and grouped menus contain every authorized destination once',()=>{
+ for(const online of[true,false])for(const admin of[true,false]){
+  const surfaces=menuSurfaces(online,admin),all=[...surfaces.primary,...surfaces.groups.flatMap(g=>g.items),...surfaces.utility].map(i=>i.id);
+  assert.equal(new Set(all).size,all.length);assert.deepEqual([...all].sort(),visibleNavigation(online,admin).flatMap(g=>g.items.map(i=>i.id)).sort());
+  assert.ok(surfaces.primary.some(i=>i.id==='bestiary'));assert.ok(surfaces.primary.some(i=>i.id==='market'));
+  if(!admin)assert.ok(!all.includes('invites'));
+ }
+ assert.equal(pageNavigation('profiles').title,'Comunidade');assert.equal(pageNavigation('preferences').title,'Configurações');
+});
+test('simplified menus retain searchable Portuguese names and advanced tools',()=>{
+ assert.ok(menuSurfaces(true,false,'bestiário').groups.flatMap(g=>g.items).some(i=>i.id==='bestiary'));
+ assert.ok(menuSurfaces(true,false,'bosstiario').groups.flatMap(g=>g.items).some(i=>i.id==='bosstiary'));
+ assert.ok(menuSurfaces(true,false,'scroll').groups.flatMap(g=>g.items).some(i=>i.id==='imbuements'));
+});

@@ -1,3 +1,4 @@
+import Dialog from './Dialog';
 import{useEffect,useState}from'react';
 import{Activity,CheckCircle2,Clock,RefreshCw,AlertCircle,ChevronDown,Database,Search,Trash2,X}from'lucide-react';
 import WorldSelect from'./WorldSelect';import CreatureLoading from'./CreatureLoading';import{quoteTime}from'./marketTime.mjs';import'./collectorMonitor.css';
@@ -12,7 +13,7 @@ const clock=(value:string)=>quoteTime({observed_at:value,source:'system_capture'
 export default function CollectorMonitor({request}:{request:Request}){
  const[world,setWorld]=useState('Deslumbra'),[group,setGroup]=useState('all'),[state,setState]=useState('all'),[query,setQuery]=useState(''),[offset,setOffset]=useState(0),[revision,setRevision]=useState(0),[data,setData]=useState<Data|null>(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[action,setAction]=useState<{run:Run;names:string[]}|null>(null),[acting,setActing]=useState(false);
  useEffect(()=>{setData(null);setAction(null);setNotice('')},[world]);
- useEffect(()=>{if(!action)return;const close=(e:KeyboardEvent)=>{if(e.key==='Escape'&&!acting)setAction(null)};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close)},[action,acting]);
+
  useEffect(()=>{const timer=setInterval(()=>setRevision(r=>r+1),30000);return()=>clearInterval(timer)},[]);
  useEffect(()=>{let active=true;setError('');setLoading(true);const timer=setTimeout(()=>request<Data>(`/admin/market/collector-monitor?${new URLSearchParams({world,group,state,q:query,offset:String(offset)})}`).then(v=>{if(active)setData(v)}).catch(()=>{if(active)setError('Não foi possível atualizar o monitor. Tente novamente.')}).finally(()=>{if(active)setLoading(false)}),150);return()=>{active=false;clearTimeout(timer)}},[world,group,state,query,offset,revision,request]);
  const total=data?.coverage.find(c=>c.group===group),current=total??{total:0,fresh:0,stale:0,missing:0},percent=current.total?Math.round(current.fresh/current.total*100):0;
@@ -45,11 +46,10 @@ export default function CollectorMonitor({request}:{request:Request}){
  }):<p className="collector-empty">As rodadas aparecerão após usar a nova Central de coleta no computador.</p>}
  <small>Os descartes são aplicados quando o coletor sincroniza. Cotações já enviadas são preservadas. Horários aproximados; detalhes técnicos ficam no computador.</small></section>
  <section className="collector-section"><header><h3>Itens para acompanhar</h3><label className="collector-search"><Search size={16}/><input aria-label="Buscar item na cobertura" placeholder="Buscar item…" value={query} onChange={e=>change(setQuery)(e.target.value)}/></label><select aria-label="Filtrar situação da cotação" value={state} onChange={e=>change(setState)(e.target.value)}><option value="all">Todas as situações</option><option value="missing">Sem cotação</option><option value="stale">Antigos</option><option value="fresh">Atualizados</option></select></header><div className="collector-coverage-items">{data?.items.map(item=><article key={item.key}><strong>{item.name}</strong><span className={item.state==='fresh'?'positive':''}>{states[item.state]}</span><small>{item.last_seen?clock(item.last_seen):'Ainda não coletado'}</small></article>)}</div>{!data?.items.length&&<p>Nenhum item neste filtro.</p>}<footer><span>{data?.total??0} itens</span><button className="secondary" disabled={!offset||loading} onClick={()=>setOffset(v=>Math.max(0,v-25))}>Anterior</button><span>{Math.floor(offset/25)+1}</span><button className="secondary" disabled={!data||offset+25>=data.total||loading} onClick={()=>setOffset(v=>v+25)}>Próxima</button></footer></section></>}
- {action&&<div className="dialog-backdrop" onClick={e=>{if(e.target===e.currentTarget&&!acting)setAction(null)}}><section role="dialog" aria-modal="true" aria-labelledby="collector-discard-title" aria-describedby="collector-discard-description" className="dialog collector-discard-dialog">
- <header><h3 id="collector-discard-title"><Trash2 size={20}/> Descartar leituras?</h3><button className="icon-button" aria-label="Fechar confirmação" disabled={acting} onClick={()=>setAction(null)}><X size={20}/></button></header>
+ {action&&<Dialog title="Descartar leituras?" className="collector-discard-dialog" busy={acting} onClose={()=>setAction(null)}>
  <p id="collector-discard-description">{action.names.length===1?`A leitura de ${action.names[0]} será descartada`:`${action.names.length} leituras de ${action.run.world} serão descartadas`} no computador coletor após a próxima sincronização. As capturas correspondentes serão removidas. Cotações já enviadas não serão alteradas.</p>
  <p>Com o coletor fechado, o pedido fica aguardando. Você pode continuar usando o tracker.</p>
  <footer><button autoFocus className="secondary" disabled={acting} onClick={()=>setAction(null)}>Cancelar</button><button className="collector-confirm-discard" disabled={acting} onClick={()=>void discard()}><Trash2 size={16}/>{acting?'Solicitando…':'Confirmar descarte'}</button></footer>
- </section></div>}
+ </Dialog>}
  </div>
 }

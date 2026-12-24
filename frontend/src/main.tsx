@@ -1,3 +1,5 @@
+import FilterDisclosure from './FilterDisclosure';
+import Dialog from './Dialog';
 const MyJourney=React.lazy(()=>import('./MyJourney'));
 import type {JourneyItem} from './MyJourney';
 import RecoveryBoundary from './RecoveryBoundary';
@@ -36,6 +38,7 @@ import { createRoot } from "react-dom/client";
 import {
   AlertCircle,
   Archive,
+  ArrowLeftRight,
   ArrowDown,
   ArrowUp,
   ArrowUpDown,
@@ -87,6 +90,7 @@ import {
   X,
 } from "lucide-react";
 import "./styles.css";
+import "./platformUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
@@ -113,7 +117,7 @@ import HuntSpotSelector, {type SpotSuggestion, type SpotOption} from "./HuntSpot
 import HuntSpotComparison, {type SpotComparison} from "./HuntSpotComparison";
 import CreatureCombatDetails, { type CreatureCombatReference } from "./CreatureCombatDetails";
 const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatures/${id}/combat`);
-import { menuLocation } from "./navigation";
+import { pageNavigation } from "./navigation";
 import { nextBossStage, closestBossStages, compareNextBossReward } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
 import HuntTransferPanel from "./HuntTransferPanel";
@@ -741,7 +745,7 @@ function App() {
   const [communityOpen,setCommunityOpen]=useState(()=>window.location.hash.startsWith('#community'));
   const [communityProfileId,setCommunityProfileId]=useState<number|undefined>(()=>{const match=window.location.hash.match(/^#community\/character\/(\d+)$/);return match?Number(match[1]):undefined});
   useEffect(()=>{
-    const open=(event:Event)=>{const detail=(event as CustomEvent<{profileId?:number;cosmeticId?:string}>).detail;setJourneyOpen(false);setCommunityCosmetic(detail?.cosmeticId);setCommunityProfileId(detail?.profileId);setCommunityRevision(v=>v+1);setCommunityOpen(true);setMobileMenuOpen(false);window.location.hash=detail?.profileId?`community/character/${detail.profileId}`:'community'};
+    const open=(event:Event)=>{const detail=(event as CustomEvent<{profileId?:number;cosmeticId?:string}>).detail;showWorkspacePage('profiles');setCommunityCosmetic(detail?.cosmeticId);setCommunityProfileId(detail?.profileId);setCommunityRevision(v=>v+1);setCommunityOpen(true);setMobileMenuOpen(false);window.location.hash=detail?.profileId?`community/character/${detail.profileId}`:'community'};
     const hash=()=>{if(window.location.hash.startsWith('#community')){const match=window.location.hash.match(/^#community\/character\/(\d+)$/);setCommunityProfileId(match?Number(match[1]):undefined);setCommunityOpen(true)}else setCommunityOpen(false)};
     const close=()=>{setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)};
     window.addEventListener('tracker:open-community',open);window.addEventListener('hashchange',hash);
@@ -754,10 +758,10 @@ function App() {
   const [faqOpen, setFaqOpen] = useState(false);
   const [worldMapOpen,setWorldMapOpen]=useState(()=>window.location.hash.startsWith("#map="));
   const [mapFocus,setMapFocus]=useState<MapFocus>({});
-  useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setMarketOpen(false);setItemCatalogOpen(false);setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{showWorkspacePage('world-map');setMapFocus((event as CustomEvent<MapFocus>).detail??{});setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
   const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
-  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;setJourneyOpen(false);if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;setSelectedCharacterId(detail.characterId)}setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
-  useEffect(() => {const open=()=>{setWorldMapOpen(false);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;selectCharacter(detail.characterId)}showWorkspacePage('quests');setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
+  useEffect(() => {const open=()=>{showWorkspacePage('preferences');setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!mobileMenuOpen) return;
@@ -802,7 +806,7 @@ function App() {
   const [bossPageSize, setBossPageSize] = useState(25);
   const [viewMode, setViewMode] = useState<ViewMode>("catalog");
   const [priorityOpen, setPriorityOpen] = useState(false);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
   const [syncingBosses, setSyncingBosses] = useState(false);
   const [toast, setToast] = useState<Toast | null>(null);
@@ -875,9 +879,9 @@ function App() {
   const [itemCatalogOpen,setItemCatalogOpen]=useState(false);
   const [marketOpen,setMarketOpen]=useState(false);
   const [marketAsset,setMarketAsset]=useState<string|undefined>();
-  useEffect(()=>{const open=(event:Event)=>{setMarketAsset((event as CustomEvent<{name?:string}>).detail?.name);setItemCatalogOpen(false);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setMarketOpen(true)};window.addEventListener('tracker:open-market',open);return()=>window.removeEventListener('tracker:open-market',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{showWorkspacePage('market');setMarketAsset((event as CustomEvent<{name?:string}>).detail?.name);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setMarketOpen(true)};window.addEventListener('tracker:open-market',open);return()=>window.removeEventListener('tracker:open-market',open)},[]);
   const [catalogueItem,setCatalogueItem]=useState<string|undefined>();
-  useEffect(()=>{const open=(event:Event)=>{setCatalogueItem((event as CustomEvent<{name?:string}>).detail?.name);setMarketOpen(false);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setItemCatalogOpen(true)};window.addEventListener('tracker:open-item-catalog',open);return()=>window.removeEventListener('tracker:open-item-catalog',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{showWorkspacePage('item-catalog');setCatalogueItem((event as CustomEvent<{name?:string}>).detail?.name);setLootTrackerOpen(false);setEquipmentOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setMobileMenuOpen(false);setItemCatalogOpen(true)};window.addEventListener('tracker:open-item-catalog',open);return()=>window.removeEventListener('tracker:open-item-catalog',open)},[]);
 
   const selectedCharacter = characters.find((item) => item.id === selectedCharacterId) ?? null;
 
@@ -1301,19 +1305,14 @@ function App() {
   }
 
   const activeNavigation = communityOpen?"profiles":journeyOpen?"journey":collectorMonitorOpen?"collector-monitor":liveOpen?"live-hunt":planningTool ?? (marketOpen ? "market" : itemCatalogOpen ? "item-catalog" : worldMapOpen ? "world-map" : questsOpen ? "quests" : faqOpen ? "faq" : preferencesOpen ? "preferences" : historyOpen ? "hunt-history" : homeOpen ? ({summary:"dashboard",progress:"evolution",objectives:"hunt-objectives",bosses:"boss-objectives",today:"today",worldboard:"world-board"}[dashboardSection]) : trackerMode === "bosstiary" ? "bosstiary" : viewMode === "classes" ? "classes" : "bestiary");
+  function showWorkspacePage(id:string) {
+    setJourneyOpen(id==='journey');setCommunityOpen(id==='profiles');
+    if(id!=='profiles'&&window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search);
+    setCollectorMonitorOpen(id==='collector-monitor');setItemCatalogOpen(id==='item-catalog');setMarketOpen(id==='market');setWorldMapOpen(id==='world-map');setQuestsOpen(id==='quests');setFaqOpen(id==='faq');setPreferencesOpen(id==='preferences');setHistoryOpen(id==='hunt-history');setPlanningTool(null);setLiveOpen(false);
+  }
   function navigateMenu(id: string) {
-    setJourneyOpen(id==='journey');
-    if(id==='journey'){setPlanningTool(null);setLiveOpen(false)}
-    if(id!=='profiles'){setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)}
-    setCollectorMonitorOpen(id === "collector-monitor");
-    if(id === "collector-monitor"){setPlanningTool(null);setLiveOpen(false);}
     setMobileMenuOpen(false);
-    if (["journey","item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setItemCatalogOpen(id === "item-catalog");
-    if (["journey","item-catalog","market","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setMarketOpen(id === "market");
-    if (["journey","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setWorldMapOpen(id === "world-map");
-    if (["journey","world-board","today","world-map","quests","faq","hunt-history","preferences","dashboard","evolution","hunt-objectives","boss-objectives","bestiary","classes","bosstiary"].includes(id)) setQuestsOpen(id === "quests");
-    if (["journey","world-board","today","world-map","quests", "faq", "hunt-history", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) setFaqOpen(id === "faq");
-    if (["journey","world-board","today","world-map","quests", "faq", "preferences", "dashboard", "evolution", "hunt-objectives", "boss-objectives", "bestiary", "classes", "bosstiary"].includes(id)) {setHistoryOpen(false);setPreferencesOpen(id === "preferences");}
+    if (['profiles','journey','collector-monitor','item-catalog','market','world-board','today','world-map','quests','faq','hunt-history','preferences','dashboard','evolution','hunt-objectives','boss-objectives','bestiary','classes','bosstiary'].includes(id)) showWorkspacePage(id);
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "market-collectors":"tracker:open-market-collectors", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "journey") {setHomeOpen(false);}
@@ -1352,7 +1351,8 @@ function App() {
   useEffect(()=>{const open=()=>navigateMenu('journey');window.addEventListener('tracker:open-journey',open);return()=>window.removeEventListener('tracker:open-journey',open)},[]);
 
   return (
-    <QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter ? "has-quick-hunt" : ""}`}>
+    <QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter && activeNavigation!=="dashboard" ? "has-quick-hunt" : ""}`}>
+      <a className="workspace-skip" href="#tracker-content" onClick={event=>{event.preventDefault();document.querySelector<HTMLElement>('.workspace-title')?.focus()}}>Ir para o conteúdo</a>
       {mobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Fechar navegação" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="tracker-sidebar" role={mobileMenuOpen ? "dialog" : undefined} aria-modal={mobileMenuOpen || undefined} aria-label={mobileMenuOpen ? "Menu de navegação" : undefined} className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
         <div className="sidebar-header">
@@ -1360,7 +1360,7 @@ function App() {
         <div className="brand">
           <ShieldCheck size={28} />
           <div>
-            <h1>Tibia Tracker</h1>
+            <strong className="brand-name">Tibia Tracker</strong>
             <p>Sua jornada em números</p>
           </div>
         </div>
@@ -1388,20 +1388,22 @@ function App() {
       <section className="workspace">
         <header className="topbar">
           <div className="topbar-leading"><button ref={mobileMenuTrigger} type="button" className="icon-button mobile-nav-toggle" aria-label="Abrir menu de navegação" aria-controls="tracker-tools" aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(true)}><Menu size={22}/></button><div>
-            <nav className="workspace-breadcrumb" aria-label="Localização">{menuLocation(activeNavigation).map((label,index) => <React.Fragment key={label}>{index>0&&<ChevronRight size={12}/>}<span aria-current={index===menuLocation(activeNavigation).length-1?"page":undefined}>{label}</span></React.Fragment>)}</nav>
-            <h2 className="character-heading">{online&&selectedCharacter&&!communityOpen?<button type="button" className="character-profile-shortcut" aria-label={`Abrir perfil de ${selectedCharacter.name}`} title="Ver perfil do personagem" onClick={()=>window.dispatchEvent(new CustomEvent("tracker:open-community",{detail:{profileId:selectedCharacter.id}}))}><VocationIcon vocation={selectedCharacter.vocation} size="md"/><span>{selectedCharacter.name}</span></button>:<>{!communityOpen&&selectedCharacter && <VocationIcon vocation={selectedCharacter.vocation} size="md" />}{communityOpen?"Comunidade":selectedCharacter ? selectedCharacter.name : "Bem-vindo ao Tibia Tracker"}</>}</h2>
+            <nav className="workspace-breadcrumb" aria-label="Localização"><button type="button" onClick={()=>navigateMenu('dashboard')}>Início</button>{pageNavigation(activeNavigation).group&&<><ChevronRight size={12}/><span>{pageNavigation(activeNavigation).group}</span></>}</nav>
+            <h1 className="workspace-title" tabIndex={-1}>{pageNavigation(activeNavigation).title}</h1>
+            {!communityOpen&&selectedCharacter&&<div className="workspace-character"><button type="button" className="character-profile-shortcut" aria-label={`Abrir perfil de ${selectedCharacter.name}`} title={online?'Ver perfil do personagem':'Gerenciar personagem'} onClick={()=>online?window.dispatchEvent(new CustomEvent('tracker:open-community',{detail:{profileId:selectedCharacter.id}})):setCharacterManagerOpen(true)}><VocationIcon vocation={selectedCharacter.vocation} size="sm"/><span>{selectedCharacter.name}</span>{selectedCharacter.is_main&&<Star size={11} fill="currentColor"/>}</button><small>{selectedCharacter.world}{selectedCharacter.level?` · Lv. ${selectedCharacter.level}`:''}</small></div>}
+
           </div>
           </div>
-          <div className="topbar-actions"><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><User size={16} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
-          <button type="button" className="icon-button" onClick={() => void refreshAll()} title="Atualizar dados">
+          <div className="topbar-actions"><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><ArrowLeftRight size={17} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
+          <button type="button" className="icon-button workspace-refresh" onClick={() => void refreshAll()} title="Atualizar dados" aria-label="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
-          </button></div>
+          </button>{online&&<div id="tracker-account-controls"/>}</div>
         </header>
 
 
         <RecoveryBoundary resetKey={`${activeNavigation}-${selectedCharacterId}`}><PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
-        {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} initialCosmeticId={communityCosmetic} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : journeyOpen&&selectedCharacterId?<React.Suspense fallback={<CreatureLoading label="Carregando jornada…"/>}><MyJourney key={selectedCharacterId} characterId={selectedCharacterId} request={api} onOpen={openJourneyItem}/></React.Suspense> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole admin={isAdmin} communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
+        {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} initialCosmeticId={communityCosmetic} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : journeyOpen&&selectedCharacterId?<React.Suspense fallback={<CreatureLoading label="Carregando jornada…"/>}><MyJourney key={selectedCharacterId} characterId={selectedCharacterId} request={api} onOpen={openJourneyItem} onNavigate={navigateMenu}/></React.Suspense> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole admin={isAdmin} communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
           <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+historyFocus.spotSlug:'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>navigateMenu('evolution')}/>
         ) : homeOpen ? (
           <HomeDashboard onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
@@ -1431,29 +1433,30 @@ function App() {
         ) : trackerMode === "bosstiary" ? (
           <>
             <BosstiaryStats dashboard={bossDashboard} />
-            <section className="toolbar" aria-label="Filtros do Bosstiary">
+            <section className="toolbar catalog-toolbar" aria-label="Filtros do Bosstiary">
               <div className="search-box">
                 <Search size={17} />
-                <input value={bossQuery} onChange={(event) => setBossQuery(event.target.value)} placeholder="Buscar boss" />
+                <input value={bossQuery} onChange={(event) => setBossQuery(event.target.value)} aria-label="Buscar boss" placeholder="Buscar boss" />
               </div>
-              <select value={bossStatus} onChange={(event) => setBossStatus(event.target.value)}>
+              <select aria-label="Estado do Bosstiary" value={bossStatus} onChange={(event) => setBossStatus(event.target.value)}>
                 <option value="all">Todos</option>
                 <option value="progress">Em andamento</option>
                 <option value="completed">Completos</option>
                 <option value="not_started">Não iniciados</option>
               </select>
-              <select value={bossCategoryFilter} onChange={(event) => setBossCategoryFilter(event.target.value)}>
+              <FilterDisclosure count={Number(bossCategoryFilter!=='all')+Number(bossAppearanceFilter!=='all')}>
+              <label>Categoria<select aria-label="Categoria do boss" value={bossCategoryFilter} onChange={(event) => setBossCategoryFilter(event.target.value)}>
                 <option value="all">Todas as categorias</option>
                 {bossCategories.map((item) => (
                   <option key={item}>{item}</option>
                 ))}
-              </select>
+              </select></label>
               <label className="boss-appearance-filter"><span>Aparição / acesso</span><select aria-label="Filtrar aparição ou acesso do boss" value={bossAppearanceFilter} onChange={event=>setBossAppearanceFilter(event.target.value)}>
                 <option value="all">Todas as aparições</option>
                 {bossAppearanceOptions.map(([key,label])=><option key={key} value={key}>{label}</option>)}
               </select></label>
               {bossAppearanceFilter!=="all"&&<button type="button" className="secondary" onClick={()=>setBossAppearanceFilter("all")}>Limpar aparição</button>}
-              <select
+              <label>Ordenação<select aria-label="Ordenar bosses"
                 value={`${bossSortState.key}:${bossSortState.direction}`}
                 onChange={(event) => setBossSortState(parseSortValue(event.target.value))}
               >
@@ -1464,11 +1467,13 @@ function App() {
                 <option value="name:asc">Nome A-Z</option>
                 <option value="name:desc">Nome Z-A</option>
                 <option value="kills:desc">Mais kills registradas</option>
-              </select>
-              <button type="button" onClick={syncBossCatalog} disabled={syncingBosses}>
+              </select></label>
+              {(!online||isAdmin)&&<button type="button" onClick={syncBossCatalog} disabled={syncingBosses}>
                 <Database size={16} />
                 {syncingBosses ? "Sincronizando" : "Sincronizar bosses"}
-              </button>
+              </button>}
+                {(bossCategoryFilter!=='all'||bossAppearanceFilter!=='all')&&<button type="button" className="secondary" onClick={()=>{setBossCategoryFilter('all');setBossAppearanceFilter('all')}}>Limpar filtros adicionais</button>}
+              </FilterDisclosure>
             </section>
             <BossTable key={`${selectedCharacterId??"no-character"}:${bossPlanReset}`} character={selectedCharacter}
               onDetails={setBossDetailTarget} favoriteIds={bossObjectiveIds} onFavorite={toggleBossObjective} favoriteDisabled={!selectedCharacterId || !favoritesReady || bossObjectiveBusy !== null}
@@ -1508,29 +1513,34 @@ function App() {
               />
             ) : (
               <>
-                <section className="toolbar" aria-label="Filtros do catálogo">
+                <section className="toolbar catalog-toolbar" aria-label="Filtros do catálogo">
                   <div className="search-box">
                     <Search size={17} />
-                    <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Buscar criatura" />
+                    <input value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar criatura" placeholder="Buscar criatura" />
                   </div>
-                  <select value={status} onChange={(event) => setStatus(event.target.value)}>
+                  <select aria-label="Estado do Bestiary" value={status} onChange={(event) => setStatus(event.target.value)}>
                     <option value="all">Todos</option>
                     <option value="progress">Em andamento</option>
                     <option value="completed">Completos</option>
                     <option value="not_started">Não iniciados</option>
                   </select>
-                  <select value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
+                  <button type="button" className="priority-trigger" onClick={() => setPriorityOpen(true)}>
+                    <Swords size={16} />
+                    Próximos
+                  </button>
+                  <FilterDisclosure count={Number(classFilter!=='all')+Number(difficultyFilter!=='all')+Number(echoOnly)+Number(eventOnly)+Number(animusFilter!=='all')}>
+                  <label>Classe<select aria-label="Classe da criatura" value={classFilter} onChange={(event) => setClassFilter(event.target.value)}>
                     <option value="all">Todas as classes</option>
                     {classes.map((item) => (
                       <option key={item}>{item}</option>
                     ))}
-                  </select>
-                  <select value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value)}>
+                  </select></label>
+                  <label>Dificuldade<select aria-label="Dificuldade da criatura" value={difficultyFilter} onChange={(event) => setDifficultyFilter(event.target.value)}>
                     <option value="all">Todas as dificuldades</option>
                     {difficulties.map((item) => (
                       <option key={item}>{item}</option>
                     ))}
-                  </select>
+                  </select></label>
                   <label className="checkbox-filter">
                     <input type="checkbox" checked={echoOnly} onChange={(event) => setEchoOnly(event.target.checked)} />
                     <span>Echo Warden</span></label><label className="checkbox-filter" title="Criaturas de eventos sazonais catalogados, começando pelo Lightbearer"><input type="checkbox" checked={eventOnly} onChange={event=>setEventOnly(event.target.checked)}/><span>Criaturas de evento</span>
@@ -1538,11 +1548,8 @@ function App() {
                   <select aria-label="Filtrar Animus Mastery" value={animusFilter} onChange={event => setAnimusFilter(event.target.value)}>
                     <option value="all">Animus: todos</option><option value="done">Animus conquistado</option><option value="pending">Animus pendente</option>
                   </select>
-                  <button type="button" className="priority-trigger" onClick={() => setPriorityOpen(true)}>
-                    <Swords size={16} />
-                    Próximos
-                  </button>
-                  <select value={`${sortState.key}:${sortState.direction}`} onChange={(event) => setSortState(parseSortValue(event.target.value))}>
+
+                  <label>Ordenação<select aria-label="Ordenar criaturas" value={`${sortState.key}:${sortState.direction}`} onChange={(event) => setSortState(parseSortValue(event.target.value))}>
                     <option value="remaining:asc">Mais próximos</option>
                     <option value="progress:desc">Maior progresso</option>
                     <option value="charm:desc">Mais Charm Points</option>
@@ -1550,7 +1557,9 @@ function App() {
                     <option value="name:asc">Nome A-Z</option>
                     <option value="name:desc">Nome Z-A</option>
                     <option value="kills:desc">Mais kills registradas</option>
-                  </select>
+                  </select></label>
+                    {(classFilter!=='all'||difficultyFilter!=='all'||echoOnly||eventOnly||animusFilter!=='all')&&<button type="button" className="secondary" onClick={()=>{setClassFilter('all');setDifficultyFilter('all');setEchoOnly(false);setEventOnly(false);setAnimusFilter('all')}}>Limpar filtros adicionais</button>}
+                  </FilterDisclosure>
                 </section>
 
                 <CreatureTable
@@ -1622,6 +1631,7 @@ function App() {
         <HuntDialog
           characterId={selectedCharacterId}
           characters={characters}
+          onViewHistory={recipient=>{selectCharacter(recipient.id);setHuntOpen(false);navigateMenu('hunt-history')}}
           initialText={huntDraft}
           onClose={() => {setHuntDraft("");setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
           onImported={async (recipient) => {
@@ -1657,7 +1667,7 @@ function App() {
         <ExportDialog text={exportData.text} fileName={exportData.fileName} onClose={() => setExportData(null)} />
       )}
 
-      {selectedCharacter && <QuickHuntButton characterName={selectedCharacter.name} disabled={loading} onClick={() => {quickHuntEntry.current=true;setMobileMenuOpen(false);setHuntOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')?.focus());}}/>}
+      {selectedCharacter && activeNavigation!=="dashboard" && <QuickHuntButton characterName={selectedCharacter.name} disabled={loading} onClick={() => {quickHuntEntry.current=true;setMobileMenuOpen(false);setHuntOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')?.focus());}}/>}
 
       {toast && (
         <button type="button" className={`toast ${toast.tone}`} onClick={() => setToast(null)}>
@@ -1701,7 +1711,7 @@ function CharacterManager({ characters, activeId, onSelect, onChange, onClose }:
 }) {
   const online = useOnline();
   const [editing, setEditing] = useState<Character | null>(null);
-  const [creating, setCreating] = useState(false);
+  const [creating, setCreating] = useState(characters.length===0);
   const [deleting, setDeleting] = useState<Character | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -1942,6 +1952,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   const goalPercent = goal > 0 ? Math.min(100, ((dailyKills ?? 0) / goal) * 100) : 0;
   if(section==="worldboard") return <WorldBoard onOpenCreature={id=>{const row=rows.find(row=>row.creature_id===id);if(row)onPlan(row)}} key={character?.id??"none"} character={character} online={!!onlineBoard} request={api} onHelp={onWorldBoardHelp} renderDialog={(content,close)=><Dialog title="World Board · conferir registro" onClose={close}>{content}</Dialog>}/>;
   if(section==="today") return <div className="home-dashboard"><div className="section-page-heading"><h3>Hoje em Tibia</h3><button className="secondary" onClick={()=>onSection("summary")}>Dashboard</button></div><DailyBoosts onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily load={loadDailyRashid}/></div>;
+  if(loading&&!character)return <CreatureLoading label="Preparando seu espaço…"/>;
   if (!character) return <div className="home-dashboard"><section className="home-empty home-card">
     <span className="home-symbol"><ShieldCheck size={32} /></span>
     <p className="eyebrow">Sua próxima conquista começa aqui</p><h3>Todos os seus personagens em um só lugar.</h3>
@@ -1953,7 +1964,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
     const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,cosmetics:character.cosmetics,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
-    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onJourney={()=>window.dispatchEvent(new Event('tracker:open-journey'))} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
+    return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onHistory={onHistory} onCompare={onCompare} onJourney={()=>window.dispatchEvent(new Event('tracker:open-journey'))} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">
     {<div className="section-page-heading"><div><h3>{section === "progress" ? "Evolução e metas" : section === "bosses" ? "Objetivos de bosses" : "Objetivos e planejador"}</h3><p className="home-support">{section === "progress" ? "Gráficos, metas diárias e sequência de dias do personagem." : section === "bosses" ? "Bosses fixados e próximas recompensas por estágio." : "Favoritos e locais para planejar seu próximo bestiário."}</p></div><button className="secondary" onClick={() => onSection("summary")}><LayoutDashboard size={15}/> Dashboard</button></div>}
@@ -1994,26 +2005,9 @@ function CommunityEntry({ onCompare, characterId }: { onCompare: () => void; cha
   return <section className="home-community"><div className="home-community-symbol"><Users size={28} /></div><div><p className="eyebrow">EVOLUA EM COMUNIDADE</p><h3>Quem está à frente no Bestiary?</h3><p>Compare suas conquistas, encontre diferenças e escolha seu próximo objetivo.</p><div className="home-community-tags"><span><Sparkles size={14} /> Charm Points</span><span><Ghost size={14} /> Echo Wardens</span><span><Trophy size={14} /> Bosstiary</span></div></div><div className="home-community-actions"><button onClick={onCompare}>Explorar e comparar <ChevronRight size={17} /></button><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-leaderboard", { detail: { characterId } }))}><BarChart3 size={17} /> Ranking da comunidade</button><button className="secondary" onClick={() => window.dispatchEvent(new CustomEvent("tracker:open-challenges", { detail: { characterId } }))}><Trophy size={17} /> Desafios da comunidade <span className="online-badge">Beta</span></button></div></section>;
 }
 
-function Stats({ dashboard, dailyKills, dailyKillsError, onDailyClick }: { dashboard: Dashboard | null; dailyKills: number | null; dailyKillsError: boolean; onDailyClick: () => void }) {
-  const summary = dashboard?.summary;
-  const items = [
-    ["Charm base", summary?.base_charm_points_earned ?? summary?.charm_points_earned ?? 0],
-    ["Charm c/ Echo", summary?.charm_points_earned ?? 0],
-    ["Echo Wardens", summary?.echo_warden_completed ?? 0],
-    ["Completos", summary?.completed ?? 0],
-  ];
-
-  return (
-    <section className="stats-grid">
-      {items.map(([label, value]) => (
-        <div className="stat" key={label}>
-          <span>{label}</span>
-          <strong>{formatNumber(Number(value))}</strong>
-        </div>
-      ))}
-      <button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span>Kills válidas · importadas hoje</span><strong className={dailyKillsError || dailyKills === null ? "stat-status" : undefined}>{dailyKillsError ? "Falha ao carregar" : dailyKills === null ? <CreatureLoading compact label="Carregando kills…" /> : formatNumber(dailyKills)}</strong></button>
-    </section>
-  );
+function Stats({dashboard,dailyKills,dailyKillsError,onDailyClick}:{dashboard:Dashboard|null;dailyKills:number|null;dailyKillsError:boolean;onDailyClick:()=>void}){
+ const summary=dashboard?.summary;
+ return <section className="stats-grid catalog-stats" aria-label="Resumo do Bestiary"><div className="stat"><span><Sparkles size={14}/>Charm Points</span><strong>{formatNumber(summary?.charm_points_earned??0)}</strong><small>{formatNumber(summary?.base_charm_points_earned??summary?.charm_points_earned??0)} base · restante por Echo</small></div><div className="stat"><span><Ghost size={14}/>Echo Wardens</span><strong>{formatNumber(summary?.echo_warden_completed??0)}</strong></div><div className="stat"><span><Check size={14}/>Completos</span><strong>{formatNumber(summary?.completed??0)}</strong></div><button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span><Swords size={14}/>Kills válidas hoje</span><strong className={dailyKillsError||dailyKills===null?'stat-status':undefined}>{dailyKillsError?'Indisponível':dailyKills===null?'—':formatNumber(dailyKills)}</strong></button></section>;
 }
 
 type HuntHistoryFocus = {characterId:number;spotSlug:string;since:string;until:string;label:string};
@@ -2268,7 +2262,7 @@ function BosstiaryStats({ dashboard }: { dashboard: BosstiaryDashboard | null })
 
   return (
     <>
-      <section className="stats-grid">
+      <section className="stats-grid catalog-stats">
         {items.map(([label, value]) => (
           <div className="stat" key={label}>
             <span>{label}</span>
@@ -2276,7 +2270,7 @@ function BosstiaryStats({ dashboard }: { dashboard: BosstiaryDashboard | null })
           </div>
         ))}
       </section>
-      <article className="overall-card compact-overall">
+      <details className="boss-overview-details"><summary><BarChart3 size={16}/>Progresso geral do Bosstiary</summary><article className="overall-card compact-overall">
         <div>
           <p className="eyebrow">Todo o Bosstiary</p>
           <h3>{completion}% completo</h3>
@@ -2292,7 +2286,7 @@ function BosstiaryStats({ dashboard }: { dashboard: BosstiaryDashboard | null })
             value={completionPercent(summary?.boss_points_earned ?? 0, summary?.boss_points_total ?? 0)}
           />
         </div>
-      </article>
+      </article></details>
     </>
   );
 }
@@ -3505,12 +3499,14 @@ function HuntDialog({
   characters,
   onClose,
   onImported,
+  onViewHistory,
   initialText,
 }: {
   characterId: number;
   characters: Character[];
   onClose: () => void;
   onImported: (recipient: Character) => Promise<void>;
+  onViewHistory:(recipient:Character)=>void;
   initialText?:string;
 }) {
   const [recipientId, setRecipientId] = useState(characterId);
@@ -3521,10 +3517,10 @@ function HuntDialog({
   // report, but discards all character-specific adjustments, tasks and impact.
   return <HuntImportForm key={recipient.id} characterId={recipient.id} characterName={recipient.name}
     characters={characters} onRecipientChange={setRecipientId} text={text} setText={setText}
-    onClose={onClose} onImported={() => onImported(recipient)} />;
+    onClose={onClose} onViewHistory={()=>onViewHistory(recipient)} onImported={() => onImported(recipient)} />;
 }
 
-function HuntImportForm({ characterId, characterName, characters, onRecipientChange, text, setText, onClose, onImported }: {
+function HuntImportForm({ characterId, characterName, characters, onRecipientChange, text, setText, onClose, onImported,onViewHistory }: {
   characterId: number;
   characterName: string;
   characters: Character[];
@@ -3533,6 +3529,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
   setText: (value: string) => void;
   onClose: () => void;
   onImported: () => Promise<void>;
+  onViewHistory:()=>void;
 }) {
   const [preview, setPreview] = useState<{
     spot_suggestions?: SpotSuggestion[];
@@ -3543,6 +3540,8 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
     paw_fur_matches: PawFurHuntMatch[];
     differential?: HuntDifferential | null;
   } | null>(null);
+  const [previewTab,setPreviewTab]=useState<'creatures'|'loot'|'details'>('creatures');
+  useEffect(()=>{if(!preview)return;const frame=requestAnimationFrame(()=>{document.querySelector('.hunt-import-dialog .dialog-content')?.scrollTo({top:0});document.getElementById('hunt-tab-creatures')?.focus({preventScroll:true})});return()=>cancelAnimationFrame(frame)},[!!preview]);
   const [spotSlug, setSpotSlug] = useState<string | null>(null);
   const [spotPromptVersion, setSpotPromptVersion] = useState(0);
   const [lootValues, setLootValues] = useState<Record<string,string>>({});
@@ -3597,13 +3596,14 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
       setSpotSlug(null);
       setSpotPromptVersion(value => value + 1);
       setLootValues({});
+      setPreviewTab('creatures');
       setPreview(payload);
       setPreviewEditValues(editValuesFromHuntItems(payload.items));
       setPawFurConfirm(
         Object.fromEntries(payload.paw_fur_matches.map((match) => [match.task_slug, match.applied_kills > 0])),
       );
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Falha ao gerar preview");
+      setError(err instanceof Error ? err.message : "Falha ao gerar prévia");
     } finally {
       setBusy(false);
     }
@@ -3658,47 +3658,25 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
     }
   }
 
-  if (applied) return <Dialog title={`Hunt registrada · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
-    <div className="dialog-stack wide"><React.Suspense fallback={<CreatureLoading label="Preparando o resultado…" />}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}<div className="dialog-actions"><button disabled={busy} onClick={onClose}><Check size={17} /> Concluir</button><button className="secondary" disabled={busy} onClick={() => { setApplied(null); setText(""); setPreview(null); setPreviewEditValues({}); setPawFurConfirm({}); setError(""); setRefreshNotice(""); }}>Outra hunt</button></div></div>
+  if (applied) return <Dialog title={`Hunt registrada · ${characterName}`} busy={busy} footer={<div className="dialog-actions"><button autoFocus disabled={busy} onClick={onClose}><Check size={17} /> Concluir</button><button className="secondary" disabled={busy} onClick={onViewHistory}><History size={16}/>Ver histórico</button><button className="secondary" disabled={busy} onClick={() => { setApplied(null); setText(""); setPreview(null); setPreviewTab('creatures'); setPreviewEditValues({}); setPawFurConfirm({}); setError(""); setRefreshNotice(""); }}>Outra hunt</button></div>} onClose={() => { if (!busy) onClose(); }}>
+    <div className="dialog-stack wide"><React.Suspense fallback={<CreatureLoading label="Preparando o resultado…" />}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}</div>
   </Dialog>;
   return (
-    <Dialog title={`Importar hunt · ${characterName}`} onClose={() => { if (!busy) onClose(); }}>
+    <Dialog initialFocus="#hunt-report" busy={busy} title={preview?'Conferir hunt':'Registrar hunt'} className="hunt-import-dialog" onClose={() => { if (!busy) onClose(); }} footer={<div className="dialog-actions">{preview?<><button type="button" className="secondary" disabled={busy} onClick={()=>{setPreview(null);setError('')}}>Voltar aos dados</button><button type="button" onClick={importHunt} disabled={busy || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>{busy?'Registrando…':`Confirmar em ${characterName}`}</button></>:<><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button><button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>{busy?'Preparando…':'Gerar prévia'}<ChevronRight size={16}/></button></>}</div>}>
       <div className="dialog-stack wide">
-        <label className="hunt-recipient">
+        <ol className="hunt-import-steps" aria-label="Etapas do registro"><li aria-current={!preview?'step':undefined}><span>{preview?<Check size={14}/>:1}</span>Dados da hunt</li><li aria-current={preview?'step':undefined}><span>2</span>Conferir e registrar</li></ol>
+        <label className="hunt-recipient" htmlFor="hunt-recipient">
           <span><User size={18} aria-hidden="true" /> Atribuir hunt a</span>
-          <select value={characterId} disabled={busy} onChange={event => onRecipientChange(Number(event.target.value))}>
+          <select id="hunt-recipient" value={characterId} disabled={busy} onChange={event => onRecipientChange(Number(event.target.value))}>
             {characters.map(character => <option key={character.id} value={character.id}>{character.name}{character.world ? ` · ${character.world}` : ""}</option>)}
           </select>
-          <small>Ao trocar, gere uma nova prévia para este personagem.</small>
+          <small>{preview?"Trocar o personagem exige uma nova prévia.":"As kills e o loot serão atribuídos a este personagem."}</small>
         </label>
-        <label className="file-picker">
-          <FolderOpen size={16} />
-          Selecionar JSON exportado
-          <input type="file" accept=".json,application/json,text/plain" disabled={busy} onChange={loadFile} />
-        </label>
-        <textarea
-          value={text}
-          disabled={busy}
-          onChange={(event) => {
-            setText(event.target.value);
-            setPreview(null);
-            setPreviewEditValues({});
-            setPawFurConfirm({});
-          }}
-          placeholder={"Killed Monsters:\n  387x werehyaena\n  241x werehyaena shaman"}
-        />
-        <div className="dialog-actions">
-          <button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>
-            Preview
-          </button>
-          <button type="button" onClick={importHunt} disabled={busy || !preview || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>
-            Confirmar em {characterName}
-          </button>
-        </div>
-        {preview && <HuntSpotSelector key={spotPromptVersion} autoOpen={!!preview.spot_suggestions?.length} characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
+        {!preview&&<><label className="hunt-report-label" htmlFor="hunt-report">Cole o relatório do Hunt Analyser</label><textarea autoFocus id="hunt-report" value={text} disabled={busy} onChange={event=>{setText(event.target.value);setPreview(null);setPreviewEditValues({});setPawFurConfirm({})}} placeholder={"Session data: ...\nKilled Monsters:\n  10x dragon"}/><label className="file-picker hunt-file-alternative"><FolderOpen size={17}/> Ou escolher um arquivo JSON<input aria-label="Importar arquivo JSON do Hunt Analyser" type="file" accept=".json,application/json,text/plain" disabled={busy} onChange={loadFile}/></label></>}
+        {preview && <HuntSpotSelector key={spotPromptVersion} autoOpen={false} characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
         {busy && <CreatureLoading compact label="Processando a hunt…" />}
-        {error && <p className="form-error">{error}</p>}
-        {preview && <>{impactError ? <p role="alert" className="form-error">{impactError} <button className="small-button" onClick={() => setImpactRevision(value => value + 1)}>Recalcular impacto</button></p> : impact?.key === impactKey ? <React.Suspense fallback={<CreatureLoading label="Preparando o impacto…" />}><HuntImpactPanel key="preview" data={impact.data} /></React.Suspense> : <>{pendingAdjustments === null ? <p role="status">Corrija as quantidades para calcular o impacto.</p> : <CreatureLoading label="Calculando o impacto antes de aplicar…" />}</>}</>}
+        {error && <p role="alert" className="form-error">{error}</p>}
+        {preview&&!impactReady&&!busy&&<div className="hunt-review-status" aria-live="polite">{impactError?<p role="alert" className="form-error">{impactError}<button className="small-button" onClick={()=>setImpactRevision(value=>value+1)}>Recalcular impacto</button></p>:pendingAdjustments===null?<p role="status">Corrija as quantidades das criaturas para continuar.</p>:!preview.duplicated&&!preview.differential?.fully_imported?<CreatureLoading compact label="Calculando o progresso desta hunt…"/>:null}</div>}
         {preview?.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues) && (
           <p className="form-error">Este Hunt Analyser já foi importado para este personagem.</p>
         )}
@@ -3710,18 +3688,10 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                 {!preview.differential.fully_imported && (preview.differential.uncovered_periods ?? [preview.differential.applied_session_data]).join("; ")}.
               </p>
             )}
-            <div className="hunt-summary-grid detail-grid">
-              <span>{formatNumber(editedTotalKills)} kills</span>
-              <span>{formatNumber(significantKills)} kills significativas</span>
-              <span>{formatDuration(preview.summary.duration_seconds)}</span>
-              <span>{editedKillsPerHour == null ? "-" : `${formatNumber(editedKillsPerHour)} kills/h`}</span>
-              <span>{preview.summary.matched_creatures} criaturas</span>
-              <span>{formatNumber(preview.summary.looted_item_quantity)} itens</span>
-              <span>Raw XP/h: {preview.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(preview.summary.raw_xp_per_hour)}</span>
-              <span>XP total: {preview.summary.xp_gain == null ? "Indisponível" : formatNumber(preview.summary.xp_gain)}</span>
-              <span>Profit do analyser: {preview.summary.balance == null ? "Indisponível" : `${formatNumber(preview.summary.balance)} gps`}</span>
-              <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>
-            </div>
+            <div className="hunt-review-summary"><span><Swords size={19}/><strong>{formatNumber(significantKills)}</strong><small>kills válidas</small></span><span><Clock size={19}/><strong>{formatDuration(preview.summary.duration_seconds)}</strong><small>duração</small></span><span><Coins size={19}/><strong>{preview.summary.balance==null?'—':formatNumber(preview.summary.balance)}</strong><small>profit · gp</small></span></div>
+            <div className="hunt-preview-tabs" role="tablist" aria-label="Conferir dados da hunt">{([['creatures','Criaturas',Swords],['loot','Itens',Archive],['details','Resumo',BarChart3]] as const).map(([key,label,Icon])=><button key={String(key)} id={`hunt-tab-${key}`} type="button" role="tab" disabled={busy} tabIndex={previewTab===key?0:-1} onKeyDown={event=>{const tabs=['creatures','loot','details'] as const;const position=tabs.indexOf(key);const next=event.key==='ArrowRight'?tabs[(position+1)%3]:event.key==='ArrowLeft'?tabs[(position+2)%3]:event.key==='Home'?tabs[0]:event.key==='End'?tabs[2]:null;if(next){event.preventDefault();setPreviewTab(next);document.getElementById(`hunt-tab-${next}`)?.focus()}}} aria-selected={previewTab===key} aria-controls="hunt-preview-panel" onClick={()=>setPreviewTab(key as typeof previewTab)}><Icon size={16}/>{String(label)}{key==='creatures'?<small>{preview.items.length}</small>:key==='loot'?<small>{preview.loot_items.length}</small>:null}</button>)}</div>
+            <section id="hunt-preview-panel" role="tabpanel" aria-labelledby={`hunt-tab-${previewTab}`}>
+            {previewTab==='creatures'&&<><p className="home-support">Ajuste as kills se houve bônus de Bestiary. As linhas destacadas avançam seu progresso.</p>
             <div className="preview-list">
               {preview.items.map((item) => {
                 const key = huntItemKey(item);
@@ -3761,6 +3731,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                       <span>Kills a aplicar</span>
                       <input
                         type="number"
+                        disabled={busy}
                         min="0"
                         step="1"
                         value={value}
@@ -3771,12 +3742,27 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                 );
               })}
             </div>
-            <LootItemsPanel characterId={characterId} items={preview.loot_items} values={lootValues} onChange={setLootValues} disabled={busy} />
             <PawFurHuntConfirmation
               matches={preview.paw_fur_matches}
               selected={pawFurConfirm}
               onChange={(taskSlug, checked) => setPawFurConfirm((current) => ({ ...current, [taskSlug]: checked }))}
-            />
+            /></>}
+            {previewTab==='loot'&&<LootItemsPanel characterId={characterId} items={preview.loot_items} values={lootValues} onChange={setLootValues} disabled={busy} />}
+            {previewTab==='details'&&<>            <div className="hunt-summary-grid detail-grid">
+              <span>{formatNumber(editedTotalKills)} kills</span>
+              <span>{formatNumber(significantKills)} kills significativas</span>
+              <span>{formatDuration(preview.summary.duration_seconds)}</span>
+              <span>{editedKillsPerHour == null ? "-" : `${formatNumber(editedKillsPerHour)} kills/h`}</span>
+              <span>{preview.summary.matched_creatures} criaturas</span>
+              <span>{formatNumber(preview.summary.looted_item_quantity)} itens</span>
+              <span>Raw XP/h: {preview.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(preview.summary.raw_xp_per_hour)}</span>
+              <span>XP total: {preview.summary.xp_gain == null ? "Indisponível" : formatNumber(preview.summary.xp_gain)}</span>
+              <span>Profit do analyser: {preview.summary.balance == null ? "Indisponível" : `${formatNumber(preview.summary.balance)} gps`}</span>
+              <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>
+            </div>
+        {impact?.key===impactKey&&<div className="hunt-review-impact"><React.Suspense fallback={<CreatureLoading label="Preparando o impacto…"/>}><HuntImpactPanel key="preview" data={impact.data}/></React.Suspense></div>}
+</>}
+            </section>
           </>
         )}
       </div>
@@ -4024,7 +4010,7 @@ function HuntHistoryPage({
 
   return (
     <section className="hunt-history-page" aria-label="Histórico de hunts">
-      <div className="home-card-heading"><div><p className="eyebrow">Suas sessões</p><h3><History size={21} /> Histórico de hunts</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
+      <div className="home-card-heading"><div><h3><History size={21} /> Suas sessões</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
       {periodFilter&&<section className="history-period-focus" aria-label="Período filtrado"><div><strong>{periodFilter.label}</strong><small>Filtro pela data de importação. Resumo, comparação e paginação usam somente este período.</small></div><button type="button" className="secondary" disabled={busy||listLoading} onClick={()=>{setPeriodFilter(null);setSpotFilter('');setPage(1)}}>Limpar filtros</button>{onBack&&<button type="button" className="secondary" disabled={busy} onClick={onBack}>Voltar ao comparativo</button>}</section>}
       <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name}{periodFilter?"":` (${spot.hunt_count})`}</option>)}</select></label>
       <p className="home-support">Selecione um local associado para comparar suas sessões. Para associar uma hunt antiga ou corrigir o local, abra os detalhes dela.</p>
@@ -4520,36 +4506,6 @@ function hasPreviewAdjustments(items: HuntPreviewItem[], values: Record<string, 
   });
 }
 
-
-function Dialog({ title, children, onClose, className = "" }: { title: string; children: React.ReactNode; onClose: () => void; className?: string }) {
-  const dialogRef = React.useRef<HTMLElement>(null);
-  useEffect(() => {
-    function closeOnEscape(event: KeyboardEvent) {
-      const dialogs = document.querySelectorAll('[role="dialog"]');
-      if (event.key === "Escape" && dialogs[dialogs.length - 1] === dialogRef.current) {
-        event.stopImmediatePropagation();
-        onClose();
-      }
-    }
-
-    window.addEventListener("keydown", closeOnEscape);
-    return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [onClose]);
-
-  return (
-    <div className="dialog-backdrop">
-      <section ref={dialogRef} className={`dialog ${className}`} role="dialog" aria-modal="true" aria-label={title}>
-        <header>
-          <h3>{title}</h3>
-          <button type="button" className="icon-button" onClick={onClose} title="Fechar">
-            <X size={18} />
-          </button>
-        </header>
-        {children}
-      </section>
-    </div>
-  );
-}
 
 createRoot(document.getElementById("root")!).render(
   <React.StrictMode>

@@ -60,3 +60,22 @@ jobs:
 
       - name: Check Market quality experience
         run: node scripts/check_market_quality_ui.mjs
+
+      - name: Check accessible dialog shell
+        run: node scripts/check_dialog_shell.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install isolated UI fixture dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Check complete platform experience
+        run: node scripts/check_platform_ux.mjs
+        env:
+          TRACKER_UI_EVIDENCE_DIR: ui-review-evidence
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-review-synthetic-evidence
+          path: ui-review-evidence
+          if-no-files-found: ignore
+          retention-days: 7

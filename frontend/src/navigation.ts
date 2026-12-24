@@ -3,9 +3,9 @@ export type NavGroup={id:string;label:string;icon:string;items:NavItem[];onlineO
 export const navigation:NavGroup[]=[
  {id:'progress',label:'Progresso',icon:'shield',items:[
   {id:'journey',label:'Minha jornada',icon:'target',needsCharacter:true,keywords:'objetivo principal próximos passos favoritos quests cosméticos equipamento'},
-  {id:'bestiary',label:'Bestiary',icon:'shield',keywords:'criaturas monstros echo charm'},
+  {id:'bestiary',label:'Bestiary',icon:'shield',keywords:'bestiário bestiario criaturas monstros echo charm'},
   {id:'classes',label:'Progresso por classe',icon:'chart'},
-  {id:'bosstiary',label:'Bosstiary',icon:'trophy',keywords:'boss bosses pontos'},
+  {id:'bosstiary',label:'Bosstiary',icon:'trophy',keywords:'bosstiário bosstiario boss bosses pontos'},
   {id:'evolution',label:'Evolução e metas',icon:'chart',needsCharacter:true,keywords:'gráficos kills válidas diária streak sequência'},
   {id:'achievements',label:'Minhas conquistas',icon:'star',onlineOnly:true,keywords:'badges medalhas'},
  ]},
@@ -66,4 +66,18 @@ export function menuLocation(id:string):string[]{
  if(id==='dashboard')return ['Dashboard'];
  for(const group of navigation){const item=group.items.find(item=>item.id===id);if(item)return [group.label,item.label]}
  return ['Dashboard'];
+}
+
+// One visible destination per surface; search still reaches every function.
+export const primaryNavigationIds=['journey','bestiary','bosstiary','hunt-history','market','profiles'];
+export function menuSurfaces(online:boolean,admin:boolean,query=''){
+ const groups=visibleNavigation(online,admin,query);
+ if(normalizeMenuText(query))return {primary:[]as NavItem[],groups,utility:[]as NavItem[]};
+ const all=groups.flatMap(group=>group.items),primary=primaryNavigationIds.map(id=>all.find(item=>item.id===id)).filter((item):item is NavItem=>!!item),utility=all.filter(item=>['preferences','faq'].includes(item.id));
+ const direct=new Set([...primary,...utility].map(item=>item.id));
+ return {primary,utility,groups:groups.map(group=>({...group,label:group.id==='community'?'Rankings e desafios':group.id==='progress'?'Evolução e conquistas':group.label,items:group.items.filter(item=>!direct.has(item.id))})).filter(group=>group.items.length)};
+}
+export function pageNavigation(id:string){
+ const location=menuLocation(id);
+ return {title:id==='dashboard'?'Dashboard':id==='profiles'?'Comunidade':id==='preferences'?'Configurações':location.at(-1)??'Dashboard',group:location.length>1?location[0]:null};
 }

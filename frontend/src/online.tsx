@@ -1,9 +1,10 @@
+import {requestJson} from './httpRequest.mjs';
 import SystemLoading from './SystemLoading';
 import {genderLabel} from './characterProfile.mjs';
 import CreatureLoading from "./CreatureLoading";
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, Check, ChevronRight, Eye, EyeOff, FileJson, Gem, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X, Settings } from "lucide-react";
+import { ArrowLeft, CircleUserRound, Check, ChevronRight, Eye, EyeOff, FileJson, Gem, Ghost, LoaderCircle, LockKeyhole, LogOut, Mail, MapPin, RefreshCw, ShieldCheck, Sparkles, Trophy, Upload, Users, X, Settings } from "lucide-react";
 import { createClient, type SupabaseClient, type Session } from "@supabase/supabase-js";
 import VocationIcon from "./VocationIcon";
 import { ThemeControl } from "./Theme";
@@ -14,7 +15,7 @@ const CommunityChallenges = React.lazy(() => import("./CommunityChallenges"));
 const CommunityLeaderboard = React.lazy(() => import("./CommunityLeaderboard"));
 const AchievementsPanel = React.lazy(() => import("./Achievements").then(module => ({ default: module.AchievementsPanel })));
 
-const MarketCollectors=React.lazy(()=>import('./MarketCollectors'));
+import MarketCollectors from './MarketCollectors';
 
 let client: SupabaseClient | null = null;
 const OnlineContext = createContext(false);
@@ -27,11 +28,9 @@ export async function accessToken() {
 
 async function onlineApi(path: string, options: RequestInit = {}) {
   const token = await accessToken();
-  const response = await fetch((import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000") + path, {
+  const data = await requestJson<any>((import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000") + path, {
     ...options, headers: { "Content-Type": "application/json", Authorization: `Bearer ${token ?? ""}` },
   });
-  const data = await response.json();
-  if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "Dados inválidos. Confira o arquivo e os campos informados.");
   if (options.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
   return data;
 }
@@ -204,6 +203,8 @@ type ImportPreview = {
 
 function GuildAccount({ member, onImported }: { member: { email: string; is_admin: boolean }; onImported: () => void }) {
   const [open, setOpen] = useState(false);
+  const [accountSlot,setAccountSlot]=useState<HTMLElement|null>(null);
+  useEffect(()=>{const find=()=>setAccountSlot(document.getElementById('tracker-account-controls'));find();const observer=new MutationObserver(find);observer.observe(document.body,{childList:true,subtree:true});return()=>observer.disconnect()},[]);
   const [communityMode, setCommunityMode] = useState(false);
   const [challengesOpen, setChallengesOpen] = useState(false);
   const [achievementsOpen, setAchievementsOpen] = useState(false);
@@ -223,6 +224,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   const [tab, setTab] = useState<"guild" | "import" | "members">("guild");
   const [filename, setFilename] = useState("");
   const [memberLoaded, setMemberLoaded] = useState(false);
+  const [memberLoading,setMemberLoading]=useState(false);
   useEffect(() => {
     const openImport = () => { setCommunityMode(false); setTab("import"); setOpen(true); setError(""); setNotice(""); };
     window.addEventListener("tracker:open-import", openImport);
@@ -264,9 +266,9 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   useEffect(() => {
     if (!open || tab !== "members" || !member.is_admin) return;
     let stopped = false;
-    setBusy(true);
+    setMemberLoading(true);
     void onlineApi("/online/members").then(value => { if (!stopped) { setMembers(value); setMemberLoaded(true); } })
-      .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setBusy(false); });
+      .catch(err => { if (!stopped) setError(err.message); }).finally(() => { if (!stopped) setMemberLoading(false); });
     return () => { stopped = true; };
   }, [open, tab, member.is_admin]);
   async function perform(action: () => Promise<void>) {
@@ -276,14 +278,15 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   }
   return <>
     <BadgeCelebration api={onlineApi} />
-    <div className="guild-account-bar">
-      <div className="online-bar-brand"><ShieldCheck size={19} /><span>Tibia <b>Tracker</b></span></div>
-      <div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
+    {accountSlot?createPortal(<div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
         {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
-        <button className="online-secondary" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setOpen(true); }}><Users size={16} /> Minha conta</button>
-        <button className="online-icon" title="Sair da conta" aria-label="Sair da conta" onClick={() => void client?.auth.signOut()}><LogOut size={17} /></button>
-      </div>
-    </div>
+        <button className="online-secondary" aria-label="Minha conta" title="Minha conta" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setTab("guild"); setError(""); setNotice(""); setOpen(true); }}><CircleUserRound size={19} /><span>Minha conta</span></button>
+
+      </div>,accountSlot):<div className="guild-account-bar"><div className="online-bar-brand"><ShieldCheck size={19}/><span>Tibia <b>Tracker</b></span></div><div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
+        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
+        <button className="online-secondary" aria-label="Minha conta" title="Minha conta" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setTab("guild"); setError(""); setNotice(""); setOpen(true); }}><CircleUserRound size={19} /><span>Minha conta</span></button>
+
+      </div></div>}
     {leaderboardOpen && <AccountDialog label="Ranking da comunidade" busy={false} onClose={() => setLeaderboardOpen(false)}>
       <header className="account-dialog-header"><div><span className="online-eyebrow">COMUNIDADE · PERSONAGENS PÚBLICOS</span><h2>Ranking</h2><p>Encontre seu lugar e sua próxima conquista.</p></div><button className="online-icon" aria-label="Fechar ranking" onClick={() => setLeaderboardOpen(false)}><X size={20} /></button></header>
       <div className="account-dialog-content"><React.Suspense fallback={<CreatureLoading label="Carregando ranking…" />}><CommunityLeaderboard api={onlineApi} onProfile={id => { setLeaderboardOpen(false); window.dispatchEvent(new CustomEvent("tracker:open-community",{detail:{profileId:id}})); }} /></React.Suspense></div>
@@ -306,6 +309,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
       {tab === "guild" && <section className="online-section"><h3>Perfis da comunidade</h3><p>Explore os personagens em uma página completa, com resumo, equipamentos e comparação.</p><button onClick={()=>window.dispatchEvent(new Event("tracker:open-community"))}><Users size={18}/> Abrir comunidade</button></section>}
+      {tab==='guild'&&<footer className="account-session"><button className="online-secondary" onClick={()=>{setOpen(false);window.dispatchEvent(new Event('tracker:open-preferences'))}}><Settings size={17}/>Configurações</button><button className="online-secondary" onClick={()=>void client?.auth.signOut()}><LogOut size={17}/>Sair da conta</button></footer>}
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {
@@ -325,10 +329,10 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       </section>}
       {tab === "members" && member.is_admin && <section className="online-section">
         <div className="online-section-heading"><div><h3>Convites e usuários</h3><p>{memberLoaded ? `${members.filter(row => row.active).length} usuários ativos` : <CreatureLoading compact label="Carregando usuários…" />}</p></div>
-          <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy ? "online-spinner" : ""} /></button>
+          <button className="online-icon" title="Atualizar membros" aria-label="Atualizar membros" disabled={busy||memberLoading} onClick={() => void perform(async () => { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); })}><RefreshCw size={18} className={busy||memberLoading ? "online-spinner" : ""} /></button>
         </div>
         <form className="online-invite-form" onSubmit={event => {
-          event.preventDefault();
+          event.preventDefault();if(memberLoading)return;
           const form = event.currentTarget;
           const email = String(new FormData(form).get("email"));
           void perform(async () => {
@@ -337,10 +341,10 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
             try { setMembers(await onlineApi("/online/members")); setMemberLoaded(true); }
             catch { setNotice("Convite enviado por e-mail. Atualize a lista para consultar o novo usuário."); }
           });
-        }}><label htmlFor="guild-invite-email">Convidar usuário</label><div><input id="guild-invite-email" name="email" type="email" required placeholder="usuario@exemplo.com" /><button disabled={busy}><Mail size={16} /> Enviar convite</button></div></form>
+        }}><label htmlFor="guild-invite-email">Convidar usuário</label><div><input id="guild-invite-email" disabled={busy||memberLoading} name="email" type="email" required placeholder="usuario@exemplo.com" /><button disabled={busy||memberLoading}><Mail size={16} /> Enviar convite</button></div></form>
         {memberLoaded && members.length === 0 && <div className="online-empty"><Users size={28} /><h4>Nenhum convite enviado</h4><p>Os usuários convidados aparecerão aqui.</p></div>}
         <div className="guild-character-list">{members.map(row => <div className="guild-member-row" key={row.id}><span className="guild-member-email">{row.email}</span><span className={`online-badge ${row.active ? "active" : "suspended"}`}>{row.active ? "Ativo" : "Suspenso"}</span>
-          <button className="online-secondary" disabled={busy} onClick={() => void perform(async () => {
+          <button className="online-secondary" disabled={busy||memberLoading} onClick={() => void perform(async () => {
             await onlineApi(`/online/members/${row.id}`, { method: "PATCH", body: JSON.stringify({ active: !row.active }) });
             setMembers(await onlineApi("/online/members"));
           })}>{row.active ? "Suspender" : "Reativar"}</button></div>)}</div>

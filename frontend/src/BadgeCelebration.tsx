@@ -6,6 +6,8 @@ import BadgeMedal from "./BadgeMedal";
 type Badge = { id: string; title: string; tier: string; family: string; level: number; label: string; unlocked: boolean; secret?: boolean };
 
 export default function BadgeCelebration({ api }: { api: (path: string) => Promise<{ items: Badge[] }> }) {
+  const [blocked,setBlocked]=useState(false);
+  useEffect(()=>{const check=()=>setBlocked(!!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'));check();const observer=new MutationObserver(check);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','role','aria-modal']});return()=>observer.disconnect()},[]);
   const [queue, setQueue] = useState<Badge[]>([]);
   useEffect(() => {
     let stopped = false;
@@ -40,19 +42,19 @@ export default function BadgeCelebration({ api }: { api: (path: string) => Promi
   const badge = queue[0];
   const advance = () => setQueue(previous => previous.slice(1));
   useEffect(() => {
-    if (!badge) return;
+    if (!badge||blocked) return;
     const timer = window.setTimeout(() => setQueue(previous => previous.slice(1)), 8000);
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
+      if (event.key === "Escape"&&!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]')) {
         event.stopImmediatePropagation();
         setQueue(previous => previous.slice(1));
       }
     };
     window.addEventListener("keydown", escape, true);
     return () => { clearTimeout(timer); window.removeEventListener("keydown", escape, true); };
-  }, [badge]);
+  }, [badge,blocked]);
 
-  if (!badge) return null;
+  if (!badge||blocked) return null;
   return createPortal(<aside key={badge.id} className={`badge-celebration ${badge.secret ? "secret" : ""}`} aria-label="Nova conquista" >
     <div className="badge-celebration-particles" aria-hidden="true">{Array.from({ length: 16 }, (_, index) => <i key={index} style={{ "--particle": index } as React.CSSProperties} />)}</div>
     <button className="badge-celebration-close" aria-label="Fechar comemoração" onClick={advance}><X size={18} /></button>

@@ -1,4 +1,6 @@
-# Próxima revisão do Tibia Tracker: experiência do usuário
+# Roteiro de revisão do Tibia Tracker: experiência do usuário
+
+**Primeira execução concluída em 24/12/2026:** [avaliação, correções e evidências](revisao-ui-ux-2026-12-24.md). O roteiro abaixo permanece como critério para as próximas rodadas.
 
 Solicitação do usuário em 24/12/2026: a próxima revisão do projeto deve incluir uma avaliação explícita de UI/UX, centrada na experiência de quem usa o sistema. Este roteiro complementa a revisão técnica; não representa uma pesquisa já realizada com jogadores.
 

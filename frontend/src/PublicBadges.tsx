@@ -19,6 +19,7 @@ export function PublicBadges({ badges, name, highlight }: { badges?: PublicBadge
 }
 
 export function BadgeComparison({ mine, theirs, mineName, theirName }: { mine?: PublicBadgeSet; theirs?: PublicBadgeSet; mineName: string; theirName: string }) {
+  if(!mine?.shared&&!theirs?.shared)return <p className="comparison-note comparison-privacy-summary"><LockKeyhole size={14}/> Badges de conta não compartilhadas pelos usuários.</p>;
   const both = mine?.shared && theirs?.shared;
   const myIds = new Set(mine?.items?.map(item => item.id) ?? []);
   const theirIds = new Set(theirs?.items?.map(item => item.id) ?? []);
