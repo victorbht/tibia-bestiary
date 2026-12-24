@@ -632,3 +632,16 @@ with TestClient(app)as client:
         decision=MarketQuoteModeration(quote_id=row.quote_id,quote_version=row.quote_version,decision='keep',note='Smoke audit')
         session.add(decision);session.commit();session.refresh(decision);assert decision.quote_id==row.quote_id
 print('PostgreSQL: community report moderation, preserved personal quotes and signed BigInteger IDs passed')
+
+with TestClient(app)as client:
+    guide=client.get('/online/onboarding',headers=headers)
+    assert guide.status_code==200,guide.text
+    assert guide.json()['steps'][0]['done']
+    hidden=client.patch('/online/onboarding',headers=headers,json={'action':'dismiss','revision':guide.json()['revision']})
+    assert hidden.status_code==200 and hidden.json()['mode']=='dismissed',hidden.text
+    again=client.get('/online/onboarding',headers=headers).json()
+    assert again['mode']=='dismissed'and again['revision']==hidden.json()['revision']
+    from app.models import AccountOnboarding
+    with Session(engine)as session:
+        assert session.get(AccountOnboarding,'pg-test-user').dismissed
+print('PostgreSQL: private account onboarding and persistent dismissal passed')

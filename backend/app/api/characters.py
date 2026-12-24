@@ -36,6 +36,8 @@ def create_character(payload: CharacterCreate, request: Request, session: Sessio
         level=payload.level,
         vocation=payload.vocation.strip() if payload.vocation else None,
     )
+    from app.services.onboarding import activate_first_character
+    activate_first_character(session,request.state.owner_id)
     session.add(character)
     session.commit()
     session.refresh(character)

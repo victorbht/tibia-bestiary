@@ -428,6 +428,8 @@ def confirm(payload: SnapshotConfirm, request: Request, session: Session = Depen
         raise HTTPException(409, "Esta exportação já foi importada.")
     character = Character(**payload.character.model_dump(exclude={"name"}), name=name, owner_id=request.state.owner_id, guild_public=payload.guild_public,
         is_main=session.exec(select(Character).where(Character.owner_id == request.state.owner_id)).first() is None)
+    from app.services.onboarding import activate_first_character
+    activate_first_character(session,request.state.owner_id)
     session.add(character)
     session.flush()
     for kind, row, target in matched:

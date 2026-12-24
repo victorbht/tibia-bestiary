@@ -192,5 +192,8 @@ app.include_router(market_availability_router)
 from app.api.market_quality import router as market_quality_router
 app.include_router(market_quality_router)
 
+from app.api.onboarding import router as onboarding_router
+app.include_router(onboarding_router)
+
 if os.getenv("BESTIARY_FRONTEND_DIR"):
     app.mount("/", StaticFiles(directory=os.environ["BESTIARY_FRONTEND_DIR"], html=True), name="frontend")

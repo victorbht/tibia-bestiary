@@ -23,6 +23,8 @@ def request_deletion(session: Session, owner_id: str, email: str):
     session.execute(delete(MarketQuoteReport).where(MarketQuoteReport.owner_id==owner_id))
     session.execute(update(MarketQuoteReport).where(MarketQuoteReport.resolved_by==owner_id).values(resolved_by=None))
     session.execute(update(MarketQuoteModeration).where(MarketQuoteModeration.actor_id==owner_id).values(actor_id=None))
+    from app.models import AccountOnboarding
+    session.execute(delete(AccountOnboarding).where(AccountOnboarding.owner_id==owner_id))
     session.execute(delete(AccountAppearance).where(AccountAppearance.owner_id==owner_id))
     session.execute(delete(SharedMarketQuote).where(SharedMarketQuote.owner_id==owner_id))
     from app.models.stamina import StaminaDelivery,PushDevice,CharacterStamina

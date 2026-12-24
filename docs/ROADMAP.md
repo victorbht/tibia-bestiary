@@ -256,3 +256,12 @@ Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação ded
 - Modais nativos compartilhados, foco e Esc consistentes; celebrações aguardam o fechamento das janelas.
 - Recuperação legível de erros na entrada online; administração preservada e sem controles inacessíveis a membros comuns.
 - Avaliação e limites: [Revisão geral de UI/UX](revisao-ui-ux-2026-12-24.md). Teste integrado com API e banco temporário passa a fazer parte do CI.
+
+
+## Orientação contextual de primeiro uso
+
+- Guia opcional no Dashboard após o primeiro cadastro/importação da conta; usuários anteriores aderem por Configurações.
+- Três passos reconhecidos por registros próprios: personagem, progresso e objetivo. Nenhuma etapa é concluída apenas ao clicar.
+- Preferência persistida por conta, com revisão para concorrência, ocultação e restauração enquanto houver passos pendentes.
+- Conclusão verificada no servidor e persistida para não reaparecer após apagar uma hunt ou um objetivo.
+- Primeira criação vai direto ao Dashboard; escolha de objetivo mostra uma orientação junto ao Bestiary. Detalhes em [Primeiros passos](primeiros-passos.md).

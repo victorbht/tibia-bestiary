@@ -21,6 +21,7 @@ with(nullcontext(args.data_dir)if args.data_dir else tempfile.TemporaryDirectory
     from app.models import Character,Creature,Boss,BestiaryProgress,HuntObjective,CharacterGoal,GuildMember,MarketObservation,SharedMarketQuote
     from app.services import online_auth
     def provider(method,path,*,token=None,**kwargs):
+        if token=='ui-new-session':return {'id':'ui-new-owner','email':'new@example.invalid','email_confirmed_at':'2026-01-01'}
         if token=='ui-admin-session':return {'id':'ui-admin-owner','email':'admin@example.invalid','email_confirmed_at':'2026-01-01'}
         if token!='ui-review-session':raise HTTPException(401,'Sessão sintética inválida')
         return {'id':'ui-review-owner','email':'review@example.invalid','email_confirmed_at':'2026-01-01'}
@@ -32,7 +33,7 @@ with(nullcontext(args.data_dir)if args.data_dir else tempfile.TemporaryDirectory
     catalog=json.loads((root/'backend/catalog.json').read_text())
     with Session(engine)as session:
         session.add_all([Creature(**r)for r in catalog['creatures']]);session.add_all([Boss(**r)for r in catalog['bosses']]);session.flush()
-        session.add_all([GuildMember(email='review@example.invalid'),Character(id=1,owner_id='ui-review-owner',name='Knight de Exemplo',world='Antica',level=140,vocation='Elite Knight',gender='male',is_main=True,guild_public=True),Character(id=2,owner_id='ui-review-owner',name='Druid de Exemplo',world='Antica',level=470,vocation='Elder Druid',gender='female',guild_public=True),Character(id=3,owner_id='ui-community-owner',name='Paladin da Comunidade',world='Antica',level=250,vocation='Royal Paladin',guild_public=True)])
+        session.add_all([GuildMember(email='review@example.invalid'),GuildMember(email='new@example.invalid'),Character(id=1,owner_id='ui-review-owner',name='Knight de Exemplo',world='Antica',level=140,vocation='Elite Knight',gender='male',is_main=True,guild_public=True),Character(id=2,owner_id='ui-review-owner',name='Druid de Exemplo',world='Antica',level=470,vocation='Elder Druid',gender='female',guild_public=True),Character(id=3,owner_id='ui-community-owner',name='Paladin da Comunidade',world='Antica',level=250,vocation='Royal Paladin',guild_public=True)])
         session.flush()
         for index,name in enumerate(['Cave Rat','Dragon','Giant Spider','Cyclops','Hydra','Dragon Lord','Werewolf','Werebear','Wereboar']):
             creature=session.exec(select(Creature).where(Creature.name==name)).first()
