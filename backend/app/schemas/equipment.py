@@ -83,8 +83,27 @@ class EquipmentPrice(BaseModel):
     unit_price:StrictInt=Field(ge=0,le=1_000_000_000_000)
     updated_at:str=Field(min_length=1,max_length=60)
 
+class EquipmentUpgradeInput(BaseModel):
+    model_config = ConfigDict(extra='forbid')
+    name: str = Field(min_length=1, max_length=60)
+    world: str = Field(min_length=2, max_length=40, pattern=r'^[A-Za-z]+$')
+    priority: Literal['high','medium','low'] = 'medium'
+    target: EquipmentSet
+
+    @field_validator('name')
+    @classmethod
+    def clean_name(cls, value):
+        value = value.strip()
+        if not value: raise ValueError('Informe um nome para o upgrade.')
+        return value
+
+class EquipmentUpgrade(EquipmentUpgradeInput):
+    id: str = Field(min_length=1, max_length=64, pattern=r'^[a-zA-Z0-9_-]+$')
+    updated_at: str = Field(min_length=1, max_length=60)
+
 class CharacterEquipment(BaseModel):
     model_config = ConfigDict(extra='forbid')
+    upgrade_plans:list[EquipmentUpgrade] = Field(default_factory=list,max_length=20)
     prices:list[EquipmentPrice]=Field(default_factory=list,max_length=1000)
     active_id: str | None = None
     sets: list[EquipmentSet] = Field(default_factory=list,max_length=8)

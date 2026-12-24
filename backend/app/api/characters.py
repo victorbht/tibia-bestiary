@@ -5,7 +5,7 @@ from sqlmodel import Session, select
 from app.database import begin_character_write, get_session
 from app.models import BestiaryProgress, BestiaryUpdate, BosstiaryProgress, Character, HuntImport, PawFurProgress, SnapshotImport, ProgressChange, CharacterGoal, HuntObjective, ChallengeParticipant, WeeklyHuntTarget, ItemMarketPrice, DailyGoalRule, BossObjective
 from app.schemas.common import CharacterCreate, CharacterUpdate
-from app.schemas.equipment import EquipmentPriceInput
+from app.schemas.equipment import EquipmentPriceInput, EquipmentUpgradeInput
 
 router = APIRouter(prefix="/characters", tags=["characters"])
 
@@ -84,7 +84,11 @@ def update_character(character_id: int, payload: CharacterUpdate, session: Sessi
         from app.services.equipment_validation import validate_character_equipment
         vocation=payload.vocation if 'vocation'in payload.model_fields_set else character.vocation
         level=payload.level if payload.level is not None else character.level
-        character.equipment=validate_character_equipment(payload.equipment,vocation,level) if payload.equipment else {}
+        # Plans are managed independently; a stale equipment editor must not erase them.
+        plans=(character.equipment or {}).get('upgrade_plans',[])
+        value=validate_character_equipment(payload.equipment,vocation,level) if payload.equipment else {}
+        value['upgrade_plans']=plans
+        character.equipment=value
     if 'gender' in payload.model_fields_set:
         character.gender=payload.gender
     if 'skills' in payload.model_fields_set:
@@ -195,3 +199,57 @@ def technical_sheet(character_id:int,session:Session=Depends(get_session)):
         'hunt_objectives':owned(HuntObjective),'boss_objectives':owned(BossObjective),'weekly_targets':owned(WeeklyHuntTarget),
         'paw_and_fur':owned(PawFurProgress),'planning':owned(CharacterPlanning),'market_observations':owned(MarketObservation),'legacy_market_references':owned(ItemMarketPrice),
         'scope':'Ficha técnica e progresso atual. Não inclui logs brutos de hunts, histórico de alterações nem dados de autenticação. A importação existente restaura Bestiary/Bosstiary e os campos de perfil suportados; as demais seções são para consulta externa.'}
+
+
+@router.get("/{character_id}/equipment-upgrades")
+def equipment_upgrades(character_id:int,session:Session=Depends(get_session)):
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,"Personagem não encontrado.")
+    return {'items':(character.equipment or {}).get('upgrade_plans',[])}
+
+@router.put("/{character_id}/equipment-upgrades/{plan_id}")
+def save_equipment_upgrade(character_id:int,plan_id:str,payload:EquipmentUpgradeInput,session:Session=Depends(get_session)):
+    import re
+    from datetime import datetime,timezone
+    from app.services.equipment_validation import validate_character_equipment
+    from app.services.worlds import get_worlds
+    if not re.fullmatch(r'[a-zA-Z0-9_-]{1,64}',plan_id):raise HTTPException(422,"Identificador inválido.")
+    world=next((w for w in get_worlds()['names']if w.casefold()==payload.world.casefold()),None)
+    if world is None:raise HTTPException(422,"Selecione um mundo da lista.")
+    begin_character_write(session)
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,"Personagem não encontrado.")
+    target=validate_character_equipment({'active_id':payload.target.id,'sets':[payload.target.model_dump()]},character.vocation,character.level)['sets'][0]
+    equipment=dict(character.equipment or {})
+    plans=list(equipment.get('upgrade_plans',[]))
+    if len(plans)>=20 and not any(p['id']==plan_id for p in plans):raise HTTPException(422,"Limite de 20 upgrades por personagem.")
+    plan={**payload.model_dump(),'id':plan_id,'world':world,'target':target,'updated_at':datetime.now(timezone.utc).isoformat()}
+    equipment['upgrade_plans']=[p for p in plans if p['id']!=plan_id]+[plan]
+    character.equipment=equipment
+    session.add(character);session.commit()
+    return plan
+
+
+@router.delete("/{character_id}/equipment-upgrades/{plan_id}")
+def delete_equipment_upgrade(character_id:int,plan_id:str,session:Session=Depends(get_session)):
+    begin_character_write(session)
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,"Personagem não encontrado.")
+    equipment=dict(character.equipment or {})
+    plans=equipment.get('upgrade_plans',[])
+    if not any(p['id']==plan_id for p in plans):raise HTTPException(404,"Upgrade não encontrado.")
+    equipment['upgrade_plans']=[p for p in plans if p['id']!=plan_id]
+    character.equipment=equipment
+    session.add(character);session.commit()
+    return {'deleted':True}
+
+
+@router.get("/{character_id}/equipment-upgrade-prices")
+def equipment_upgrade_prices(character_id:int,world:str,session:Session=Depends(get_session)):
+    from app.services.equipment_upgrades import purchase_quotes
+    from app.services.worlds import get_worlds
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,"Personagem não encontrado.")
+    canonical=next((w for w in get_worlds()['names']if w.casefold()==world.strip().casefold()),None)
+    if not canonical:raise HTTPException(422,"Selecione um mundo da lista.")
+    return {'world':canonical,'items':purchase_quotes(session,character,canonical),'price_side':'sell_offer'}
