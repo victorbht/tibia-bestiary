@@ -32,3 +32,13 @@ def test_same_database_restore_is_rejected_before_any_connection(tmp_path,monkey
     with pytest.raises(ValueError,match='origem'):backup.verify_restore(archive,manifest)
     archive.write_bytes(b'broken')
     with pytest.raises(ValueError,match='confere'):backup.verify_restore(archive,manifest)
+
+
+def test_backup_rejects_a_different_client_major_version(monkeypatch):
+    from types import SimpleNamespace
+    monkeypatch.setenv('TRACKER_PG_BIN_DIR','/private/postgresql/16/bin')
+    assert backup.program('pg_dump')=='/private/postgresql/16/bin/pg_dump'
+    monkeypatch.setattr(backup.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout='pg_dump (PostgreSQL) 18.1'))
+    with pytest.raises(ValueError,match='mesma versão'):backup.check_client('pg_dump',16)
+    monkeypatch.setattr(backup.subprocess,'run',lambda *a,**k:SimpleNamespace(returncode=0,stdout='pg_dump (PostgreSQL) 16.4'))
+    backup.check_client('pg_dump',16)

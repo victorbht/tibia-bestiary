@@ -1,7 +1,7 @@
 """Private PostgreSQL tracker backup and non-destructive restore verification.
 Credentials are read from environment variables, never from command arguments.
 """
-import argparse,hashlib,json,os,stat,subprocess,sys
+import argparse,hashlib,json,os,re,stat,subprocess,sys
 from datetime import datetime,timezone
 from pathlib import Path
 from sqlalchemy.engine import make_url
@@ -25,6 +25,18 @@ def connection_config(variable):
     return env,kwargs
 
 
+def program(name):
+    folder=os.getenv('TRACKER_PG_BIN_DIR')
+    return str(Path(folder)/name)if folder else name
+
+
+def check_client(name,major):
+    result=subprocess.run([program(name),'--version'],capture_output=True,text=True,timeout=10)
+    match=re.search(r'(\d+)\.',result.stdout)
+    if result.returncode or not match or int(match.group(1))!=major:
+        raise ValueError('Use clientes pg_dump/pg_restore da mesma versão principal do PostgreSQL de origem. Configure TRACKER_PG_BIN_DIR se necessário.')
+
+
 def identity(config):return tuple(str(config[k]).lower() for k in ('host','port','dbname'))
 
 
@@ -45,16 +57,18 @@ def create_backup(directory,source_env='BESTIARY_DATABASE_URL'):
     archive=folder/(name+'.dump');manifest=folder/(name+'.json');partial=folder/(name+'.dump.part')
     try:
         with psycopg.connect(**config)as conn:
+            major=conn.info.server_version//10000
+            check_client('pg_dump',major)
             conn.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
             snapshot=conn.execute('SELECT pg_export_snapshot()').fetchone()[0]
             totals=counts(conn)
             if not totals:raise ValueError('Nenhuma tabela tracker encontrada; backup recusado.')
             descriptor=os.open(partial,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
             with os.fdopen(descriptor,'wb')as output:
-                result=subprocess.run(['pg_dump','--format=custom','--no-owner','--no-privileges','--schema=tracker','--snapshot='+snapshot],env=env,stdout=output,stderr=subprocess.PIPE,timeout=600)
+                result=subprocess.run([program('pg_dump'),'--format=custom','--no-owner','--no-privileges','--schema=tracker','--snapshot='+snapshot],env=env,stdout=output,stderr=subprocess.PIPE,timeout=600)
             if result.returncode:raise RuntimeError('O pg_dump falhou. Confira conexão, permissões e versão do cliente PostgreSQL.')
         checksum=digest(partial)
-        details={'format_version':1,'exported_at':datetime.now(timezone.utc).isoformat(),'schema':'tracker','tables':totals,'sha256':checksum,'archive':archive.name,'scope':'Backup operacional privado; pode conter dados de todas as contas e configurações internas. Não compartilhar como exportação de personagem.'}
+        details={'format_version':1,'postgres_major':major,'exported_at':datetime.now(timezone.utc).isoformat(),'schema':'tracker','tables':totals,'sha256':checksum,'archive':archive.name,'scope':'Backup operacional privado; pode conter dados de todas as contas e configurações internas. Não compartilhar como exportação de personagem.'}
         with os.fdopen(os.open(manifest,os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600),'w')as file:json.dump(details,file,ensure_ascii=False,indent=2)
         partial.replace(archive)
         return archive,manifest
@@ -72,9 +86,12 @@ def verify_restore(archive,manifest,target_env='BESTIARY_RESTORE_DATABASE_URL',s
     env,target=connection_config(target_env);_,source=connection_config(source_env)
     if identity(source)==identity(target):raise ValueError('A restauração de teste não pode usar o banco de origem.')
     with psycopg.connect(**target)as conn:
+        major=conn.info.server_version//10000
+        if major!=details.get('postgres_major'):raise ValueError('O destino de teste deve ter a mesma versão principal do backup.')
+        check_client('pg_restore',major)
         populated=conn.execute("SELECT count(*) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')").fetchone()[0]
         if populated:raise ValueError('O destino precisa ser um banco isolado e vazio. Nenhuma tabela será apagada.')
-    result=subprocess.run(['pg_restore','--dbname='+env['PGDATABASE'],'--exit-on-error','--single-transaction','--no-owner','--no-privileges',str(archive)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=600)
+    result=subprocess.run([program('pg_restore'),'--dbname='+env['PGDATABASE'],'--exit-on-error','--single-transaction','--no-owner','--no-privileges',str(archive)],env=env,stdout=subprocess.DEVNULL,stderr=subprocess.PIPE,timeout=600)
     if result.returncode:raise RuntimeError('A restauração falhou; o banco de origem não foi alterado.')
     with psycopg.connect(**target)as conn:actual=counts(conn)
     if actual!=details['tables']:raise ValueError('A restauração não confere com as contagens do manifesto.')

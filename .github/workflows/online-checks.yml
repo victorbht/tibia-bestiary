@@ -33,10 +33,11 @@ jobs:
       - name: Install PostgreSQL backup client
         run: |
           sudo apt-get update
-          sudo apt-get install -y postgresql-client
+          sudo apt-get install -y postgresql-client-16
       - name: Verify isolated database restore
         run: python scripts/smoke_backup_restore.py
         env:
+          TRACKER_PG_BIN_DIR: /usr/lib/postgresql/16/bin
           BESTIARY_DATABASE_URL: postgresql+psycopg://postgres:ci-only-password@localhost:5432/tracker_test
           BESTIARY_DB_SSLMODE: disable
   appearance:

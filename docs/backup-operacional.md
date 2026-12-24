@@ -4,7 +4,7 @@ A ferramenta está preparada. Por decisão do usuário, o destino e a ativação
 
 O script `scripts/database_backup.py` exporta o schema `tracker` em formato PostgreSQL custom, com snapshot consistente e manifesto de contagens. O arquivo pode conter dados de todas as contas e configurações internas: use destino privado, controle de acesso e retenção. Ele não é um JSON para compartilhar com jogadores.
 
-Requisitos: Python com as dependências do backend, clientes `pg_dump`/`pg_restore` compatíveis com o PostgreSQL e uma conexão que permita exportação de snapshot. Credenciais vêm de variáveis de ambiente privadas, nunca de argumentos ou do chat. A origem não é impressa. A pasta deve ter permissão 700; os arquivos são criados com 600.
+Requisitos: Python com as dependências do backend, clientes `pg_dump`/`pg_restore` da mesma versão principal do PostgreSQL e uma conexão que permita exportação de snapshot. Credenciais vêm de variáveis de ambiente privadas, nunca de argumentos ou do chat. A origem não é impressa. Se houver várias versões instaladas, configure `TRACKER_PG_BIN_DIR` com a pasta dos clientes corretos (por exemplo, `/usr/lib/postgresql/16/bin` para servidor 16). A ferramenta confere a versão antes de criar ou restaurar a cópia. A pasta deve ter permissão 700; os arquivos são criados com 600.
 
 ```sh
 backend/.venv311/bin/python scripts/database_backup.py create --output-dir /caminho/privado/backups
