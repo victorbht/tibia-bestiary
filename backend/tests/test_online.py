@@ -413,7 +413,7 @@ def test_character_profile_detail_privacy_is_opt_in_and_owner_only(online):
     assert response.status_code==200,response.text
     public=online.get('/online/profiles/2',headers=headers()).json()
     assert public['skills'] is None and public['equipment'] is None
-    assert public['privacy']=={'equipment_public':False,'skills_public':False,'activity_public':False}
+    assert public['privacy']=={'equipment_public':False,'skills_public':False,'activity_public':False,'cosmetics_public':False}
     assert public['character']['public'] is True and public['character']['owned'] is False
     own=online.get('/online/profiles/2',headers=headers('bob')).json()
     assert own['skills']=={'sword':123,'magic_level':0}

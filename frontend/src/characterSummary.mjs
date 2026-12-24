@@ -3,7 +3,8 @@ const count=value=>Number.isFinite(value)?Math.max(0,Math.trunc(value)):0;
 const optional=value=>value==null?null:count(value);
 export function summaryPercent(value,total){return total>0?Math.min(100,Math.max(0,value/total*100)):0;}
 export function characterSummary(raw){
- const data={gender:raw.gender==='male'||raw.gender==='female'?raw.gender:null,skills:cleanSkills(raw.skills),name:String(raw.name??'Personagem'),world:raw.world?String(raw.world):null,vocation:raw.vocation?String(raw.vocation):null,
+ const selected=raw.cosmetics?.avatar,owned=typeof selected==='string'&&/^[a-z0-9-]+$/.test(selected)&&raw.cosmetics?.rewards?.[selected]?.status==='owned';
+ const data={cosmetics:owned?{avatar:selected,rewards:{[selected]:{status:'owned'}}}:null,gender:raw.gender==='male'||raw.gender==='female'?raw.gender:null,skills:cleanSkills(raw.skills),name:String(raw.name??'Personagem'),world:raw.world?String(raw.world):null,vocation:raw.vocation?String(raw.vocation):null,
  level:count(raw.level),validKills:count(raw.validKills),requiredKills:count(raw.requiredKills),completed:count(raw.completed),totalCreatures:count(raw.totalCreatures),inProgress:count(raw.inProgress),
  charmPoints:count(raw.charmPoints),echoWardens:count(raw.echoWardens),animusMasteries:count(raw.animusMasteries),animusBonus:Number.isFinite(raw.animusBonus)?Math.min(4,Math.max(0,raw.animusBonus)):0,
  bossPoints:count(raw.bossPoints),bossPointsTotal:count(raw.bossPointsTotal),bossesCompleted:count(raw.bossesCompleted),bossesTotal:count(raw.bossesTotal),

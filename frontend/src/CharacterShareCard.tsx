@@ -1,3 +1,4 @@
+import {cosmeticAvatar} from './cosmeticAvatar';
 import {useEffect,useMemo,useRef,useState, type Ref} from 'react';
 import {BookOpenCheck,Check,Crown,Download,Gem,Ghost,Share2,ShieldCheck,Skull,Sparkles,Trophy} from 'lucide-react';
 import portraits from './assets/characters/vocation-gender-portraits.png?inline';
@@ -9,6 +10,7 @@ import {characterCardPng} from './characterCardExport';
 const number=(n:number)=>n.toLocaleString('pt-BR');
 export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,showQuests=true,showSkills=false,svgRef}:{data:CharacterSummary;date:string;showWorld?:boolean;showLevel?:boolean;showQuests?:boolean;showSkills?:boolean;svgRef?:Ref<SVGSVGElement>}){
  const vocation=vocationIdentity(data.vocation),Icon=vocation.icon,theme=vocationCardTheme(data.vocation),avatar=vocationAvatar(data.vocation,data.gender),skill=primarySkill(data.vocation,data.skills);
+ const cosmetic=cosmeticAvatar(data.cosmetics,data.gender);
  const percent=data.bestiaryPercent.toLocaleString('pt-BR',{maximumFractionDigits:1}),radius=91,circumference=2*Math.PI*radius;
  const facts=[showWorld?data.world:null,showLevel&&data.level>0?`Nível ${number(data.level)}`:null,vocation.label,showSkills&&skill?`${skill.label} ${skill.value}`:null].filter(Boolean).join(' · ');
  const tiles=[{label:'Charm Points',value:data.charmPoints,icon:Sparkles,color:'#ecd38b',note:'Bestiary + Echo'},
@@ -24,7 +26,7 @@ export function CharacterCardArtwork({data,date,showWorld=true,showLevel=true,sh
   <text x="48" y="133" fill={theme.title} fontSize={data.name.length>28?34:50} fontWeight="700">{cardText(data.name,44)}</text><text x="50" y="173" fill={theme.muted} fontSize="19">{cardText(facts,88)}</text>
   <rect x="1048" y="54" width="76" height="76" rx="18" fill={theme.panel} stroke={theme.border}/><Icon x={1066} y={72} width={40} height={40} stroke={theme.accent}/>
   <rect x="48" y="210" width="304" height="438" rx="14" fill={theme.panel}/>
-  {avatar?<svg x="52" y="214" width="296" height="430" viewBox={`${avatar.column*307.2} ${avatar.row*512} 307.2 512`} preserveAspectRatio="xMidYMid slice" overflow="hidden" role="img" aria-label={`Avatar ${avatar?.label} de ${vocation.label}`}><image href={portraits} width="1536" height="1024"/></svg>:<Icon x={120} y={350} width={160} height={160} stroke={theme.accent}/>}
+  {cosmetic?<g role="img" aria-label={`Outfit ${cosmetic.name}`}><image href={cosmetic.src} x="72" y="270" width="256" height="256" style={{imageRendering:'pixelated'}}/><text x="200" y="594" textAnchor="middle" fill={theme.muted} fontSize="18">{cosmetic.name}</text></g>:avatar?<svg x="52" y="214" width="296" height="430" viewBox={`${avatar.column*307.2} ${avatar.row*512} 307.2 512`} preserveAspectRatio="xMidYMid slice" overflow="hidden" role="img" aria-label={`Avatar ${avatar?.label} de ${vocation.label}`}><image href={portraits} width="1536" height="1024"/></svg>:<Icon x={120} y={350} width={160} height={160} stroke={theme.accent}/>}
   <rect x="48" y="210" width="304" height="438" rx="14" fill="none" stroke={vocation.promoted?'#e3c780':theme.border} strokeWidth={vocation.promoted?3:1}/>
   {vocation.promoted&&<g><rect x="162" y="197" width="76" height="35" rx="12" fill={theme.bg} stroke="#e3c780"/><Crown x={185} y={201} width={30} height={25} stroke="#e3c780"/></g>}
   <rect x="374" y="210" width="290" height="438" rx="18" fill={theme.panel}/>

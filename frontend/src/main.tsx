@@ -126,6 +126,7 @@ const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
 type Character = {
+  cosmetics?:{avatar?:string|null;rewards?:Record<string,{status:string}>};
   equipment?: Equipment;
   gender?: "male"|"female"|null;
   skills?: CharacterSkills;
@@ -765,7 +766,7 @@ function App() {
   const [mapFocus,setMapFocus]=useState<MapFocus>({});
   useEffect(()=>{const open=(event:Event)=>{setMapFocus((event as CustomEvent<MapFocus>).detail??{});setMarketOpen(false);setItemCatalogOpen(false);setWorldMapOpen(true);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
   const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
-  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string}>).detail;setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[]);
+  useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;setSelectedCharacterId(detail.characterId)}setMarketOpen(false);setItemCatalogOpen(false);setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setQuestsOpen(true);setWorldMapOpen(false);setFaqOpen(false);setPreferencesOpen(false);setHistoryOpen(false);setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
   useEffect(() => {const open=()=>{setWorldMapOpen(false);setQuestsOpen(false);setFaqOpen(false);setPreferencesOpen(true);setHistoryOpen(false);setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -947,6 +948,7 @@ function App() {
     finally { if (selectedCharacterRef.current === id) { bossObjectiveLock.current = false; setBossObjectiveBusy(null); } }
   }
 
+  useEffect(()=>{const changed=()=>{void loadCharacters().catch(()=>{})};window.addEventListener('tracker:cosmetics-changed',changed);return()=>window.removeEventListener('tracker:cosmetics-changed',changed)},[]);
   async function loadCharacters() {
     const rows = await api<Character[]>("/characters");
     setCharacters(rows);
@@ -1943,7 +1945,7 @@ function HomeDashboard({ onWorldBoardHelp, section, onSection, character, loadin
   </section></div>;
   if (loading) return <section className="home-card"><CreatureLoading label="Preparando seu resumo…" /></section>;
   if(section==="summary") {
-    const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
+    const data=characterSummary({name:character.name,world:character.world,level:character.level,vocation:character.vocation,gender:character.gender,cosmetics:character.cosmetics,skills:character.skills,validKills:overall.killsEarned,requiredKills:overall.killsTotal,completed:overall.completed,totalCreatures:overall.total,inProgress:overall.inProgress,charmPoints:dashboard?.summary.charm_points_earned,echoWardens:dashboard?.summary.echo_warden_completed,animusMasteries:dashboard?.summary.animus_masteries,animusBonus:dashboard?.summary.animus_xp_bonus,bossPoints:bossDashboard?.summary.boss_points_earned,bossPointsTotal:bossDashboard?.summary.boss_points_total,bossesCompleted:bossDashboard?.summary.completed,bossesTotal:bossDashboard?.summary.total,questsCompleted:questAccess.data?.summary.completed,accessUnlocked:questAccess.data?.summary.unlocked,accessTotal:questAccess.data?.summary.milestones});
     return <><DashboardSummary data={data} dailyKills={dailyKills} dailyError={dailyError} goal={goals?.daily_valid_kills??null} onHunt={onHunt} onShare={()=>setShare({id:character.id,data})} onCatalog={onCatalog} onDaily={onDaily} onProgress={()=>onSection("progress")} onBosses={onBosses} onToday={()=>onSection("today")} today={<><DailyBoosts compact onCreature={onBoostCreature} onBoss={onBoostBoss}/><RashidDaily compact load={loadDailyRashid} onDetails={()=>onSection("today")}/></>}/>{character&&<CharacterStamina compact characterId={character.id} name={character.name} request={api}/>} {onlineBoard&&<WorldBoardNotice characterId={character.id} world={character.world} request={api} onOpen={()=>onSection("worldboard")}/>}{share?.id===character.id&&<Dialog title="Compartilhar personagem" className="character-share-dialog" onClose={()=>setShare(null)}><React.Suspense fallback={<CreatureLoading label="Preparando card…"/>}><CharacterShareCard data={share.data} onClose={()=>setShare(null)}/></React.Suspense></Dialog>}</>;
   }
   return <div className="home-dashboard">

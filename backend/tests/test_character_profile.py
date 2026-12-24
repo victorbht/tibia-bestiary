@@ -48,6 +48,7 @@ def test_legacy_sqlite_migration_preserves_character_and_unknown_values(monkeypa
     with Session(engine) as s:
         char=s.get(Character,1)
         assert char.name=='Legacy' and char.gender is None and char.skills=={} and char.equipment=={}
+        assert char.cosmetics=={} and char.cosmetics_public is False
 
 
 def test_snapshot_import_preserves_profile_and_accepts_older_files(online):

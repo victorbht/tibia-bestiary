@@ -5,7 +5,7 @@ import manifest from './questCosmeticSprites.json';
 type Reward={name:string;kind:string;source:string;sprites:Record<string,string>;note?:string};
 const rewards=manifest as unknown as Record<string,Reward[]>;
 const assets=import.meta.glob<string>('./assets/quest-cosmetics/*.png',{eager:true,query:'?url',import:'default'});
-function Sprite({file,label,mount=false}:{file:string;label:string;mount?:boolean}){
+export function Sprite({file,label,mount=false}:{file:string;label:string;mount?:boolean}){
  const[failed,setFailed]=useState(false);
  const src=assets[`./assets/quest-cosmetics/${file}`];
  return src&&!failed?<img src={src} alt={label} width={64} height={64} loading="lazy" onError={()=>setFailed(true)}/>:mount?<Footprints aria-label={label} size={24}/>:<Shirt aria-label={label} size={24}/>;

@@ -253,3 +253,24 @@ def equipment_upgrade_prices(character_id:int,world:str,session:Session=Depends(
     canonical=next((w for w in get_worlds()['names']if w.casefold()==world.strip().casefold()),None)
     if not canonical:raise HTTPException(422,"Selecione um mundo da lista.")
     return {'world':canonical,'items':purchase_quotes(session,character,canonical),'price_side':'sell_offer'}
+
+
+from app.services.character_cosmetics import CosmeticInput
+
+@router.get('/{character_id}/cosmetics')
+def character_cosmetics(character_id:int,session:Session=Depends(get_session)):
+    from app.services.character_cosmetics import gallery
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,'Personagem não encontrado.')
+    return gallery(session,character,owned=True)
+
+
+@router.put('/{character_id}/cosmetics')
+def save_character_cosmetics(character_id:int,payload:CosmeticInput,session:Session=Depends(get_session)):
+    from app.services.character_cosmetics import gallery,update
+    begin_character_write(session)
+    character=session.get(Character,character_id)
+    if not character:raise HTTPException(404,'Personagem não encontrado.')
+    update(character,payload)
+    session.add(character);session.commit();session.refresh(character)
+    return gallery(session,character,owned=True)

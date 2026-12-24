@@ -56,6 +56,7 @@ class VisibilityInput(BaseModel):
     equipment_public: StrictBool | None = None
     skills_public: StrictBool | None = None
     activity_public: StrictBool | None = None
+    cosmetics_public: StrictBool | None = None
 
     @model_validator(mode='after')
     def has_preferences(self):
@@ -75,12 +76,12 @@ def visibility(character_id: int, payload: VisibilityInput, request: Request, se
         character.guild_public = payload.public
         if not payload.public:
             character.badges_public = False
-    for field in ('equipment_public', 'skills_public', 'activity_public'):
+    for field in ('equipment_public', 'skills_public', 'activity_public', 'cosmetics_public'):
         if field in payload.model_fields_set:
             setattr(character, field, getattr(payload, field))
     session.add(character)
     session.commit()
-    return {"id": character.id, "public": character.guild_public, "equipment_public": character.equipment_public, "skills_public": character.skills_public, "activity_public": character.activity_public}
+    return {"id": character.id, "public": character.guild_public, "equipment_public": character.equipment_public, "skills_public": character.skills_public, "activity_public": character.activity_public, "cosmetics_public": character.cosmetics_public}
 
 
 class BadgeVisibilityInput(BaseModel):
@@ -212,7 +213,8 @@ def profile(public_id: int, request: Request, session: Session = Depends(get_ses
     from app.services.public_character import public_character_details
     from app.services.profile_activity import recent_activity
     owned = character.owner_id == request.state.owner_id
-    return {"character": {"id": character.id, "name": character.name, "world": character.world,
+    from app.services.character_cosmetics import gallery, avatar
+    return {"cosmetics": gallery(session,character,owned), "cosmetic_avatar": avatar(character) if owned or character.cosmetics_public else None, "character": {"id": character.id, "name": character.name, "world": character.world,
             "level": character.level, "vocation": character.vocation, "gender": character.gender,
             "public": character.guild_public, "owned": owned, "frame_id": visible_frame(session, character)},
             **public_character_details(character, owned),
