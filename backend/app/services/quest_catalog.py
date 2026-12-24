@@ -302,6 +302,29 @@ QUESTS=(
 
 )
 
+
+# Cosmetic rewards classify the existing quest without changing its access checkpoints.
+# An unlocked route never grants/records the outfit automatically.
+for slug,rewards,source in (
+ ('service-yalahar',['Yalaharian Outfit e addons'],'https://www.tibiawiki.com.br/wiki/In_Service_of_Yalahar_Quest'),
+ ('new-frontier',['Warmaster Outfit'],'https://www.tibiawiki.com.br/index.php?stable=1&title=The_New_Frontier_Quest'),
+ ('inquisition',['Demon Hunter Outfit e addons'],'https://www.tibiawiki.com.br/index.php?stable=1&title=The_Inquisition_Quest'),
+):
+    entry=next(q for q in QUESTS if q['slug']==slug)
+    entry['categories'].append('cosmetics')
+    entry['cosmetic_rewards']=rewards
+    entry['cosmetic_source_url']=source
+
+QUESTS+= (
+ quest('citizen-outfits','Citizen Outfits',['cosmetics'],0,None,'https://www.tibiawiki.com.br/index.php?stableid=199972&title=Citizen_Outfits_Quest',[
+  milestone('backpack','Addon da mochila','Conferir e concluir a entrega para o addon da mochila com o NPC correspondente à sua região.'),
+  milestone('hat','Addon do chapéu','Conferir e concluir a entrega para o addon do chapéu com o NPC correspondente à sua região.')],
+  'O outfit básico já está disponível aos personagens; este checklist acompanha apenas os dois addons. Confira itens, Premium Account, NPC e tempo de espera na fonte. Não libera uma hunt ou boss.'),
+)
+BY_COSMETIC=next(q for q in QUESTS if q['slug']=='citizen-outfits')
+BY_COSMETIC['cosmetic_rewards']=['Citizen · mochila','Citizen · chapéu']
+BY_COSMETIC['cosmetic_source_url']=BY_COSMETIC['source_url']
+
 def extend(slug, stages, notes=''):
     entry=next(q for q in QUESTS if q['slug']==slug)
     entry['milestones'].extend(stages)

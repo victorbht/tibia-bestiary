@@ -834,3 +834,19 @@ def test_quest_encounters_separate_arenas_and_conditional_monsters(online):
     data=put(online,'new-frontier','completed').json()
     assert item(data,'secret-library')['encounters']is None
     assert item(data,'new-frontier')['encounters']['groups']==groups
+
+
+def test_cosmetic_category_preserves_existing_access_progress_and_has_starter_addons(online):
+    before=put(online,'service-yalahar',unlocked=['reward']).json()
+    yalahar=item(before,'service-yalahar')
+    assert 'cosmetics' in yalahar['categories'] and 'hunts' in yalahar['categories']
+    assert yalahar['unlocked']==['reward']
+    assert yalahar['cosmetic_rewards'] and yalahar['cosmetic_source_url'].startswith('https://')
+    citizen=item(before,'citizen-outfits')
+    assert citizen['categories']==['cosmetics'] and citizen['required_level']==0
+    assert citizen['status']=='unknown' and citizen['unlocked']==[]
+    assert all(not m['spots'] and not m['bosses'] for m in citizen['milestones'])
+    after=put(online,'citizen-outfits',unlocked=['hat']).json()
+    assert item(after,'citizen-outfits')['unlocked']==['hat']
+    assert item(after,'service-yalahar')['unlocked']==['reward']
+    assert put(online,'citizen-outfits',unlocked=['hat'],who='bob').status_code==404
