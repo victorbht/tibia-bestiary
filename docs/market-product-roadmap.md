@@ -46,7 +46,7 @@ Atalhos: Recentes (observação mais nova primeiro), Variações (percentual em 
 
 Entregue: aviso de preço atípico na criação e edição, com referência mediana, contagem, data e confirmação explícita. A checagem ocorre também no servidor. Critérios e limites em [Conferência de preço atípico](market-price-review.md).
 
-Próximas etapas de qualidade, separadas do backlog premium: origem e autoria mais claras nos detalhes, reporte de registros incorretos com revisão administrativa e cobertura de itens com preços recentes por mundo.
+Entregue na rodada de qualidade: reporte por versão com revisão administrativa, exclusão/restauração pública auditada e cobertura dos itens de coleta por mundo, incluindo contribuições manuais e do sistema. Painel recolhido por padrão e fluxos responsivos. Origem e horários são mostrados sem expor dados locais do coletor. Essas funções permanecem separadas do backlog premium.
 
 ## Investigação do coletor — 13/12/2026
 

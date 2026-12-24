@@ -3,11 +3,12 @@ from datetime import timezone
 from zoneinfo import ZoneInfo
 from sqlmodel import select
 from app.models import MarketObservation, SharedMarketQuote, Character
+from app.services.market_quote_identity import blocked_ids
 from app.services.item_catalog import NAMES
 
 
 def market_progress(session,owner,character_id=None):
-    query=select(MarketObservation).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).join(Character,Character.id==MarketObservation.character_id).where(Character.owner_id==owner,SharedMarketQuote.owner_id==owner,MarketObservation.cleared==False)
+    query=select(MarketObservation).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).join(Character,Character.id==MarketObservation.character_id).where(Character.owner_id==owner,SharedMarketQuote.owner_id==owner,MarketObservation.cleared==False,SharedMarketQuote.id.not_in(blocked_ids(session,'community')))
     if character_id is not None:query=query.where(Character.id==character_id)
     contributions=set();days=set();assets=set()
     for row in session.exec(query).all():

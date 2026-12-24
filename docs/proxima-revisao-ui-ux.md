@@ -31,3 +31,8 @@ Classificar os achados por impacto, frequência e esforço. Priorizar bloqueios 
 **Entrega da próxima revisão**
 
 Lista curta dos principais problemas com telas e evidências; proposta de correção; critérios verificáveis; comparação antes/depois dos fluxos prioritários. Sugerir entrevistas ou testes com jogadores reais quando possível, sem tratar a avaliação automatizada como substituto do uso real.
+
+
+**Verificação focada nesta rodada — Mercado**
+
+Realizada com dados sintéticos e testes automatizados: painel de qualidade inicia recolhido e sem consulta de rede; seleção do mundo orienta a cobertura; ausências de oferta têm texto próprio; reportar abre um formulário curto; administração só aparece para o papel autorizado. Verificar layout a 390px e desktop, temas claro/escuro, teclado, Escape e feedback de gravação. Nenhum dado privado foi usado como evidência. Essa conferência focada não substitui a próxima revisão geral nem testes com jogadores reais.

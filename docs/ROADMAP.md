@@ -236,3 +236,12 @@ Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação ded
 - Card compartilhável carrega recursos por URL e incorpora apenas as imagens efetivamente usadas ao gerar o PNG.
 - Ferramenta de backup privado e teste de restauração isolada; destino e ativação em produção adiados por escolha do usuário.
 - Página Minha jornada reúne objetivos existentes, permite fixar um principal por personagem e mantém seus registros de origem; sem inferência de progresso ou exposição comunitária.
+
+
+## Qualidade comunitária do Mercado
+
+- Cobertura por mundo e grupo dos itens de coleta: recentes (24h), antigos e sem consulta; ausência de oferta separada de preço desconhecido.
+- Reportes por conta e versão, sem remoção automática, com revisão administrativa e justificativa.
+- Exclusão/restauração da versão pública sem apagar o histórico pessoal; correções posteriores são conferidas como outra versão.
+- Painel recolhido, paginação de 25 registros, controles responsivos e testes de interface claro/escuro e mobile.
+- Funcionalidades premium continuam reservadas. Backups de produção continuam sem destino/ativação, conforme opção do usuário.

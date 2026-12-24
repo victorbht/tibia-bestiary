@@ -1,3 +1,4 @@
+from app.services.market_quote_identity import tagged,blocked_ids
 import os
 from datetime import datetime,timezone
 from fastapi import HTTPException
@@ -49,11 +50,13 @@ def personal_rows(session,rows):
 def quote(row,shared):
     # Explicit allowlist: never expose owner ids, character ids, source observation
     # ids or personal reference prices, even for private characters.
-    return {'id':shared.id,'item_name':row.item_name,'display_name':row.display_name,'world':row.world,'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'reference_price':None,'cleared':False,'source':'market_capture'if row.source=='market_capture'else'community','author_name':shared.author_name,'observed_at':utc(row.observed_at),'created_at':utc(shared.shared_at),'shared':True}
+    return tagged({'id':shared.id,'item_name':row.item_name,'display_name':row.display_name,'world':row.world,'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'reference_price':None,'cleared':False,'source':'market_capture'if row.source=='market_capture'else'community','author_name':shared.author_name,'observed_at':utc(row.observed_at),'created_at':utc(shared.shared_at),'shared':True})
 
-def base():
+def base(session=None):
     require_community()
-    return select(MarketObservation,SharedMarketQuote).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False)
+    query=select(MarketObservation,SharedMarketQuote).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(MarketObservation.cleared==False)
+    if session is not None:query=query.where(SharedMarketQuote.id.not_in(blocked_ids(session,'community')))
+    return query
 
 def metadata(session):
     from app.models import SystemMarketQuote,SystemMarketAvailability
@@ -68,8 +71,8 @@ def latest(session,name=None,worlds=None,depth=1):
     rank=select(SharedMarketQuote.id.label('public_id'),func.row_number().over(partition_by=(MarketObservation.item_name,func.lower(MarketObservation.world)),order_by=(MarketObservation.observed_at.desc(),SharedMarketQuote.id.desc())).label('rank')).join(MarketObservation,MarketObservation.id==SharedMarketQuote.observation_id).where(MarketObservation.cleared==False)
     if name:rank=rank.where(MarketObservation.item_name==name)
     if worlds:rank=rank.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
-    rank=rank.subquery()
-    rows=session.exec(base().join(rank,rank.c.public_id==SharedMarketQuote.id).where(rank.c.rank<=depth)).all()
+    rank=rank.where(SharedMarketQuote.id.not_in(blocked_ids(session,'community'))).subquery()
+    rows=session.exec(base(session).join(rank,rank.c.public_id==SharedMarketQuote.id).where(rank.c.rank<=depth)).all()
     merged=[quote(r,s)for r,s in rows]+system_feed.latest(session,name,worlds,depth)
     grouped={}
     for row in sorted(merged,key=system_feed.order,reverse=True):
@@ -79,13 +82,13 @@ def latest(session,name=None,worlds=None,depth=1):
     return [row for group in grouped.values()for row in group]
 
 def history(session,name,world,worlds,start,end,offset,limit):
-    query=base().where(MarketObservation.observed_at>=start,MarketObservation.observed_at<=end)
+    query=base(session).where(MarketObservation.observed_at>=start,MarketObservation.observed_at<=end)
     if name:query=query.where(MarketObservation.item_name==name)
     if world:query=query.where(func.lower(MarketObservation.world)==world.strip().lower())
     if worlds:query=query.where(func.lower(MarketObservation.world).in_([w.strip().lower()for w in worlds]))
     total=session.exec(select(func.count()).select_from(query.subquery())).one()
     rows=session.exec(query.order_by(MarketObservation.observed_at.desc(),SharedMarketQuote.id.desc()).limit(offset+limit)).all()
-    system_query=system_feed.query(name,world,worlds,start,end)
+    system_query=system_feed.query(name,world,worlds,start,end,session=session)
     total+=session.exec(select(func.count()).select_from(system_query.subquery())).one()
     from app.models import SystemMarketQuote
     system_rows=session.exec(system_query.order_by(SystemMarketQuote.observed_at.desc(),SystemMarketQuote.id.desc()).limit(offset+limit)).all()

@@ -1,3 +1,4 @@
+from app.services.market_quote_identity import tagged,blocked_ids
 """Public, coarse observations of visible order availability, never zero prices."""
 from datetime import datetime,timezone,timedelta
 from fastapi import HTTPException
@@ -25,16 +26,16 @@ def state(row):
 
 
 def public(row):
-    return {'id':-(1_000_000_000_000+row.id),'item_name':row.item_name,'display_name':row.display_name,'world':row.world,
+    return tagged({'id':-(1_000_000_000_000+row.id),'item_name':row.item_name,'display_name':row.display_name,'world':row.world,
         'buy_offer':row.buy_offer,'sell_offer':row.sell_offer,'empty_buy':row.empty_buy,'empty_sell':row.empty_sell,
         'availability_state':state(row),'record_type':'availability','source':'system_capture','author_name':'Coletor do sistema','cleared':False,
-        **public_clock(row.observed_at,row.created_at)}
+        **public_clock(row.observed_at,row.created_at)})
 
 
 def latest(session,worlds=None):
     rank=select(SystemMarketAvailability.id.label('id'),func.row_number().over(partition_by=(SystemMarketAvailability.item_name,func.lower(SystemMarketAvailability.world)),order_by=(SystemMarketAvailability.observed_at.desc(),SystemMarketAvailability.id.desc())).label('rank')).where(SystemMarketAvailability.cleared==False)
     if worlds:rank=rank.where(func.lower(SystemMarketAvailability.world).in_([w.strip().lower()for w in worlds]))
-    rank=rank.subquery()
+    rank=rank.where(SystemMarketAvailability.id.not_in(blocked_ids(session,'availability'))).subquery()
     return [public(r)for r in session.exec(select(SystemMarketAvailability).join(rank,rank.c.id==SystemMarketAvailability.id).where(rank.c.rank==1)).all()]
 
 

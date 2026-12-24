@@ -1,3 +1,4 @@
+from app.services.market_quote_identity import blocked_ids
 """Advisory price checks against recent same-item, same-world observations."""
 from datetime import timezone, timedelta
 from statistics import median
@@ -18,7 +19,7 @@ def utc(value):
 def review_quote(session, character, payload, item_key, original=None):
     observed = utc(payload.observed_at)
     own = Character.owner_id == character.owner_id if character.owner_id else Character.id == character.id
-    visible = or_(own, MarketObservation.id.in_(select(SharedMarketQuote.observation_id))) if online_enabled() else own
+    visible = or_(own, MarketObservation.id.in_(select(SharedMarketQuote.observation_id).where(SharedMarketQuote.id.not_in(blocked_ids(session,'community'))))) if online_enabled() else own
     query = select(MarketObservation).join(Character, Character.id == MarketObservation.character_id).where(
         visible, MarketObservation.cleared == False, MarketObservation.item_name == item_key,
         func.lower(MarketObservation.world) == ' '.join(payload.world.split()).lower(),
@@ -35,13 +36,13 @@ def review_quote(session, character, payload, item_key, original=None):
 def _system_rows(session,payload,item_key):
     from app.services.system_market_feed import query
     end=utc(payload.observed_at)
-    return session.exec(query(item_key,payload.world,start=end-timedelta(days=WINDOW_DAYS),end=end).order_by(SystemMarketQuote.observed_at.desc(),SystemMarketQuote.id.desc()).limit(50)).all()
+    return session.exec(query(item_key,payload.world,start=end-timedelta(days=WINDOW_DAYS),end=end,session=session).order_by(SystemMarketQuote.observed_at.desc(),SystemMarketQuote.id.desc()).limit(50)).all()
 
 
 def review_system_quote(session,payload,item_key):
     end=utc(payload.observed_at)
     rows=session.exec(select(MarketObservation).join(SharedMarketQuote,SharedMarketQuote.observation_id==MarketObservation.id).where(
-        MarketObservation.cleared==False,MarketObservation.item_name==item_key,
+        SharedMarketQuote.id.not_in(blocked_ids(session,'community')),MarketObservation.cleared==False,MarketObservation.item_name==item_key,
         func.lower(MarketObservation.world)==payload.world.lower(),MarketObservation.observed_at<=end,
         MarketObservation.observed_at>=end-timedelta(days=WINDOW_DAYS)).order_by(MarketObservation.observed_at.desc(),MarketObservation.id.desc()).limit(50)).all()
     rows=sorted([*rows,*_system_rows(session,payload,item_key)],key=lambda r:utc(r.observed_at),reverse=True)[:50]

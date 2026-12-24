@@ -611,3 +611,24 @@ with TestClient(app)as client:
     assert response.json()['equipment']['sets'][0]['slots']['body']['armor']==10
     assert client.get(f'/characters/{cid}/equipment-options?picker=true',headers=headers).json()['issues']==[]
 print('PostgreSQL: vocation-aware equipment selection, rejection and catalogue normalization passed')
+
+# Public quote moderation preserves personal records and signed availability IDs.
+with TestClient(app)as client:
+    cid=client.post('/characters',headers=headers,json={'name':'Market Quality Smoke','world':'Antica'}).json()['id']
+    path=f'/characters/{cid}/market'
+    result=client.post(path+'/observations',headers=headers,json={'name':'Gold Token','world':'Antica','buy_offer':100,'sell_offer':150,'observed_at':dt.datetime.now(dt.timezone.utc).isoformat(),'shared':True})
+    assert result.status_code==200,result.text
+    public=client.get(path+'/observations?scope=community&name=Gold%20Token',headers=headers).json()['items'][0]
+    report=client.post(path+'/reports',headers=headers,json={'quote_id':public['id'],'version':public['version'],'reason':'price'})
+    assert report.status_code==200,report.text
+    result=client.post(f"/admin/market/reports/{report.json()['id']}/resolve",headers=headers,json={'decision':'exclude','revision':0,'note':'Isolated smoke test'})
+    assert result.status_code==200,result.text
+    assert public['id']not in [row['id']for row in client.get(path+'/latest?scope=community&name=Gold%20Token',headers=headers).json()['items']]
+    assert client.get(path+'/observations',headers=headers).json()['total']==1
+    from app.models import MarketQuoteReport,MarketQuoteModeration
+    with Session(engine)as session:
+        row=MarketQuoteReport(owner_id='pg-test-user',quote_id=-1000000000001,quote_version='a'*64,snapshot_json='{}',reason='other')
+        session.add(row);session.commit();session.refresh(row);assert row.quote_id==-1000000000001
+        decision=MarketQuoteModeration(quote_id=row.quote_id,quote_version=row.quote_version,decision='keep',note='Smoke audit')
+        session.add(decision);session.commit();session.refresh(decision);assert decision.quote_id==row.quote_id
+print('PostgreSQL: community report moderation, preserved personal quotes and signed BigInteger IDs passed')

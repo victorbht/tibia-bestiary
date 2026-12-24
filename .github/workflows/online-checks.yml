@@ -57,3 +57,6 @@ jobs:
         run: frontend/node_modules/.bin/playwright install --with-deps chromium
       - name: Check frontend recovery and journey
         run: node scripts/check_frontend_experience.mjs
+
+      - name: Check Market quality experience
+        run: node scripts/check_market_quality_ui.mjs

@@ -19,6 +19,10 @@ def request_deletion(session: Session, owner_id: str, email: str):
         session.add(AccountDeletion(owner_id=owner_id))
     session.execute(delete(LiveMonitorPreference).where(LiveMonitorPreference.owner_id==owner_id))
     session.execute(update(MarketCollector).where(MarketCollector.created_by==owner_id).values(active=False,created_by=None))
+    from app.models import MarketQuoteReport,MarketQuoteModeration
+    session.execute(delete(MarketQuoteReport).where(MarketQuoteReport.owner_id==owner_id))
+    session.execute(update(MarketQuoteReport).where(MarketQuoteReport.resolved_by==owner_id).values(resolved_by=None))
+    session.execute(update(MarketQuoteModeration).where(MarketQuoteModeration.actor_id==owner_id).values(actor_id=None))
     session.execute(delete(AccountAppearance).where(AccountAppearance.owner_id==owner_id))
     session.execute(delete(SharedMarketQuote).where(SharedMarketQuote.owner_id==owner_id))
     from app.models.stamina import StaminaDelivery,PushDevice,CharacterStamina

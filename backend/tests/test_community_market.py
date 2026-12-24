@@ -30,7 +30,7 @@ def test_explicit_sharing_allowlist_and_private_reference(online):
     shared=public(online)['items'][0]
     assert shared['author_name']=='Alice Char' and shared['buy_offer']==100
     assert shared['reference_price'] is None
-    assert set(shared)=={'id','item_name','display_name','world','buy_offer','sell_offer','reference_price','cleared','source','author_name','observed_at','created_at','shared'}
+    assert set(shared)=={'id','item_name','display_name','world','buy_offer','sell_offer','reference_price','cleared','source','author_name','observed_at','created_at','shared','version'}
     assert online.get(B+'/observations',headers=headers('bob')).json()['total']==0
     for endpoint in ('latest','benchmarks','insights'):
         result=public(online,endpoint)
