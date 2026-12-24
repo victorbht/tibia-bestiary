@@ -1,0 +1,679 @@
+{
+  "reviewed_at": "2026-12-24",
+  "quests": [
+    {
+      "slug": "shadows-yalahar",
+      "name": "Shadows of Yalahar",
+      "categories": [
+        "hunts",
+        "qol"
+      ],
+      "required_level": 75,
+      "recommended_level": 100,
+      "source_url": "https://tibia.gg/en/wiki/shadows-of-yalahar",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "research",
+          "title": "Pesquisa de Telas",
+          "requirement": "Aceitar o trabalho em Stonehome e entregar as notas dos pesquisadores.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "components",
+          "title": "Materiais e peças do golem",
+          "requirement": "Conferir as entregas das missões 2–8 com Telas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ritual",
+          "title": "Biblioteca e ritual yalahari",
+          "requirement": "Avançar a missão 3 de In Service of Yalahar e confirmar a pesquisa na biblioteca.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "head",
+          "title": "Cabeça do golem",
+          "requirement": "Concluir as entregas seguintes e resolver a etapa de Fenrock ou entregar o item aceito por Telas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "laboratory",
+          "title": "Laboratório de Telas",
+          "requirement": "Após a montagem e espera, concluir o diálogo final e confirmar o laboratório.",
+          "spots": [
+            "telas-modified-gnarlhounds"
+          ],
+          "bosses": []
+        }
+      ],
+      "notes": "Comprar materiais com Black Bert é opcional e exige The Thieves Guild. A pesquisa não libera automaticamente cada sala. O treino em Modified Gnarlhounds depende das regras atuais do jogo.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "75 é o mínimo; a referência consultada sugere 100. Combates e alternativas de compra variam por missão."
+    },
+    {
+      "slug": "fathers-burden",
+      "name": "A Father's Burden",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 25,
+      "recommended_level": 50,
+      "source_url": "https://www.tibiawiki.com.br/wiki/A_Father%27s_Burden_Quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "bow",
+          "title": "Presente do paladino",
+          "requirement": "Reunir e entregar os dois componentes do arco a Tereban.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "robe",
+          "title": "Presente do sorcerer",
+          "requirement": "Entregar os dois materiais da veste.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rod",
+          "title": "Presente do druid",
+          "requirement": "Entregar os dois componentes da rod.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "shield",
+          "title": "Presente do knight",
+          "requirement": "Entregar os dois materiais do escudo.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "cape",
+          "title": "Relato e Old Cape",
+          "requirement": "Reportar as oito entregas e receber a Old Cape.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "A capa é material para o addon de Wayfarer; obter o item não confirma a troca do addon. Confira viagens e ferramentas na fonte.",
+      "dependencies": [
+        "new-frontier:zao",
+        "white-raven:passage"
+      ],
+      "exclusive_group": null,
+      "level_note": "",
+      "cosmetic_rewards": [
+        "Old Cape · material para addon de Wayfarer"
+      ],
+      "cosmetic_source_url": "https://www.tibiawiki.com.br/wiki/A_Father%27s_Burden_Quest",
+      "sources": [
+        "https://www.tibiawiki.com.br/wiki/A_Father%27s_Burden_Quest",
+        "https://tibia.gg/en/wiki/a-fathers-burden"
+      ]
+    },
+    {
+      "slug": "between-lines",
+      "name": "Between the Lines",
+      "categories": [
+        "hunts",
+        "bosses",
+        "cosmetics"
+      ],
+      "required_level": 200,
+      "recommended_level": null,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Between_the_Lines_Quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "book",
+          "title": "Livro e investigação inicial",
+          "requirement": "Ajudar Phillip, enfrentar Inkwing e prosseguir com Wyrdin.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "entry",
+          "title": "Entrada em Book World",
+          "requirement": "Concluir a investigação das páginas e confirmar a passagem para o mundo do livro.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "chapter-two",
+          "title": "Capítulo II",
+          "requirement": "Avançar pelo primeiro capítulo e confirmar a passagem.",
+          "spots": [
+            "book-world-chapter-ii"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "chapter-three",
+          "title": "Capítulo III",
+          "requirement": "Resolver a passagem seguinte e confirmar a rota.",
+          "spots": [
+            "book-world-chapter-iii"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "chapter-four",
+          "title": "Capítulo IV",
+          "requirement": "Obter o bilhete e confirmar a travessia.",
+          "spots": [
+            "book-world-chapter-iv"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "trial",
+          "title": "Desafio da vocação e arena",
+          "requirement": "Concluir a tarefa de Quill correspondente à vocação e confirmar o portal.",
+          "spots": [],
+          "bosses": [
+            "Sir Leonard"
+          ]
+        },
+        {
+          "slug": "rescue",
+          "title": "Familiar e recompensa",
+          "requirement": "Vencer o confronto, conversar com o familiar resgatado e reportar o desfecho.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Exige Summon Familiar. A missão varia por vocação; o familiar pode ficar indisponível até o resgate. A etapa adicional de acessórios possui condições próprias; não é confirmada pela entrada nos capítulos.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "200 é o requisito informado. Não há recomendação de combate única confirmada nesta revisão.",
+      "cosmetic_rewards": [
+        "Illuminator Outfit"
+      ],
+      "cosmetic_source_url": "https://www.tibiawiki.com.br/wiki/Between_the_Lines_Quest"
+    },
+    {
+      "slug": "bloody-tusks",
+      "name": "Bloody Tusks",
+      "categories": [
+        "hunts",
+        "bosses",
+        "cosmetics"
+      ],
+      "required_level": 250,
+      "recommended_level": 600,
+      "source_url": "https://tibia.gg/en/wiki/bloody-tusks",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "mist",
+          "title": "Chamado e passagem pela névoa",
+          "requirement": "Encontrar Anaztassja após o chamado em Edron e confirmar a passagem em Vengoth.",
+          "spots": [
+            "norcferatu-fortress"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "ancestors",
+          "title": "Ritual dos ancestrais",
+          "requirement": "Concluir a dança ritual e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "bloodbath",
+          "title": "Batismo de sangue",
+          "requirement": "Superar a câmara protegida e confirmar a marca de sangue.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "dungeons",
+          "title": "Entrada nos subterrâneos",
+          "requirement": "Usar os talismãs na passagem do Behemoth e confirmar a entrada no prazo.",
+          "spots": [
+            "norcferatu-dungeons"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "ritual",
+          "title": "Proteção de Anaztassja",
+          "requirement": "Concluir o ritual em equipe e avançar pelos selos.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "vladrukh",
+          "title": "Caminho de Vladrukh",
+          "requirement": "Avançar as tarefas internas e confirmar a arena final.",
+          "spots": [],
+          "bosses": [
+            "Vladrukh"
+          ]
+        },
+        {
+          "slug": "reward",
+          "title": "Desfecho e atalhos",
+          "requirement": "Reportar após a luta; conferir a montaria e as máquinas de retorno.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium; acesso a Vengoth e pelo menos 17 Norcferatu Talismans para a passagem. Registro permanente não substitui a janela de entrada ou o cooldown.",
+      "dependencies": [
+        "blood-brothers:vengoth"
+      ],
+      "exclusive_group": null,
+      "level_note": "250 é o mínimo; a referência BR sugere 600+ para a quest completa, não para toda etapa inicial.",
+      "cosmetic_rewards": [
+        "Gloom Maw · montaria"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/bloody-tusks",
+      "sources": [
+        "https://tibia.gg/en/wiki/bloody-tusks",
+        "https://tibiawiki.com.br/wiki/Bloody_Tusks_Quest"
+      ]
+    },
+    {
+      "slug": "feaster-souls",
+      "name": "Feaster of Souls",
+      "categories": [
+        "hunts",
+        "bosses"
+      ],
+      "required_level": 250,
+      "recommended_level": 350,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Feaster_of_Souls_Quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "brain",
+          "title": "Investigação de Para Norbert",
+          "requirement": "Resolver os sinos, a preparação e a investigação da primeira fenda; confirmar a entrada de Brain Head.",
+          "spots": [],
+          "bosses": [
+            "Brain Head"
+          ]
+        },
+        {
+          "slug": "netherworld",
+          "title": "Passagem ao mundo inferior",
+          "requirement": "Avançar a investigação e confirmar a rota dos três confrontos solo.",
+          "spots": [],
+          "bosses": [
+            "Unaz The Mean",
+            "Irgix The Flimsy",
+            "Vok The Freakish"
+          ]
+        },
+        {
+          "slug": "thaian",
+          "title": "Investigação de The Thaian",
+          "requirement": "Reunir as moedas e prosseguir com Spectulus e The Thaian.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "zarganash",
+          "title": "Arena de Zarganash",
+          "requirement": "Concluir as tarefas da fenda e confirmar os três desafios.",
+          "spots": [],
+          "bosses": [
+            "The Unwelcome",
+            "The Fear Feaster",
+            "The Dread Maiden"
+          ]
+        },
+        {
+          "slug": "worm",
+          "title": "Caminho de The Pale Worm",
+          "requirement": "Concluir os três desafios e confirmar a batalha final.",
+          "spots": [],
+          "bosses": [
+            "The Pale Worm"
+          ]
+        },
+        {
+          "slug": "report",
+          "title": "Relato final",
+          "requirement": "Reportar a conclusão e conferir as rotas restantes.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Há etapas solo e em equipe. A rota inicial não confirma os confrontos finais. Confira consumíveis e cooldowns no jogo.",
+      "dependencies": [
+        "blood-brothers:vengoth",
+        "sea-light:mirror-crystal",
+        "lions-rock:temple",
+        "shattered-isles:ramoa"
+      ],
+      "exclusive_group": null,
+      "level_note": "250 é o requisito indicado; a referência BR sugere 350+ para a linha completa."
+    },
+    {
+      "slug": "rotten-blood",
+      "name": "Rotten Blood",
+      "categories": [
+        "hunts",
+        "bosses",
+        "cosmetics"
+      ],
+      "required_level": 250,
+      "recommended_level": 800,
+      "source_url": "https://tibia.gg/en/wiki/rotten-blood",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "vestibule",
+          "title": "Blood Vestibule",
+          "requirement": "Realizar o sacrifício inicial e falar com A Bloodshade antes de usar os portais.",
+          "spots": [
+            "rotten-blood-jaded-roots",
+            "rotten-blood-darklight-core",
+            "rotten-blood-gloom-pillars",
+            "rotten-blood-putrefactory"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "murcion",
+          "title": "Arena de Murcion",
+          "requirement": "Confirmar a rota e a qualificação atual em Jaded Roots.",
+          "spots": [],
+          "bosses": [
+            "Murcion"
+          ]
+        },
+        {
+          "slug": "vemiath",
+          "title": "Arena de Vemiath",
+          "requirement": "Confirmar a rota e a qualificação atual em Darklight Core.",
+          "spots": [],
+          "bosses": [
+            "Vemiath"
+          ]
+        },
+        {
+          "slug": "chagorz",
+          "title": "Arena de Chagorz",
+          "requirement": "Confirmar a rota e a qualificação atual em Gloom Pillars.",
+          "spots": [],
+          "bosses": [
+            "Chagorz"
+          ]
+        },
+        {
+          "slug": "ichgahal",
+          "title": "Arena de Ichgahal",
+          "requirement": "Confirmar a rota e a qualificação atual em Putrefactory.",
+          "spots": [],
+          "bosses": [
+            "Ichgahal"
+          ]
+        },
+        {
+          "slug": "bakragore",
+          "title": "Caminho de Bakragore",
+          "requirement": "Conferir as quatro vitórias/taints do ciclo e a entrada final.",
+          "spots": [],
+          "bosses": [
+            "Bakragore"
+          ]
+        },
+        {
+          "slug": "victory",
+          "title": "Primeira vitória e recompensa",
+          "requirement": "Vencer Bakragore e conferir o outfit básico e as opções do altar.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium e equipe de cinco. Entrada: duas Bloody Tears ou alternativa de 5 milhões de gp. Charges, taints e qualificação devem ser verificados a cada ciclo; o checklist não acompanha resets.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "250 é o mínimo de entrada; 800+ é a referência de preparo, conforme equipe e condições.",
+      "cosmetic_rewards": [
+        "Decaying Defender · outfit básico"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/rotten-blood"
+    },
+    {
+      "slug": "shards-broken-moon",
+      "name": "Shards of a Broken Moon",
+      "categories": [
+        "hunts",
+        "bosses",
+        "cosmetics"
+      ],
+      "required_level": 250,
+      "recommended_level": 400,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Shards_of_a_Broken_Moon_Quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "investigation",
+          "title": "Investigações de Marapur",
+          "requirement": "Investigar magia, marés e plantas e reportar à liderança naga.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "entrance",
+          "title": "Cratera e entrada secreta",
+          "requirement": "Seguir as pistas de Udu e Sharai e confirmar a passagem à Asura Citadel.",
+          "spots": [
+            "marapur-asura-citadel"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "asuri",
+          "title": "Investigação dos asuri",
+          "requirement": "Obter a chave com Javala e investigar o complexo inferior.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "niral",
+          "title": "Caminho de Rakesh Moonfang",
+          "requirement": "Consultar Niral e confirmar o confronto em Oskayaat.",
+          "spots": [],
+          "bosses": [
+            "Rakesh Moonfang"
+          ]
+        },
+        {
+          "slug": "sabotage",
+          "title": "Lava azul e sabotagem",
+          "requirement": "Preparar a lava com a bênção e sabotar os quatro aparelhos.",
+          "spots": [],
+          "bosses": [
+            "The Moonsnow Magnolia"
+          ]
+        },
+        {
+          "slug": "report",
+          "title": "Desfecho e recompensa",
+          "requirement": "Concluir o confronto e a saída, e reportar o desfecho.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Exige Within the Tides e Paradise Lost concluídas. Levar ferramenta e Moon Mirror. O item de recompensa serve para domar; não confirma montaria obtida.",
+      "dependencies": [
+        "within-tides:story-complete",
+        "grimvale:city-doors"
+      ],
+      "exclusive_group": null,
+      "level_note": "Mínimo 250 segundo a referência BR; preparo sugerido de 400 conforme TibiaGG.",
+      "cosmetic_rewards": [
+        "Skewered Fish · item para domar Jaracal"
+      ],
+      "cosmetic_source_url": "https://www.tibiawiki.com.br/wiki/Shards_of_a_Broken_Moon_Quest",
+      "sources": [
+        "https://www.tibiawiki.com.br/wiki/Shards_of_a_Broken_Moon_Quest",
+        "https://tibia.gg/en/wiki/shards-of-a-broken-moon"
+      ]
+    },
+    {
+      "slug": "gravedigger-drefia",
+      "name": "The Gravedigger of Drefia",
+      "categories": [
+        "qol"
+      ],
+      "required_level": 50,
+      "recommended_level": 60,
+      "source_url": "https://tibia.gg/en/wiki/the-gravedigger-of-drefia",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "parts",
+          "title": "Volume 1 · componentes",
+          "requirement": "Ajudar Omrabas a reunir os componentes das cinco primeiras tarefas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rituals",
+          "title": "Volume 2 · preparação",
+          "requirement": "Concluir os preparativos e rituais pedidos em Drefia.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "incantation",
+          "title": "Volume 3 · encantamento",
+          "requirement": "Investigar os fragmentos e os contatos indicados por Omrabas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rite",
+          "title": "Ritual final",
+          "requirement": "Reunir o encantamento, executar o rito e reportar o resultado.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Checklist resumido por volumes, não roteiro completo. As viagens por Drefia podem ser perigosas; a task de Lugri é opcional e não é confirmada automaticamente.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": ""
+    },
+    {
+      "slug": "thieves-guild",
+      "name": "The Thieves Guild",
+      "categories": [
+        "qol"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/the-thieves-guild",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "ivory",
+          "title": "1 · Caça ao marfim",
+          "requirement": "Entregar os tusks solicitados a Dorian.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "burglary",
+          "title": "2 · Roubo em Carlin",
+          "requirement": "Usar as ferramentas e recuperar o objeto pedido.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "invitation",
+          "title": "3 · Convite",
+          "requirement": "Obter o convite e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "bridge",
+          "title": "4 · Documentos e ponte",
+          "requirement": "Resolver os documentos e o disfarce conforme a missão.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "debts",
+          "title": "5 · Cobrança",
+          "requirement": "Cumprir a cobrança indicada por Dorian.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "fish",
+          "title": "6 · Peixe roubado",
+          "requirement": "Recuperar o alvo solicitado e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "blackmail",
+          "title": "7 · Chantagem",
+          "requirement": "Concluir a tarefa de chantagem.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "bert",
+          "title": "8 · Mensagem e Black Bert",
+          "requirement": "Concluir a última tarefa, reportar e confirmar o comércio com Black Bert.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Prepare recursos para itens e viagens. O benefício de Postman é uma alternativa de custo, não um pré-requisito obrigatório.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": ""
+    }
+  ],
+  "extensions": {
+    "within-tides": [
+      {
+        "slug": "observatory",
+        "title": "Mountainous Matters · observatório",
+        "requirement": "Consertar o mecanismo, recuperar a lente e observar as constelações à noite.",
+        "spots": [],
+        "bosses": []
+      },
+      {
+        "slug": "lovers",
+        "title": "Star-Crossed Lovers",
+        "requirement": "Ajudar Candra e Nihaka, concluir os presságios e reportar aos envolvidos.",
+        "spots": [],
+        "bosses": []
+      },
+      {
+        "slug": "eggs",
+        "title": "Mountainous Matters · ovos",
+        "requirement": "Concluir a investigação dos ovos e devolver o que foi roubado.",
+        "spots": [],
+        "bosses": []
+      },
+      {
+        "slug": "story-complete",
+        "title": "Conclusão das linhas de Marapur",
+        "requirement": "Confirmar o desfecho de Coastal Concerns, das tarefas da montanha e do casal com os NPCs correspondentes.",
+        "spots": [],
+        "bosses": []
+      }
+    ]
+  }
+}

@@ -20,7 +20,7 @@ def enrich_guide(items,unlocked,spot_access,boss_access):
     for item in items:
         log=LOG_REFERENCES['quests'].get(item['slug'])
         item['quest_log']=({'name':log['name'],'source_url':log['source_url'],
-            'reviewed_at':LOG_REFERENCES['reviewed_at'],'text_kind':LOG_REFERENCES['text_kind']} if log else None)
+            'reviewed_at':log.get('reviewed_at',LOG_REFERENCES['reviewed_at']),'text_kind':LOG_REFERENCES['text_kind']} if log else None)
         item['dependency_steps']=[{'key':key,'quest_slug':MILESTONES[key][0]['slug'],
             'quest_name':MILESTONES[key][0]['name'],'title':MILESTONES[key][1]['title'],
             'unlocked':key in unlocked}for key in item['dependencies'] if key in MILESTONES]

@@ -218,8 +218,27 @@
             "Coastal Concerns"
           ],
           "hint": "Confira a investigação e a rota de Timira; viajar a Marapur não confirma o boss."
+        },
+        "observatory": {
+          "missions": [
+            "Mountainous Matters"
+          ],
+          "hint": "Confira o objetivo específico e o retorno ao NPC; estas partes não são confirmadas pela viagem a Marapur."
+        },
+        "lovers": {
+          "missions": [
+            "Star-Crossed Lovers"
+          ],
+          "hint": "Confira o objetivo específico e o retorno ao NPC; estas partes não são confirmadas pela viagem a Marapur."
+        },
+        "eggs": {
+          "missions": [
+            "Mountainous Matters"
+          ],
+          "hint": "Confira o objetivo específico e o retorno ao NPC; estas partes não são confirmadas pela viagem a Marapur."
         }
-      }
+      },
+      "reviewed_at": "2026-12-24"
     },
     "inquisition": {
       "name": "The Inquisition",
@@ -328,6 +347,179 @@
           "hint": "Confira o saldo de Greed Marks e as utilidades desbloqueadas com Ratcket."
         }
       }
+    },
+    "shadows-yalahar": {
+      "name": "Shadows of Yalahar",
+      "source_url": "https://www.tibiawiki.com.br/wiki/Shadows_of_Yalahar_Quest",
+      "milestones": {
+        "research": {
+          "missions": [
+            "Errand Boy"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "ritual": {
+          "missions": [
+            "Researching the Ritual"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "head": {
+          "missions": [
+            "Headless"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "laboratory": {
+          "missions": [
+            "Fruits of Success"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        }
+      },
+      "reviewed_at": "2026-12-24"
+    },
+    "feaster-souls": {
+      "name": "Feaster of Souls",
+      "source_url": "https://tibia.gg/en/wiki/feaster-of-souls",
+      "milestones": {
+        "brain": {
+          "missions": [
+            "Drain the Brain"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "netherworld": {
+          "missions": [
+            "Journey to the Netherworld"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "thaian": {
+          "missions": [
+            "The Thaian"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "zarganash": {
+          "missions": [
+            "Zarganash"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        }
+      },
+      "reviewed_at": "2026-12-24"
+    },
+    "bloody-tusks": {
+      "name": "Bloody Tusks",
+      "source_url": "https://tibia.gg/en/wiki/bloody-tusks",
+      "milestones": {
+        "mist": {
+          "missions": [
+            "Through the Mist"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "ancestors": {
+          "missions": [
+            "Dance of Death"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "bloodbath": {
+          "missions": [
+            "Bloodbath"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "dungeons": {
+          "missions": [
+            "Breaking in"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "ritual": {
+          "missions": [
+            "The Blood Ritual"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "vladrukh": {
+          "missions": [
+            "The Father of Vampires"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        }
+      },
+      "reviewed_at": "2026-12-24"
+    },
+    "shards-broken-moon": {
+      "name": "Shards of a Broken Moon",
+      "source_url": "https://tibia.gg/en/wiki/shards-of-a-broken-moon",
+      "milestones": {
+        "investigation": {
+          "missions": [
+            "Working for the Maharani"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "entrance": {
+          "missions": [
+            "Search for the Crater"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "asuri": {
+          "missions": [
+            "Investigating the Asuri"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "niral": {
+          "missions": [
+            "Talk to Niral"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "sabotage": {
+          "missions": [
+            "Sabotage"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        }
+      },
+      "reviewed_at": "2026-12-24"
+    },
+    "gravedigger-drefia": {
+      "name": "The Gravedigger of Drefia",
+      "source_url": "https://tibia.gg/en/wiki/the-gravedigger-of-drefia",
+      "milestones": {
+        "parts": {
+          "missions": [
+            "Vol.1"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "rituals": {
+          "missions": [
+            "Vol.2"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "incantation": {
+          "missions": [
+            "Vol.3"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        },
+        "rite": {
+          "missions": [
+            "The Right Rite"
+          ],
+          "hint": "Compare a etapa e o retorno ao NPC na fonte; resumo de conferência, não transcrição do jogo."
+        }
+      },
+      "reviewed_at": "2026-12-24"
     }
   }
 }

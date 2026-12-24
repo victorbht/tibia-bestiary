@@ -388,6 +388,8 @@ QUESTS += (quest('i-smell-a-rat','I Smell a Rat · Rattica',['hunts','bosses','q
  level_note='Preparação sugerida: 200+ em dupla. Requisitos de portas devem ser confirmados no jogo; level não garante segurança.'),)
 
 next(q for q in QUESTS if q['slug']=='i-smell-a-rat')['reviewed_at']='2026-12-22'
+from app.services.quest_expansion import expand_quests
+QUESTS=expand_quests(QUESTS)
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
 SPOT_REQUIREMENTS={}
@@ -572,3 +574,18 @@ for _row in (*_hunt_expansion['spots'],*_hunt_expansion['updates']):
         SPOT_REQUIREMENTS.setdefault(_row['slug'],[]).extend(r for r in _row['requirements'] if r not in SPOT_REQUIREMENTS.get(_row['slug'],[]))
     if _row.get('conditions'):
         SPOT_CONDITIONS.setdefault(_row['slug'],[]).extend(_row['conditions'])
+
+
+# Regional entry does not confirm every later mission or boss victory.
+for spot in ('norcferatu-fortress','norcferatu-dungeons'):
+    SPOT_REQUIREMENTS[spot].append('blood-brothers:vengoth')
+for spot in ('book-world-chapter-ii','book-world-chapter-iii','book-world-chapter-iv'):
+    SPOT_REQUIREMENTS[spot].append('between-lines:entry')
+SPOT_REQUIREMENTS['marapur-asura-citadel'].extend(['within-tides:story-complete','grimvale:city-doors'])
+for name in ('murcion','vemiath','chagorz','ichgahal','bakragore'):
+    BOSS_REQUIREMENTS[name].append('rotten-blood:vestibule')
+    BOSS_CONDITIONS[name]=['Confira as Rotten Charges e a qualificação do ciclo, além do cooldown. Taints e vitórias podem ser consumidas ou perdidas; o checklist não controla esse estado.']
+for name in ('rakesh moonfang','the moonsnow magnolia'):
+    BOSS_REQUIREMENTS[name].extend(['shards-broken-moon:entrance','within-tides:story-complete','grimvale:city-doors'])
+BOSS_REQUIREMENTS['vladrukh'].extend(['bloody-tusks:mist','bloody-tusks:dungeons','bloody-tusks:ritual','blood-brothers:vengoth'])
+BOSS_REQUIREMENTS['the pale worm'].append('feaster-souls:zarganash')

@@ -768,6 +768,395 @@
         }
       ],
       "reviewed_at": "2026-12-22"
+    },
+    "shadows-yalahar": {
+      "source_url": "https://tibia.gg/en/wiki/shadows-of-yalahar",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Pesquisa e coleta de peças",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Earth Elemental"
+            },
+            {
+              "name": "Worker Golem"
+            },
+            {
+              "name": "Damaged Worker Golem"
+            },
+            {
+              "name": "War Golem"
+            }
+          ]
+        },
+        {
+          "title": "Sala de Fenrock",
+          "kind": "conditional",
+          "condition": "Algumas entregas podem ser substituídas por compra; nem todo encontro exige abate.",
+          "creatures": [
+            {
+              "name": "Rift Scythe"
+            },
+            {
+              "name": "Rift Worm"
+            }
+          ]
+        }
+      ]
+    },
+    "between-lines": {
+      "source_url": "https://www.tibiawiki.com.br/wiki/Between_the_Lines_Quest",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Capítulos de Book World",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Ink Splash"
+            },
+            {
+              "name": "Cinder Wyrmling"
+            },
+            {
+              "name": "Shell Drake"
+            },
+            {
+              "name": "Bramble Wyrmling"
+            },
+            {
+              "name": "Hawk Hopper"
+            },
+            {
+              "name": "Bluebeak"
+            },
+            {
+              "name": "Lion Hydra"
+            },
+            {
+              "name": "Headwalker"
+            },
+            {
+              "name": "Crusader"
+            }
+          ]
+        },
+        {
+          "title": "Confrontos da história",
+          "kind": "boss",
+          "condition": "A etapa da vocação e a progressão do livro continuam necessárias.",
+          "creatures": [
+            {
+              "name": "Inkwing"
+            },
+            {
+              "name": "Sir Leonard"
+            }
+          ]
+        }
+      ]
+    },
+    "bloody-tusks": {
+      "source_url": "https://tibiawiki.com.br/wiki/Bloody_Tusks_Quest",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Fortaleza e subterrâneos",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Dworc Shadowstalker"
+            },
+            {
+              "name": "Norcferatu Heartless"
+            },
+            {
+              "name": "Norcferatu Nightweaver"
+            },
+            {
+              "name": "Orclops Bloodbreaker"
+            },
+            {
+              "name": "Varg"
+            },
+            {
+              "name": "Gloom Maw"
+            }
+          ]
+        },
+        {
+          "title": "Ritual e confronto final",
+          "kind": "boss",
+          "condition": "Progresso próprio das missões; não basta chegar a Vengoth.",
+          "creatures": [
+            {
+              "name": "Vladrukh"
+            }
+          ]
+        }
+      ]
+    },
+    "feaster-souls": {
+      "source_url": "https://tibia.gg/en/wiki/feaster-of-souls",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Confrontos individuais",
+          "kind": "boss",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Unaz The Mean"
+            },
+            {
+              "name": "Irgix The Flimsy"
+            },
+            {
+              "name": "Vok The Freakish"
+            }
+          ]
+        },
+        {
+          "title": "Confrontos de equipe",
+          "kind": "boss",
+          "condition": "As arenas são liberadas em momentos diferentes.",
+          "creatures": [
+            {
+              "name": "Brain Head"
+            },
+            {
+              "name": "The Unwelcome"
+            },
+            {
+              "name": "The Fear Feaster"
+            },
+            {
+              "name": "The Dread Maiden"
+            },
+            {
+              "name": "The Pale Worm"
+            }
+          ]
+        }
+      ]
+    },
+    "rotten-blood": {
+      "source_url": "https://tibia.gg/en/wiki/rotten-blood",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Setores de Rotten Blood",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Mycobiontic Beetle"
+            },
+            {
+              "name": "Meandering Mushroom"
+            },
+            {
+              "name": "Darklight Construct"
+            },
+            {
+              "name": "Darklight Matter"
+            },
+            {
+              "name": "Walking Pillar"
+            },
+            {
+              "name": "Wandering Pillar"
+            },
+            {
+              "name": "Bloated Man-Maggot"
+            },
+            {
+              "name": "Rotten Man-Maggot"
+            }
+          ]
+        },
+        {
+          "title": "Quatro progenies e batalha final",
+          "kind": "boss",
+          "condition": "Taints, charges, cooldown e qualificação do ciclo precisam ser conferidos no jogo.",
+          "creatures": [
+            {
+              "name": "Murcion"
+            },
+            {
+              "name": "Vemiath"
+            },
+            {
+              "name": "Chagorz"
+            },
+            {
+              "name": "Ichgahal"
+            },
+            {
+              "name": "Bakragore"
+            }
+          ]
+        }
+      ]
+    },
+    "shards-broken-moon": {
+      "source_url": "https://www.tibiawiki.com.br/wiki/Shards_of_a_Broken_Moon_Quest",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Marapur e Asura Citadel",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Iceplume Strider"
+            },
+            {
+              "name": "Silverfrost Sentinel"
+            },
+            {
+              "name": "Winged Jaracal"
+            },
+            {
+              "name": "True Midnight Asura"
+            },
+            {
+              "name": "True Frost Flower Asura"
+            },
+            {
+              "name": "True Feverbloom Asura"
+            }
+          ]
+        },
+        {
+          "title": "Confrontos da investigação",
+          "kind": "boss",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Rakesh Moonfang"
+            },
+            {
+              "name": "The Moonsnow Magnolia"
+            }
+          ]
+        }
+      ]
+    },
+    "gravedigger-drefia": {
+      "source_url": "https://tibia.gg/en/wiki/the-gravedigger-of-drefia",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Percursos pelas ruínas",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Gravedigger"
+            },
+            {
+              "name": "Demon Skeleton"
+            },
+            {
+              "name": "Zombie"
+            },
+            {
+              "name": "Necromancer"
+            },
+            {
+              "name": "Tarnished Spirit"
+            },
+            {
+              "name": "Shadow Pupil"
+            },
+            {
+              "name": "Blood Priest"
+            },
+            {
+              "name": "Blood Hand"
+            },
+            {
+              "name": "Vampire"
+            },
+            {
+              "name": "Banshee"
+            },
+            {
+              "name": "Lich"
+            },
+            {
+              "name": "Death Blob"
+            }
+          ]
+        }
+      ]
+    },
+    "grave-danger": {
+      "source_url": "https://tibia.gg/en/wiki/grave-danger",
+      "reviewed_at": "2026-12-24",
+      "note": "Seleção de encontros por missão; não é lista exaustiva nem um único respawn. Não pressupõe abate obrigatório de todos os nomes.",
+      "groups": [
+        {
+          "title": "Tumbas com confronto",
+          "kind": "boss",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Count Vlarkorth"
+            },
+            {
+              "name": "Lord Azaram"
+            },
+            {
+              "name": "Earl Osam"
+            },
+            {
+              "name": "Duke Krule"
+            },
+            {
+              "name": "Sir Baeloc"
+            },
+            {
+              "name": "Sir Nictros"
+            }
+          ]
+        },
+        {
+          "title": "Sequência final",
+          "kind": "boss",
+          "condition": "A sequência final só abre após as doze tumbas e o relato.",
+          "creatures": [
+            {
+              "name": "Rewar the Bloody"
+            },
+            {
+              "name": "The Red Knight"
+            },
+            {
+              "name": "Magnor Mournbringer"
+            },
+            {
+              "name": "Nargol the Impaler"
+            },
+            {
+              "name": "King Zelos"
+            }
+          ]
+        }
+      ]
     }
   }
 }
