@@ -1,0 +1,693 @@
+{
+  "reviewed_at": "2026-12-24",
+  "quests": [
+    {
+      "slug": "nobleman-outfits",
+      "name": "Nobleman Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 8,
+      "source_url": "https://tibia.gg/en/wiki/nobleman-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "head",
+          "title": "Acessório de cabeça",
+          "requirement": "Encomendar a peça correspondente ao gênero com Irmana e confirmar o recebimento após pagar 150.000 gp.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "clothing",
+          "title": "Acessório da roupa",
+          "requirement": "Encomendar e receber a segunda peça com Irmana, pagando mais 150.000 gp.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível; o checklist registra os acessórios. Há pagamento à vista ou parcelado. Parcelas não são reembolsadas e uma encomenda parcelada precisa ser quitada antes da seguinte.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Nobleman / Noblewoman · dois addons"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/nobleman-outfits-quest"
+    },
+    {
+      "slug": "hunter-outfits",
+      "name": "Hunter Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 50,
+      "source_url": "https://tibia.gg/en/wiki/hunter-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "crossbow",
+          "title": "Tarefa de Elane",
+          "requirement": "Aceitar a tarefa antes de entrar na sala lacrada, aprender os quatro versos e recuperar a crossbow de Elane.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "cloak",
+          "title": "Capa / tiara",
+          "requirement": "Entregar a crossbow e os materiais solicitados a Elane e confirmar o addon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "gloves",
+          "title": "Luvas",
+          "requirement": "Entregar Sniper Gloves e confirmar o segundo addon.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível. Materiais comercializáveis podem ser comprados. Comércio com djinn só é necessário se você produzir as asas; não é um pré-requisito obrigatório da entrega.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Hunter · capa / tiara",
+        "Hunter · luvas"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/hunter-outfits-quest"
+    },
+    {
+      "slug": "knight-outfits",
+      "name": "Knight Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 60,
+      "source_url": "https://tibia.gg/en/wiki/knight-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "sword",
+          "title": "Espada",
+          "requirement": "Levar 100 Iron Ore e Huge Chunk of Crude Iron a Morgan em Meriana e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "helmet-items",
+          "title": "Materiais para o capacete",
+          "requirement": "Aceitar a tarefa de Gregor e entregar os materiais na sequência pedida.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "helmet",
+          "title": "Capacete",
+          "requirement": "Concluir a etapa na sala de The Ape City em Banuta e reportar para receber o addon.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. A roupa básica já está disponível. Acesso a Meriana e à sala de Banuta dependem de suas etapas. Produzir os metais é opcional; a compra dos materiais não conclui o addon.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Knight · espada",
+        "Knight · capacete"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/knight-outfits-quest"
+    },
+    {
+      "slug": "barbarian-outfits",
+      "name": "Barbarian Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/barbarian-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "wig",
+          "title": "Cabelo / peruca",
+          "requirement": "Concluir as tarefas e entregas de Bron e confirmar o primeiro addon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "axe",
+          "title": "Machado",
+          "requirement": "Depois do primeiro addon, entregar a Ajax os quatro tipos de material e receber o machado.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium; outfit básico já disponível. As trocas em djinn são opcionais quando os materiais são comprados. O machado depende do primeiro addon.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Barbarian · cabelo / peruca",
+        "Barbarian · machado"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/barbarian-outfits-quest"
+    },
+    {
+      "slug": "warrior-outfits",
+      "name": "Warrior Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 100,
+      "source_url": "https://tibia.gg/en/wiki/warrior-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "spike-items",
+          "title": "Preparação dos ombros",
+          "requirement": "Aceitar a tarefa com Trisha e cumprir as entregas de Hardened Bones, Turtle Shells, Spirit Container e Dragon Claw.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "spikes",
+          "title": "Ombros",
+          "requirement": "Solicitar a confecção a Cornelia, aguardar o prazo correspondente e confirmar o recebimento.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "sword",
+          "title": "Espada",
+          "requirement": "Entregar 100 Iron Ore e Piece of Royal Steel a Morgan em Meriana e receber o acessório.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível. Os dois addons podem ser obtidos em qualquer ordem; a etapa da espada exige chegar a Meriana. Os materiais podem ser comprados e a forja própria é opcional.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Warrior · ombros",
+        "Warrior · espada"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/warrior-outfits-quest"
+    },
+    {
+      "slug": "wizard-outfits",
+      "name": "Wizard Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 100,
+      "source_url": "https://tibia.gg/en/wiki/wizard-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "headgear",
+          "title": "Addon 2 · cabeça",
+          "requirement": "Entregar a Lugri Medusa Shield, Dragon Scale Mail, Crown Legs e Ring of the Sky, na ordem solicitada.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "shoulders",
+          "title": "Addon 1 · ombros / asas",
+          "requirement": "Após o acessório de Lugri, levar 50 Holy Orchids à Queen of the Banshees e confirmar o outro addon.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível. Nesta quest, o addon 2 vem antes do addon 1. A viagem à Queen of the Banshees tem requisitos próprios e pode ser perigosa.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Wizard · máscara / tiara",
+        "Wizard · ombros / asas"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/wizard-outfits-quest"
+    },
+    {
+      "slug": "druid-outfits",
+      "name": "Druid Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 100,
+      "source_url": "https://tibia.gg/en/wiki/druid-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "paws",
+          "title": "Patas",
+          "requirement": "Entregar 50 Bear Paws e 50 Wolf Paws a Ustan e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ceiron",
+          "title": "Tarefas de Ceiron",
+          "requirement": "Concluir as quatro solicitações de Ceiron: flor, água, Demon Dust e corrente.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "fur",
+          "title": "Pele",
+          "requirement": "Aprender a língua dos lobos e falar com A Majestic Warwolf para receber o acessório.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível. A coleta de Griffinclaw em Nargor depende da flor aberta; a referência não confirma a disponibilidade atual. A versão de Rookgaard tem roteiro próprio e não é presumida por este checklist.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Druid · patas",
+        "Druid · pele"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/druid-outfits-quest"
+    },
+    {
+      "slug": "assassin-outfits",
+      "name": "Assassin Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 100,
+      "source_url": "https://tibia.gg/en/wiki/assassin-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Conversar com Vescu nas condições exigidas, entregar os ingredientes da poção e receber a roupa.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "headpiece",
+          "title": "Acessório de cabeça",
+          "requirement": "Chegar a Erayo em Laguna com invisibilidade, entregar os tecidos e o fio e confirmar o addon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "katana",
+          "title": "Katana",
+          "requirement": "Depois do primeiro addon e com a passagem de Goroma, entregar Behemoth Claw e Nose Ring a Atrad nas condições solicitadas.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Laguna e Goroma têm acessos próprios. As interações com os NPCs exigem condições específicas; confira a fonte. Comprar materiais dispensa obtê-los dos respectivos bosses.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Assassin · outfit básico",
+        "Assassin · cabeça",
+        "Assassin · katana"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/assassin-outfits-quest"
+    },
+    {
+      "slug": "oriental-outfits",
+      "name": "Oriental Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/oriental-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "comb",
+          "title": "Encomenda e Coral Comb",
+          "requirement": "Aceitar a missão com Habdel ou Ishina, conforme o gênero, e obter o pente.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "belt",
+          "title": "Cimitarra / cinto",
+          "requirement": "Entregar Coral Comb e confirmar o addon correspondente.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "turban",
+          "title": "Turbante / véu",
+          "requirement": "Entregar os materiais pedidos por Razan ou Miraia e receber o segundo acessório.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit básico já está disponível. O pente pode ser comprado. Se for buscá-lo, confira Meriana, o rank para viajar a Calassa e o equipamento de mergulho; a compra não exige percorrer essa rota.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Oriental · cimitarra / cinto",
+        "Oriental · turbante / véu"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/oriental-outfits-quest"
+    },
+    {
+      "slug": "pirate-outfits",
+      "name": "Pirate Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/pirate-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Roupa de pirata",
+          "requirement": "Concluir a linha de Meriana/Nargor e pedir o outfit a Raymond Striker.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "sabre",
+          "title": "Sabre",
+          "requirement": "Entregar 100 Eye Patches, 100 Peg Legs e 100 Hooks a Duncan; usar a indicação dele para receber o sabre com Morgan.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "hat",
+          "title": "Chapéu",
+          "requirement": "Aceitar a tarefa de Ariella e entregar os quatro itens únicos dos líderes piratas.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Acesso a Meriana e Nargor é necessário. Os quatro itens podem ser comprados; o checklist não exige nem registra vitórias nos líderes piratas automaticamente.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Pirate · outfit básico",
+        "Pirate · sabre",
+        "Pirate · chapéu"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/pirate-outfits-quest"
+    },
+    {
+      "slug": "shaman-outfits",
+      "name": "Shaman Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 80,
+      "source_url": "https://tibia.gg/en/wiki/shaman-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Roupa xamânica",
+          "requirement": "Concluir The Ape City e pedir a recompensa a Hairycles.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "staff",
+          "title": "Cajado",
+          "requirement": "Preparar a sequência de Chondur em Meriana e entregar Mandrake e cinco Voodoo Dolls.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "mask",
+          "title": "Máscara",
+          "requirement": "Depois do cajado, entregar cinco Tribal Masks e cinco Banana Staffs a Chondur.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Concluir um acesso de Banuta não confirma a roupa recebida. As etapas de Chondur e de The Shattered Isles continuam necessárias; os materiais podem ser comprados.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Shaman · outfit básico",
+        "Shaman · cajado",
+        "Shaman · máscara"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/shaman-outfits-quest"
+    },
+    {
+      "slug": "beggar-outfits",
+      "name": "Beggar Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/beggar-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Entregar os materiais de Hugo em Venore, aguardar a confecção e receber a roupa.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "appearance",
+          "title": "Barba / vestido",
+          "requirement": "Entregar 100 Ape Furs e 20.000 gp a Simon the Beggar; cumprir o prazo e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "staff",
+          "title": "Cajado",
+          "requirement": "Depois do primeiro addon, recuperar o cajado perdido e entregá-lo a Simon.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Os prazos dependem da etapa e do gênero. O cajado exige a confirmação do primeiro addon; as criaturas no caminho não significam abates obrigatórios.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Beggar · outfit básico",
+        "Beggar · barba / vestido",
+        "Beggar · cajado"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/beggar-outfits-quest"
+    },
+    {
+      "slug": "jester-outfits",
+      "name": "Jester Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": null,
+      "recommended_level": 75,
+      "source_url": "https://tibia.gg/en/wiki/jester-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Avançar What a foolish Quest até a missão 5 e entregar as quatro cores de tecido a Bozo.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "staff",
+          "title": "Cajado",
+          "requirement": "Concluir a missão 8 e reportar a Bozo.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "hat",
+          "title": "Chapéu",
+          "requirement": "Com level 40 ou superior, concluir as missões restantes e reportar o desfecho.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Esta recompensa acompanha What a foolish Quest; não é uma linha de acesso independente.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "Outfit básico e primeiro addon sem mínimo; level 40 exigido nas missões finais. A sugestão 75 se refere à linha completa.",
+      "cosmetic_rewards": [
+        "Jester · outfit básico",
+        "Jester · cajado",
+        "Jester · chapéu"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/jester-outfits-quest"
+    },
+    {
+      "slug": "wayfarer-outfits",
+      "name": "Wayfarer Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 80,
+      "recommended_level": 130,
+      "source_url": "https://tibia.gg/en/wiki/wayfarer-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Completar Wrath of the Emperor e usar o guarda-roupa da sala de recompensa.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "crone",
+          "title": "Contato com Cranky Lizard Crone",
+          "requirement": "Concluir The Spirit Will Get You antes de solicitar os addons.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "cape",
+          "title": "Capa",
+          "requirement": "Entregar Old Cape à Cranky Lizard Crone e confirmar o addon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "hat",
+          "title": "Chapéu",
+          "requirement": "Entregar Sedge Hat à Cranky Lizard Crone e confirmar o segundo addon.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. A Father's Burden fornece Old Cape e An Interest In Botany fornece Sedge Hat; os itens também podem ser comprados. Obtê-los não confirma a entrega. Os addons podem ser solicitados em qualquer ordem após os requisitos.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "80 é o mínimo indicado na referência; a linha de Wrath of the Emperor e o contato com a NPC precisam ser concluídos.",
+      "cosmetic_rewards": [
+        "Wayfarer · outfit básico",
+        "Wayfarer · capa",
+        "Wayfarer · chapéu"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/wayfarer-outfits-quest"
+    },
+    {
+      "slug": "rift-warrior-outfits",
+      "name": "Rift Warrior Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 250,
+      "source_url": "https://tibia.gg/en/wiki/rift-warrior-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Completar Ferumbras’ Ascension e confirmar a roupa recebida.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "addon-one",
+          "title": "Primeiro addon",
+          "requirement": "Entregar 100 Silver Tokens a Cledwyn e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "addon-two",
+          "title": "Segundo addon",
+          "requirement": "Entregar outros 100 Silver Tokens a Cledwyn e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. O outfit depende da conclusão de Ferumbras’ Ascension, não apenas da entrada no Hell Hub. As regras de nível da linha principal continuam valendo.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "A referência não indica mínimo próprio para a entrega dos tokens; a sugestão 250 não substitui os requisitos da quest principal.",
+      "cosmetic_rewards": [
+        "Rift Warrior · outfit básico",
+        "Rift Warrior · dois addons"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/rift-warrior-outfits-quest"
+    },
+    {
+      "slug": "dream-warrior-outfits",
+      "name": "Dream Warrior Outfits",
+      "categories": [
+        "cosmetics"
+      ],
+      "required_level": 250,
+      "recommended_level": 300,
+      "source_url": "https://tibia.gg/en/wiki/dream-warrior-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": [
+        {
+          "slug": "outfit",
+          "title": "Outfit básico",
+          "requirement": "Concluir The Dream Courts e reportar a Vanys ou Undal para receber a roupa.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "addon-one",
+          "title": "Primeiro addon",
+          "requirement": "Entregar cinco Pomegranates e confirmar o acessório.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "addon-two",
+          "title": "Segundo addon",
+          "requirement": "Entregar Ice Shield e confirmar o outro acessório.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Abertura de portais ou entrada na arena não confirma a conclusão de The Dream Courts nem a posse do outfit.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível sugerido refere-se aos percursos e à coleta; não é uma exigência adicional para entregar materiais comprados. Confira os requisitos de cada etapa.",
+      "cosmetic_rewards": [
+        "Dream Warrior · outfit básico",
+        "Dream Warrior · dois addons"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/dream-warrior-outfits-quest"
+    }
+  ],
+  "updates": {
+    "pirates-tail": {
+      "cosmetic_rewards": [
+        "Krakoloss · montaria após a primeira vitória em Tentugly",
+        "Rascoohan · outfit após Ratmiral e relato; addons têm condições próprias"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/a-pirates-tail"
+    }
+  }
+}

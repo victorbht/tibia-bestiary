@@ -520,6 +520,37 @@
         }
       },
       "reviewed_at": "2026-12-24"
+    },
+    "wizard-outfits": {
+      "name": "Outfit and Addon Quests",
+      "source_url": "https://tibia.gg/en/wiki/wizard-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": {}
+    },
+    "jester-outfits": {
+      "name": "What a foolish Quest",
+      "source_url": "https://tibia.gg/en/wiki/jester-outfits-quest",
+      "reviewed_at": "2026-12-24",
+      "milestones": {
+        "outfit": {
+          "missions": [
+            "Mission 5"
+          ],
+          "hint": "Conferir a conclusão da missão 5 e a entrega dos tecidos a Bozo."
+        },
+        "staff": {
+          "missions": [
+            "Mission 8"
+          ],
+          "hint": "Conferir o relato da missão 8 e o acessório recebido."
+        },
+        "hat": {
+          "missions": [
+            "Mission 9"
+          ],
+          "hint": "A partir desta missão há requisito de level 40; confirmar também as missões finais e o relato a Bozo."
+        }
+      }
     }
   }
 }

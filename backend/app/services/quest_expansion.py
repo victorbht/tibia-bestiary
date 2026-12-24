@@ -4,12 +4,13 @@ from copy import deepcopy
 from pathlib import Path
 
 DATA=json.loads((Path(__file__).resolve().parents[1]/'data/quest_requested_expansion.json').read_text())
+COSMETICS=json.loads((Path(__file__).resolve().parents[1]/'data/quest_cosmetics.json').read_text())
 
 
 def expand_quests(existing):
     entries=deepcopy(list(existing))
     by_slug={q['slug']:q for q in entries}
-    for addition in DATA['quests']:
+    for addition in (*DATA['quests'],*COSMETICS['quests']):
         if addition['slug'] in by_slug:raise ValueError('Duplicate quest slug: '+addition['slug'])
         entry=deepcopy(addition)
         entries.append(entry)
@@ -19,6 +20,11 @@ def expand_quests(existing):
         entry['milestones'].extend(stages)
         entry['completion_uses_saved_milestones']=True
         entry['reviewed_at']=DATA['reviewed_at']
+    for slug,metadata in COSMETICS['updates'].items():
+        entry=by_slug[slug]
+        entry.update(deepcopy(metadata))
+        if 'cosmetics' not in entry['categories']:entry['categories'].append('cosmetics')
+        entry['reviewed_at']=COSMETICS['reviewed_at']
     tides=by_slug['within-tides']
     tides['notes']='Viajar a Marapur, liberar Timira e concluir as tarefas da montanha e do casal são marcos distintos. O checklist não conta abates nem controla cooldown. Registros antigos preservam marcos salvos; novas etapas precisam de confirmação.'
     tides['categories'].append('cosmetics')
