@@ -22,3 +22,37 @@ export function calendarDay(now=new Date(),tz=Intl.DateTimeFormat().resolvedOpti
  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now).map(p=>[p.type,p.value]));
  return `${parts.year}-${parts.month}-${parts.day}`;
 }
+const metricKeys=['valid_kills','xp_gain','profit'];
+export function weeklyMetricData(raw,metric='valid_kills'){
+ if(!metricKeys.includes(metric))throw Error('Métrica semanal inválida.');
+ const period=source=>{
+  const week=weeklyChartData(source),knownKey=metric==='valid_kills'?'known':metric==='xp_gain'?'xp_known':'profit_known';
+  const summary=source.metrics?.[metric];
+  if(!summary||typeof summary.known!=='boolean')throw Error('Resumo da métrica ausente.');
+  const days=week.days.map(row=>{
+   const value=row[metric],known=row[knownKey];
+   if(typeof known!=='boolean'||(row.future?value!==null:value!==null&&(!Number.isSafeInteger(value)||(metric!=='profit'&&value<0)))||(!row.future&&known&&value===null))throw Error('Valor diário inválido.');
+   return{...row,value,metricKnown:known};
+  });
+  const known=days.every(row=>row.metricKnown);
+  let total=days.reduce((sum,row)=>sum+(row.value??0),0);
+  if(metric!=='valid_kills'){
+   const countKey=metric==='xp_gain'?'xp_known_hunts':'profit_known_hunts';
+   if(days.some(row=>!count(row[countKey])||row[countKey]>row.hunts))throw Error('Cobertura semanal inválida.');
+   if(source.hunts>0&&!days.some(row=>row[countKey]>0))total=null;
+  }
+  if(summary.known!==known||summary.total!==total)throw Error('Total da métrica inválido.');
+  const minimum=Math.min(0,...days.map(row=>row.value??0)),maximum=Math.max(0,...days.map(row=>row.value??0)),span=maximum-minimum||1;
+  return{...week,days,total,known,minimum,maximum,span,zero:-minimum/span*100};
+ };
+ const current=period(raw);let previous=null;
+ if(raw.previous){
+  previous=period(raw.previous);
+  const shift=value=>{const d=new Date(value+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+7);return d.toISOString().slice(0,10)};
+  if(shift(previous.start)!==current.start||shift(previous.today)!==current.today)throw Error('Comparação semanal inválida.');
+ }
+ const comparable=!!previous&&current.known&&previous.known&&current.total!==null&&previous.total!==null;
+ const delta=comparable?current.total-previous.total:null;
+ const percent=comparable&&previous.total!==0?delta/Math.abs(previous.total)*100:null;
+ return{...current,previous,delta,percent,comparable};
+}

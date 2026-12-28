@@ -19,3 +19,13 @@ Contagens sem baseline não são inventadas: a resposta informa subtotal conheci
 - Desempenho: duas consultas de leitura na agregação de hunts modernas; a quantidade não cresce por hunt. Semana vazia não carrega o catálogo.
 - Frontend: composição exata e estados zero/desconhecido; sete dias, dias futuros, teclado/toque, falha/repetição, troca de personagem, temas e larguras de 320 a 1366 pixels.
 - Fluxo completo: dados semanais reais de um banco sintético após uma importação, meta diária acessível e Dashboard mobile dentro do limite de altura existente.
+
+## Alternância e comparação semanal
+
+O mesmo gráfico alterna entre **Kills válidas**, **XP** (XP Gain total, com os bônus do relatório, não Raw XP) e **Profit** (Balance do Hunt Analyser; na ausência deste campo, Loot menos Supplies). São usados todos os registros do personagem, mesmo sem spot associado. Não há recotação de itens por preços do Market.
+
+A consulta retorna a semana atual e o intervalo equivalente da semana anterior, de segunda-feira até o mesmo dia **e horário local** da consulta. A comparação usa a data de importação, inclusive quando a hunt ocorreu antes. Pedidos históricos com `day` mantêm o fechamento do dia completo. Fuso, virada de ano e mudanças de horário de verão respeitam o calendário local. Não há distribuição de kills, XP ou profit por tempo nem alteração das importações. Relatórios diferenciais e reversões usam os registros efetivos já existentes.
+
+Setas mostram a direção da diferença; a porcentagem usa `(atual − anterior) / |anterior|`. Uma melhora de −100 gp para 100 gp resulta em +200%. Com anterior igual a zero, mostramos a diferença absoluta, sem porcentagem infinita; sem hunts anteriores, informamos que não há histórico naquele intervalo. Uma contagem parcial em qualquer semana impede a comparação. XP/profit ausentes aparecem como desconhecidos; totais com algumas hunts conhecidas ficam parciais. Uma semana vazia é zero confirmado. O Profit admite barras negativas e uma linha zero, com cor e sinal textual para não depender apenas da cor.
+
+A troca de métrica não dispara novas consultas nem adiciona cards. Usa um seletor compacto com teclado e toque; a meta diária continua vinculada às kills válidas, independentemente da métrica exibida. Os detalhes existentes continuam acessíveis pela seta. Nenhuma biblioteca adicional, tabela ou migração é necessária.

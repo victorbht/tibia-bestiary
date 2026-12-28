@@ -92,3 +92,73 @@ def test_differential_import_and_undo_refresh_week_without_double_counting(clien
     change=client.get('/characters/1/changes').json()['items'][0]['id']
     assert client.post(f'/characters/1/changes/{change}/undo').status_code==200
     assert client.get(BASE,params={'tz':'UTC'}).json()['total_valid_kills']==10
+
+
+def test_weekly_metrics_match_local_weekday_and_time_and_include_unassociated_hunts(online):
+    now=datetime(2026,12,9,15,tzinfo=timezone.utc)  # Wednesday at noon in Sao Paulo.
+    with next(app.dependency_overrides[get_session]())as session:
+        for at,xp,profit in [(now-timedelta(days=7,minutes=1),100,-50),(now-timedelta(minutes=1),200,25)]:
+            add(session,at,5,text=f'Raw XP Gain: 99999\nXP Gain: {xp}\nBalance: {profit}\nKilled Monsters:\n 5x dragon')
+        # Later on the same previous weekday must not inflate the comparison.
+        add(session,now-timedelta(days=7)+timedelta(seconds=1),999,text='XP Gain: 99999\nBalance: 99999')
+        add(session,now+timedelta(seconds=1),999,text='XP Gain: 99999\nBalance: 99999')
+        add(session,now-timedelta(minutes=2),999,cid=2,text='XP Gain: 99999\nBalance: 99999')
+        session.commit()
+        data=weekly_kills(session,1,'America/Sao_Paulo',now=now)
+    assert data['hunts']==1 and data['previous']['hunts']==1
+    assert data['metrics']['xp_gain']=={'total':200,'known':True}
+    assert data['metrics']['profit']=={'total':25,'known':True}
+    assert data['previous']['metrics']['xp_gain']=={'total':100,'known':True}
+    assert data['previous']['metrics']['profit']=={'total':-50,'known':True}
+    assert data['previous']['today']=='2026-12-02'
+    assert data['through_at']=='2026-12-09T15:00:00+00:00'
+    assert data['days'][2]['xp_gain']==200
+    assert data['days'][3]['xp_gain']is None
+
+
+def test_metrics_keep_missing_zero_negative_and_partial_data_distinct(online):
+    at=datetime(2026,12,7,12,tzinfo=timezone.utc)
+    with next(app.dependency_overrides[get_session]())as session:
+        add(session,at,1,text='XP Gain: -1\nKilled Monsters:\n 1x dragon')
+        session.commit()
+        data=weekly_kills(session,1,'UTC',date(2026,12,9))
+        assert data['metrics']['xp_gain']=={'total':None,'known':False}
+        assert data['metrics']['profit']=={'total':None,'known':False}
+        assert data['days'][0]['xp_gain']is None
+        add(session,at+timedelta(minutes=1),1,text='XP Gain: 0\nLoot: 0\nSupplies: 20\nKilled Monsters:\n 1x dragon')
+        session.commit()
+        data=weekly_kills(session,1,'UTC',date(2026,12,9))
+        assert data['metrics']['xp_gain']=={'total':0,'known':False}
+        assert data['metrics']['profit']=={'total':-20,'known':False}
+        assert data['days'][0]['xp_gain']==0
+        assert data['days'][1]['xp_gain']==0 and data['days'][1]['xp_known']
+        assert data['previous']['metrics']['profit']=={'total':0,'known':True}
+        assert data['previous']['hunts']==0
+
+
+def test_previous_comparison_matches_wall_clock_across_dst_and_year(online):
+    now=datetime(2027,1,1,15,tzinfo=timezone.utc)
+    with next(app.dependency_overrides[get_session]())as session:
+        data=weekly_kills(session,1,'UTC',now=now)
+        assert data['start']=='2026-12-28' and data['previous']['start']=='2026-12-21'
+        # New York is UTC-5 on Nov 1, UTC-4 the preceding week.
+        now=datetime(2026,11,1,17,tzinfo=timezone.utc)
+        add(session,datetime(2026,10,25,15,59,tzinfo=timezone.utc),3)
+        add(session,datetime(2026,10,25,16,1,tzinfo=timezone.utc),999)
+        session.commit()
+        data=weekly_kills(session,1,'America/New_York',now=now)
+        assert data['previous']['through_at']=='2026-10-25T16:00:00+00:00'
+        assert data['previous']['total_valid_kills']==3
+
+
+def test_effective_xp_and_profit_follow_differential_import_and_undo(client):
+    for end,kills,raw,xp,loot,supplies in [('10:30:00',10,1000,1500,100,200),('11:00:00',18,5000,7500,500,300)]:
+        result=client.post('/characters/1/hunt-analyser/import',json={'text':metrics_report(end,kills,raw,xp,loot,supplies)})
+        assert result.status_code==200,result.text
+    data=client.get(BASE,params={'tz':'UTC'}).json()
+    assert data['metrics']['xp_gain']=={'total':7500,'known':True}
+    assert data['metrics']['profit']=={'total':200,'known':True}
+    change=client.get('/characters/1/changes').json()['items'][0]['id']
+    assert client.post(f'/characters/1/changes/{change}/undo').status_code==200
+    data=client.get(BASE,params={'tz':'UTC'}).json()
+    assert data['metrics']['xp_gain']['total']==1500 and data['metrics']['profit']['total']==-100
