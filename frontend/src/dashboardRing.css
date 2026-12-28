@@ -1,0 +1,7 @@
+/* Numbers share a centered, measured interior without changing the current font. */
+.dashboard-refined .summary-ring,.summary-charm-card .charm-donut{position:relative;isolation:isolate}
+.summary-ring>svg.dashboard-ring-number,.charm-donut>svg.dashboard-ring-number{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;color:var(--theme-fg-neutral-strong,#17201b)}
+.dashboard-ring-number text{font-family:inherit;fill:currentColor;stroke:none;font-variant-numeric:tabular-nums;letter-spacing:0}
+.dashboard-ring-number .dashboard-ring-amount{font-size:22px;font-weight:750}
+.dashboard-ring-number .dashboard-ring-caption{font-size:9px;font-weight:500;fill:var(--theme-fg-neutral-muted,#526158)}
+.dashboard-refined .summary-ring-value{animation:none}

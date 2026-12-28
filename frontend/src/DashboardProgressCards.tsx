@@ -1,15 +1,17 @@
-import {useEffect,useState} from 'react';
+import {useEffect,useState,useRef,useId} from 'react';
+import {RingNumber,useRingEntrance} from './DashboardRing';
 import {ArrowUpRight,Gem,Ghost,RefreshCw,Sparkles,Trophy,TrendingUp,TrendingDown,Minus} from 'lucide-react';
 import CreatureLoading from './CreatureLoading';
 import {calendarDay,charmComposition,weeklyMetricData,type Metric} from './summaryCharts.mjs';
 import './dashboardProgressCards.css';
 const n=(value:number)=>value.toLocaleString('pt-BR');
 type Request=<T>(path:string,options?:RequestInit)=>Promise<T>;
-export function CharmPointsSummary({total,base,echo,wardens,masteries,bossPoints,onCatalog,onBosses}:{total:number;base:number|null;echo:number|null;wardens:number;masteries:number;bossPoints:number;onCatalog:()=>void;onBosses:()=>void}){
+export function CharmPointsSummary({animationKey,total,base,echo,wardens,masteries,bossPoints,onCatalog,onBosses}:{animationKey?:string;total:number;base:number|null;echo:number|null;wardens:number;masteries:number;bossPoints:number;onCatalog:()=>void;onBosses:()=>void}){
  const data=charmComposition(total,base,echo);
+ const ref=useRef<HTMLDivElement>(null),id=useId();useRingEntrance(ref,animationKey??id,data.known&&total>0,`${data.base}:${data.echo}`);
  const label=data.known?`${n(total)} Charm Points: ${n(data.base!)} base e ${n(data.echo!)} por Echo Warden.`:`${n(total)} Charm Points. Distribuição não confirmada.`;
  return <section className="home-card summary-charm-card" aria-label="Resumo de Charm Points"><button type="button" className="charm-heading" onClick={onCatalog} aria-label="Ver Charm Points no Bestiary"><h3><Sparkles size={17}/> Charm Points</h3><ArrowUpRight size={16}/></button>
- <div className="charm-composition"><div className="charm-donut" role="img" aria-label={label}><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="charm-track" cx="50" cy="50" r="42"/>{data.known&&total>0&&<><circle className="charm-base-arc" cx="50" cy="50" r="42" pathLength="100" strokeDasharray={`${data.basePercent} ${100-data.basePercent}`} transform="rotate(-90 50 50)"/><circle className="charm-echo-arc" cx="50" cy="50" r="42" pathLength="100" strokeDasharray={`${data.echoPercent} ${100-data.echoPercent}`} strokeDashoffset={-data.basePercent} transform="rotate(-90 50 50)"/></>}</svg><div aria-hidden="true"><strong className={n(total).length>6?'compact-number':''}>{n(total)}</strong><small>total</small></div></div>
+ <div className="charm-composition"><div ref={ref} className="charm-donut" role="img" aria-label={label}><svg viewBox="0 0 100 100" aria-hidden="true"><circle className="charm-track" cx="50" cy="50" r="42"/>{data.known&&total>0&&<><circle className="charm-base-arc" data-ring-arc={data.basePercent} cx="50" cy="50" r="42" pathLength="100" strokeDasharray={`${data.basePercent} ${100-data.basePercent}`} transform="rotate(-90 50 50)"/><circle className="charm-echo-arc" data-ring-arc={data.echoPercent} data-ring-start={data.basePercent} cx="50" cy="50" r="42" pathLength="100" strokeDasharray={`${data.echoPercent} ${100-data.echoPercent}`} strokeDashoffset={-data.basePercent} transform="rotate(-90 50 50)"/></>}</svg><RingNumber value={n(total)} label="total"/></div>
  <div className="charm-legend"><div><span><i className="charm-base-dot"/>Base</span><strong>{data.base===null?'—':n(data.base)}</strong></div><div><span><i className="charm-echo-dot"/>Echo</span><strong>{data.echo===null?'—':n(data.echo)}</strong></div><small><Ghost size={12}/>{n(wardens)} {wardens===1?'Warden':'Wardens'}{!data.known&&' · divisão a conferir'}</small></div></div>
  <footer className="charm-secondary"><button type="button" onClick={onCatalog} aria-label={`Ver Animus Mastery: ${n(masteries)}`}><Gem size={14}/><span>Animus <b>{n(masteries)}</b></span></button><button type="button" onClick={onBosses} aria-label={`Ver Bosstiary: ${n(bossPoints)} Boss Points`}><Trophy size={14}/><span>Boss Points <b>{n(bossPoints)}</b></span></button></footer></section>;
 }
