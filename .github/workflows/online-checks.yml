@@ -61,6 +61,9 @@ jobs:
       - name: Check navigation and deferred loading
         run: node scripts/check_navigation_experience.mjs
 
+      - name: Check Rashid city banner
+        run: node scripts/check_dashboard_hero.mjs
+
       - name: Check Market quality experience
         run: node scripts/check_market_quality_ui.mjs
 
