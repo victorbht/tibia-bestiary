@@ -70,3 +70,27 @@ Validação: testes de fontes e marcos válidos, cobertura parcial, ausência de
 ![Benefícios de uma quest no mobile, com dados fictícios](ui-review/quest-guide-mobile-light.png)
 
 ![Preparação e etapas em tema escuro, com dados fictícios](ui-review/quest-guide-mobile-dark.png)
+
+
+## Quests regionais solicitadas · 28/12/2026
+
+O catálogo tem agora **78 quests** e **24 entradas com referências do Quest Log**. Três novas linhas foram adicionadas; The Lost Brother foi enriquecida no registro já existente.
+
+| Quest | Conteúdo revisado | Referência |
+| --- | --- | --- |
+| 20 Years a Cook | 14 marcos, entradas de Bulltaur Lair e Nimmersatt’s Breeding Ground, recompensa básica Draccoon Herald e acesso separado a The Dragon Hoard | [TibiaGG](https://tibia.gg/en/wiki/20-years-a-cook), [Tibia Wiki](https://www.tibiawiki.com.br/wiki/20_Years_a_Cook_Quest) |
+| The Lost Brother | Preparação, Tarun, restos em Asura Palace e reporte; mantém o slug `lost-brother` e o marco `report` | [TibiaGG](https://tibia.gg/en/wiki/the-lost-brother-quest) |
+| An Uneasy Alliance | Duas missões principais e confirmação da disponibilidade das diárias de Curos | [TibiaGG](https://tibia.gg/en/wiki/an-uneasy-alliance) |
+| Oramond | 22 marcos de conferência de missões e tasks; não registra votos nem promoções | [TibiaGG](https://tibia.gg/en/wiki/oramond-quest) |
+
+**Ranks e repetição:** Oramond é uma linha sem encerramento definitivo. O estado final da interface é “Checklist conferido”, sem somar votos, kills, novas execuções ou concluir Rathleton. Não se exige Citizen para iniciar todas as tasks: os requisitos específicos constam nas respectivas etapas. O botão de ranks abre o registro existente de Rathleton. As diárias de Curos também não são marcadas como executadas ao confirmar sua disponibilidade.
+
+**Entradas de caça:** Bulltaur Lair usa seu marco de entrada; operar a máquina é outro marco. Nimmersatt’s Breeding Ground tem confirmação própria e conserva as condições locais já existentes. A sala dos dragões continua condicional mesmo com seu acesso registrado. Não se inventam vitórias, cooldowns ou posse do outfit a partir dessas marcações. Meriana e a rota de Zao aparecem como referências relacionadas de preparação, sem impor a missão 8 de New Frontier como requisito universal para começar 20 Years a Cook.
+
+**Preservação:** The Lost Brother conserva o marco original e sua conclusão. New Frontier recebe `days-doom`, correspondente à missão 6 necessária para An Uneasy Alliance. Marcações antigas são mantidas; essa missão nova precisa ser confirmada manualmente. Registros antigos de checklist completo podem aparecer em andamento até a conferência, sem alteração do registro armazenado. Não se deduz missão 6 de uma rota ou de outro marco.
+
+**Quest Log:** The Lost Brother aparece agrupada em Adventurers Guild. Cook mantém referência parcial onde o nome de missão foi conferido; não se apresentam títulos de roteiro não verificados como nomes literais do cliente. Fontes e datas permanecem identificadas. Os atalhos entre quests não modificam progresso.
+
+Os sprites originais de referência do Draccoon Herald são os PNGs 64×64 dos looktypes 1722 (masculino) e 1723 (feminino), conforme [TibiaGG](https://tibia.gg/pt-br/wiki/draccoon-herald), servidos localmente. A recompensa também entra no catálogo de cosméticos; a posse e a escolha como avatar exigem confirmação manual, sem concessão automática por completar a quest.
+
+Dados em `quest_regional_expansion.json`, resumos em `quest_briefs.json` e referências em `quest_log_references.json`. Testes cobrem unicidade, propriedade dos dados, preservação, separação entre ranks e tasks, entradas independentes, fontes, sprites e navegação mobile.

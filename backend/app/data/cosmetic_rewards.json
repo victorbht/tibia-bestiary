@@ -347,5 +347,18 @@
     "quests": [
       "shards-broken-moon"
     ]
+  },
+  {
+    "id": "draccoon-herald",
+    "name": "Draccoon Herald",
+    "kind": "outfit",
+    "source": "https://tibia.gg/en/wiki/draccoon-herald",
+    "sprites": {
+      "male": "1722.png",
+      "female": "1723.png"
+    },
+    "quests": [
+      "20-years-a-cook"
+    ]
   }
 ]

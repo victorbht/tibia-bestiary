@@ -7,6 +7,7 @@ from app.services.hunt_planner import HUNT_SPOTS
 LOG_REFERENCES=json.loads((Path(__file__).resolve().parents[1]/'data/quest_log_references.json').read_text())
 BRIEFS=json.loads((Path(__file__).resolve().parents[1]/'data/quest_briefs.json').read_text())
 HUNT_NAMES={s.slug:s.name for s in HUNT_SPOTS}
+BOSS_LABELS={name.casefold():name for _,entry in MILESTONES.values() for name in entry['bosses']}
 # Resolve all reviewed access relations, including later catalogue expansions.
 HUNTS_BY_MILESTONE={}
 BOSSES_BY_MILESTONE={}
@@ -33,5 +34,5 @@ def enrich_guide(items,unlocked,spot_access,boss_access):
             entry['required_level']=brief.get('milestone_levels',{}).get(entry['slug']) if brief else None
             entry['unlocks']={
                 'hunts':[{**s,'status':spot_access[s['slug']]['status']}for s in HUNTS_BY_MILESTONE.get(key,[])],
-                'bosses':[{'name':name,'status':boss_access[name]['status']}for name in BOSSES_BY_MILESTONE.get(key,[])]}
+                'bosses':[{'name':BOSS_LABELS.get(name,name),'status':boss_access[name]['status']}for name in BOSSES_BY_MILESTONE.get(key,[])]}
     return items

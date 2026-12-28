@@ -302,5 +302,17 @@
       },
       "note": "Referência da montaria: Skewered Fish é o item para domar Jaracal."
     }
+  ],
+  "20-years-a-cook": [
+    {
+      "name": "Draccoon Herald",
+      "kind": "outfit",
+      "source": "https://tibia.gg/en/wiki/draccoon-herald",
+      "sprites": {
+        "male": "1722.png",
+        "female": "1723.png"
+      },
+      "note": "Outfit básico; addons são obtidos separadamente."
+    }
   ]
 }

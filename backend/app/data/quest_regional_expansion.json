@@ -1,0 +1,371 @@
+{
+  "reviewed_at": "2026-12-28",
+  "quests": [
+    {
+      "slug": "20-years-a-cook",
+      "name": "20 Years a Cook",
+      "categories": [
+        "hunts",
+        "bosses",
+        "cosmetics"
+      ],
+      "required_level": 0,
+      "recommended_level": 400,
+      "source_url": "https://tibia.gg/en/wiki/20-years-a-cook",
+      "reviewed_at": "2026-12-28",
+      "milestones": [
+        {
+          "slug": "introduction",
+          "title": "Cheaty e o velho amigo",
+          "requirement": "Conversar com Cheaty, The Draccoon e o contato de Kazordoon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ghost-hunt",
+          "title": "Ghost Hunt",
+          "requirement": "Resolver a tarefa dos fantasmas e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "potion",
+          "title": "A poção",
+          "requirement": "Usar a poção e conferir a missão com The Draccoon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "fried",
+          "title": "Revenge Best Served Fried!",
+          "requirement": "Concluir a tarefa de Fryclops e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "in-charge",
+          "title": "In Charge",
+          "requirement": "Resolver a coleta de cristais em equipe; atenção ao dano refletido.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "charged-machine",
+          "title": "A máquina carregada",
+          "requirement": "Usar a máquina conforme a missão; levar Spike Sword.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "language",
+          "title": "Linguagem bonelord",
+          "requirement": "Vencer o desafio cronometrado do porão e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "bulltaur-entry",
+          "title": "Bulltaur Lair · entrada",
+          "requirement": "Receber a missão e confirmar a entrada pelo lixo em Plains of Havoc.",
+          "spots": [
+            "poh-bulltaur-lair"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "bulltaur-machine",
+          "title": "Bulltaur Lair · máquina",
+          "requirement": "Reprogramar a máquina no piso profundo e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "serpentine",
+          "title": "Serpentine Tower",
+          "requirement": "Completar a triangulação e aguardar a atualização dentro da câmara.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ship-dragon",
+          "title": "Navio e Titano Dragon",
+          "requirement": "Em Meriana, concluir o combate naval e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "outfit",
+          "title": "Draccoon Herald · outfit básico",
+          "requirement": "Recolher a recompensa com The Draccoon; addons são separados.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "breeding-ground",
+          "title": "Nimmersatt’s Breeding Ground · entrada",
+          "requirement": "Após a linha principal, confirmar o acesso no Temple of Equilibrium.",
+          "spots": [
+            "nimmersatt-breeding-ground"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "dragon-hoard",
+          "title": "The Dragon Hoard · acesso",
+          "requirement": "Conferir o portal da sala dos sete dragões; não marca vitórias.",
+          "spots": [],
+          "bosses": [
+            "Maliz",
+            "Vengar",
+            "Bruton",
+            "Greedok",
+            "Vilear",
+            "Crultor",
+            "Despor",
+            "Dragon Pack"
+          ]
+        }
+      ],
+      "notes": "Premium; equipe de até cinco. Preparação sugerida varia entre 350 e 400 nas fontes; usamos 400. Falhas de tasks têm espera própria. Meriana é necessária mais adiante; a missão 8 de The New Frontier abre a rota de portal em Zao, não inicia esta quest. Não confundir réplicas e minigames com abates do Bosstiary.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "400 é recomendação de preparo, não requisito de porta. A etapa e a equipe alteram o risco.",
+      "cosmetic_rewards": [
+        "Draccoon Herald · outfit básico"
+      ],
+      "cosmetic_source_url": "https://tibia.gg/en/wiki/20-years-a-cook",
+      "sources": [
+        "https://www.tibiawiki.com.br/wiki/20_Years_a_Cook_Quest"
+      ]
+    },
+    {
+      "slug": "uneasy-alliance",
+      "name": "An Uneasy Alliance",
+      "categories": [
+        "qol"
+      ],
+      "required_level": 0,
+      "recommended_level": 70,
+      "source_url": "https://tibia.gg/en/wiki/an-uneasy-alliance",
+      "reviewed_at": "2026-12-28",
+      "milestones": [
+        {
+          "slug": "wrath-kahn",
+          "title": "The Wrath of the Kahn",
+          "requirement": "Derrotar Renegade Orc e reportar a Curos.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "maw-dragon",
+          "title": "The Maw of the Dragon",
+          "requirement": "Destruir o Scrying Ball na torre e reportar a Curos.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "daily-tasks",
+          "title": "Curos · tasks diárias liberadas",
+          "requirement": "Confirmar as tasks após as duas missões; a marcação não executa uma diária.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium. Exige as seis primeiras missões de The New Frontier. As quatro tasks diárias são aleatórias e têm intervalo próprio; não são quatro missões obrigatórias para concluir a linha. A rota de Muggy Plains tem acesso separado.",
+      "dependencies": [
+        "new-frontier:days-doom"
+      ],
+      "exclusive_group": null,
+      "level_note": ""
+    },
+    {
+      "slug": "oramond",
+      "name": "Oramond",
+      "categories": [
+        "qol"
+      ],
+      "required_level": 0,
+      "recommended_level": 200,
+      "source_url": "https://tibia.gg/en/wiki/oramond-quest",
+      "reviewed_at": "2026-12-28",
+      "milestones": [
+        {
+          "slug": "communications",
+          "title": "Communication Breakdown",
+          "requirement": "Doubleday: conferir a task das cores.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "combinatorics",
+          "title": "Combinatorics",
+          "requirement": "Doubleday: conferir a sequência de criaturas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "probing",
+          "title": "Probing",
+          "requirement": "Doubleday: conferir as medições.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ancient-sewers",
+          "title": "The Ancient Sewers",
+          "requirement": "Elliott: conferir os geradores.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "roots",
+          "title": "To Take Roots",
+          "requirement": "Conferir a entrega de Juicy Roots.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "powder",
+          "title": "The Powder of the Stars",
+          "requirement": "Conferir a coleta e a entrega.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "turnips",
+          "title": "Rathleton Turnip Party",
+          "requirement": "Terrence: conferir as caixas.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "sabotage",
+          "title": "Sabotage",
+          "requirement": "Terrence: conferir a sabotagem.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rot",
+          "title": "Taking The Rot Out",
+          "requirement": "Terrence: Rot Elementals ou Glooth Blobs.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "beast",
+          "title": "The Name Of The Beast",
+          "requirement": "Commoner: Blood Beasts.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "minor-taurs",
+          "title": "The Minor Taurs",
+          "requirement": "Commoner: Mooh’Tah Warriors, Minotaur Hunters ou Worm Priestesses.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rust",
+          "title": "Rust In Pieces",
+          "requirement": "Inhabitant: Rustheap Golems ou Metal Gargoyles.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "major-taurs",
+          "title": "The Major Taurs",
+          "requirement": "Citizen: Moohtants, Minotaur Amazons ou Execowtioners.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "merlay",
+          "title": "Dr. Merlay’s Misery",
+          "requirement": "Conferir o trabalho com Dr. Merlay.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "bandits",
+          "title": "The Glooth Bandits",
+          "requirement": "Citizen: conferir a missão de Elbert.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "statues",
+          "title": "Four Demanding Statues",
+          "requirement": "Citizen: conferir as estátuas e o reporte.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "plague",
+          "title": "The Mutated Glooth Plague",
+          "requirement": "Citizen: conferir o conversor.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ship",
+          "title": "The Gloud Ship",
+          "requirement": "Citizen: conferir a missão de Zeronex.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "capsules",
+          "title": "Glooth Capsules",
+          "requirement": "Após Four Demanding Statues: entregas a Elbert.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "nature",
+          "title": "Nature’s Balance",
+          "requirement": "Citizen: conferir a task de Drystan.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "worms",
+          "title": "Tending Gloothworms",
+          "requirement": "Citizen: conferir a tarefa de Wesley e seu intervalo.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "ship-tasks",
+          "title": "The Gloud Ship · tasks",
+          "requirement": "Conferir as tarefas repetíveis de Zeronex.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Checklist de conferência: Oramond reúne tasks repetíveis e missões únicas, sem encerramento definitivo. Marcar não soma votos, abates ou ranks. Promoções são registradas em Rathleton; Oramond West não exige conclusão deste checklist. As tarefas não formam uma sequência única.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "200 é referência geral; tasks e setores têm dificuldades diferentes. Ranks são requisitos de tarefas específicas, não do início de Oramond.",
+      "checklist_only": true
+    }
+  ],
+  "updates": {
+    "lost-brother": {
+      "reviewed_at": "2026-12-28",
+      "notes": "Investigar os restos e reportar a Tarun libera seu comércio e serve a outras linhas. Pré-requisito de Within the Tides e The Lament; não é requisito da caça regular em Asura Palace. O marco report e suas marcações anteriores são preservados."
+    }
+  },
+  "extensions": {
+    "new-frontier": [
+      {
+        "slug": "days-doom",
+        "title": "Mission 06: Days Of Doom",
+        "requirement": "Concluir a missão 6 e conferir o Quest Log; requisito de An Uneasy Alliance.",
+        "spots": [],
+        "bosses": []
+      }
+    ]
+  }
+}

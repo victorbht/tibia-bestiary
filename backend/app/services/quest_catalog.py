@@ -589,3 +589,8 @@ for name in ('rakesh moonfang','the moonsnow magnolia'):
     BOSS_REQUIREMENTS[name].extend(['shards-broken-moon:entrance','within-tides:story-complete','grimvale:city-doors'])
 BOSS_REQUIREMENTS['vladrukh'].extend(['bloody-tusks:mist','bloody-tusks:dungeons','bloody-tusks:ritual','blood-brothers:vengoth'])
 BOSS_REQUIREMENTS['the pale worm'].append('feaster-souls:zarganash')
+
+# 20 Years a Cook: entrance checkpoints are separate from machine completion,
+# outfit collection and boss victories. Source: tibia.gg/en/wiki/20-years-a-cook.
+for name in ('maliz','vengar','bruton','greedok','vilear','crultor','despor','dragon pack'):
+    BOSS_CONDITIONS[name]=['Confirme o acesso e a disponibilidade da sala de The Dragon Hoard, além da equipe e da ordem dos dragões. O marco de entrada não registra vitórias nem controla cooldowns.']

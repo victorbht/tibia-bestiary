@@ -274,7 +274,17 @@ Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação ded
 - [x] Atalhos para pré-requisito e marco pendente, sem deduzir ou alterar progresso.
 - [x] Seis resumos de preparação com fonte e data; referências do Quest Log ampliadas de 16 para 20 quests.
 - [x] Cobertura editorial por marco e filtros de lacunas / pré-requisitos.
-- [ ] Ampliar gradualmente os resumos e referências nas 55 quests ainda sem entrada específica do Quest Log; conferir por fonte e etapa.
+- [ ] Ampliar gradualmente os resumos e referências nas 54 quests ainda sem entrada específica do Quest Log; conferir por fonte e etapa.
 - [ ] Próxima revisão de UX: observar a compreensão de mínimo, recomendação e estado desconhecido com usuários reais em celular.
 
 Ver [guia e limites de cobertura](quest-log-guide.md).
+
+
+### Quests regionais · 28/12/2026
+
+- [x] 20 Years a Cook, An Uneasy Alliance e Oramond cadastradas com fontes e preparação.
+- [x] The Lost Brother enriquecida sem duplicar ou alterar o marco salvo.
+- [x] Entradas de Bulltaur Lair / Nimmersatt e The Dragon Hoard separadas de vitórias e recompensas.
+- [x] Oramond como checklist de conferência; ranks permanecem em Rathleton.
+- [x] Sprite e recompensa Draccoon Herald integrados à galeria; posse permanece manual.
+- [x] Missão 6 de New Frontier como pré-requisito explícito de An Uneasy Alliance, sem inferência dos registros antigos.

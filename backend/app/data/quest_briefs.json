@@ -81,6 +81,85 @@
       "caution": "Viagem a Goroma, barreira e acessos às outras ilhas são marcos diferentes. O mínimo indicado não garante acesso ou segurança em todas elas.",
       "source_url": "https://www.tibiawiki.com.br/wiki/The_Shattered_Isles_Quest",
       "milestone_levels": {}
+    },
+    "20-years-a-cook": {
+      "purpose": "Liberar Bulltaur Lair, Nimmersatt’s Breeding Ground e o outfit Draccoon Herald.",
+      "start": {
+        "npc": "Cheaty → The Draccoon",
+        "place": "Venore"
+      },
+      "prepare": [
+        "Spike Sword; Rope, Shovel e Destroy Field Rune nos trechos indicados."
+      ],
+      "caution": "Organize a equipe. Entradas, recompensa e confronto dos sete dragões são confirmações separadas.",
+      "source_url": "https://tibia.gg/en/wiki/20-years-a-cook",
+      "reviewed_at": "2026-12-28",
+      "milestone_levels": {},
+      "related_quests": [
+        {
+          "slug": "shattered-isles",
+          "label": "Conferir Meriana"
+        },
+        {
+          "slug": "new-frontier",
+          "label": "Conferir a rota de Zao"
+        }
+      ]
+    },
+    "lost-brother": {
+      "purpose": "Liberar o comércio de Tarun e avançar nos pré-requisitos de outras quests.",
+      "start": {
+        "npc": "Tarun",
+        "place": "Tiquanda · caminho para Asura Palace"
+      },
+      "prepare": [
+        "Leve Rope e suprimentos; Dwarven Ring é opcional."
+      ],
+      "caution": "Aceite a busca antes de investigar os restos. Volte a Tarun para concluir.",
+      "source_url": "https://tibia.gg/en/wiki/the-lost-brother-quest",
+      "reviewed_at": "2026-12-28",
+      "milestone_levels": {},
+      "related_quests": [
+        {
+          "slug": "within-tides",
+          "label": "Ver Within the Tides"
+        }
+      ]
+    },
+    "uneasy-alliance": {
+      "purpose": "Obter Tomes of Knowledge e liberar as tasks de Curos.",
+      "start": {
+        "npc": "Curos",
+        "place": "Zao Steppe · acampamento orc"
+      },
+      "prepare": [
+        "Arma corpo a corpo, Rope, Shovel e meios de subir a elevação."
+      ],
+      "caution": "Concluir as duas missões libera as diárias; não registra a execução delas.",
+      "source_url": "https://tibia.gg/en/wiki/an-uneasy-alliance",
+      "reviewed_at": "2026-12-28",
+      "milestone_levels": {},
+      "related_quests": []
+    },
+    "oramond": {
+      "purpose": "Organizar as tarefas que rendem direitos de voto em Rathleton.",
+      "start": {
+        "npc": "Doubleday, Elliott e Terrence",
+        "place": "Rathleton e arredores"
+      },
+      "prepare": [
+        "Escolha a tarefa e confira seu rank e itens na referência."
+      ],
+      "caution": "Votos obtidos, votos usados e promoção são estados diferentes. Este checklist não controla saldos.",
+      "source_url": "https://tibia.gg/en/wiki/oramond-quest",
+      "reviewed_at": "2026-12-28",
+      "milestone_levels": {},
+      "related_quests": [
+        {
+          "slug": "rathleton",
+          "label": "Conferir ranks e votação"
+        }
+      ]
     }
   }
 }

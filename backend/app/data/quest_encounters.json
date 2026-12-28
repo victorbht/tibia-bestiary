@@ -1183,6 +1183,206 @@
           ]
         }
       ]
+    },
+    "20-years-a-cook": {
+      "source_url": "https://tibia.gg/en/wiki/20-years-a-cook",
+      "reviewed_at": "2026-12-28",
+      "note": "Seleção por trecho; réplicas e minigames não equivalem automaticamente a abates de Bosstiary.",
+      "groups": [
+        {
+          "title": "Bulltaur Lair",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Bulltaur Brute"
+            },
+            {
+              "name": "Bulltaur Alchemist"
+            },
+            {
+              "name": "Bulltaur Forgepriest"
+            }
+          ]
+        },
+        {
+          "title": "Nimmersatt’s Breeding Ground",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Wardragon"
+            },
+            {
+              "name": "Dragolisk"
+            },
+            {
+              "name": "Mega Dragon"
+            }
+          ]
+        },
+        {
+          "title": "The Dragon Hoard",
+          "kind": "boss",
+          "condition": "Sala própria após o acesso; confira disponibilidade, equipe e ordem dos dragões.",
+          "creatures": [
+            {
+              "name": "Maliz"
+            },
+            {
+              "name": "Vengar"
+            },
+            {
+              "name": "Bruton"
+            },
+            {
+              "name": "Greedok"
+            },
+            {
+              "name": "Vilear"
+            },
+            {
+              "name": "Crultor"
+            },
+            {
+              "name": "Despor"
+            },
+            {
+              "name": "Dragon Pack"
+            }
+          ]
+        }
+      ]
+    },
+    "lost-brother": {
+      "source_url": "https://tibia.gg/en/wiki/the-lost-brother-quest",
+      "reviewed_at": "2026-12-28",
+      "note": "Criaturas do percurso; não existe uma task de abates para concluir a busca.",
+      "groups": [
+        {
+          "title": "Asura Palace",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Dawnfire Asura"
+            },
+            {
+              "name": "Midnight Asura"
+            },
+            {
+              "name": "Frost Flower Asura"
+            },
+            {
+              "name": "Hellspawn"
+            }
+          ]
+        }
+      ]
+    },
+    "uneasy-alliance": {
+      "source_url": "https://tibia.gg/en/wiki/an-uneasy-alliance",
+      "reviewed_at": "2026-12-28",
+      "note": "Missões principais separadas dos encontros possíveis em tarefas diárias.",
+      "groups": [
+        {
+          "title": "Fortaleza e torre",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Orc Leader"
+            },
+            {
+              "name": "Orc Berserker"
+            },
+            {
+              "name": "Lizard Legionnaire"
+            },
+            {
+              "name": "Lizard High Guard"
+            },
+            {
+              "name": "Lizard Dragon Priest"
+            }
+          ]
+        },
+        {
+          "title": "Missão do líder rebelde",
+          "kind": "boss",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Renegade Orc"
+            }
+          ]
+        },
+        {
+          "title": "Foul Spirits",
+          "kind": "conditional",
+          "condition": "Podem aparecer ao falhar na tarefa da flauta.",
+          "creatures": [
+            {
+              "name": "Haunted Treeling"
+            },
+            {
+              "name": "Carniphila"
+            }
+          ]
+        }
+      ]
+    },
+    "oramond": {
+      "source_url": "https://tibia.gg/en/wiki/oramond-quest",
+      "reviewed_at": "2026-12-28",
+      "note": "Exemplos de tarefas em áreas diferentes; não representam um respawn único nem uma composição simultânea.",
+      "groups": [
+        {
+          "title": "New Sewers",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Glooth Golem"
+            },
+            {
+              "name": "Devourer"
+            },
+            {
+              "name": "Glooth Anemone"
+            }
+          ]
+        },
+        {
+          "title": "Arredores e tarefas de Terrence",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Rot Elemental"
+            },
+            {
+              "name": "Glooth Blob"
+            },
+            {
+              "name": "Blood Beast"
+            }
+          ]
+        },
+        {
+          "title": "Factory",
+          "kind": "route",
+          "condition": "",
+          "creatures": [
+            {
+              "name": "Glooth Bandit"
+            },
+            {
+              "name": "Glooth Brigand"
+            }
+          ]
+        }
+      ]
     }
   }
 }

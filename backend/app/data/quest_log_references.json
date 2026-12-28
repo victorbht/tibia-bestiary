@@ -86,6 +86,13 @@
             "Mission 8: An Offer You Can't Refuse"
           ],
           "hint": "Confira a etapa com Zalamon e a passagem para Muggy Plains."
+        },
+        "days-doom": {
+          "missions": [
+            "Mission 06: Days Of Doom"
+          ],
+          "hint": "Confira a sexta missão antes de iniciar An Uneasy Alliance.",
+          "source_url": "https://tibiastats.pl/en/quests/The_New_Frontier_Quest/"
         }
       }
     },
@@ -706,6 +713,196 @@
             "Mission 10: The Final Battle"
           ],
           "hint": "Após Azerus, confira a sala final e o reporte a Palimuth; a batalha sozinha não confirma a coleta da recompensa."
+        }
+      }
+    },
+    "20-years-a-cook": {
+      "name": "20 Years a Cook",
+      "source_url": "https://tibia.gg/en/wiki/20-years-a-cook",
+      "reviewed_at": "2026-12-28",
+      "milestones": {
+        "ghost-hunt": {
+          "missions": [
+            "Ghost Hunt"
+          ],
+          "hint": "Confira a tarefa e o reporte."
+        },
+        "fried": {
+          "missions": [
+            "Revenge Best Served Fried!"
+          ],
+          "hint": "Confira o desafio de Fryclops."
+        },
+        "in-charge": {
+          "missions": [
+            "In Charge"
+          ],
+          "hint": "Confira a coleta e o reporte."
+        }
+      }
+    },
+    "lost-brother": {
+      "name": "Adventurers Guild",
+      "source_url": "https://tibia.gg/en/wiki/the-lost-brother-quest",
+      "reviewed_at": "2026-12-28",
+      "milestones": {
+        "report": {
+          "missions": [
+            "The Lost Brother"
+          ],
+          "hint": "Confira a investigação e o retorno a Tarun; esta missão fica agrupada em Adventurers Guild."
+        }
+      }
+    },
+    "uneasy-alliance": {
+      "name": "An Uneasy Alliance",
+      "source_url": "https://tibia.gg/en/wiki/an-uneasy-alliance",
+      "reviewed_at": "2026-12-28",
+      "milestones": {
+        "wrath-kahn": {
+          "missions": [
+            "The Wrath of the Kahn"
+          ],
+          "hint": "Confira Renegade Orc e o reporte."
+        },
+        "maw-dragon": {
+          "missions": [
+            "The Maw of the Dragon"
+          ],
+          "hint": "Confira a torre e o retorno a Curos."
+        }
+      }
+    },
+    "oramond": {
+      "name": "Oramond",
+      "source_url": "https://tibia.gg/en/wiki/oramond-quest",
+      "reviewed_at": "2026-12-28",
+      "milestones": {
+        "communications": {
+          "missions": [
+            "Communication Breakdown"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "combinatorics": {
+          "missions": [
+            "Combinatorics"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "probing": {
+          "missions": [
+            "Probing"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "ancient-sewers": {
+          "missions": [
+            "The Ancient Sewers"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "roots": {
+          "missions": [
+            "To Take Roots"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "powder": {
+          "missions": [
+            "The Powder of the Stars"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "turnips": {
+          "missions": [
+            "Rathleton Turnip Party"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "sabotage": {
+          "missions": [
+            "Sabotage"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "rot": {
+          "missions": [
+            "Taking The Rot Out"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "beast": {
+          "missions": [
+            "The Name Of The Beast"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "minor-taurs": {
+          "missions": [
+            "The Minor Taurs"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "rust": {
+          "missions": [
+            "Rust In Pieces"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "major-taurs": {
+          "missions": [
+            "The Major Taurs"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "merlay": {
+          "missions": [
+            "Dr. Merlay’s Misery"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "bandits": {
+          "missions": [
+            "The Glooth Bandits"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "statues": {
+          "missions": [
+            "Four Demanding Statues"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "plague": {
+          "missions": [
+            "The Mutated Glooth Plague"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "ship": {
+          "missions": [
+            "The Gloud Ship"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "capsules": {
+          "missions": [
+            "Glooth Capsules"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "nature": {
+          "missions": [
+            "Nature’s Balance"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        },
+        "worms": {
+          "missions": [
+            "Tending Gloothworms"
+          ],
+          "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
         }
       }
     }
