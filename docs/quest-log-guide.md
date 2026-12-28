@@ -2,7 +2,7 @@
 
 Revisão inicial: 12/12/2026.
 
-A página organiza o checklist em Recomendados, Em andamento e Todos. Recomendações consideram progresso registrado, dependências confirmadas e nível sugerido; não atribuem progresso por dedução. Categorias de hunts, bosses e qualidade de vida continuam disponíveis. Busca inclui nomes de missão e locais relacionados.
+A página organiza o checklist em A fazer, Em andamento e Todos. A lista A fazer considera progresso registrado e o filtro de nível; pré-requisitos aparecem separadamente e não atribuem progresso por dedução. Categorias de hunts, bosses e qualidade de vida continuam disponíveis. Busca inclui nomes de missão e locais relacionados.
 
 Pré-requisitos usam as relações já revisadas do catálogo, exibidas como uma árvore. Cada marco lista as hunts e os bosses para os quais contribui, com o estado completo dos requisitos: um marco isolado não declara o local liberado se faltarem outros. Custos, fases de mundo e cooldowns permanecem separados.
 
@@ -38,3 +38,35 @@ Sprites usam os ativos do catálogo existente, sem consultas externas durante o 
 ### Acessos nas hunts sugeridas
 
 As hunts com requisitos mapeados exibem cada etapa necessária, com indicação individual de acesso liberado, falta de conclusão ou progresso não informado. A referência de missão do Quest Log aparece quando revisada. O botão de cada etapa abre a quest correspondente para conferência e atualização. Condições de entrada continuam visíveis; locais sem requisitos mapeados não são tratados como liberados.
+
+
+## Revisão de conteúdo e navegação · 25/12/2026
+
+A lista agora antecipa um benefício de cada quest. Os detalhes separam **Etapas**, **Benefícios**, **Encontros** e **Referências**, sem repetir as recompensas cosméticas em duas listas. O painel inicial distingue mínimo obrigatório, recomendação de combate e quests anteriores. Um vínculo ausente é apresentado como informação não cadastrada, nunca como garantia de acesso.
+
+O atalho de etapa pendente abre e foca um marco não confirmado. Ele não impõe sequência às linhas com caminhos independentes, não marca etapas e não conclui dependências. O atalho de pré-requisito abre a quest correspondente. Os filtros adicionais encontram requisitos a conferir, quests anteriores confirmadas e cobertura incompleta do Quest Log. A busca inclui o NPC inicial e a finalidade nas linhas revisadas.
+
+### Resumos de preparação revisados
+
+Seis linhas recebem finalidade, NPC/local inicial, preparação resumida, observações, fonte e data próprias:
+
+- The Thieves Guild: Dorian, itens iniciais e comércio com Black Bert. [Referência](https://tibia.gg/en/wiki/the-thieves-guild).
+- The Way to Yalahar: viagem inicial separada dos portões e searoutes. [Referência](https://www.tibiawiki.com.br/wiki/In_Service_of_Yalahar_Quest).
+- In Service of Yalahar: Palimuth, itens por missão e level 80 da batalha final; o mínimo geral continua por etapa. [Referência](https://tibia.gg/en/wiki/in-service-of-yalahar).
+- The Djinn War — Marid: Nah’Bob e Haroun, preparação inicial e escolha exclusiva de facção. [Referência](https://tibia.gg/en/wiki/the-djinn-war-marid-faction).
+- The Djinn War — Efreet: Alesar e Yaman, preparação inicial e escolha exclusiva de facção. [Referência](https://tibia.gg/en/wiki/the-djinn-war-efreet-faction).
+- The Shattered Isles: Meriana, Goroma e ilhas seguintes mantêm marcos independentes. [Referência](https://www.tibiawiki.com.br/wiki/The_Shattered_Isles_Quest).
+
+São orientações de preparação, não spoilers completos nem inventário exaustivo de itens. Novos resumos ficam em `backend/app/data/quest_briefs.json`. O mínimo de level da etapa `service-yalahar:battle` é informativo; não altera a marcação manual de um personagem nem infere a conclusão.
+
+### Cobertura do Quest Log
+
+O catálogo mantém **75 quests**, agora com **20 entradas de referência do Quest Log**. Foram adicionadas as oito etapas de Thieves Guild, as nove de In Service of Yalahar e referências parciais das facções Djinn. A entrada agrupada dos Djinns é **Factions**, conforme [Tibia Wiki](https://www.tibiawiki.com.br/wiki/The_Djinn_War_Quest). Os marcos de Yalahar dos Djinns continuam sem referência específica, em vez de herdar uma missão sem confirmação.
+
+O indicador `etapas com referência` mede cobertura editorial, não progresso da quest nem revisão de todos os seus requisitos. Fonte e data do resumo, do Quest Log e do catálogo permanecem separadas. As demais quests preservam os dados anteriores e indicam lacunas explicitamente.
+
+Validação: testes de fontes e marcos válidos, cobertura parcial, ausência de inferência de progresso, exclusividade das facções, requisitos desconhecidos, deduplicação de benefícios e busca. O teste integrado usa banco temporário e personagens fictícios; cobre navegação entre seções, leitura sem escrita, foco no marco pendente, salvamento manual e temas em tela estreita.
+
+![Benefícios de uma quest no mobile, com dados fictícios](ui-review/quest-guide-mobile-light.png)
+
+![Preparação e etapas em tema escuro, com dados fictícios](ui-review/quest-guide-mobile-dark.png)

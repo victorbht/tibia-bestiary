@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {questLevelState,matchesQuestLevel,sortQuests,questSearchText} from '../frontend/src/questList.mjs';
+import {questBenefits,questPrerequisites,matchesQuestGuide,questLevelState,matchesQuestLevel,sortQuests,questSearchText} from '../frontend/src/questList.mjs';
 const q=(name,min,rec)=>({name,required_level:min,recommended_level:rec,milestones:[],categories:['hunts']});
 test('known minimum and recommendation both matter for low-level suggestions',()=>{
  assert.equal(questLevelState(q('Low',0,25),30),'suitable');
@@ -27,4 +27,29 @@ test('search includes cosmetic rewards, mission and encounter names without acce
  const row={...q('Acesso à ilha',0,25),cosmetic_rewards:['Chapéu'],quest_log:{name:'Quest Log'},encounters:{groups:[{creatures:[{name:'Dragon'}]}]},milestones:[{title:'Missão',quest_log:{missions:['The Hat']},unlocks:{hunts:[{name:'Caverna'}],bosses:[]}}]};
  const text=questSearchText(row);
  for(const query of ['acesso a ilha','chapeu','the hat','dragon','caverna'])assert.ok(text.includes(query));
+});
+test('quest benefits deduplicate shared access relations without changing access state',()=>{
+ const hunt={slug:'test-cave',name:'Cave',status:'pending'},boss={name:'Azerus',status:'unknown'};
+ const row={...q('Benefits',0,80),cosmetic_rewards:['Outfit','Outfit'],milestones:[{unlocks:{hunts:[hunt],bosses:[boss]}},{unlocks:{hunts:[hunt],bosses:[boss]}}]};
+ const benefits=questBenefits(row);
+ assert.equal(benefits.hunts.length,1);assert.equal(benefits.hunts[0].status,'pending');
+ assert.equal(benefits.bosses.length,1);assert.deepEqual(benefits.cosmetics,['Outfit']);
+ assert.equal(row.milestones.length,2);
+});
+test('missing dependency mappings cannot be presented as confirmed',()=>{
+ const row={...q('Child',0,80),dependencies:['parent:step'],dependency_steps:[]};
+ assert.equal(questPrerequisites(row),'to_check');
+ assert.equal(matchesQuestGuide(row,'confirmed'),false);
+ assert.equal(matchesQuestGuide(row,'prerequisites'),true);
+ row.dependency_steps=[{key:'parent:step',unlocked:true}];
+ assert.equal(questPrerequisites(row),'confirmed');
+ assert.equal(questPrerequisites({...row,dependencies:[]}),'none');
+ assert.equal(matchesQuestGuide({...row,dependencies:[]},'confirmed'),false);
+});
+test('Quest Log coverage is per checkpoint and search includes verified starting NPCs',()=>{
+ const row={...q('Guild',0,70),guide:{purpose:'Negociar com Black Bert',start:{npc:'Dorian',place:'Thais · Docas'}},milestones:[{title:'Ivory',quest_log:{missions:['Ivory Poaching']}},{title:'Final'}]};
+ assert.ok(questSearchText(row).includes('dorian'));
+ assert.ok(questSearchText(row).includes('black bert'));
+ assert.equal(matchesQuestGuide(row,'missing-log'),true);
+ row.milestones.pop();assert.equal(matchesQuestGuide(row,'missing-log'),false);
 });

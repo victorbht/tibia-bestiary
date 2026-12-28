@@ -1,0 +1,86 @@
+{
+  "reviewed_at": "2026-12-25",
+  "quests": {
+    "thieves-guild": {
+      "purpose": "Liberar o comércio com Black Bert e escolher uma das recompensas finais.",
+      "start": {
+        "npc": "Dorian",
+        "place": "Thais · sob as docas"
+      },
+      "prepare": [
+        "10 Tusks para a primeira missão; Lock Picks para a segunda.",
+        "Reserve dinheiro para documentos, deslocamentos e a alternativa da chave."
+      ],
+      "caution": "O trecho final passa pela Dark Cathedral; o level sugerido não se aplica apenas às entregas iniciais.",
+      "source_url": "https://tibia.gg/en/wiki/the-thieves-guild",
+      "milestone_levels": {}
+    },
+    "service-yalahar": {
+      "purpose": "Facilitar a circulação entre quarters e avançar até Azerus e a recompensa Yalaharian.",
+      "start": {
+        "npc": "Palimuth",
+        "place": "Yalahar · ao norte do depot"
+      },
+      "prepare": [
+        "Crowbar na primeira missão; Animal Cure na quinta; Helmet of the Deep na sétima."
+      ],
+      "caution": "As missões iniciais podem ser feitas antes do level 80. A barreira de nível é da batalha final; portões precisam de confirmação separada.",
+      "source_url": "https://tibia.gg/en/wiki/in-service-of-yalahar",
+      "milestone_levels": {
+        "battle": 80
+      }
+    },
+    "way-yalahar": {
+      "purpose": "Liberar a primeira viagem a Yalahar. As searoutes e os portões dos quarters são acompanhados separadamente.",
+      "start": {
+        "npc": "Explorer Society",
+        "place": "Carlin / Northport"
+      },
+      "prepare": [
+        "Confira a rota da sua conta e a entrega da Dwarven Pickaxe para o rank Novice."
+      ],
+      "caution": "Entrar na cidade não conclui In Service of Yalahar.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/In_Service_of_Yalahar_Quest",
+      "milestone_levels": {}
+    },
+    "djinn-blue": {
+      "purpose": "Vender equipamentos a Nah’Bob e Haroun e acompanhar os acessos da facção Marid.",
+      "start": {
+        "npc": "Melchior → Umar",
+        "place": "Ankrahmun → Ashta’daramai"
+      },
+      "prepare": [
+        "Aprenda a saudação com Melchior; leve Cookbook e Cheese para as missões iniciais."
+      ],
+      "caution": "Escolha apenas uma facção. To Appease the Mighty deixa de ficar disponível ao iniciar a guerra.",
+      "source_url": "https://tibia.gg/en/wiki/the-djinn-war-marid-faction",
+      "milestone_levels": {}
+    },
+    "djinn-green": {
+      "purpose": "Vender equipamentos a Alesar e Yaman e acompanhar os acessos da facção Efreet.",
+      "start": {
+        "npc": "Melchior → Ubaid",
+        "place": "Ankrahmun → Mal’ouquah"
+      },
+      "prepare": [
+        "Aprenda a saudação com Melchior e prepare-se para a torre inimiga e o Orc King."
+      ],
+      "caution": "Escolha apenas uma facção. To Appease the Mighty deixa de ficar disponível ao iniciar a guerra.",
+      "source_url": "https://tibia.gg/en/wiki/the-djinn-war-efreet-faction",
+      "milestone_levels": {}
+    },
+    "shattered-isles": {
+      "purpose": "Expandir as viagens por Meriana, Nargor e as Forbidden Islands.",
+      "start": {
+        "npc": "Eleonore",
+        "place": "Liberty Bay"
+      },
+      "prepare": [
+        "Confira a linha da ilha desejada antes de reunir itens: Meriana e Goroma têm entradas independentes."
+      ],
+      "caution": "Viagem a Goroma, barreira e acessos às outras ilhas são marcos diferentes. O mínimo indicado não garante acesso ou segurança em todas elas.",
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Shattered_Isles_Quest",
+      "milestone_levels": {}
+    }
+  }
+}

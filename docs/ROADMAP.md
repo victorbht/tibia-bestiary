@@ -265,3 +265,16 @@ Solicitado em 24/12/2026. Incluir na próxima revisão geral uma avaliação ded
 - Preferência persistida por conta, com revisão para concorrência, ocultação e restauração enquanto houver passos pendentes.
 - Conclusão verificada no servidor e persistida para não reaparecer após apagar uma hunt ou um objetivo.
 - Primeira criação vai direto ao Dashboard; escolha de objetivo mostra uma orientação junto ao Bestiary. Detalhes em [Primeiros passos](primeiros-passos.md).
+
+
+### Quests e acessos · revisão de conteúdo e UX (25/12/2026)
+
+- [x] Benefício resumido na lista; mínimo, recomendação e requisitos anteriores separados nos detalhes.
+- [x] Seções de etapas, benefícios, encontros e referências; sem duplicação de cosméticos.
+- [x] Atalhos para pré-requisito e marco pendente, sem deduzir ou alterar progresso.
+- [x] Seis resumos de preparação com fonte e data; referências do Quest Log ampliadas de 16 para 20 quests.
+- [x] Cobertura editorial por marco e filtros de lacunas / pré-requisitos.
+- [ ] Ampliar gradualmente os resumos e referências nas 55 quests ainda sem entrada específica do Quest Log; conferir por fonte e etapa.
+- [ ] Próxima revisão de UX: observar a compreensão de mínimo, recomendação e estado desconhecido com usuários reais em celular.
+
+Ver [guia e limites de cobertura](quest-log-guide.md).

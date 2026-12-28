@@ -551,6 +551,163 @@
           "hint": "A partir desta missão há requisito de level 40; confirmar também as missões finais e o relato a Bozo."
         }
       }
+    },
+    "thieves-guild": {
+      "name": "The Thieves Guild",
+      "source_url": "https://tibia.gg/en/wiki/the-thieves-guild",
+      "reviewed_at": "2026-12-25",
+      "milestones": {
+        "ivory": {
+          "missions": [
+            "Mission 1: Ivory Poaching"
+          ],
+          "hint": "Confira a entrega dos tusks e o reporte a Dorian."
+        },
+        "burglary": {
+          "missions": [
+            "Mission 2: Burglary"
+          ],
+          "hint": "Confira o furto em Carlin e o retorno a Dorian."
+        },
+        "invitation": {
+          "missions": [
+            "Mission 3: Invitation"
+          ],
+          "hint": "Confira a obtenção do convite e o reporte."
+        },
+        "bridge": {
+          "missions": [
+            "Mission 4: Bridge Robbery"
+          ],
+          "hint": "Confira os documentos, o disfarce e o retorno a Dorian."
+        },
+        "debts": {
+          "missions": [
+            "Mission 5: Enforcing Debts"
+          ],
+          "hint": "Confira a cobrança e seu reporte."
+        },
+        "fish": {
+          "missions": [
+            "Mission 6: Fishnapping"
+          ],
+          "hint": "Confira a recuperação do peixe e a entrega."
+        },
+        "blackmail": {
+          "missions": [
+            "Mission 7: Blackmail"
+          ],
+          "hint": "Confira a carta comprometora e o reporte."
+        },
+        "bert": {
+          "missions": [
+            "Mission 8: Message"
+          ],
+          "hint": "Confira o aviso na Dark Cathedral e a conclusão com Dorian; teste o comércio com Black Bert."
+        }
+      }
+    },
+    "djinn-blue": {
+      "name": "Factions",
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Djinn_War_Quest",
+      "reviewed_at": "2026-12-25",
+      "milestones": {
+        "trade": {
+          "missions": [
+            "The Djinn War - Marid Faction"
+          ],
+          "hint": "Procure a facção escolhida dentro de Factions. Confirme a última missão e teste o comércio; as duas facções são exclusivas."
+        },
+        "enemy-tower": {
+          "missions": [
+            "Mission 2: The spy report"
+          ],
+          "hint": "Confira a missão de Fa’hradin e a porta secreta de Mal’ouquah.",
+          "source_url": "https://tibia.gg/en/wiki/the-djinn-war-marid-faction"
+        }
+      }
+    },
+    "djinn-green": {
+      "name": "Factions",
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Djinn_War_Quest",
+      "reviewed_at": "2026-12-25",
+      "milestones": {
+        "trade": {
+          "missions": [
+            "The Djinn War - Efreet Faction"
+          ],
+          "hint": "Procure a facção escolhida dentro de Factions. Confirme a última missão e teste o comércio; as duas facções são exclusivas."
+        },
+        "enemy-tower": {
+          "missions": [
+            "Mission 2: The Tear of Daraman"
+          ],
+          "hint": "Confira a missão de Alesar e a entrada secreta de Ashta’daramai.",
+          "source_url": "https://tibia.gg/en/wiki/the-djinn-war-efreet-faction"
+        }
+      }
+    },
+    "service-yalahar": {
+      "name": "In Service of Yalahar",
+      "source_url": "https://tibia.gg/en/wiki/in-service-of-yalahar",
+      "reviewed_at": "2026-12-25",
+      "milestones": {
+        "watchmen": {
+          "missions": [
+            "Mission 2: Watching the Watchmen"
+          ],
+          "hint": "Confira os sete relatórios e o retorno a Palimuth."
+        },
+        "alchemist-gate": {
+          "missions": [
+            "Mission 3: Death to the Deathbringer"
+          ],
+          "hint": "Confira a missão com Yalahari e a liberação solicitada a Palimuth."
+        },
+        "trade-gate": {
+          "missions": [
+            "Mission 4: Good to be Kingpin"
+          ],
+          "hint": "Confira a missão e o mecanismo do portão."
+        },
+        "arena-gate": {
+          "missions": [
+            "Mission 5: Food or Fight"
+          ],
+          "hint": "Confira a escolha da missão e a passagem da Arena."
+        },
+        "cemetery-gate": {
+          "missions": [
+            "Mission 6: Frightening Fuel"
+          ],
+          "hint": "Confira a missão e a passagem do Cemetery Quarter."
+        },
+        "sunken-gate": {
+          "missions": [
+            "Mission 7: A Fishy Mission"
+          ],
+          "hint": "Confira a missão e o portão do Sunken Quarter."
+        },
+        "factory-gate": {
+          "missions": [
+            "Mission 8: Dangerous Machinations"
+          ],
+          "hint": "Confira a missão e o mecanismo do Factory Quarter."
+        },
+        "battle": {
+          "missions": [
+            "Mission 9: Decision",
+            "Mission 10: The Final Battle"
+          ],
+          "hint": "Confira a escolha de lado e a batalha. A porta final exige level 80."
+        },
+        "reward": {
+          "missions": [
+            "Mission 10: The Final Battle"
+          ],
+          "hint": "Após Azerus, confira a sala final e o reporte a Palimuth; a batalha sozinha não confirma a coleta da recompensa."
+        }
+      }
     }
   }
 }
