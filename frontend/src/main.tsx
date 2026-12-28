@@ -110,6 +110,7 @@ import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
+import MobileNavigation from "./MobileNavigation";
 const CommandPalette=lazyPage(()=>import('./CommandPalette'),'Preparando a busca rápida…');
 const Preferences=lazyPage(()=>import('./Preferences'),'Carregando suas configurações…');
 import {PwaProvider} from "./Pwa";
@@ -1388,7 +1389,7 @@ function App() {
   }});
 
   return (
-    <PageStateProvider scope={String(selectedCharacterId??0)}><QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter && activeNavigation!=="dashboard" ? "has-quick-hunt" : ""}`}>
+    <PageStateProvider scope={String(selectedCharacterId??0)}><QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell has-mobile-navigation ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter && activeNavigation!=="dashboard" ? "has-quick-hunt" : ""}`}>
       <a className="workspace-skip" href="#tracker-content" onClick={event=>{event.preventDefault();document.querySelector<HTMLElement>('.workspace-title')?.focus()}}>Ir para o conteúdo</a>
       {mobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Fechar navegação" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="tracker-sidebar" role={mobileMenuOpen ? "dialog" : undefined} aria-modal={mobileMenuOpen || undefined} aria-label={mobileMenuOpen ? "Menu de navegação" : undefined} className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
@@ -1672,7 +1673,7 @@ function App() {
           characters={characters}
           onViewHistory={recipient=>{selectCharacter(recipient.id);setHuntOpen(false);navigateMenu('hunt-history')}}
           initialText={huntDraft}
-          onClose={() => {setHuntDraft("");setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>document.getElementById("quick-hunt-action")?.focus());}}}
+          onClose={() => {setHuntDraft("");setHuntOpen(false);if(quickHuntEntry.current){quickHuntEntry.current=false;requestAnimationFrame(()=>(window.matchMedia("(max-width:1050px)").matches?document.getElementById("mobile-quick-hunt-action"):(document.getElementById("quick-hunt-action")??document.querySelector<HTMLElement>(".summary-register-hunt")??document.querySelector<HTMLElement>(".workspace-title")))?.focus({preventScroll:true}));}}}
           onImported={async (recipient) => {
             setHistoryRevision(value => value + 1);
             await afterProgressChange();
@@ -1707,6 +1708,7 @@ function App() {
       )}
 
       {selectedCharacter && activeNavigation!=="dashboard" && <QuickHuntButton characterName={selectedCharacter.name} disabled={loading} onClick={() => {quickHuntEntry.current=true;setMobileMenuOpen(false);setHuntOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')?.focus());}}/>}
+      <MobileNavigation active={activeNavigation} online={!!online} characterName={selectedCharacter?.name} disabled={loading} drawerOpen={mobileMenuOpen} onNavigate={navigateMenu} onHunt={()=>{quickHuntEntry.current=true;setHuntOpen(true)}}/>
 
       {toast && (
         <button type="button" className={`toast ${toast.tone}`} onClick={() => setToast(null)}>

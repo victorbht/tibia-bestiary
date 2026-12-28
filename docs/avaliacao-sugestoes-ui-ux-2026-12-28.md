@@ -124,4 +124,14 @@ Medição do build local revisado (tamanhos brutos, não tempo de rede): JavaScr
 
 Validação: testes de busca e URLs; falha de importação seguida de recuperação; isolamento de filtros por personagem; navegador Voltar; cenários sintéticos completos em mobile/desktop e temas claro/escuro; importação revisada de hunt, equipamentos, mercado, privacidade, comparação, exportação PNG, diálogos e build PWA. Nenhum teste usa personagens ou gravações de produção.
 
-Mantidos para avaliação posterior: navegação inferior mobile (evitar duplicação com o menu e botão flutuante), banners decorativos e atalhos adicionais de desfazer que exigem as regras de recuperação do servidor.
+Mantidos para avaliação posterior: banners decorativos e atalhos adicionais de desfazer que exigem as regras de recuperação do servidor.
+
+
+## Navegação mobile
+
+- Quatro destinos persistentes: Dashboard, Bestiary, Hunts e Comunidade. O centro registra uma hunt para o personagem atual; Hunts abre o histórico.
+- O botão central substitui o botão flutuante no celular. Os atalhos repetidos do Dashboard ficam ocultos nessa largura, mantendo Minha jornada. O menu superior continua reunindo todas as ferramentas.
+- A barra fica oculta e indisponível ao abrir o menu ou um modal. Fechar o registro de hunt retorna o foco ao acionador, com alternativa para o Dashboard ao mudar para desktop.
+- Espaço inferior reservado nas páginas e nas notificações evita bloquear suas últimas ações. O layout usa os limites seguros da tela e mantém alvos de toque de pelo menos 44 pixels, inclusive em paisagem.
+- Sem personagem, Hunts fica desabilitado e Registrar não aparece. A fonte, a seleção do personagem, os filtros e a navegação desktop são preservados.
+- Conferência integrada com conta sintética: 320, 390, 640, 844 (paisagem), 1050, 1051 e 1366 pixels; temas claro/escuro; menu, diálogos, importação de hunt e estado vazio.
