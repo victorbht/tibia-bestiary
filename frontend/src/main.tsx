@@ -3,7 +3,7 @@ import type {Command} from './commandSearch.mjs';
 import HuntPreviewProgress from './HuntPreviewProgress';
 import lazyPage from './lazyPage';
 import useWorkspaceHistory from './useWorkspaceHistory';
-import {setWorkspaceRoute} from './workspaceRoutes.mjs';
+import {setWorkspaceRoute,workspacePages} from './workspaceRoutes.mjs';
 import {PageStateProvider,usePageState} from './pageState';
 import GettingStarted from './GettingStarted';
 import FilterDisclosure from './FilterDisclosure';
@@ -111,6 +111,7 @@ import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
 import MobileNavigation from "./MobileNavigation";
+import DetailSections from "./DetailSections";
 const CommandPalette=lazyPage(()=>import('./CommandPalette'),'Preparando a busca rápida…');
 const Preferences=lazyPage(()=>import('./Preferences'),'Carregando suas configurações…');
 import {PwaProvider} from "./Pwa";
@@ -774,7 +775,7 @@ function App() {
   const [worldMapOpen,setWorldMapOpen]=useState(()=>window.location.hash.startsWith("#map="));
   const [mapFocus,setMapFocus]=useState<MapFocus>({});
   useEffect(()=>{const open=(event:Event)=>{showWorkspacePage('world-map');setMapFocus((event as CustomEvent<MapFocus>).detail??{});setPlannerTarget(null);setObjectivesOpen(false);setBossDetailTarget(null);setMobileMenuOpen(false)};window.addEventListener("tracker:open-map",open);return()=>window.removeEventListener("tracker:open-map",open)},[]);
-  const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('hunts');
+  const [questsOpen,setQuestsOpen]=useState(false),[questFocus,setQuestFocus]=useState<string|undefined>(),[questCategory,setQuestCategory]=useState('all');
   useEffect(()=>{const open=(event:Event)=>{const detail=(event as CustomEvent<{questSlug?:string;category?:string;characterId?:number}>).detail;if(detail?.characterId){if(!characters.some(c=>c.id===detail.characterId))return;selectCharacter(detail.characterId)}showWorkspacePage('quests');setQuestFocus(detail?.questSlug);setQuestCategory(detail?.category??'hunts');setMobileMenuOpen(false);setPlannerTarget(null);setBossDetailTarget(null);setObjectivesOpen(false)};window.addEventListener('tracker:open-quests',open);return()=>window.removeEventListener('tracker:open-quests',open)},[characters]);
   useEffect(() => {const open=()=>{showWorkspacePage('preferences');setMobileMenuOpen(false)};window.addEventListener('tracker:open-preferences',open);return()=>window.removeEventListener('tracker:open-preferences',open)},[]);
   const mobileMenuTrigger = useRef<HTMLButtonElement>(null);
@@ -1326,14 +1327,15 @@ function App() {
     
     setCollectorMonitorOpen(id==='collector-monitor');setItemCatalogOpen(id==='item-catalog');setMarketOpen(id==='market');setWorldMapOpen(id==='world-map');setQuestsOpen(id==='quests');setFaqOpen(id==='faq');setPreferencesOpen(id==='preferences');setHistoryOpen(id==='hunt-history');setPlanningTool(null);setLiveOpen(false);
   }
-  function navigateMenu(id: string) {
+  function navigateMenu(id: string, fromHistory=false) {
+    if(!fromHistory&&workspacePages.includes(id))setWorkspaceRoute({page:id});
     setMobileMenuOpen(false);
     if (['profiles','journey','collector-monitor','item-catalog','market','world-board','today','world-map','quests','faq','hunt-history','preferences','dashboard','evolution','hunt-objectives','boss-objectives','bestiary','classes','bosstiary'].includes(id)) showWorkspacePage(id);
     const communityEvent = {profiles:"tracker:open-community",ranking:"tracker:open-leaderboard",challenges:"tracker:open-challenges",achievements:"tracker:open-achievements",invites:"tracker:open-invites", "market-collectors":"tracker:open-market-collectors", "offline-import":"tracker:open-import"}[id];
     if (communityEvent) { window.dispatchEvent(new CustomEvent(communityEvent,{detail:{characterId:selectedCharacterId}}));return; }
     if (id === "journey") {setHomeOpen(false);}
     else if (id === "world-map") {setMapFocus({});setWorldMapOpen(true);}
-    else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("hunts");setQuestsOpen(true);}
+    else if (id === "quests") {setQuestFocus(undefined);setQuestCategory("all");setQuestsOpen(true);if(!fromHistory)window.dispatchEvent(new CustomEvent('tracker:quest-route',{detail:{}}));}
     else if (id === "faq") {setFaqOpen(true);}
     else if (id === "preferences") {setPreferencesOpen(true);}
     else if (id === "world-board") {setDashboardSection("worldboard");setHomeOpen(true);}
@@ -1379,12 +1381,12 @@ function App() {
   function chooseCommand(result:Command){setCommandsOpen(false);if(result.kind==='creature'){const row=allBestiaryRows.find(r=>String(r.creature_id)===result.id);if(row)openCreatureDetails(row)}else if(result.kind==='boss'){const row=allBosstiaryRows.find(r=>String(r.boss_id)===result.id);if(row)setBossDetailTarget(row)}else navigateMenu(result.id)}
 
   useWorkspaceHistory({page:activeNavigation,ready:!loading,onNavigate:route=>{
-    if(!selectedCharacterId&&['journey','quests','market','hunt-history','evolution','hunt-objectives','boss-objectives','bounties','charms','live-hunt'].includes(route.page)){navigateMenu('dashboard');return 'dashboard'}
-    if(route.page==='collector-monitor'&&!isAdmin){navigateMenu('dashboard');return 'dashboard'}
-    if(['profiles','world-board'].includes(route.page)&&!online){navigateMenu('dashboard');return 'dashboard'}
+    if(!selectedCharacterId&&['journey','quests','market','hunt-history','evolution','hunt-objectives','boss-objectives','bounties','charms','live-hunt'].includes(route.page)){navigateMenu('dashboard',true);return 'dashboard'}
+    if(route.page==='collector-monitor'&&!isAdmin){navigateMenu('dashboard',true);return 'dashboard'}
+    if(['profiles','world-board'].includes(route.page)&&!online){navigateMenu('dashboard',true);return 'dashboard'}
     if(route.page==='profiles'){showWorkspacePage('profiles');setCommunityProfileId(route.profileId);setCommunityOpen(true);return}
     if(route.page==='world-map'){showWorkspacePage('world-map');setMapFocus({});return}
-    navigateMenu(route.page);
+    navigateMenu(route.page,true);
     if(route.page==='quests'){setQuestFocus(route.questSlug);window.dispatchEvent(new CustomEvent('tracker:quest-route',{detail:{slug:route.questSlug}}))}
   }});
 
@@ -2661,9 +2663,15 @@ function CreatureTable({
 }
 
 function BossDetailDialog({ detail, onClose, onManualUpdate, favorite, favoriteDisabled, onFavorite }: {detail: BosstiaryItem; onClose: () => void; onManualUpdate: (item: BosstiaryItem) => void; favorite: boolean; favoriteDisabled: boolean; onFavorite: (item: BosstiaryItem) => void}) {
-  const [tab,setTab]=useState<"info"|"drops">("info");
-  useEffect(()=>setTab("info"),[detail.boss_id]);
-  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog"><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><BossPersonalAccess boss={detail} onNavigate={onClose}/><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div><button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button><nav className="online-segments creature-detail-tabs" aria-label="Detalhes do boss"><button type="button" aria-pressed={tab==="info"} onClick={()=>setTab("info")}><CircleHelp size={15}/> Informações</button><button type="button" aria-pressed={tab==="drops"} onClick={()=>setTab("drops")}><Gem size={15}/> Drops e raros</button></nav>{tab==="info"?<BossDetails bossId={detail.boss_id} load={loadBossReference}/>:<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>}</div></Dialog>;
+  const [tab,setTab]=useState("summary");
+  useEffect(()=>setTab("summary"),[detail.boss_id]);
+  return <Dialog title={detail.name} onClose={onClose} className="boss-details-dialog" footer={<button type="button" className="secondary" onClick={() => {onClose();onManualUpdate(detail)}}>Atualizar kills</button>}><div className="dialog-stack"><div className="boss-detail-summary"><BossAvatar item={detail}/><div><span className={`class-badge ${bossCategoryTone(detail.category)}`}>{detail.category}</span><p>{formatNumber(detail.kills)} / {formatNumber(detail.kills_required)} kills · {detail.boss_points_earned}/{detail.boss_points_total} Boss Points</p><ProgressBar value={detail.progress_percent} stages={bossStagesFor(detail)}/></div></div><DetailSections label="Detalhes do boss" tabs={[{id:'summary',label:'Resumo',icon:<Trophy size={17}/>},{id:'access',label:'Acessos',icon:<MapPin size={17}/>},{id:'combat',label:'Combate',icon:<Swords size={17}/>},{id:'drops',label:'Drops e raros',icon:<Gem size={17}/>}]} value={tab} onChange={setTab}>
+ {tab==='drops'?<CreatureDrops key={detail.boss_id} creatureId={detail.boss_id} kind="boss" load={loadBossDrops} base={API_BASE}/>:<>
+ {tab==='summary'&&<><button type="button" className={`objective-save-button ${favorite ? "saved" : ""}`} aria-pressed={favorite} disabled={favoriteDisabled} onClick={() => onFavorite(detail)}><Star size={17} fill={favorite ? "currentColor" : "none"}/>{favorite ? "Salvo nos objetivos de bosses" : "Adicionar aos objetivos de bosses"}</button><details className="boss-stage-disclosure"><summary>Estágios e Boss Points</summary><div className="boss-stage-grid">{[1,2,3].map(stage => {const goal = [detail.stage_1_kills,detail.stage_2_kills,detail.stage_3_kills][stage-1];const points = [detail.stage_1_points,detail.stage_2_points,detail.stage_3_points][stage-1];return <div key={stage} className={detail.kills >= goal ? "earned" : ""}><strong>Estágio {stage} {detail.kills >= goal && <Check size={14}/>}</strong><span>{goal} kills</span><span>+{points} BP</span></div>})}</div></details></>}
+ {tab==='access'&&<BossPersonalAccess boss={detail} onNavigate={onClose}/>}
+ <BossDetails bossId={detail.boss_id} load={loadBossReference} section={tab==='combat'?'strategy':tab==='access'?'access':'summary'}/>
+ </>}
+ </DetailSections></div></Dialog>;
 }
 
 function BossTable({
@@ -2708,7 +2716,7 @@ function BossTable({
   }
 
   return (
-    <section className="table-wrap bestiary-catalog">
+    <section className="table-wrap bestiary-catalog boss-catalog">
       <BossPersonalFilters name={character?.name??"seu personagem"} selected={personalFilter} counts={counts} disabled={!character} onChange={value=>{setPersonalFilter(value);onPageChange(1);if(value!=='all')onSortChange({key:'next_reward',direction:'asc'})}} onNextReward={()=>{onSortChange({key:'next_reward',direction:'asc'});onPageChange(1)}}/>
       {questAccess.loading&&<CreatureLoading compact label="Conferindo acessos do personagem…"/>}
       {questAccess.error&&<p className="form-error">Checklist indisponível. Acessos permanecem não confirmados. <button type="button" className="small-button" onClick={questAccess.refresh}>Tentar novamente</button></p>}
@@ -2744,7 +2752,7 @@ function BossTable({
       {layout === "icons" ? <div className="bestiary-icon-grid" role="list" aria-label="Bosses em ícones">{pageRows.map(item => <article role="listitem" key={item.boss_id} className={`bestiary-icon-card ${item.completed ? "complete" : item.kills > 0 ? "in-progress" : "not-started"}`}>
         <div className="bestiary-icon-tools"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button></div><button type="button" className="bestiary-icon-main" onClick={() => onDetails(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>{(item.required_level!=null||item.recommended_level!=null)&&<small className="boss-level-inline" title={item.level_note??'Consulte os requisitos no detalhe do boss.'}>{item.required_level!=null&&<span>Mín. {item.required_level}</span>}{item.recommended_level!=null&&<span>Rec. {item.recommended_level}+</span>}</small>}<span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><BossReadinessBadge assessment={assessment(item)}/><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Próxima recompensa: ${formatNumber(nextBossStage(item)?.remaining??0)} kills · +${nextBossStage(item)?.points??0} BP`}</span></button>
         <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`}>Editar</button></div>
-      </article>)}</div> : <table>
+      </article>)}</div> : <><div className="boss-compact-list" role="list" aria-label="Lista compacta de bosses">{pageRows.map(item=><article role="listitem" key={item.boss_id} className="boss-compact-card"><button type="button" id={`boss-list-${item.boss_id}`} className="boss-name-button boss-compact-open" aria-label={`Ver informações de ${item.name}`} onClick={()=>onDetails(item)}><BossAvatar item={item}/><span className="boss-compact-copy"><strong>{item.name}</strong><span className="boss-compact-level">{item.required_level==null?'Mín. a conferir':item.required_level===0?'Sem mínimo':`Mín. ${item.required_level}`}{item.recommended_level!=null&&` · Rec. ${item.recommended_level}+`}</span><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/><span className="boss-compact-progress">{formatNumber(item.kills)} / {formatNumber(item.kills_required)} · {item.completed?'Completo':`+${nextBossStage(item)?.points??0} BP em ${formatNumber(nextBossStage(item)?.remaining??0)} kills`}</span><BossReadinessBadge assessment={assessment(item)}/></span><ChevronRight size={16}/></button></article>)}</div><table className="boss-desktop-table">
         <thead>
           <tr>
             <SortableTh label="Boss" sortKey="name" sortState={sortState} onSort={toggleSort} />
@@ -2800,7 +2808,7 @@ function BossTable({
             </tr>
           ))}
         </tbody>
-      </table>}
+      </table></>}
 
       {totalRows === 0 && (
         <p className="empty table-empty">Nenhum boss corresponde aos filtros. Tente “Todos” ou revise os filtros de busca.</p>
