@@ -56,6 +56,15 @@ def transfer_import(character_id:int,import_id:int,payload:HuntTransferConfirmat
         raise HTTPException(409,'A hunt ou o destino mudou durante a transferência. Atualize o histórico e confira uma nova prévia.')
 
 
+@router.get("/weekly-kills")
+def weekly_kills_summary(character_id: int, tz: str = "America/Sao_Paulo", day: date | None = None,
+                         session: Session = Depends(get_session)):
+    if not session.get(Character, character_id):
+        raise HTTPException(404, "Personagem não encontrado.")
+    from app.services.weekly_kills import weekly_kills
+    return weekly_kills(session, character_id, tz, day)
+
+
 @router.get("/daily-kills")
 def daily_kills(character_id: int, day: date, tz: str = "America/Sao_Paulo", session: Session = Depends(get_session)):
     if not session.get(Character, character_id):
