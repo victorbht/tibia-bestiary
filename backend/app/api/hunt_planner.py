@@ -53,6 +53,15 @@ def get_recommendations(character_id: int, within_level: bool = False, vocation_
                                   vocation_only=vocation_only, include_seasonal=include_seasonal, goal=goal, history_filter=history_filter)
 
 
+@router.get("/next-action")
+def get_dashboard_next_action(character_id: int, session: Session = Depends(get_session)):
+    character = session.get(Character, character_id)
+    if character is None:
+        raise HTTPException(404, "Personagem não encontrado.")
+    from app.services.dashboard_next_action import dashboard_next_action
+    return dashboard_next_action(session, character)
+
+
 @router.get("/{creature_id}")
 def get_hunt_suggestions(character_id: int, creature_id: int, session: Session = Depends(get_session)):
     if session.get(Character, character_id) is None:

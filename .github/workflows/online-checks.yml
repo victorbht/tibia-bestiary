@@ -67,6 +67,9 @@ jobs:
       - name: Check dashboard progress charts
         run: node scripts/check_summary_charts.mjs
 
+      - name: Check dashboard next action
+        run: node scripts/check_dashboard_next_action.mjs
+
       - name: Check Market quality experience
         run: node scripts/check_market_quality_ui.mjs
 
