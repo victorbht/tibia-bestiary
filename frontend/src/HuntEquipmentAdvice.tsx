@@ -2,7 +2,7 @@ import EquipmentSuggestions from './HuntGearSuggestions';
 import {useState} from 'react';
 import {Shield,ExternalLink} from 'lucide-react';
 import {equipmentTotals,protectionElements,protectionImbuements,type CharacterEquipment,type Element} from './equipment.mjs';
-import {elementIcons} from './CharacterEquipment';
+import {elementIcons} from './elementIcons';
 import {imbuementIcons} from './imbuementIcons';
 import CreatureLoading from './CreatureLoading';
 type Advice={spot:string;elements:Element[];missing:string[];creatures:{name:string;elements:Element[];source_url:string|null;updated_at:string|null}[]};

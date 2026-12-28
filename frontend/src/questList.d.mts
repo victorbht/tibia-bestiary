@@ -6,3 +6,6 @@ export function sortQuests(rows:Quest[],order?:string):Quest[];
 export function questBenefits(q:Quest):{hunts:{slug:string;name:string;status:string}[];bosses:{name:string;status:string}[];cosmetics:string[]};
 export function questPrerequisites(q:Quest):'none'|'confirmed'|'to_check';
 export function matchesQuestGuide(q:Quest,filter:string):boolean;
+export type QuestFilters={category?:string;level?:number;levelFilter?:string;view?:string;status?:string;guide?:string};
+export function matchesQuestFilters(q:Quest,filters?:QuestFilters):boolean;
+export function searchQuests(rows:Quest[],query:string,filters?:QuestFilters,scope?:string):{rows:Quest[];total:number;filteredOut:number};

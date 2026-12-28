@@ -1,3 +1,10 @@
+import {editableTarget,isHuntReport} from './commandSearch.mjs';
+import type {Command} from './commandSearch.mjs';
+import HuntPreviewProgress from './HuntPreviewProgress';
+import lazyPage from './lazyPage';
+import useWorkspaceHistory from './useWorkspaceHistory';
+import {setWorkspaceRoute} from './workspaceRoutes.mjs';
+import {PageStateProvider,usePageState} from './pageState';
 import GettingStarted from './GettingStarted';
 import FilterDisclosure from './FilterDisclosure';
 import Dialog from './Dialog';
@@ -11,20 +18,20 @@ import {bossReadiness} from './bossEligibility';
 import './bossAppearance.css';
 import {bossAppearanceOptions, matchesBossAppearance} from './bossAppearance.mjs';
 const LiveHuntMonitor=React.lazy(()=>import('./LiveHuntMonitor'));
-import WeeklyHuntComparison from './WeeklyHuntComparison';
+const WeeklyHuntComparison=lazyPage(()=>import('./WeeklyHuntComparison'),'Comparando suas hunts…');
 import CharacterStamina from './CharacterStamina';
 import WorldSelect from './WorldSelect';
 import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
 import BestiaryIndicators from './BestiaryIndicators';
 const CommunityDirectory=React.lazy(()=>import('./CommunityDirectory'));
-import CharacterEquipment from './CharacterEquipment';
+const CharacterEquipment=lazyPage(()=>import('./CharacterEquipment'),'Preparando seus equipamentos…');
 import './collectedItems.css';
 import {TrendingUp,Coins} from 'lucide-react';
-import MarketConsole from './MarketConsole';
-import CollectorMonitor from './CollectorMonitor';
+const MarketConsole=lazyPage(()=>import('./MarketConsole'),'Carregando o Mercado…');
+const CollectorMonitor=lazyPage(()=>import('./CollectorMonitor'),'Carregando o monitor de coleta…');
 import {openMarket} from './marketNavigation';
-import ItemCatalog from './ItemCatalog';
+const ItemCatalog=lazyPage(()=>import('./ItemCatalog'),'Carregando o catálogo de itens…');
 import HuntEquipmentAdvice from './HuntEquipmentAdvice';
 import type {CharacterEquipment as Equipment} from './equipment.mjs';
 import CharacterSkillSummary from './CharacterSkillSummary';
@@ -92,19 +99,21 @@ import {
 } from "lucide-react";
 import "./styles.css";
 import "./platformUx.css";
+import "./interactionUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
 import VocationIcon from "./VocationIcon";
-import PersonalizedHunts from "./PersonalizedHunts";
-import WeeklyHuntPlanner from "./WeeklyHuntPlanner";
+const PersonalizedHunts=lazyPage(()=>import('./PersonalizedHunts'),'Preparando sugestões de hunts…');
+const WeeklyHuntPlanner=lazyPage(()=>import('./WeeklyHuntPlanner'),'Carregando suas weekly tasks…');
 import StreakCard from "./StreakCard";
 import BestiaryGrid from "./BestiaryGrid";
 import TrackerNavigation from "./TrackerNavigation";
 import PageTransition from "./PageTransition";
 import QuickHuntButton from "./QuickHuntButton";
-import Preferences from "./Preferences";
+const CommandPalette=lazyPage(()=>import('./CommandPalette'),'Preparando a busca rápida…');
+const Preferences=lazyPage(()=>import('./Preferences'),'Carregando suas configurações…');
 import {PwaProvider} from "./Pwa";
-import Faq from "./Faq";
+const Faq=lazyPage(()=>import('./Faq'),'Abrindo a ajuda…');
 import QuestChecklist,{QuestAccessProvider,QuestAccessBadge,QuestOverview,openQuestChecklist} from "./QuestAccess";
 import PartyShare from "./PartyShare";
 import StaminaCalculator from "./StaminaCalculator";
@@ -121,7 +130,7 @@ const loadCreatureCombat = (id: number) => api<CreatureCombatReference>(`/creatu
 import { pageNavigation } from "./navigation";
 import { nextBossStage, closestBossStages, compareNextBossReward } from "./bossObjectives";
 import BossDetails, { type BossReference } from "./BossDetails";
-import HuntTransferPanel from "./HuntTransferPanel";
+const HuntTransferPanel=lazyPage(()=>import('./HuntTransferPanel'),'Preparando a transferência…');
 const loadBossReference = (id:number) => api<BossReference>(`/bosses/${id}/details`);
 import { unitLootValue, valuationLabels, type Valuation } from "./lootValuation";
 import HuntLootPanel, { lootEdits } from "./HuntLootPanel";
@@ -726,6 +735,7 @@ function App() {
   const online = useOnline();
   const isAdmin = useAdmin();
   const [collectorMonitorOpen,setCollectorMonitorOpen]=useState(false);
+  const [commandsOpen,setCommandsOpen]=useState(false);
   const [characters, setCharacters] = useState<Character[]>([]);
   const [selectedCharacterId, setSelectedCharacterId] = useState<number | null>(null);
   const selectedCharacterRef = useRef<number | null>(null);
@@ -750,8 +760,8 @@ function App() {
   const [communityProfileId,setCommunityProfileId]=useState<number|undefined>(()=>{const match=window.location.hash.match(/^#community\/character\/(\d+)$/);return match?Number(match[1]):undefined});
   useEffect(()=>{
     const open=(event:Event)=>{const detail=(event as CustomEvent<{profileId?:number;cosmeticId?:string}>).detail;showWorkspacePage('profiles');setCommunityCosmetic(detail?.cosmeticId);setCommunityProfileId(detail?.profileId);setCommunityRevision(v=>v+1);setCommunityOpen(true);setMobileMenuOpen(false);window.location.hash=detail?.profileId?`community/character/${detail.profileId}`:'community'};
-    const hash=()=>{if(window.location.hash.startsWith('#community')){const match=window.location.hash.match(/^#community\/character\/(\d+)$/);setCommunityProfileId(match?Number(match[1]):undefined);setCommunityOpen(true)}else setCommunityOpen(false)};
-    const close=()=>{setCommunityOpen(false);if(window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search)};
+    const hash=()=>{if(window.location.hash.startsWith('#community')){const match=window.location.hash.match(/^#community\/character\/(\d+)$/);setCommunityProfileId(match?Number(match[1]):undefined);setCommunityOpen(true)}else if(!window.location.hash.startsWith('#/'))setCommunityOpen(false)};
+    const close=()=>{setCommunityOpen(false)};
     window.addEventListener('tracker:open-community',open);window.addEventListener('hashchange',hash);
     for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests','tracker:open-market'])window.addEventListener(event,close);
     return()=>{window.removeEventListener('tracker:open-community',open);window.removeEventListener('hashchange',hash);for(const event of ['tracker:open-preferences','tracker:open-map','tracker:open-quests','tracker:open-market'])window.removeEventListener(event,close)};
@@ -1312,7 +1322,7 @@ function App() {
   function showWorkspacePage(id:string) {
     if(id!=='bestiary')setFirstGoalHint(false);if(id!=='dashboard')setFirstStepsPreview(false);
     setJourneyOpen(id==='journey');setCommunityOpen(id==='profiles');
-    if(id!=='profiles'&&window.location.hash.startsWith('#community'))window.history.replaceState(null,'',window.location.pathname+window.location.search);
+    
     setCollectorMonitorOpen(id==='collector-monitor');setItemCatalogOpen(id==='item-catalog');setMarketOpen(id==='market');setWorldMapOpen(id==='world-map');setQuestsOpen(id==='quests');setFaqOpen(id==='faq');setPreferencesOpen(id==='preferences');setHistoryOpen(id==='hunt-history');setPlanningTool(null);setLiveOpen(false);
   }
   function navigateMenu(id: string) {
@@ -1356,8 +1366,29 @@ function App() {
   useEffect(()=>{const choose=()=>{navigateMenu('bestiary');setFirstGoalHint(true)};const dashboard=()=>navigateMenu('dashboard');const preview=()=>{navigateMenu('dashboard');setFirstStepsPreview(true)};window.addEventListener('tracker:preview-onboarding',preview);window.addEventListener('tracker:choose-first-goal',choose);window.addEventListener('tracker:open-onboarding-dashboard',dashboard);return()=>{window.removeEventListener('tracker:preview-onboarding',preview);window.removeEventListener('tracker:choose-first-goal',choose);window.removeEventListener('tracker:open-onboarding-dashboard',dashboard)}},[]);
   useEffect(()=>{const open=()=>navigateMenu('journey');window.addEventListener('tracker:open-journey',open);return()=>window.removeEventListener('tracker:open-journey',open)},[]);
 
+  useEffect(()=>{
+    const key=(event:KeyboardEvent)=>{if(event.defaultPrevented||editableTarget(event.target)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;
+      if((event.key.toLowerCase()==='k'&&(event.ctrlKey||event.metaKey)&&!event.altKey)||event.key==='/'&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();setCommandsOpen(true)}
+      else if(!event.ctrlKey&&!event.metaKey&&!event.altKey&&event.key.toLowerCase()==='r'&&selectedCharacterId){event.preventDefault();setHuntOpen(true)}
+      else if(event.key==='?'&&!event.ctrlKey&&!event.metaKey&&!event.altKey){event.preventDefault();navigateMenu('faq')}
+    };
+    const paste=(event:ClipboardEvent)=>{if(!selectedCharacterId||event.defaultPrevented||editableTarget(event.target)||document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'))return;const text=event.clipboardData?.getData('text/plain')??'';if(isHuntReport(text)){event.preventDefault();setHuntDraft(text);setHuntOpen(true)}};
+    window.addEventListener('keydown',key);window.addEventListener('paste',paste);return()=>{window.removeEventListener('keydown',key);window.removeEventListener('paste',paste)};
+  },[selectedCharacterId]);
+  function chooseCommand(result:Command){setCommandsOpen(false);if(result.kind==='creature'){const row=allBestiaryRows.find(r=>String(r.creature_id)===result.id);if(row)openCreatureDetails(row)}else if(result.kind==='boss'){const row=allBosstiaryRows.find(r=>String(r.boss_id)===result.id);if(row)setBossDetailTarget(row)}else navigateMenu(result.id)}
+
+  useWorkspaceHistory({page:activeNavigation,ready:!loading,onNavigate:route=>{
+    if(!selectedCharacterId&&['journey','quests','market','hunt-history','evolution','hunt-objectives','boss-objectives','bounties','charms','live-hunt'].includes(route.page)){navigateMenu('dashboard');return 'dashboard'}
+    if(route.page==='collector-monitor'&&!isAdmin){navigateMenu('dashboard');return 'dashboard'}
+    if(['profiles','world-board'].includes(route.page)&&!online){navigateMenu('dashboard');return 'dashboard'}
+    if(route.page==='profiles'){showWorkspacePage('profiles');setCommunityProfileId(route.profileId);setCommunityOpen(true);return}
+    if(route.page==='world-map'){showWorkspacePage('world-map');setMapFocus({});return}
+    navigateMenu(route.page);
+    if(route.page==='quests'){setQuestFocus(route.questSlug);window.dispatchEvent(new CustomEvent('tracker:quest-route',{detail:{slug:route.questSlug}}))}
+  }});
+
   return (
-    <QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter && activeNavigation!=="dashboard" ? "has-quick-hunt" : ""}`}>
+    <PageStateProvider scope={String(selectedCharacterId??0)}><QuestAccessProvider characterId={selectedCharacterId} request={api}><main className={`app-shell ${sidebarCollapsed ? "sidebar-collapsed" : ""} ${selectedCharacter && activeNavigation!=="dashboard" ? "has-quick-hunt" : ""}`}>
       <a className="workspace-skip" href="#tracker-content" onClick={event=>{event.preventDefault();document.querySelector<HTMLElement>('.workspace-title')?.focus()}}>Ir para o conteúdo</a>
       {mobileMenuOpen && <button type="button" className="mobile-nav-backdrop" aria-label="Fechar navegação" onClick={() => setMobileMenuOpen(false)} />}
       <aside id="tracker-sidebar" role={mobileMenuOpen ? "dialog" : undefined} aria-modal={mobileMenuOpen || undefined} aria-label={mobileMenuOpen ? "Menu de navegação" : undefined} className={`sidebar ${mobileMenuOpen ? "mobile-open" : ""}`}>
@@ -1386,7 +1417,8 @@ function App() {
         </section>
       </aside>
 
-        {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>{setEquipmentOpen(false);setEquipmentFocus(undefined)}}><CharacterEquipment initialUpgradeId={equipmentFocus} key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} characterId={selectedCharacter.id} request={api} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
+        {commandsOpen&&<Dialog title="Buscar no tracker" className="command-dialog" initialFocus="#tracker-command-search" onClose={()=>setCommandsOpen(false)}><CommandPalette online={!!online} admin={!!isAdmin} characterName={selectedCharacter?.name} creatures={allBestiaryRows.map(r=>({id:String(r.creature_id),label:r.name}))} bosses={allBosstiaryRows.map(r=>({id:String(r.boss_id),label:r.name}))} onChoose={chooseCommand}/></Dialog>}
+      {equipmentOpen && selectedCharacter && <Dialog title={`Equipamentos · ${selectedCharacter.name}`} onClose={()=>{setEquipmentOpen(false);setEquipmentFocus(undefined)}}><CharacterEquipment initialUpgradeId={equipmentFocus} key={selectedCharacter.id} equipment={selectedCharacter.equipment??{}} characterId={selectedCharacter.id} request={api} base={API_BASE} onSave={async equipment=>{const updated=await api<Character>(`/characters/${selectedCharacter.id}`,{method:"PATCH",body:JSON.stringify({equipment})});applyCharacterChange(updated)}}/></Dialog>}
         {characterManagerOpen && (
           <CharacterManager characters={characters} activeId={selectedCharacterId} onSelect={id => { selectCharacter(id); setCharacterManagerOpen(false); }} onChange={applyCharacterChange} onClose={() => setCharacterManagerOpen(false)} />
         )}
@@ -1400,7 +1432,7 @@ function App() {
 
           </div>
           </div>
-          <div className="topbar-actions"><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><ArrowLeftRight size={17} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
+          <div className="topbar-actions"><button type="button" className="icon-button command-trigger" aria-label="Buscar no tracker" title="Buscar no tracker · Ctrl/Cmd+K" onClick={()=>setCommandsOpen(true)}><Search size={18}/></button><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><ArrowLeftRight size={17} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
           <button type="button" className="icon-button workspace-refresh" onClick={() => void refreshAll()} title="Atualizar dados" aria-label="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
           </button>{online&&<div id="tracker-account-controls"/>}</div>
@@ -1684,7 +1716,7 @@ function App() {
       )}
     {exportLoading && <Dialog title="Preparando ficha técnica" onClose={()=>{exportRequest.current++;setExportLoading(false)}}><CreatureLoading label="Reunindo perfil, progresso e acessos…"/></Dialog>}
     {planningTool && <Dialog title={planningTool==='letters'?'Letters de hunt':planningTool==='bounties'?'Bounties e Talismã':planningTool==='charms'?'Charm Planner':'Calculadora de Blessings'} onClose={()=>setPlanningTool(null)} className={planningTool==='letters'?"letters-dialog":"planning-dialog"}>{planningTool==='letters'?<LetterTools characterName={selectedCharacter?.name} vocation={selectedCharacter?.vocation}/>:planningTool==='blessings'?<Blessings key={selectedCharacterId} level={selectedCharacter?.level}/>:selectedCharacter?planningTool==='bounties'?<Bounties initialTab={bountyInitialTab} key={selectedCharacter.id} character={selectedCharacter} request={api} onCreature={id=>{const row=allBestiaryRows.find(r=>r.creature_id===id);if(row){setPlanningTool(null);openCreatureDetails(row)}}}/>:<CharmPlanner onTalisman={()=>{setBountyInitialTab("talisman");setPlanningTool("bounties")}} key={selectedCharacter.id} character={selectedCharacter} request={api}/>:<p>Selecione um personagem.</p>}</Dialog>}
-    </main></QuestAccessProvider>
+    </main></QuestAccessProvider></PageStateProvider>
   );
 }
 
@@ -3671,7 +3703,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
     <div className="dialog-stack wide"><React.Suspense fallback={<CreatureLoading label="Preparando o resultado…" />}><HuntImpactPanel key="confirmed" data={applied} confirmed /></React.Suspense>{refreshNotice && <p role="status" className="comparison-note">{refreshNotice}</p>}</div>
   </Dialog>;
   return (
-    <Dialog initialFocus="#hunt-report" busy={busy} title={preview?'Conferir hunt':'Registrar hunt'} className="hunt-import-dialog" onClose={() => { if (!busy) onClose(); }} footer={<div className="dialog-actions">{preview?<><button type="button" className="secondary" disabled={busy} onClick={()=>{setPreview(null);setError('')}}>Voltar aos dados</button><button type="button" onClick={importHunt} disabled={busy || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>{busy?'Registrando…':`Confirmar em ${characterName}`}</button></>:<><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button><button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>{busy?'Preparando…':'Gerar prévia'}<ChevronRight size={16}/></button></>}</div>}>
+    <Dialog initialFocus="#hunt-report" busy={busy} title={preview?'Conferir hunt':'Registrar hunt'} className="hunt-import-dialog" onClose={() => { if (!busy) onClose(); }} footer={<div className="dialog-actions">{preview?<><button type="button" className="secondary" disabled={busy} onClick={()=>{setPreview(null);setError('')}}>Voltar aos dados</button><button type="button" className="primary-action" onClick={importHunt} disabled={busy || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>{busy?'Registrando…':`Confirmar em ${characterName}`}</button></>:<><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button><button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>{busy?'Preparando…':'Gerar prévia'}<ChevronRight size={16}/></button></>}</div>}>
       <div className="dialog-stack wide">
         <ol className="hunt-import-steps" aria-label="Etapas do registro"><li aria-current={!preview?'step':undefined}><span>{preview?<Check size={14}/>:1}</span>Dados da hunt</li><li aria-current={preview?'step':undefined}><span>2</span>Conferir e registrar</li></ol>
         <label className="hunt-recipient" htmlFor="hunt-recipient">
@@ -3704,6 +3736,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
             <div className="preview-list">
               {preview.items.map((item) => {
                 const key = huntItemKey(item);
+                const projected=item.matched&&impact?.key===impactKey?impact.data.changes.find(c=>c.id===(item.boss_id??item.creature_id)&&c.catalog===(item.boss_id?'bosstiary':'bestiary')):undefined;
                 const originalKills = huntItemKills(item);
                 const value = previewEditValues[key] ?? String(originalKills);
                 const parsedValue = Number(value);
@@ -3735,6 +3768,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                               displayedKillsPerHour == null ? "-" : `${formatNumber(displayedKillsPerHour)} kills/h`
                             } · sem correspondência no catálogo`}
                       </span>
+                      {projected&&<HuntPreviewProgress change={projected}/>}
                     </div>
                     <label className="hunt-kill-input">
                       <span>Kills a aplicar</span>
@@ -3769,7 +3803,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
               <span>Profit do analyser: {preview.summary.balance == null ? "Indisponível" : `${formatNumber(preview.summary.balance)} gps`}</span>
               <span>Moedas coletadas: {formatNumber(preview.summary.collected_gold)} gps</span>
             </div>
-        {impact?.key===impactKey&&<div className="hunt-review-impact"><React.Suspense fallback={<CreatureLoading label="Preparando o impacto…"/>}><HuntImpactPanel key="preview" data={impact.data}/></React.Suspense></div>}
+        {previewTab==='details'&&impact?.key===impactKey&&<div className="hunt-review-impact"><React.Suspense fallback={<CreatureLoading label="Preparando o impacto…"/>}><HuntImpactPanel key="preview" data={impact.data}/></React.Suspense></div>}
 </>}
             </section>
           </>
@@ -3894,10 +3928,11 @@ function HuntHistoryPage({
   const [detailTab, setDetailTab] = useState<"creatures" | "items">("creatures");
   const [busy, setBusy] = useState(false);
   const [listLoading, setListLoading] = useState(true);
-  const [page, setPage] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
+  const historyStateKey='history:'+(initialFocus?initialFocus.since+':'+initialFocus.until+':'+initialFocus.spotSlug:'all');
+  const [page, setPage] = usePageState(historyStateKey+':page',1);
+  const [pageSize, setPageSize] = usePageState('history:pageSize',25);
   const [total, setTotal] = useState(0);
-  const [spotFilter, setSpotFilter] = useState(initialFocus?.spotSlug??"");
+  const [spotFilter, setSpotFilter] = usePageState(historyStateKey+':spotFilter',initialFocus?.spotSlug??"");
   const [periodFilter,setPeriodFilter]=useState(initialFocus??null);
   const [spotOptions, setSpotOptions] = useState<SpotOption[]>([]);
   const [spotOptionsError, setSpotOptionsError] = useState("");

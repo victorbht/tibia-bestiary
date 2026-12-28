@@ -6,11 +6,11 @@ import {ArrowLeft,ArrowRight,Check,Copy,Eye,Gem,Ghost,LockKeyhole,Search,ShieldC
 import VocationIcon from './VocationIcon';
 import {PublicBadges,type PublicBadgeSet} from './PublicBadges';
 import ProfileEquipmentInventory from './ProfileEquipmentInventory';
-import {ProtectionSummary} from './CharacterEquipment';
+import {ProtectionSummary} from './ProtectionSummary';
 import {type CharacterEquipment} from './equipment.mjs';
 import {cleanSkills,skillDefinitions} from './characterProfile.mjs';
 import {vocationAvatar,vocationCardTheme} from './vocationCardTheme.mjs';
-import portraits from './assets/characters/vocation-gender-portraits.png';
+import portraits from './assets/characters/vocation-gender-portraits.webp';
 import CommunityComparison,{type CommunityComparisonData} from './CommunityComparison';
 import CommunityEquipmentComparison from './CommunityEquipmentComparison';
 import CreatureLoading from './CreatureLoading';

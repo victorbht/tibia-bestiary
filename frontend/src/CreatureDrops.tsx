@@ -1,4 +1,4 @@
-import{openItemCatalog}from'./ItemCatalog';
+import{openItemCatalog}from'./itemCatalogNavigation';
 import{useEffect,useState}from'react';
 import{Archive,ExternalLink,Gem,Sparkles}from'lucide-react';
 import CreatureLoading from'./CreatureLoading';

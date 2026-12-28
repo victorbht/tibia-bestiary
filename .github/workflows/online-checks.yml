@@ -58,6 +58,9 @@ jobs:
       - name: Check frontend recovery and journey
         run: node scripts/check_frontend_experience.mjs
 
+      - name: Check navigation and deferred loading
+        run: node scripts/check_navigation_experience.mjs
+
       - name: Check Market quality experience
         run: node scripts/check_market_quality_ui.mjs
 

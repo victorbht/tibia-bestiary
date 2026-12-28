@@ -30,3 +30,12 @@ export function sortQuests(rows,order='level'){
  const level=q=>q.recommended_level??q.required_level??Infinity;
  return [...rows].sort((a,b)=>(order==='minimum'?(a.required_level??Infinity)-(b.required_level??Infinity)||level(a)-level(b):order==='name'?0:level(a)-level(b)||(a.required_level??Infinity)-(b.required_level??Infinity))||a.name.localeCompare(b.name,'pt-BR'));
 }
+export function matchesQuestFilters(q,{category='all',level=0,levelFilter='all',view='all',status='all',guide='all'}={}){
+ return (category==='all'||q.categories.includes(category))&&matchesQuestLevel(q,level,levelFilter)&&matchesQuestGuide(q,guide)&&(view==='all'||view==='progress'&&q.status==='in_progress'||view==='recommended'&&q.status!=='completed'&&q.unlocked.length<q.milestones.length)&&(status==='all'||status==='unlocked'&&q.unlocked.length>0||status==='pending'&&q.status!=='unknown'&&q.unlocked.length<q.milestones.length||status==='unknown'&&q.status==='unknown'||status==='completed'&&q.status==='completed');
+}
+export function searchQuests(rows,query,filters={},scope='catalog'){
+ const needle=clean(query).trim();
+ const matches=rows.filter(q=>!needle||questSearchText(q).includes(needle));
+ const filtered=matches.filter(q=>matchesQuestFilters(q,filters));
+ return {rows:needle&&scope==='catalog'?matches:filtered,total:matches.length,filteredOut:matches.length-filtered.length};
+}

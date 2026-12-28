@@ -20,7 +20,8 @@ function ImpactBar({ before, after, target, animate, name }: { before: number; a
   }, [animate, reduced]);
   const max = Math.max(1, target);
   const value = Math.min(max, Math.max(0, filled ? after : before));
-  return <div className={`hunt-impact-bar ${animate ? "animated" : ""}`} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(max, Math.max(0, after))}><span style={{ width: `${value / max * 100}%` }} /></div>;
+  const base=Math.min(max,Math.max(0,before));
+  return <div className={`hunt-impact-bar ${animate ? "animated" : ""}`} role="progressbar" aria-label={name} aria-valuemin={0} aria-valuemax={max} aria-valuenow={Math.min(max, Math.max(0, after))}><span className="hunt-impact-existing" style={{width:`${base/max*100}%`}}/><span className="hunt-impact-added" style={{width:`${Math.max(0,value-base)/max*100}%`}}/></div>;
 }
 
 export default function HuntImpact({ data, confirmed = false }: { data: HuntImpactData; confirmed?: boolean }) {

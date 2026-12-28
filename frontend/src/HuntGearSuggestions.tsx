@@ -3,9 +3,9 @@ import {useEffect,useMemo,useState} from 'react';
 import {Shield,Coins,Search,ExternalLink,Save} from 'lucide-react';
 import {equipmentSlots,protectionElements,type CharacterEquipment,type Element,type EquipmentSet,type EquipmentPrice} from './equipment.mjs';
 import {suggestEquipment,type CatalogEquipment,type EquipmentSuggestion} from './equipmentSuggestions.mjs';
-import {ProtectionSummary} from './CharacterEquipment';
+import {ProtectionSummary} from './ProtectionSummary';
 import CreatureLoading from './CreatureLoading';
-import {openItemCatalog} from './ItemCatalog';
+import {openItemCatalog} from './itemCatalogNavigation';
 type Options={items:CatalogEquipment[];level:number;vocation:string|null;world:string|null;prices:EquipmentPrice[];missing_profile:boolean};
 type Request=<T>(path:string,options?:RequestInit)=>Promise<T>;
 export default function EquipmentSuggestions({characterId,equipment,elements,request,onSaved}:{characterId:number;equipment:CharacterEquipment;elements:Element[];request:Request;onSaved:(value:CharacterEquipment)=>void}){

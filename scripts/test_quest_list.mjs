@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {questBenefits,questPrerequisites,matchesQuestGuide,questLevelState,matchesQuestLevel,sortQuests,questSearchText} from '../frontend/src/questList.mjs';
+import {questBenefits,questPrerequisites,matchesQuestGuide,questLevelState,matchesQuestLevel,sortQuests,questSearchText,searchQuests} from '../frontend/src/questList.mjs';
 const q=(name,min,rec)=>({name,required_level:min,recommended_level:rec,milestones:[],categories:['hunts']});
 test('known minimum and recommendation both matter for low-level suggestions',()=>{
  assert.equal(questLevelState(q('Low',0,25),30),'suitable');
@@ -52,4 +52,14 @@ test('Quest Log coverage is per checkpoint and search includes verified starting
  assert.ok(questSearchText(row).includes('black bert'));
  assert.equal(matchesQuestGuide(row,'missing-log'),true);
  row.milestones.pop();assert.equal(matchesQuestGuide(row,'missing-log'),false);
+});
+
+test('global search discovers quests beyond category and level without changing filters',()=>{
+ const rows=[{...q('Oramond',0,250),unlocked:[],status:'unknown'}, {...q('20 Years a Cook',0,300),unlocked:[],status:'unknown',categories:['bosses']}];
+ const filters={category:'qol',level:30,levelFilter:'suitable',view:'recommended'};
+ assert.equal(searchQuests(rows,'oramond',filters).rows.length,1);
+ assert.equal(searchQuests(rows,'cook',filters).rows.length,1);
+ assert.equal(searchQuests(rows,'oramond',filters,'filters').rows.length,0);
+ assert.equal(searchQuests(rows,'',filters).rows.length,0);
+ assert.deepEqual(filters,{category:'qol',level:30,levelFilter:'suitable',view:'recommended'});
 });

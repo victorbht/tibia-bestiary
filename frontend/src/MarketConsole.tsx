@@ -3,7 +3,7 @@ import{quoteTime}from'./marketTime.mjs';
 import MarketQuoteReview,{type QuoteReview} from './MarketQuoteReview';
 import PriceChart from './MarketPriceChart';
 import GroupedNumberInput from './GroupedNumberInput';
-import {openItemCatalog} from './ItemCatalog';
+import {openItemCatalog} from './itemCatalogNavigation';
 import MarketPulse,{Trend,type PulseData} from './MarketPulse';
 import WorldSelect from './WorldSelect';
 import './marketConsole.css';

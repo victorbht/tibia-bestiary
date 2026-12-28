@@ -1,7 +1,7 @@
 import {cosmeticAvatar} from './cosmeticAvatar';
 import {useEffect,useMemo,useRef,useState, type Ref} from 'react';
 import {BookOpenCheck,Check,Crown,Download,Gem,Ghost,Share2,ShieldCheck,Skull,Sparkles,Trophy} from 'lucide-react';
-import portraits from './assets/characters/vocation-gender-portraits.png';
+import portraits from './assets/characters/vocation-gender-portraits.webp';
 import {primarySkill} from './characterProfile.mjs';
 import {vocationCardTheme,vocationAvatar} from './vocationCardTheme.mjs';
 import {vocationIdentity} from './VocationIcon';
