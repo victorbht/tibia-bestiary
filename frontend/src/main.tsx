@@ -106,6 +106,7 @@ import {
 } from "lucide-react";
 import "./styles.css";
 import "./platformUx.css";
+import "./dashboardFinish.css";
 import "./interactionUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
@@ -970,6 +971,7 @@ function App() {
   }
 
   useEffect(()=>{const changed=()=>{void loadCharacters().catch(()=>{})};window.addEventListener('tracker:cosmetics-changed',changed);return()=>window.removeEventListener('tracker:cosmetics-changed',changed)},[]);
+  useEffect(()=>{const refresh=()=>{void refreshAll(selectedCharacterRef.current)};window.addEventListener('tracker:refresh-data',refresh);return()=>window.removeEventListener('tracker:refresh-data',refresh)},[]);
   async function loadCharacters() {
     const rows = await api<Character[]>("/characters");
     setCharacters(rows);
@@ -1462,9 +1464,9 @@ function App() {
           </div>
           </div>
           <div className="topbar-actions"><button type="button" className="icon-button command-trigger" aria-label="Buscar no tracker" title="Buscar no tracker · Ctrl/Cmd+K" onClick={()=>setCommandsOpen(true)}><Search size={18}/></button><button type="button" className="character-switch-trigger" aria-label={selectedCharacter ? "Trocar personagem" : "Seus personagens"} title={selectedCharacter ? "Trocar personagem" : "Seus personagens"} onClick={() => setCharacterManagerOpen(true)}><ArrowLeftRight size={17} /><span>{selectedCharacter ? "Trocar personagem" : "Seus personagens"}</span>{selectedCharacter?.is_main && <Star size={13} fill="currentColor" />}<ChevronDown size={14} /></button>
-          <button type="button" className="icon-button workspace-refresh" onClick={() => void refreshAll()} title="Atualizar dados" aria-label="Atualizar dados">
+          {!online&&<button type="button" className="icon-button workspace-refresh" onClick={() => void refreshAll()} title="Atualizar dados" aria-label="Atualizar dados">
             <RefreshCw size={18} className={loading ? "spin" : ""} />
-          </button>{online&&<div id="tracker-account-controls"/>}</div>
+          </button>}{online&&<div id="tracker-account-controls"/>}</div>
         </header>
 
 

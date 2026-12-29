@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {ChevronRight,Coins,MapPin} from 'lucide-react';
+import {ChevronRight,Coins} from 'lucide-react';
 import type {CharacterSummary} from './characterSummary.mjs';
 import VocationIcon from './VocationIcon';
 import {rashidSprite} from './rashidSprite';
@@ -16,7 +16,7 @@ export default function DashboardHero({character,load,onLocation,onProfile}:{cha
  {onProfile?<button type="button" className="dashboard-hero-name" aria-label={`Abrir perfil de ${character.name}`} onClick={onProfile}>{character.name}</button>:<h2 className="dashboard-hero-name">{character.name}</h2>}
  <p className="dashboard-hero-character">{character.level>0?`Nível ${character.level}`:'Nível não informado'}{character.world?` · ${character.world}`:''}</p>
  <button type="button" className="dashboard-hero-rashid" aria-label={city?`Ver localização de Rashid em ${city}`:'Consultar localização de Rashid'} onClick={onLocation}>
- <span className="dashboard-hero-rashid-sprite">{spriteFailed?<Coins size={34} aria-hidden="true"/>:<img src={rashidSprite} alt="" aria-hidden="true" width={72} height={72} onError={()=>setSpriteFailed(true)}/>}</span>
- <span className="dashboard-hero-rashid-copy"><small><MapPin size={12} aria-hidden="true"/> Rashid hoje</small><strong>{city??(error?'Localização a confirmar':'Consultando…')}</strong><span>Ver localização <ChevronRight size={13} aria-hidden="true"/></span></span>
+ <span className="dashboard-hero-rashid-sprite">{spriteFailed?<Coins size={34} aria-hidden="true"/>:<img src={rashidSprite} alt="" aria-hidden="true" width={35} height={38} onError={()=>setSpriteFailed(true)}/>}</span>
+ <span className="dashboard-hero-rashid-copy"><strong>{city??(error?'Localização a confirmar':'Consultando…')}</strong></span><ChevronRight size={16} aria-hidden="true"/>
  </button></div></section>;
 }

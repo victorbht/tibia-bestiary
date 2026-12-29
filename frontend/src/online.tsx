@@ -279,11 +279,11 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
   return <>
     <BadgeCelebration api={onlineApi} />
     {accountSlot?createPortal(<div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
-        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
+
         <button className="online-secondary" aria-label="Minha conta" title="Minha conta" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setTab("guild"); setError(""); setNotice(""); setOpen(true); }}><CircleUserRound size={19} /><span>Minha conta</span></button>
 
       </div>,accountSlot):<div className="guild-account-bar"><div className="online-bar-brand"><ShieldCheck size={19}/><span>Tibia <b>Tracker</b></span></div><div className="online-bar-actions"><span className="online-account-email" title={member.email}>{member.email}</span>{member.is_admin && <span className="online-badge admin">Admin</span>}
-        {member.is_admin && <button className="online-secondary online-invite-shortcut" aria-label="Convidar usuários" title="Convidar usuários" onClick={() => { setCommunityMode(false); setTab("members"); setOpen(true); setError(""); setNotice(""); }}><Mail size={16} /><span className="online-invite-label">Convidar</span></button>}
+
         <button className="online-secondary" aria-label="Minha conta" title="Minha conta" onClick={() => { setInitialProfileId(undefined); setCommunityMode(false); setTab("guild"); setError(""); setNotice(""); setOpen(true); }}><CircleUserRound size={19} /><span>Minha conta</span></button>
 
       </div></div>}
@@ -309,7 +309,7 @@ function GuildAccount({ member, onImported }: { member: { email: string; is_admi
       <div className="account-dialog-content">
       {error && <p role="alert" className="online-alert error">{error}</p>}{notice && <p role="status" className="online-alert success">{notice}</p>}
       {tab === "guild" && <section className="online-section"><h3>Perfis da comunidade</h3><p>Explore os personagens em uma página completa, com resumo, equipamentos e comparação.</p><button onClick={()=>window.dispatchEvent(new Event("tracker:open-community"))}><Users size={18}/> Abrir comunidade</button></section>}
-      {tab==='guild'&&<footer className="account-session"><button className="online-secondary" onClick={()=>{setOpen(false);window.dispatchEvent(new Event('tracker:open-preferences'))}}><Settings size={17}/>Configurações</button><button className="online-secondary" onClick={()=>void client?.auth.signOut()}><LogOut size={17}/>Sair da conta</button></footer>}
+      {tab==='guild'&&<footer className="account-session"><button className="online-secondary" onClick={()=>{setOpen(false);window.dispatchEvent(new Event('tracker:refresh-data'))}}><RefreshCw size={17}/>Atualizar dados</button><button className="online-secondary" onClick={()=>{setOpen(false);window.dispatchEvent(new Event('tracker:open-preferences'))}}><Settings size={17}/>Configurações</button><button className="online-secondary" onClick={()=>void client?.auth.signOut()}><LogOut size={17}/>Sair da conta</button></footer>}
       {tab === "import" && <section className="online-section"><div className="online-section-heading"><div><h3>Trazer meu progresso offline</h3><p>Selecione o JSON exportado pelo tracker.</p></div></div>
       <label className={`online-file-picker ${busy ? "is-busy" : ""}`}><FileJson size={32} strokeWidth={1.5} /><strong>{filename || "Selecionar exportação JSON"}</strong><span>{busy ? "Processando arquivo…" : "Arquivo .json · até 8 MB"}</span>
       <input disabled={busy} type="file" accept=".json,application/json" aria-label="Exportação do tracker" onChange={event => {

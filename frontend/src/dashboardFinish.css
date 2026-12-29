@@ -1,0 +1,52 @@
+/* Dashboard finish: compact controls, quiet parchment palette, explicit statuses. */
+:root:not([data-theme="dark"]) .workspace:has(.dashboard-refined){
+ --theme-bg-neutral-page:#f3edde;--theme-bg-neutral-surface:#fbf7ee;
+ --theme-bg-neutral-tint:#eee5d4;--theme-border-neutral-border:#cbb895;
+ --theme-fg-neutral-strong:#292c24;--theme-fg-neutral-muted:#635f52;
+ background:var(--theme-bg-neutral-page);
+}
+.dashboard-summary.dashboard-refined .dashboard-hero{min-height:242px}
+.dashboard-hero .dashboard-hero-rashid{width:fit-content;min-width:148px;max-width:100%;min-height:48px;padding:4px 12px 4px 8px;gap:9px;margin-top:4px;border-radius:8px;box-shadow:none;background:#0d181ebd}
+.dashboard-hero .dashboard-hero-rashid-sprite{position:static;width:34px;height:38px;overflow:visible;flex:none}
+.dashboard-hero .dashboard-hero-rashid-sprite img{position:static;width:32px;height:auto;max-height:36px;object-fit:contain;image-rendering:pixelated}
+.dashboard-hero .dashboard-hero-rashid-copy{flex:1}
+.dashboard-hero .dashboard-hero-rashid-copy>strong{font-size:14px;line-height:1.35}
+.dashboard-hero .dashboard-hero-rashid>svg{flex:none;color:#e9d18d}
+.rashid-heading .rashid-icon img{width:35px;height:38px;transform:none;object-fit:contain;image-rendering:pixelated}
+.summary-creature-breakdown{padding:0 20px 14px;min-width:0;--status-complete:#267557;--status-progress:#a67828;--status-pending:#c4bcac}
+:root[data-theme="dark"] .summary-creature-breakdown{--status-complete:#80cfa3;--status-progress:#e0b961;--status-pending:#65796e}
+.summary-status-bar{display:flex;height:9px;gap:2px;border-radius:5px;overflow:hidden;background:var(--theme-bg-neutral-tint,#eee5d4)}
+.summary-status-bar>span{height:100%;min-width:0;flex-shrink:1}
+.summary-status-bar>.complete,.summary-status-legend .complete{background:var(--status-complete)}
+.summary-status-bar>.progress,.summary-status-legend .progress{background:var(--status-progress)}
+.summary-status-bar>.pending,.summary-status-legend .pending{background:var(--status-pending)}
+.summary-status-legend{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:9px 0 0;padding:0;list-style:none}
+.summary-status-legend li{display:grid;gap:4px;align-content:start;min-width:0}
+.summary-status-legend li>span{display:flex;align-items:baseline;gap:4px;color:var(--theme-fg-neutral-muted,#635f52);font-size:10px;line-height:1.4}
+.summary-status-legend i{display:inline-block;width:6px;height:6px;flex:none;border-radius:50%}
+.summary-status-legend strong{font-size:18px;font-variant-numeric:tabular-nums;color:var(--theme-fg-neutral-strong,#292c24)}
+.summary-bestiary-card .summary-main-copy .summary-link{margin-top:10px}
+@media(max-width:650px){
+ .dashboard-summary.dashboard-refined .dashboard-hero{min-height:176px;padding:14px 18px}
+ .dashboard-summary.dashboard-refined .dashboard-hero-copy{gap:6px}
+ .dashboard-summary.dashboard-refined{gap:10px}
+ .dashboard-summary.dashboard-refined .summary-primary{gap:10px}
+ .dashboard-summary.dashboard-refined .summary-today{gap:8px}
+ .dashboard-summary.dashboard-refined>.summary-week-card{padding:10px 16px}
+ .dashboard-summary.dashboard-refined:has(>.dashboard-hero)>.summary-heading{position:static;gap:8px;min-width:0}
+ .dashboard-summary.dashboard-refined:has(>.dashboard-hero)>.summary-heading>h3{display:block;flex:1}
+ .dashboard-summary.dashboard-refined:has(>.dashboard-hero)>.summary-heading button{background:var(--theme-bg-neutral-surface,#fff);color:var(--theme-fg-neutral-strong,#17201b);border-color:var(--theme-border-neutral-border,#cbb895)}
+ .dashboard-summary.dashboard-refined:has(>.dashboard-hero)>.summary-heading .summary-mobile-journey{width:auto;min-width:0;gap:6px}
+ .dashboard-summary.dashboard-refined .summary-mobile-journey>span{display:inline;font-size:12px}
+ .dashboard-summary.dashboard-refined:has(>.dashboard-hero) .dashboard-hero-vocation{max-width:100%;padding-right:10px}
+ .dashboard-refined .summary-bestiary-card>.summary-main{padding:10px 16px}
+ .dashboard-refined .summary-bestiary-card .summary-ring{width:88px;height:88px;flex-basis:88px}
+ .summary-creature-breakdown{padding:0 16px 10px}
+ .summary-status-legend li{gap:2px}
+ .summary-status-legend strong{font-size:17px}
+ .dashboard-refined .summary-primary>.summary-charm-card{padding:10px 16px}
+ .dashboard-refined .week-chart-body{min-height:88px}
+ .dashboard-refined .week-bars{height:70px}
+ .dashboard-refined .daily-boosts-compact .boost-card{min-height:100px}
+ .topbar .topbar-actions{gap:5px}
+}
