@@ -30,3 +30,11 @@ test('partial, missing and zero prior values never produce false percentages',()
  raw.metrics.xp_gain={total:null,known:false};assert.equal(weeklyMetricData(raw,'xp_gain').total,null);
  raw.metrics.xp_gain.total=0;assert.throws(()=>weeklyMetricData(raw,'xp_gain'));
 });
+
+const{weeklyDaySummary}=await import('../frontend/src/summaryCharts.mjs');
+test('daily summary reuses exact series and leaves missing values unknown',()=>{
+ const raw=metricWeek();raw.days[0].since='2026-12-28T03:00:00Z';raw.days[0].until='2026-12-29T03:00:00Z';
+ const before=JSON.stringify(raw),day=weeklyDaySummary(raw,'2026-12-28');assert.equal(day.hunts,1);assert.deepEqual(day.cells.map(row=>row.value),[10,1000,-100]);assert.equal(day.since,raw.days[0].since);assert.equal(JSON.stringify(raw),before);assert.equal(weeklyDaySummary(raw,'2027-01-01'),null);assert.equal(weeklyDaySummary(raw,'2026-12-20'),null);
+ raw.days[0].xp_gain=null;raw.days[0].xp_known=false;raw.days[0].xp_known_hunts=0;raw.metrics.xp_gain={total:2000,known:false};assert.deepEqual(weeklyDaySummary(raw,'2026-12-28').cells[1],{key:'xp_gain',value:null,known:false});
+ raw.days[0].until='not-a-date';assert.equal(weeklyDaySummary(raw,'2026-12-28').until,null);
+});

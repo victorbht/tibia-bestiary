@@ -56,3 +56,15 @@ export function weeklyMetricData(raw,metric='valid_kills'){
  const percent=comparable&&previous.total!==0?delta/Math.abs(previous.total)*100:null;
  return{...current,previous,delta,percent,comparable};
 }
+/** All three figures come from the same bounded snapshot as the chart. */
+export function weeklyDaySummary(raw,date){
+ const views=Object.fromEntries(metricKeys.map(key=>[key,weeklyMetricData(raw,key)]));
+ const row=views.valid_kills.days.find(row=>row.date===date);
+ if(!row||row.future)return null;
+ const cells=metricKeys.map(key=>{const day=views[key].days.find(row=>row.date===date);return{key,value:day.value,known:day.metricKnown}});
+ const since=typeof row.since==='string'?row.since:null,until=typeof row.until==='string'?row.until:null;
+ const zoned=value=>value&&/(?:Z|[+-]\d{2}:\d{2})$/.test(value)&&Number.isFinite(Date.parse(value));
+ const hasRange=!!(zoned(since)&&zoned(until)&&Date.parse(since)<Date.parse(until)&&Date.parse(until)-Date.parse(since)<=26*3600000);
+ let cutoff='';if(row.today&&hasRange){try{cutoff=new Intl.DateTimeFormat('pt-BR',{timeZone:raw.timezone,hour:'2-digit',minute:'2-digit'}).format(new Date(until))}catch{}}
+ return{date,dateLabel:row.dateLabel,label:row.label,today:row.today,hunts:row.hunts,cells,since:hasRange?since:null,until:hasRange?until:null,cutoff};
+}

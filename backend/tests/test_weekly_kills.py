@@ -162,3 +162,29 @@ def test_effective_xp_and_profit_follow_differential_import_and_undo(client):
     assert client.post(f'/characters/1/changes/{change}/undo').status_code==200
     data=client.get(BASE,params={'tz':'UTC'}).json()
     assert data['metrics']['xp_gain']['total']==1500 and data['metrics']['profit']['total']==-100
+
+
+def test_day_drilldown_bounds_match_history_all_spots_and_same_local_snapshot(online):
+    now=datetime(2026,12,9,15,tzinfo=timezone.utc)
+    with next(app.dependency_overrides[get_session]())as session:
+        add(session,datetime(2026,12,8,2,59,tzinfo=timezone.utc),9)
+        add(session,datetime(2026,12,8,3,tzinfo=timezone.utc),3,text='XP Gain: 100\nBalance: -20\nKilled Monsters:\n 3x dragon')
+        add(session,datetime(2026,12,9,2,59,tzinfo=timezone.utc),4,text='XP Gain: 200\nBalance: 30\nKilled Monsters:\n 4x dragon')
+        add(session,datetime(2026,12,9,3,tzinfo=timezone.utc),5)
+        add(session,now+timedelta(seconds=1),99)
+        session.commit();data=weekly_kills(session,1,'America/Sao_Paulo',now=now)
+    row=data['days'][1]
+    assert row['since']=='2026-12-08T03:00:00+00:00' and row['until']=='2026-12-09T03:00:00+00:00'
+    history=online.get('/characters/1/hunt-analyser/history',headers=headers(),params={'since':row['since'],'until':row['until']}).json()
+    assert history['total']==row['hunts']==2
+    assert row['valid_kills']==7 and row['xp_gain']==300 and row['profit']==10
+    assert data['days'][2]['until']==now.isoformat()
+    assert data['days'][3]['since']is None and data['days'][3]['until']is None
+
+
+def test_day_drilldown_handles_23_and_25_hour_days(online):
+    with next(app.dependency_overrides[get_session]())as session:
+        for day,hours in [(date(2026,3,8),23),(date(2026,11,1),25)]:
+            data=weekly_kills(session,1,'America/New_York',day)
+            row=data['days'][-1]
+            assert datetime.fromisoformat(row['until'])-datetime.fromisoformat(row['since'])==timedelta(hours=hours)

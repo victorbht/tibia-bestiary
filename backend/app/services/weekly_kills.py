@@ -22,7 +22,10 @@ def _period(today, zone, finish):
     for i in range(7):
         day = monday + timedelta(days=i)
         future = day > today
+        since = datetime.combine(day, time.min, zone).astimezone(timezone.utc) if not future else None
+        until = min(datetime.combine(day + timedelta(days=1), time.min, zone).astimezone(timezone.utc), finish) if not future else None
         rows.append({'date': day.isoformat(), 'future': future, 'hunts': 0,
+                     'since': since.isoformat() if since else None, 'until': until.isoformat() if until else None,
                      'valid_kills': None if future else 0, 'known': True,
                      'xp_gain': None if future else 0, 'xp_known': True,
                      'profit': None if future else 0, 'profit_known': True,

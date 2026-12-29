@@ -5,6 +5,7 @@ import lazyPage from './lazyPage';
 import useWorkspaceHistory from './useWorkspaceHistory';
 import {setWorkspaceRoute,workspacePages} from './workspaceRoutes.mjs';
 import {PageStateProvider,usePageState} from './pageState';
+import {readHuntHistoryFocus,type HuntHistoryFocus} from './huntHistoryFocus.mjs';
 import GettingStarted from './GettingStarted';
 import FilterDisclosure from './FilterDisclosure';
 import Dialog from './Dialog';
@@ -862,9 +863,10 @@ function App() {
   const [historyFocus,setHistoryFocus]=useState<HuntHistoryFocus|null>(null);
   useEffect(()=>{
     const open=(event:Event)=>{
-      const focus=(event as CustomEvent<HuntHistoryFocus>).detail;
-      if(!focus||focus.characterId!==selectedCharacterId||typeof focus.spotSlug!=='string'||!focus.spotSlug||typeof focus.since!=='string'||typeof focus.until!=='string'||typeof focus.label!=='string'||!Number.isFinite(Date.parse(focus.since))||!Number.isFinite(Date.parse(focus.until))||Date.parse(focus.since)>=Date.parse(focus.until))return;
+      const focus=readHuntHistoryFocus((event as CustomEvent).detail,selectedCharacterId);
+      if(!focus)return;
       navigateMenu('hunt-history');setHistoryFocus(focus);
+      window.history.replaceState({...window.history.state,huntHistoryFocus:focus},'');
     };
     window.addEventListener('tracker:open-hunt-history',open);
     return()=>window.removeEventListener('tracker:open-hunt-history',open);
@@ -916,7 +918,7 @@ function App() {
     if (selectedCharacterRef.current === id) return;
     selectedCharacterRef.current = id;
     setSelectedCharacterId(id);
-    setDashboard(null); setBestiary([]); setBossDashboard(null); setBosstiary([]);
+    setDashboard(null); setBestiary([]); setBossDashboard(null); setBosstiary([]);setHistoryFocus(null);
     setBossDetailTarget(null); setBossObjectiveIds(new Set()); setBossObjectiveBusy(null); bossObjectiveLock.current = false;
     setManualTarget(null); setBossManualTarget(null); setPlannerTarget(null);
     setLiveOpen(false);setHuntDraft("");
@@ -1355,7 +1357,7 @@ function App() {
     else if (id === "bosstiary") {setHomeOpen(false);setTrackerMode("bosstiary");}
     else if (id === "live-hunt") setLiveOpen(true);
     else if (id === "hunt-import") setHuntOpen(true);
-    else if (id === "hunt-history") {setHistoryFocus(null);setPreferencesOpen(false);setHistoryOpen(true);}
+    else if (id === "hunt-history") {if(fromHistory)setHistoryFocus(readHuntHistoryFocus(window.history.state?.huntHistoryFocus,selectedCharacterId));else{setHistoryFocus(null);if(window.history.state?.huntHistoryFocus){const{huntHistoryFocus,...rest}=window.history.state;window.history.replaceState(rest,'')}}setPreferencesOpen(false);setHistoryOpen(true);}
     else if (id === "weekly") {setObjectiveInitialTab("weekly");setObjectivesOpen(true);}
     else if (id === "paw-fur") setPawFurOpen(true);
     else if (id === "loot") setLootTrackerOpen(true);
@@ -1452,7 +1454,7 @@ function App() {
         <RecoveryBoundary resetKey={`${activeNavigation}-${selectedCharacterId}`}><PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
         {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} initialCosmeticId={communityCosmetic} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : journeyOpen&&selectedCharacterId?<React.Suspense fallback={<CreatureLoading label="Carregando jornada…"/>}><MyJourney key={selectedCharacterId} characterId={selectedCharacterId} request={api} onOpen={openJourneyItem} onNavigate={navigateMenu}/></React.Suspense> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole admin={isAdmin} communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
-          <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+historyFocus.spotSlug:'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>navigateMenu('evolution')}/>
+          <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+':'+historyFocus.until+':'+(historyFocus.spotSlug??''):'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>{if(historyFocus?.returnTo==='dashboard'&&window.history.length>1)window.history.back();else navigateMenu(historyFocus?.returnTo==='dashboard'?'dashboard':'evolution')}}/>
         ) : homeOpen ? (
           <HomeDashboard firstStepsPreview={firstStepsPreview} onCloseFirstSteps={()=>setFirstStepsPreview(false)} onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
@@ -2063,7 +2065,7 @@ function Stats({dashboard,dailyKills,dailyKillsError,onDailyClick}:{dashboard:Da
  return <section className="stats-grid catalog-stats" aria-label="Resumo do Bestiary"><div className="stat"><span><Sparkles size={14}/>Charm Points</span><strong>{formatNumber(summary?.charm_points_earned??0)}</strong><small>{formatNumber(summary?.base_charm_points_earned??summary?.charm_points_earned??0)} base · restante por Echo</small></div><div className="stat"><span><Ghost size={14}/>Echo Wardens</span><strong>{formatNumber(summary?.echo_warden_completed??0)}</strong></div><div className="stat"><span><Check size={14}/>Completos</span><strong>{formatNumber(summary?.completed??0)}</strong></div><button type="button" className="stat daily-kills-card" onClick={onDailyClick}><span><Swords size={14}/>Kills válidas hoje</span><strong className={dailyKillsError||dailyKills===null?'stat-status':undefined}>{dailyKillsError?'Indisponível':dailyKills===null?'—':formatNumber(dailyKills)}</strong></button></section>;
 }
 
-type HuntHistoryFocus = {characterId:number;spotSlug:string;since:string;until:string;label:string};
+
 type CharacterGoals = { daily_valid_kills: number; weekly_valid_kills: number; configured: boolean };
 type HuntPeriodMetrics = Record<'xp_gain' | 'raw_xp_gain' | 'profit', {total:number|null;known_hunts:number}>;
 type EvolutionData = {
@@ -3946,12 +3948,12 @@ function HuntHistoryPage({
   const [detailTab, setDetailTab] = useState<"creatures" | "items">("creatures");
   const [busy, setBusy] = useState(false);
   const [listLoading, setListLoading] = useState(true);
-  const historyStateKey='history:'+(initialFocus?initialFocus.since+':'+initialFocus.until+':'+initialFocus.spotSlug:'all');
+  const historyStateKey='history:'+(initialFocus?initialFocus.since+':'+initialFocus.until+':'+(initialFocus.spotSlug??''):'all');
   const [page, setPage] = usePageState(historyStateKey+':page',1);
   const [pageSize, setPageSize] = usePageState('history:pageSize',25);
   const [total, setTotal] = useState(0);
   const [spotFilter, setSpotFilter] = usePageState(historyStateKey+':spotFilter',initialFocus?.spotSlug??"");
-  const [periodFilter,setPeriodFilter]=useState(initialFocus??null);
+  const [periodFilter,setPeriodFilter]=usePageState<HuntHistoryFocus|null>(historyStateKey+':period',initialFocus??null);
   const [spotOptions, setSpotOptions] = useState<SpotOption[]>([]);
   const [spotOptionsError, setSpotOptionsError] = useState("");
   const [spotOptionsRevision, setSpotOptionsRevision] = useState(0);
@@ -4073,7 +4075,7 @@ function HuntHistoryPage({
   return (
     <section className="hunt-history-page" aria-label="Histórico de hunts">
       <div className="home-card-heading"><div><h3><History size={21} /> Suas sessões</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
-      {periodFilter&&<section className="history-period-focus" aria-label="Período filtrado"><div><strong>{periodFilter.label}</strong><small>Filtro pela data de importação. Resumo, comparação e paginação usam somente este período.</small></div><button type="button" className="secondary" disabled={busy||listLoading} onClick={()=>{setPeriodFilter(null);setSpotFilter('');setPage(1)}}>Limpar filtros</button>{onBack&&<button type="button" className="secondary" disabled={busy} onClick={onBack}>Voltar ao comparativo</button>}</section>}
+      {(periodFilter||initialFocus?.returnTo==='dashboard')&&<section className="history-period-focus" aria-label="Período filtrado"><div><strong>{periodFilter?.label??'Todas as hunts'}</strong><small>{periodFilter?'Filtro pela data de importação. Resumo, comparação e paginação usam somente este período.':'Todos os períodos. Use os filtros ou volte ao Dashboard.'}</small></div>{periodFilter&&<button type="button" className="secondary" disabled={busy||listLoading} onClick={()=>{setPeriodFilter(null);setSpotFilter('');setPage(1)}}>Limpar filtros</button>}{onBack&&<button type="button" className="secondary" disabled={busy} onClick={onBack}>{initialFocus?.returnTo==='dashboard'?'Voltar ao Dashboard':'Voltar ao comparativo'}</button>}</section>}
       <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name}{periodFilter?"":` (${spot.hunt_count})`}</option>)}</select></label>
       <p className="home-support">Selecione um local associado para comparar suas sessões. Para associar uma hunt antiga ou corrigir o local, abra os detalhes dela.</p>
       {spotOptionsError && <p className="form-error" role="alert">{spotOptionsError}<button className="small-button" onClick={() => setSpotOptionsRevision(v => v+1)}>Recarregar locais</button></p>}
