@@ -160,6 +160,224 @@
           "label": "Conferir ranks e votação"
         }
       ]
+    },
+    "order-falcon": {
+      "purpose": "Liberar Falcon Bastion e o caminho até Grand Master Oberon.",
+      "start": {
+        "npc": "Dedoras / Falcon Outpost",
+        "place": "Edron · norte de Wyvern Mountain"
+      },
+      "prepare": [
+        "Premium e level 250; Bucket com chalk, sangue, água e Levitate."
+      ],
+      "caution": "The New Frontier serve apenas ao atalho de Zao. O ritual depende da noite; barreiras internas continuam exigindo progressão.",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-falcon",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [
+        {
+          "title": "Entrada noturna",
+          "detail": "No outpost de Edron, completar o ritual com sangue, água e chalk."
+        },
+        {
+          "title": "Castelo",
+          "detail": "Vencer Grand Commander Soeren, Preceptor Lazare, Grand Chaplain Gaunder e Grand Canon Dominus, nessa ordem."
+        },
+        {
+          "title": "Subsolo e Oberon",
+          "detail": "Vencer Dazed Leaf Golem e confirmar a passagem à sala de Oberon."
+        },
+        {
+          "title": "Investigação",
+          "detail": "Reunir os nove documentos e derrotar Oberon para concluir a investigação; acesso à sala é um marco separado."
+        }
+      ],
+      "related_quests": [
+        {
+          "slug": "new-frontier",
+          "label": "Atalho opcional de Zao"
+        },
+        {
+          "slug": "order-lion",
+          "label": "Continuação: Drume"
+        }
+      ]
+    },
+    "order-cobra": {
+      "purpose": "Liberar os setores de Cobra Bastion e a sala de Scarlett Etzel.",
+      "start": {
+        "npc": "Barco de acesso a Cobra Bastion",
+        "place": "Darama · costa a nordeste de Ankrahmun"
+      },
+      "prepare": [
+        "Premium e level 250; Cheesy Figurine para o xadrez, Rope e Levitate."
+      ],
+      "caution": "Pode liberar Scarlett sem iniciar Grave Danger. A santificação da tumba e o veneno são opcionais e não substituem o acesso pessoal.",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-cobra",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [
+        {
+          "title": "Entrada",
+          "detail": "Usar o barco na costa de Ankrahmun; a fortaleza libera setores gradualmente."
+        },
+        {
+          "title": "Mini-bosses",
+          "detail": "Vencer Gaffir, Custodian e Guard Captain Quaid para avançar pelas barreiras."
+        },
+        {
+          "title": "Carroça e pistas",
+          "detail": "Cumprir a escolta da carroça e reunir as quatro pistas."
+        },
+        {
+          "title": "Xadrez e Scarlett",
+          "detail": "Resolver o tabuleiro usando a Cheesy Figurine e confirmar a passagem. Derrotar Scarlett conclui a investigação dos Cobras."
+        }
+      ],
+      "related_quests": [
+        {
+          "slug": "grave-danger",
+          "label": "Tumba opcional de Grave Danger"
+        },
+        {
+          "slug": "order-lion",
+          "label": "Continuação: Drume"
+        }
+      ]
+    },
+    "order-lion": {
+      "purpose": "Liberar Bounac, o castelo e a batalha de Drume.",
+      "start": {
+        "npc": "Evrard",
+        "place": "Bounac · moinho, durante o dia"
+      },
+      "prepare": [
+        "Premium e level 250; 20 Broken Longbows, 20 Ham, 10 Bread e Levitate."
+      ],
+      "caution": "Falcons e Cobras são exigidos depois de Fugue. O dia e a noite afetam os encontros; o checklist não confirma que Fugue está presente.",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-lion",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [
+        {
+          "title": "Ilha e confiança",
+          "detail": "Viajar pelo barco ao norte de Edron. Investigar com Evrard e ajudar os cinco moradores."
+        },
+        {
+          "title": "Castelo",
+          "detail": "Após os moradores, falar com Bounac Guard e prosseguir com Kesar."
+        },
+        {
+          "title": "Fugue",
+          "detail": "Avançar a investigação e enfrentar Fugue respeitando o ciclo da ilha."
+        },
+        {
+          "title": "Drume",
+          "detail": "Concluir as investigações dos Falcons e Cobras, retornar a Kesar e cumprir a negociação até o campo de batalha."
+        }
+      ],
+      "related_quests": [
+        {
+          "slug": "order-falcon",
+          "label": "Investigação dos Falcons"
+        },
+        {
+          "slug": "order-cobra",
+          "label": "Investigação dos Cobras"
+        },
+        {
+          "slug": "galthen-lost-queen",
+          "label": "Continuação: Yselda e cripta"
+        }
+      ]
+    },
+    "within-tides": {
+      "purpose": "Viajar a Marapur e liberar Timira sem confundir acesso com a história completa.",
+      "start": {
+        "npc": "Tarun → Nilavarna",
+        "place": "Nordeste de Tiquanda → costa de Marapur"
+      },
+      "prepare": [
+        "Concluir The Lost Brother; levar equipamento de mergulho para o trecho submerso."
+      ],
+      "caution": "O level 150 é referência da quest, não preparo para Timira solo. Mountainous Matters e Star-Crossed Lovers não são exigidos para o primeiro acesso à boss.",
+      "source_url": "https://tibia.gg/en/wiki/within-the-tides",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [
+        {
+          "title": "The Lost Brother",
+          "detail": "Concluir a investigação e o relato antes de procurar Tarun."
+        },
+        {
+          "title": "Of Feathers and Flowers",
+          "detail": "Obter as penas das três Asuri, reunir as três mãos e formar o talismã para Marapur."
+        },
+        {
+          "title": "Coastal Concerns",
+          "detail": "Com Nilavarna, preparar a cura dos castores e cumprir 300 abates combinados de Foam Stalkers e Two-headed Turtles."
+        },
+        {
+          "title": "Timira",
+          "detail": "Reportar os abates a Nilavarna e seguir ao portal sob Emerald Gardens. Marcar o caminho apenas após confirmar essa liberação."
+        }
+      ],
+      "related_quests": [
+        {
+          "slug": "lost-brother",
+          "label": "Pré-requisito: The Lost Brother"
+        },
+        {
+          "slug": "primal-ordeal",
+          "label": "Continuação: Gnomprona"
+        }
+      ]
+    },
+    "primal-ordeal": {
+      "purpose": "Liberar Gnomprona, Magma Bubble e o Hazard System.",
+      "start": {
+        "npc": "Gnomcruiter → Gnominer",
+        "place": "Edron · academia de magia → Gnomprona"
+      },
+      "prepare": [
+        "Premium e level 250; Candy Lure na etapa das fadas."
+      ],
+      "caution": "Hunts de Gnomprona e bosses exigem preparo diferente. Magma Bubble e The Primal Menace são etapas posteriores; verifique Hazard e equipe.",
+      "source_url": "https://tibia.gg/en/wiki/primal-ordeal",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [],
+      "related_quests": [
+        {
+          "slug": "within-tides",
+          "label": "Within the Tides · antes de Snakes on a Plain!"
+        }
+      ]
+    },
+    "first-dragon": {
+      "purpose": "Acompanhar as quatro provas e o covil do First Dragon durante o evento.",
+      "start": {
+        "npc": "Tamoril",
+        "place": "Yalahar · Magician Quarter"
+      },
+      "prepare": [
+        "Acesso a Yalahar; Barbarian Test para Okolnir e missão 1 de The New Frontier para Zao."
+      ],
+      "caution": "Fora do evento o checklist não garante entrada. Dragons antigos do Bestiary não liberam a prova automaticamente.",
+      "source_url": "https://tibia.gg/en/wiki/the-first-dragon-quest",
+      "reviewed_at": "2026-12-29",
+      "milestone_levels": {},
+      "route": [],
+      "related_quests": [
+        {
+          "slug": "barbarian-test",
+          "label": "Rota de Okolnir"
+        },
+        {
+          "slug": "new-frontier",
+          "label": "Rota de Zao"
+        }
+      ]
     }
   }
 }

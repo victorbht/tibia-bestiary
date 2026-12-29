@@ -388,7 +388,7 @@ QUESTS += (quest('i-smell-a-rat','I Smell a Rat · Rattica',['hunts','bosses','q
  level_note='Preparação sugerida: 200+ em dupla. Requisitos de portas devem ser confirmados no jogo; level não garante segurança.'),)
 
 next(q for q in QUESTS if q['slug']=='i-smell-a-rat')['reviewed_at']='2026-12-22'
-from app.services.quest_expansion import expand_quests
+from app.services.quest_expansion import expand_quests,ROUTES
 QUESTS=expand_quests(QUESTS)
 BY_SLUG={entry['slug']:entry for entry in QUESTS}
 MILESTONES={f"{q['slug']}:{m['slug']}":(q,m) for q in QUESTS for m in q['milestones']}
@@ -594,3 +594,13 @@ BOSS_REQUIREMENTS['the pale worm'].append('feaster-souls:zarganash')
 # outfit collection and boss victories. Source: tibia.gg/en/wiki/20-years-a-cook.
 for name in ('maliz','vengar','bruton','greedok','vilear','crultor','despor','dragon pack'):
     BOSS_CONDITIONS[name]=['Confirme o acesso e a disponibilidade da sala de The Dragon Hoard, além da equipe e da ordem dos dragões. O marco de entrada não registra vitórias nem controla cooldowns.']
+
+# Reviewed routes: regional travel never implies later boss rooms or victories.
+for name,keys in ROUTES['boss_requirements'].items():
+    BOSS_REQUIREMENTS.setdefault(name,[]).extend(keys)
+for slug,keys in ROUTES['spot_requirements'].items():
+    SPOT_REQUIREMENTS.setdefault(slug,[]).extend(keys)
+for slug,conditions in ROUTES['spot_conditions'].items():
+    SPOT_CONDITIONS.setdefault(slug,[]).extend(conditions)
+for name,conditions in ROUTES['boss_conditions'].items():
+    BOSS_CONDITIONS.setdefault(name,[]).extend(conditions)

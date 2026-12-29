@@ -10,7 +10,7 @@ export function matchesQuestLevel(q,level,filter){
  const state=questLevelState(q,level);
  return filter==='all'||filter==='suitable'&&state==='suitable'||filter==='minimum'&&level>0&&q.required_level!=null&&q.required_level<=level||filter==='higher'&&['blocked','higher'].includes(state)||filter==='uncertain'&&['unknown','stages'].includes(state);
 }
-export function questSearchText(q){return clean([q.name,q.quest_log?.name,q.notes,q.guide?.purpose,q.guide?.start.npc,q.guide?.start.place,...(q.cosmetic_rewards??[]),...(q.encounters?.groups??[]).flatMap(g=>g.creatures.map(c=>c.name)),...q.milestones.flatMap(m=>[m.title,...(m.quest_log?.missions??[]),...(m.unlocks?.hunts??[]).map(h=>h.name),...(m.unlocks?.bosses??[]).map(b=>b.name)])].join(' '));}
+export function questSearchText(q){return clean([q.name,q.quest_log?.name,q.notes,q.guide?.purpose,q.guide?.start.npc,q.guide?.start.place,...(q.guide?.route??[]).flatMap(step=>[step.title,step.detail]),...(q.cosmetic_rewards??[]),...(q.encounters?.groups??[]).flatMap(g=>g.creatures.map(c=>c.name)),...q.milestones.flatMap(m=>[m.title,...(m.quest_log?.missions??[]),...(m.unlocks?.hunts??[]).map(h=>h.name),...(m.unlocks?.bosses??[]).map(b=>b.name)])].join(' '));}
 export function questBenefits(q){
  const unique=(rows,key)=>[...new Map(rows.map(row=>[row[key].toLowerCase(),row])).values()];
  return {hunts:unique(q.milestones.flatMap(m=>m.unlocks?.hunts??[]),'slug'),bosses:unique(q.milestones.flatMap(m=>m.unlocks?.bosses??[]),'name'),cosmetics:[...new Set(q.cosmetic_rewards??[])]};

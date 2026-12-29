@@ -243,9 +243,18 @@
             "Mountainous Matters"
           ],
           "hint": "Confira o objetivo específico e o retorno ao NPC; estas partes não são confirmadas pela viagem a Marapur."
+        },
+        "story-complete": {
+          "missions": [
+            "Of Feathers and Flowers",
+            "Coastal Concerns",
+            "Mountainous Matters",
+            "Star-Crossed Lovers"
+          ],
+          "hint": "Confira os relatos finais das quatro linhas; não é requisito do primeiro acesso a Timira."
         }
       },
-      "reviewed_at": "2026-12-24"
+      "reviewed_at": "2026-12-29"
     },
     "inquisition": {
       "name": "The Inquisition",
@@ -903,6 +912,185 @@
             "Tending Gloothworms"
           ],
           "hint": "Confira esta tarefa no jogo; a marcação registra conferência, não votos nem repetição."
+        }
+      }
+    },
+    "order-falcon": {
+      "name": "The Secret Library",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-falcon",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "bastion": {
+          "missions": [
+            "The Order of the Falcon"
+          ],
+          "hint": "Confira o ritual de entrada; não confirma todas as barreiras."
+        },
+        "oberon": {
+          "missions": [
+            "The Order of the Falcon"
+          ],
+          "hint": "Confira os cinco mini-bosses e a passagem para Oberon."
+        },
+        "investigation": {
+          "missions": [
+            "The Order of the Falcon"
+          ],
+          "hint": "Confira os documentos e a vitória para encerrar a investigação."
+        }
+      }
+    },
+    "order-cobra": {
+      "name": "Grave Danger",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-cobra",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "bastion": {
+          "missions": [
+            "The Order of the Cobra"
+          ],
+          "hint": "Confira a entrada, separada dos setores internos."
+        },
+        "scarlett": {
+          "missions": [
+            "The Order of the Cobra"
+          ],
+          "hint": "Confira mini-bosses, carroça e tabuleiro."
+        },
+        "investigation": {
+          "missions": [
+            "The Order of the Cobra"
+          ],
+          "hint": "Confira a vitória de Scarlett e o encerramento da investigação."
+        }
+      }
+    },
+    "order-lion": {
+      "name": "The Order of the Lion",
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-lion",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "bounac": {
+          "missions": [
+            "The Order of the Lion"
+          ],
+          "hint": "Confira a viagem à ilha."
+        },
+        "castle": {
+          "missions": [
+            "The Order of the Lion"
+          ],
+          "hint": "Confira Evrard, moradores e autorização do guarda."
+        },
+        "drume": {
+          "missions": [
+            "The Order of the Lion"
+          ],
+          "hint": "Confira Fugue, as investigações anteriores e a negociação."
+        }
+      }
+    },
+    "primal-ordeal": {
+      "name": "Primal Ordeal",
+      "source_url": "https://tibia.gg/en/wiki/primal-ordeal",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "expedition": {
+          "missions": [
+            "The Island that time forgot!"
+          ],
+          "hint": "Confira o alistamento e a primeira viagem."
+        },
+        "fairies": {
+          "missions": [
+            "Fairy Trails!"
+          ],
+          "hint": "Confira as sete fadas."
+        },
+        "flame": {
+          "missions": [
+            "Raiders of the Lost Flame!"
+          ],
+          "hint": "Confira o teste e o relato."
+        },
+        "fire": {
+          "missions": [
+            "Not Catching Fire!"
+          ],
+          "hint": "Confira o teste e o relato."
+        },
+        "fight": {
+          "missions": [
+            "In the Heat of the Fight"
+          ],
+          "hint": "Confira o teste e o relato."
+        },
+        "artifact": {
+          "missions": [
+            "Snakes on a Plain!"
+          ],
+          "hint": "Confira o artefato de Nagging Naga."
+        },
+        "magma": {
+          "missions": [
+            "Resonating the Stone!"
+          ],
+          "hint": "Confira o teste antes de Magmageddon!."
+        },
+        "hazard": {
+          "missions": [
+            "Magmageddon!"
+          ],
+          "hint": "Confira a vitória, o relato e Gnomadness."
+        }
+      }
+    },
+    "first-dragon": {
+      "name": "The First Dragon",
+      "source_url": "https://tibia.gg/en/wiki/the-first-dragon-quest",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "tamoril": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "power": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "treasure": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "knowledge": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "life": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "lair": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
+        },
+        "reward": {
+          "missions": [
+            "The First Dragon"
+          ],
+          "hint": "Confira esta prova no Quest Log e as condições do evento."
         }
       }
     }

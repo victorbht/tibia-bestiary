@@ -6,12 +6,13 @@ from pathlib import Path
 DATA=json.loads((Path(__file__).resolve().parents[1]/'data/quest_requested_expansion.json').read_text())
 COSMETICS=json.loads((Path(__file__).resolve().parents[1]/'data/quest_cosmetics.json').read_text())
 REGIONAL=json.loads((Path(__file__).resolve().parents[1]/'data/quest_regional_expansion.json').read_text())
+ROUTES=json.loads((Path(__file__).resolve().parents[1]/'data/quest_boss_routes.json').read_text())
 
 
 def expand_quests(existing):
     entries=deepcopy(list(existing))
     by_slug={q['slug']:q for q in entries}
-    for addition in (*DATA['quests'],*COSMETICS['quests'],*REGIONAL['quests']):
+    for addition in (*DATA['quests'],*COSMETICS['quests'],*REGIONAL['quests'],*ROUTES['quests']):
         if addition['slug'] in by_slug:raise ValueError('Duplicate quest slug: '+addition['slug'])
         entry=deepcopy(addition)
         entries.append(entry)
@@ -38,4 +39,16 @@ def expand_quests(existing):
     tides['categories'].append('cosmetics')
     tides['cosmetic_rewards']=['Giant Beaver · montaria, conforme as condições da recompensa']
     tides['cosmetic_source_url']='https://www.tibiawiki.com.br/wiki/Within_the_Tides_Quest'
+    for slug,metadata in ROUTES['updates'].items():
+        entry=by_slug[slug]
+        entry.update(deepcopy(metadata))
+        entry['reviewed_at']=ROUTES['reviewed_at']
+    for slug,stages in ROUTES['entrances'].items():
+        entry=by_slug[slug]
+        entry['milestones'][0:0]=deepcopy(stages)
+        entry['completion_uses_saved_milestones']=True
+    for key,metadata in ROUTES['milestones'].items():
+        slug,stage=key.split(':')
+        entry=next(m for m in by_slug[slug]['milestones'] if m['slug']==stage)
+        entry.update(deepcopy(metadata))
     return tuple(entries)

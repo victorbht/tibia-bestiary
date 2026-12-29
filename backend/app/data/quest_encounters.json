@@ -1383,6 +1383,55 @@
           ]
         }
       ]
+    },
+    "primal-ordeal": {
+      "source_url": "https://tibia.gg/en/wiki/primal-ordeal",
+      "reviewed_at": "2026-12-29",
+      "note": "Bosses de etapas distintas. A presença nesta lista não confirma acesso, vitória ou disponibilidade.",
+      "groups": [
+        {
+          "title": "Bosses da quest",
+          "kind": "boss",
+          "condition": "Conferir as etapas e condições de cada encontro.",
+          "creatures": [
+            {
+              "name": "Magma Bubble"
+            },
+            {
+              "name": "The Primal Menace"
+            }
+          ]
+        }
+      ]
+    },
+    "first-dragon": {
+      "source_url": "https://tibia.gg/en/wiki/the-first-dragon-quest",
+      "reviewed_at": "2026-12-29",
+      "note": "Bosses de etapas distintas. A presença nesta lista não confirma acesso, vitória ou disponibilidade.",
+      "groups": [
+        {
+          "title": "Bosses da quest",
+          "kind": "boss",
+          "condition": "Conferir as etapas e condições de cada encontro.",
+          "creatures": [
+            {
+              "name": "Tazhadur"
+            },
+            {
+              "name": "Kalyassa"
+            },
+            {
+              "name": "Gelidrazah The Frozen"
+            },
+            {
+              "name": "Zorvorax"
+            },
+            {
+              "name": "The First Dragon"
+            }
+          ]
+        }
+      ]
     }
   }
 }

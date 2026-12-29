@@ -31,7 +31,7 @@
     {
       "slug": "cobra-bastion",
       "name": "Cobra Bastion · fortaleza",
-      "location": "Southern Darama, sudoeste de Darashia",
+      "location": "Southern Darama · ilha de Cobra Bastion, barco na costa a nordeste de Ankrahmun",
       "recommended_level": "400+ (estimativa conservadora; mude os pulls conforme a vocação)",
       "access_notes": "Premium. Os três tipos de Cobra ocupam vários andares. A rota e as salas internas dependem da etapa da Order of the Cobra. Frasco de veneno e mecânicas de enfraquecimento exigem preparo próprio; não são presumidos. Scarlett e mini-bosses ficam fora da fauna regular. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
       "tags": [
@@ -878,7 +878,7 @@
       "name": "Bounacean Lion · Crypt Warriors",
       "location": "Cripta Bounacean Lion, Bounac",
       "recommended_level": "350+ (referência geral)",
-      "access_notes": "Premium. Confira a abertura da cripta na Royal Bounacean Advisor Outfits Quest. Crypt Warriors são o alvo regular; o acesso ao castelo ou à Forest of Life não confirma esta passagem. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
+      "access_notes": "Premium. Confira a abertura da cripta na Galthen and the Lost Queen, com autorização de Kesar após Order of the Lion. Crypt Warriors são o alvo regular; o acesso ao castelo ou à Forest of Life não confirma esta passagem. Densidades relativas estimadas, sem contagem exata de respawns nem promessa de kills/h. O level é uma referência de preparo, não garantia de segurança.",
       "tags": [
         "bestiary",
         "verified"
@@ -891,9 +891,7 @@
           "density": "principal"
         }
       ],
-      "conditions": [
-        "Confira a etapa da Royal Bounacean Advisor Outfits Quest que libera a cripta."
-      ]
+      "conditions": []
     },
     {
       "slug": "zao-fire-dragon-dojo",

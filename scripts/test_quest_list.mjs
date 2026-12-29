@@ -63,3 +63,10 @@ test('global search discovers quests beyond category and level without changing 
  assert.equal(searchQuests(rows,'',filters).rows.length,0);
  assert.deepEqual(filters,{category:'qol',level:30,levelFilter:'suitable',view:'recommended'});
 });
+
+test('boss path search includes route landmarks without needing a boss-name match',()=>{
+ const row={...q('Ordem',250,350),guide:{start:{npc:'NPC',place:'Edron'},route:[{title:'Subsolo',detail:'Vencer Dazed Leaf Golem e conferir a passagem.'}]}};
+ assert.ok(questSearchText(row).includes('dazed leaf golem'));
+ assert.ok(questSearchText(row).includes('subsolo'));
+ assert.equal(searchQuests([row],'Dazed Leaf Golem').rows.length,1);
+});

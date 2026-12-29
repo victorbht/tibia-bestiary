@@ -1,0 +1,327 @@
+{
+  "reviewed_at": "2026-12-29",
+  "quests": [
+    {
+      "slug": "primal-ordeal",
+      "name": "Primal Ordeal",
+      "categories": [
+        "hunts",
+        "bosses"
+      ],
+      "required_level": 250,
+      "recommended_level": 700,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Primal_Ordeal_Quest",
+      "reviewed_at": "2026-12-29",
+      "milestones": [
+        {
+          "slug": "expedition",
+          "title": "Expedição e viagem a Gnomprona",
+          "requirement": "Alistar-se com Gnomcruiter em Edron e viajar primeiro com Gurbasch, em Cormaya.",
+          "spots": [
+            "gnomprona-sparkling-pools",
+            "gnomprona-crystal-enigma",
+            "gnomprona-monster-graveyard"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "fairies",
+          "title": "Fairy Trails!",
+          "requirement": "Encontrar as sete fadas e reportar a Gnominer.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "flame",
+          "title": "Raiders of the Lost Flame!",
+          "requirement": "Completar o teste da chama e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "fire",
+          "title": "Not Catching Fire!",
+          "requirement": "Concluir o percurso do teste e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "fight",
+          "title": "In the Heat of the Fight",
+          "requirement": "Cumprir o teste de combate e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "artifact",
+          "title": "Snakes on a Plain!",
+          "requirement": "Com a progressão de Within the Tides, obter o artefato com Nagging Naga e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "magma",
+          "title": "Acesso a Magma Bubble",
+          "requirement": "Concluir Resonating the Stone! e confirmar a alavanca em Sparkling Pools.",
+          "spots": [],
+          "bosses": [
+            "Magma Bubble"
+          ]
+        },
+        {
+          "slug": "hazard",
+          "title": "Hazard System e The Primal Menace",
+          "requirement": "Após vencer Magma Bubble, reportar a Gnominer e falar com Gnomadness.",
+          "spots": [],
+          "bosses": [
+            "The Primal Menace"
+          ]
+        }
+      ],
+      "notes": "Premium. A entrada das hunts não exige vencer Magma Bubble. Within the Tides é necessário a partir de Snakes on a Plain!, não na primeira viagem. Hazard e cooldown devem ser conferidos no jogo; o checklist não registra vitórias.",
+      "dependencies": [],
+      "exclusive_group": null,
+      "level_note": "O nível recomendado varia por etapa e equipe; não garante segurança em solo.",
+      "sources": [
+        "https://tibia.gg/en/wiki/primal-ordeal"
+      ]
+    },
+    {
+      "slug": "first-dragon",
+      "name": "The First Dragon",
+      "categories": [
+        "hunts",
+        "bosses"
+      ],
+      "required_level": null,
+      "recommended_level": 250,
+      "source_url": "https://tibia.gg/en/wiki/the-first-dragon-quest",
+      "reviewed_at": "2026-12-29",
+      "milestones": [
+        {
+          "slug": "tamoril",
+          "title": "Iniciar com Tamoril",
+          "requirement": "Procurar Tamoril no Magician Quarter de Yalahar durante o evento.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "power",
+          "title": "Tazhadur · Power",
+          "requirement": "Cumprir os 200 Dragons da quest; o total do Bestiary não substitui esse contador.",
+          "spots": [],
+          "bosses": [
+            "Tazhadur"
+          ]
+        },
+        {
+          "slug": "treasure",
+          "title": "Kalyassa · Treasure",
+          "requirement": "Abrir cinco Dragon Chests para confirmar o acesso em Zao.",
+          "spots": [],
+          "bosses": [
+            "Kalyassa"
+          ]
+        },
+        {
+          "slug": "knowledge",
+          "title": "Gelidrazah · Knowledge",
+          "requirement": "Responder ao desafio em Okolnir e confirmar o portal.",
+          "spots": [],
+          "bosses": [
+            "Gelidrazah The Frozen"
+          ]
+        },
+        {
+          "slug": "life",
+          "title": "Zorvorax · Life",
+          "requirement": "Visitar os três locais sagrados e confirmar o portal de Edron.",
+          "spots": [],
+          "bosses": [
+            "Zorvorax"
+          ]
+        },
+        {
+          "slug": "lair",
+          "title": "The First Dragon · covil",
+          "requirement": "Reunir pessoalmente os quatro troféus dos descendentes e confirmar o caminho até a alavanca.",
+          "spots": [],
+          "bosses": [
+            "The First Dragon"
+          ]
+        },
+        {
+          "slug": "reward",
+          "title": "Recompensa final",
+          "requirement": "Vencer a batalha e recolher a recompensa.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Evento anual: 14 de janeiro a 12 de fevereiro. As quatro provas podem ser feitas em qualquer ordem. O confronto final usa equipe de até 15; 250+ é referência, 300+ para Knights. Não marca vitórias nem garante evento aberto.",
+      "dependencies": [
+        "way-yalahar:city"
+      ],
+      "exclusive_group": null,
+      "level_note": "O nível recomendado varia por etapa e equipe; não garante segurança em solo."
+    }
+  ],
+  "updates": {
+    "order-falcon": {
+      "categories": [
+        "hunts",
+        "bosses"
+      ],
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+    },
+    "order-cobra": {
+      "categories": [
+        "hunts",
+        "bosses"
+      ],
+      "source_url": "https://tibia.gg/en/wiki/the-order-of-the-cobra"
+    },
+    "order-lion": {
+      "categories": [
+        "hunts",
+        "bosses",
+        "qol"
+      ],
+      "notes": "Pode começar sem concluir Falcons e Cobras; as duas investigações são necessárias depois de Fugue. Bounac, castelo e batalha são liberações diferentes. Respeite o ciclo de dia e noite de Tibia."
+    },
+    "within-tides": {
+      "notes": "The Lost Brother antecede a viagem. Marapur, Timira e a conclusão da história são marcos distintos. Os 300 abates são a soma de Foam Stalkers e Two-headed Turtles; precisam ser reportados a Nilavarna. O checklist não conta abates nem controla cooldown."
+    }
+  },
+  "entrances": {
+    "order-falcon": [
+      {
+        "slug": "bastion",
+        "title": "Falcon Bastion · entrada",
+        "requirement": "Concluir o ritual noturno no Falcon Outpost de Edron.",
+        "spots": [
+          "falcon-bastion"
+        ],
+        "bosses": []
+      }
+    ],
+    "order-cobra": [
+      {
+        "slug": "bastion",
+        "title": "Cobra Bastion · entrada",
+        "requirement": "Viajar pelo barco a nordeste de Ankrahmun e confirmar a entrada.",
+        "spots": [
+          "cobra-bastion"
+        ],
+        "bosses": []
+      }
+    ],
+    "order-lion": [
+      {
+        "slug": "bounac",
+        "title": "Viagem a Bounac",
+        "requirement": "Com Premium e level 250, usar o barco na costa norte de Edron.",
+        "spots": [
+          "bounac-usurper-camp",
+          "bounac-agrestic-chickens"
+        ],
+        "bosses": []
+      }
+    ]
+  },
+  "milestones": {
+    "galthen-lost-queen:crypt": {
+      "spots": [
+        "bounacean-lion-crypt-warriors"
+      ]
+    }
+  },
+  "boss_requirements": {
+    "magma bubble": [
+      "primal-ordeal:expedition",
+      "primal-ordeal:artifact",
+      "within-tides:story-complete",
+      "within-tides:lovers",
+      "within-tides:marapur",
+      "within-tides:timira",
+      "within-tides:observatory",
+      "within-tides:eggs"
+    ],
+    "the primal menace": [
+      "primal-ordeal:expedition",
+      "primal-ordeal:magma",
+      "primal-ordeal:artifact",
+      "within-tides:story-complete",
+      "within-tides:lovers",
+      "within-tides:marapur",
+      "within-tides:timira",
+      "within-tides:observatory",
+      "within-tides:eggs"
+    ],
+    "tazhadur": [
+      "first-dragon:tamoril"
+    ],
+    "kalyassa": [
+      "first-dragon:tamoril",
+      "new-frontier:zao"
+    ],
+    "gelidrazah the frozen": [
+      "first-dragon:tamoril",
+      "barbarian-test:buddel"
+    ],
+    "zorvorax": [
+      "first-dragon:tamoril"
+    ],
+    "the first dragon": [
+      "first-dragon:tamoril",
+      "first-dragon:power",
+      "first-dragon:treasure",
+      "first-dragon:knowledge",
+      "first-dragon:life",
+      "new-frontier:zao",
+      "barbarian-test:buddel"
+    ]
+  },
+  "spot_requirements": {
+    "bounacean-lion-crypt-warriors": [
+      "order-lion:drume"
+    ]
+  },
+  "spot_conditions": {
+    "falcon-bastion": [
+      "Entrada pelo ritual noturno de Edron; setores internos exigem as respectivas barreiras dos mini-bosses. A entrada confirmada não libera todos os pisos nem a sala de Oberon."
+    ],
+    "cobra-bastion": [
+      "Setores e portas internos dependem de Gaffir, Custodian e Guard Captain Quaid. A entrada não confirma acesso a todos os pisos; veneno é opcional e temporário."
+    ],
+    "gnomprona-sparkling-pools": [
+      "Confira o Hazard Level ativo da equipe no jogo. A primeira viagem não libera Magma Bubble nem The Primal Menace."
+    ],
+    "gnomprona-crystal-enigma": [
+      "Confira o Hazard Level ativo da equipe no jogo. A primeira viagem não libera Magma Bubble nem The Primal Menace."
+    ],
+    "gnomprona-monster-graveyard": [
+      "Confira o Hazard Level ativo da equipe no jogo. A primeira viagem não libera Magma Bubble nem The Primal Menace."
+    ]
+  },
+  "boss_conditions": {
+    "tazhadur": [
+      "Evento anual de 14 de janeiro a 12 de fevereiro; confirme portal, cooldown e disponibilidade no jogo."
+    ],
+    "kalyassa": [
+      "Evento anual de 14 de janeiro a 12 de fevereiro; confirme portal, cooldown e disponibilidade no jogo."
+    ],
+    "gelidrazah the frozen": [
+      "Evento anual de 14 de janeiro a 12 de fevereiro; confirme portal, cooldown e disponibilidade no jogo."
+    ],
+    "zorvorax": [
+      "Evento anual de 14 de janeiro a 12 de fevereiro; confirme portal, cooldown e disponibilidade no jogo."
+    ],
+    "the first dragon": [
+      "Evento anual de 14 de janeiro a 12 de fevereiro; confirme portal, cooldown e disponibilidade no jogo."
+    ],
+    "the primal menace": [
+      "Confira o Hazard Level e o cooldown no jogo. O checklist não consulta a qualificação da equipe."
+    ]
+  }
+}
