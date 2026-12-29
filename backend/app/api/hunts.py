@@ -125,6 +125,7 @@ def import_hunt(character_id: int, payload: HuntAnalyserInput, session: Session 
         "significant_kills": result["significant_kills"],
         "paw_fur_imported": result["paw_fur_imported"],
         "impact": result["impact"],
+        "completion_rewards": result.get("completion_rewards", []),
     }
 
 

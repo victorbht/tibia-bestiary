@@ -38,6 +38,8 @@ import CharacterSkillSummary from './CharacterSkillSummary';
 import {skillDefinitions, genderLabel, type CharacterSkills} from './characterProfile.mjs';
 import WorldBoard, {WorldBoardNotice} from './WorldBoard';
 import DashboardSummary from './DashboardSummary';
+import CompletionCelebration from './CompletionCelebration';
+import {publishCompletionRewards} from './completionRewards.mjs';
 import DashboardNextAction from './DashboardNextAction';
 import {WeeklyKillsSummary} from './DashboardProgressCards';
 import DashboardHero from './DashboardHero';
@@ -590,6 +592,8 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
     },
   });
 
+  const completionPayload=(data as {completion_rewards?:unknown}|null)?.completion_rewards;
+  if(Array.isArray(completionPayload)&&completionPayload.length&&token===await accessToken()) publishCompletionRewards(path, options?.method, data);
   if (token && options?.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
   return data;
 }
@@ -1715,6 +1719,7 @@ function App() {
       {selectedCharacter && activeNavigation!=="dashboard" && <QuickHuntButton characterName={selectedCharacter.name} disabled={loading} onClick={() => {quickHuntEntry.current=true;setMobileMenuOpen(false);setHuntOpen(true);requestAnimationFrame(()=>document.querySelector<HTMLTextAreaElement>('[role="dialog"] textarea')?.focus());}}/>}
       <MobileNavigation active={activeNavigation} online={!!online} characterName={selectedCharacter?.name} disabled={loading} drawerOpen={mobileMenuOpen} onNavigate={navigateMenu} onHunt={()=>{quickHuntEntry.current=true;setHuntOpen(true)}}/>
 
+      <CompletionCelebration/>
       {toast && (
         <button type="button" className={`toast ${toast.tone}`} onClick={() => setToast(null)}>
           {toast.tone === "error" ? <AlertCircle size={18} /> : <Check size={18} />}

@@ -312,7 +312,11 @@ def import_hunt_analyser(
     if significant_kills > 0:
         from app.services.streaks import start_streak_tracking
         start_streak_tracking(session, character_id)
-    record_change(session, character_id, before, "hunt_import", "Importação de hunt", hunt_id=hunt_record.id)
+    change = record_change(session, character_id, before, "hunt_import", "Importação de hunt", hunt_id=hunt_record.id)
+    rewards = []
+    if include_impact:
+        from app.services.completion_rewards import completion_rewards
+        rewards = completion_rewards(session, character_id, before, change)
     if impact is not None:
         from app.services.hunt_impact import confirm_challenge_impact
         impact = confirm_challenge_impact(session, character_id, impact)
@@ -324,6 +328,7 @@ def import_hunt_analyser(
         "significant_kills": significant_kills,
         "paw_fur_imported": paw_fur_imported,
         "impact": impact,
+        "completion_rewards": rewards,
     }
 
 

@@ -67,6 +67,9 @@ jobs:
       - name: Check dashboard progress charts
         run: node scripts/check_summary_charts.mjs
 
+      - name: Check completion celebrations
+        run: node scripts/check_completion_celebration.mjs
+
       - name: Check dashboard ring geometry and motion
         run: node scripts/check_dashboard_rings.mjs
 

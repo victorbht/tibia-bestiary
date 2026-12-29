@@ -71,10 +71,12 @@ def set_manual_boss_progress(
         boss=boss,
         kills=payload.kills,
     )
-    record_change(session, character_id, before, "manual_bosstiary", f"Ajuste de {boss.name}")
+    change = record_change(session, character_id, before, "manual_bosstiary", f"Ajuste de {boss.name}")
+    from app.services.completion_rewards import completion_rewards
+    rewards = completion_rewards(session, character_id, before, change)
     session.commit()
 
-    return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value}
+    return {"boss": boss.name, "previous_kills": previous, "new_kills": new_value, "completion_rewards": rewards}
 
 
 @router.get("/bosses/{boss_id}/drops")

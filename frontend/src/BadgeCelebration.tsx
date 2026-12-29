@@ -7,7 +7,7 @@ type Badge = { id: string; title: string; tier: string; family: string; level: n
 
 export default function BadgeCelebration({ api }: { api: (path: string) => Promise<{ items: Badge[] }> }) {
   const [blocked,setBlocked]=useState(false);
-  useEffect(()=>{const check=()=>setBlocked(!!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]'));check();const observer=new MutationObserver(check);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','role','aria-modal']});return()=>observer.disconnect()},[]);
+  useEffect(()=>{const check=()=>setBlocked(!!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"],[data-completion-celebration]'));check();const observer=new MutationObserver(check);observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['open','role','aria-modal']});return()=>observer.disconnect()},[]);
   const [queue, setQueue] = useState<Badge[]>([]);
   useEffect(() => {
     let stopped = false;
@@ -45,7 +45,7 @@ export default function BadgeCelebration({ api }: { api: (path: string) => Promi
     if (!badge||blocked) return;
     const timer = window.setTimeout(() => setQueue(previous => previous.slice(1)), 8000);
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape"&&!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"]')) {
+      if (event.key === "Escape"&&!document.querySelector('dialog[open],[role="dialog"][aria-modal="true"],[data-completion-celebration]')) {
         event.stopImmediatePropagation();
         setQueue(previous => previous.slice(1));
       }

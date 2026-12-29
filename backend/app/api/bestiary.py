@@ -61,7 +61,9 @@ def set_manual_progress(
         echo_warden_completed=payload.echo_warden_completed,
         animus_mastery=payload.animus_mastery,
     )
-    record_change(session, character_id, before, "manual_bestiary", f"Ajuste de {creature.name}")
+    change = record_change(session, character_id, before, "manual_bestiary", f"Ajuste de {creature.name}")
+    from app.services.completion_rewards import completion_rewards
+    rewards = completion_rewards(session, character_id, before, change)
     session.commit()
 
-    return {"creature": creature.name, "previous_kills": previous, "new_kills": new_value}
+    return {"creature": creature.name, "previous_kills": previous, "new_kills": new_value, "completion_rewards": rewards}
