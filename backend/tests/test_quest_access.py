@@ -850,3 +850,18 @@ def test_cosmetic_category_preserves_existing_access_progress_and_has_starter_ad
     assert item(after,'citizen-outfits')['unlocked']==['hat']
     assert item(after,'service-yalahar')['unlocked']==['reward']
     assert put(online,'citizen-outfits',unlocked=['hat'],who='bob').status_code==404
+
+
+def test_all_checkpoints_need_explicit_completion_and_reopening_preserves_them(online):
+    slug='ice-islands'
+    steps=[m['slug']for q in QUESTS if q['slug']==slug for m in q['milestones']]
+    data=put(online,slug,'in_progress',steps).json()
+    assert item(data,slug)['status']=='in_progress'and data['summary']['completed']==0
+    data=put(online,slug,'completed',steps).json()
+    assert item(data,slug)['status']=='completed'and data['summary']['completed']==1
+    assert set(item(data,slug)['unlocked'])==set(steps)
+    assert item(online.get('/characters/1/quests',headers=headers()).json(),slug)['status']=='completed'
+    data=put(online,slug,'in_progress',steps).json()
+    assert item(data,slug)['status']=='in_progress'and set(item(data,slug)['unlocked'])==set(steps)
+    assert data['summary']['completed']==0
+    assert item(online.get('/characters/2/quests',headers=headers('bob')).json(),slug)['status']=='unknown'
