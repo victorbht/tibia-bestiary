@@ -21,6 +21,7 @@ import {bossAppearanceOptions, matchesBossAppearance} from './bossAppearance.mjs
 const LiveHuntMonitor=React.lazy(()=>import('./LiveHuntMonitor'));
 const WeeklyHuntComparison=lazyPage(()=>import('./WeeklyHuntComparison'),'Comparando suas hunts…');
 import CharacterStamina from './CharacterStamina';
+import {syncCharacterLevel,levelSyncEvent,type LevelSync} from './levelSyncClient';
 import WorldSelect from './WorldSelect';
 import TechnicalPreview from './TechnicalPreview';
 import {Bounties,Blessings,CharmPlanner} from './PlanningTools';
@@ -986,6 +987,22 @@ function App() {
     const rows = await api<Boss[]>("/bosses");
     setBosses(rows);
   }
+
+  useEffect(()=>{
+    const changed=(event:Event)=>{
+      const value=(event as CustomEvent<LevelSync>).detail;
+      setCharacters(items=>items.map(c=>c.id===value.character_id&&c.name===value.name?{...c,level:value.level}:c));
+    };
+    window.addEventListener(levelSyncEvent,changed);
+    return()=>window.removeEventListener(levelSyncEvent,changed);
+  },[]);
+
+  useEffect(()=>{
+    const refresh=()=>{if(selectedCharacterId&&!document.hidden)void syncCharacterLevel(api,selectedCharacterId).catch(()=>{})};
+    refresh();
+    document.addEventListener('visibilitychange',refresh);
+    return()=>document.removeEventListener('visibilitychange',refresh);
+  },[selectedCharacterId]);
 
   async function loadCharacterData(characterId: number) {
     const [dashboardPayload, bestiaryPayload, bossDashboardPayload, bosstiaryPayload] = await Promise.all([

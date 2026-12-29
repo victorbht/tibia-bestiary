@@ -60,6 +60,13 @@ def get_character(character_id: int, session: Session = Depends(get_session)):
     return character
 
 
+@router.post('/{character_id}/level-sync')
+def sync_character_level(character_id: int, request: Request, force: bool = False,
+                         session: Session = Depends(get_session)):
+    from app.services.character_level import refresh_level
+    return refresh_level(session, character_id, request.state.owner_id, force)
+
+
 @router.post("/{character_id}/main", response_model=Character)
 def set_main_character(character_id: int, request: Request, session: Session = Depends(get_session)):
     begin_character_write(session)

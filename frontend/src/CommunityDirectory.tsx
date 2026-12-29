@@ -4,6 +4,7 @@ import CreatureLoading from "./CreatureLoading";
 import { useEffect, useState } from "react";
 import { ChevronRight, Eye, RefreshCw, Search, Users } from "lucide-react";
 import VocationIcon from "./VocationIcon";
+import {levelSyncEvent,type LevelSync} from './levelSyncClient';
 import { PublicBadges, type PublicBadgeSet } from "./PublicBadges";
 type Character = { id: number; name: string; world: string | null; level: number; vocation: string | null; owned: boolean; public: boolean; badges_public?: boolean; frame_id?: string|null; profile_key?: string; profile_name?: string };
 
@@ -22,6 +23,15 @@ export default function CommunityDirectory({ api, preferredId, initialProfileId,
   const [notice, setNotice] = useState("");
   const [identity,setIdentity]=useState<{id:number;badges:PublicBadgeSet}|null>(null);
   const [identityError,setIdentityError]=useState(false);
+  useEffect(()=>{
+    const changed=(event:Event)=>{
+      const value=(event as CustomEvent<LevelSync>).detail;
+      setCharacters(items=>items.map(c=>c.id===value.character_id&&c.name===value.name?{...c,level:value.level}:c));
+      setProfile(current=>current&&current.character.id===value.character_id&&current.character.name===value.name?{...current,character:{...current.character,level:value.level}}:current);
+    };
+    window.addEventListener(levelSyncEvent,changed);
+    return()=>window.removeEventListener(levelSyncEvent,changed);
+  },[]);
   useEffect(() => {
     let stopped = false;
     setBusy(true); setError("");setProfile(null);setAccount(null);

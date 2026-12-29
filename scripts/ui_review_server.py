@@ -26,6 +26,9 @@ with(nullcontext(args.data_dir)if args.data_dir else tempfile.TemporaryDirectory
         if token!='ui-review-session':raise HTTPException(401,'Sessão sintética inválida')
         return {'id':'ui-review-owner','email':'review@example.invalid','email_confirmed_at':'2026-01-01'}
     online_auth.provider_request=provider
+    # No real Tibia queries or writes outside this disposable fixture.
+    from app.services import character_level
+    character_level.lookup_level=lambda name: {'Knight de Exemplo':140,'Druid de Exemplo':470}[name]
     def sessions():
         with Session(engine)as session:yield session
     app.dependency_overrides[get_session]=sessions

@@ -1,0 +1,6 @@
+.character-level-sync{display:grid;gap:.35rem;max-width:23rem;min-width:0}
+.character-level-sync button{min-height:44px;justify-self:start}
+.character-level-sync small{font-size:.78rem;line-height:1.45;color:var(--theme-fg-neutral-muted,#526158);overflow-wrap:anywhere}
+.level-sync-spinning{animation:level-sync-spin 1.1s linear infinite}
+@keyframes level-sync-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.level-sync-spinning{animation:none}}
