@@ -103,16 +103,18 @@ def get_boss_details(name, session=None):
     from app.services.boss_levels import boss_level_metadata
     from app.services.stored_boss_references import stored_reference, localize_stored
     from app.services.boss_debates import get_boss_debate
+    from app.services.boss_combat_guides import combat_guide
     saved=stored_reference(name)
     if saved:
         result=localize_stored(saved)
         debate=get_boss_debate(name)
         if debate:result['debate']=debate
-        return {**result, **boss_level_metadata(name)}
+        return {**result, **boss_level_metadata(name),'combat_guide':combat_guide(name,result)}
     details, terms = _cached_details(name, int(time.time() // 3600))
     from app.services.translation_cache import cached_translations
     cached=cached_translations(session,details,terms)if session is not None else{}
-    return {**localize_stored({'reference':details,'terms':terms,'portuguese':{}},cached=cached), **boss_level_metadata(name)}
+    result=localize_stored({'reference':details,'terms':terms,'portuguese':{}},cached=cached)
+    return {**result, **boss_level_metadata(name),'combat_guide':combat_guide(name,result)}
 
 
 def get_creature_combat(name):

@@ -1,0 +1,2983 @@
+{
+  "version": 1,
+  "reviewed_at": "2026-12-29",
+  "attribution": "Resumos próprios em português a partir das fontes públicas indicadas por boss. Referências TibiaWiki/TibiaGG sob CC BY-SA 3.0; preservar atribuição.",
+  "bosses": {
+    "timira the many-headed": {
+      "name": "Timira The Many-Headed",
+      "mechanics_status": "mechanics",
+      "summary": "Duas salas de preparação antes do combate direto com Timira.",
+      "steps": [
+        {
+          "title": "Água brilhante",
+          "description": "Ao lado da água cintilante, encher Empty Bucket para obter Bucket Full of Sparkles e usar na Shattered Water. São quatro baldes por participante, distribuídos livremente entre o time. Usar Trapped Water para abrir o portal."
+        },
+        {
+          "title": "Água corrompida",
+          "description": "Usar Corrupted Trapped Water até purificá-la. A interação tem espera de 30 segundos e pode drenar vida e mana. Controlar as Nagas durante a espera e ativar a água purificada."
+        },
+        {
+          "title": "Timira",
+          "description": "A sala final é combate direto, sem outra mecânica indicada pela fonte. O blocker pode prendê-la no canto noroeste enquanto os demais atacam."
+        }
+      ],
+      "warnings": [
+        "Não confundir a simplicidade da última sala com ausência de mecânica no encontro inteiro."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/within-the-tides"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "drume": {
+      "name": "Drume",
+      "mechanics_status": "mechanics",
+      "summary": "Comandantes primeiro; Drume aparece na segunda parte.",
+      "steps": [
+        {
+          "title": "Comandantes",
+          "description": "Atrair e eliminar os três Usurper Commanders, um por vez. Cada morte remove o respectivo grupo."
+        },
+        {
+          "title": "Drume",
+          "description": "Após o surgimento de Drume e Kesar, priorizar Energy ou Holy. Os Lions podem absorver parte dos ataques; atenção às trocas de alvo."
+        },
+        {
+          "title": "Falcon adicional",
+          "description": "Um dos mini-bosses Falcon pode aparecer acompanhando Drume. Vigiar os ataques combinados."
+        }
+      ],
+      "warnings": [
+        "Drume é imune a Earth. Uma Energy Bomb pode ajudar a mantê-lo próximo de Kesar."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-lion"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "scarlett etzel": {
+      "name": "Scarlett Etzel",
+      "mechanics_status": "mechanics",
+      "summary": "Espelhos, armadura e um único golpe à distância por ciclo.",
+      "steps": [
+        {
+          "title": "Preparar",
+          "description": "Com Scarlett afastada, girar quatro espelhos para o quadrado central. Reajustar também os que já estavam corretos para reiniciar a rotação automática."
+        },
+        {
+          "title": "Imobilizar",
+          "description": "Atrair Scarlett ao centro dos espelhos e usar Galthen's Chestplate. Esperar que pare de andar."
+        },
+        {
+          "title": "Afastar e ativar",
+          "description": "Todos devem se afastar antes de um único jogador acertá-la. O golpe aciona o reflexo e uma explosão perigosa ao redor dela."
+        },
+        {
+          "title": "Repetir",
+          "description": "Aguardar o retorno da armadura e repetir o ciclo até derrotá-la."
+        }
+      ],
+      "warnings": [
+        "Não manter ataques automáticos: golpes fora da janela de vulnerabilidade curam Scarlett. Não ativar a explosão perto do time."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Grave_Danger_Quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "grand master oberon": {
+      "name": "Grand Master Oberon",
+      "mechanics_status": "mechanics",
+      "summary": "Três interrupções de imunidade exigem respostas ao debate.",
+      "steps": [
+        {
+          "title": "Preparar",
+          "description": "Definir quem responderá e consultar as respostas copiáveis do debate nesta ficha."
+        },
+        {
+          "title": "Responder",
+          "description": "Ao recuperar a vida e ficar imune, responder corretamente à provocação no chat local. Controlar o Falcon invocado."
+        },
+        {
+          "title": "Concluir",
+          "description": "Repetir nas três interrupções e terminar o combate. Manter o feixe de Holy voltado para longe dos atacantes."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "magma bubble": {
+      "name": "Magma Bubble",
+      "mechanics_status": "mechanics",
+      "summary": "Cargas de escudo, cristais e duas ondas de combate.",
+      "steps": [
+        {
+          "title": "Escudo e cristais",
+          "description": "Ferir End of Days até invocar Lava Creatures. Matá-las, usar Charged Flame em cristal verde e pisar na chama roxa para ganhar escudo. Com cargas suficientes, destruir os três Magma Crystals nas zonas superaquecidas."
+        },
+        {
+          "title": "End of Days",
+          "description": "Após os cristais, eliminar os seis End of Days; o blocker mantém suas frentes longe dos atacantes."
+        },
+        {
+          "title": "Magma Bubble",
+          "description": "Concentrar dano no boss e manter Unchained Fires virados para longe dele: suas waves de fogo o curam."
+        }
+      ],
+      "warnings": [
+        "Proteger o gnomish crystallomancer: sua morte encerra a tentativa. Entrar nas zonas sem cargas suficientes é fatal; reservar escudo para sair."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/primal-ordeal"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "anomaly": {
+      "name": "Anomaly",
+      "mechanics_status": "mechanics",
+      "summary": "Transformação imune.",
+      "steps": [
+        {
+          "title": "Charged Anomaly",
+          "description": "Na transformação, conduzir o boss sobre os vórtices vermelhos; ataques normais não funcionam. Controlar os Sparks e as trocas de alvo."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "rupture": {
+      "name": "Rupture",
+      "mechanics_status": "mechanics",
+      "summary": "Suspender dano na ressonância.",
+      "steps": [
+        {
+          "title": "Damage Resonance",
+          "description": "Quando surgir, parar de atacar Rupture e destruí-la. Evitar dano contínuo: cada acerto no boss durante essa fase o cura."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "realityquake": {
+      "name": "Realityquake",
+      "mechanics_status": "mechanics",
+      "summary": "Duas formas antes do boss final.",
+      "steps": [
+        {
+          "title": "Alternância",
+          "description": "Foreshock e Aftershock se alternam, trazendo Sparks. Adaptar o elemento à forma ativa. Depois de ambas caírem, eliminar Realityquake."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "eradicator": {
+      "name": "Eradicator",
+      "mechanics_status": "mechanics",
+      "summary": "Janelas de vulnerabilidade.",
+      "steps": [
+        {
+          "title": "Prioridade",
+          "description": "Usar Death e limpar os Sparks adicionais nas mudanças de fase, evitando acúmulo de criaturas."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "outburst": {
+      "name": "Outburst",
+      "mechanics_status": "mechanics",
+      "summary": "Transformação com prazo curto.",
+      "steps": [
+        {
+          "title": "Charging Outburst",
+          "description": "Trocar para Physical e derrotar a transformação em 12 segundos, antes da explosão. Na forma normal, Fire e Energy são opções."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "world devourer": {
+      "name": "World Devourer",
+      "mechanics_status": "mechanics",
+      "summary": "Três grupos e final combinado.",
+      "steps": [
+        {
+          "title": "Grupos",
+          "description": "Sincronizar a morte dos três bosses anteriores."
+        },
+        {
+          "title": "Final",
+          "description": "Eliminar Disruptions e Frenzies rapidamente; conduzir o boss pelo vórtice antes de levar Greeds até ele."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/heart-of-destruction"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "lokathmor": {
+      "name": "Lokathmor",
+      "mechanics_status": "mechanics",
+      "summary": "Prisão e página.",
+      "steps": [
+        {
+          "title": "Sair",
+          "description": "Quebrar um Force Field com alvo único e afastar-se pelo menos dois quadrados além do anel."
+        },
+        {
+          "title": "Página",
+          "description": "Matar Dark Knowledge, usar sua página na mesa oeste e depois a mesa para remover a imunidade."
+        }
+      ],
+      "warnings": [
+        "Não usar área nos Force Fields: refletem dano."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-secret-library"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mazzinor": {
+      "name": "Mazzinor",
+      "mechanics_status": "mechanics",
+      "summary": "Vórtices protegem da explosão.",
+      "steps": [
+        {
+          "title": "Preparar",
+          "description": "Matar Wild Knowledges para deixar vórtices."
+        },
+        {
+          "title": "Proteger",
+          "description": "Após virar Supercharged, aguardar cerca de dois segundos e pisar num vórtice. Não consumir a proteção cedo demais."
+        }
+      ],
+      "warnings": [
+        "Não usar Fire: cura o boss."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-secret-library"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "ghulosh": {
+      "name": "Ghulosh",
+      "mechanics_status": "mechanics",
+      "summary": "Refletir o feixe.",
+      "steps": [
+        {
+          "title": "Deathgaze",
+          "description": "Destruir The Book of Death; alinhar Concentrated Death com o feixe do Deathgaze até recuperar a vulnerabilidade."
+        }
+      ],
+      "warnings": [
+        "Não atacar Concentrated Death. Usar Helmet of the Deep ou Depth Galea.",
+        "Não usar Fire: cura o boss."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-secret-library"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "gorzindel": {
+      "name": "Gorzindel",
+      "mechanics_status": "mechanics",
+      "summary": "Remover poderes dos livros.",
+      "steps": [
+        {
+          "title": "Portal",
+          "description": "Destruir Stolen Tome of Portals e entrar no portal deixado."
+        },
+        {
+          "title": "Enfraquecer",
+          "description": "Eliminar os cinco livros de poder nas salas individuais; depois concentrar dano em Gorzindel."
+        }
+      ],
+      "warnings": [
+        "Não usar Fire: cura o boss."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-secret-library"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the scourge of oblivion": {
+      "name": "The Scourge Of Oblivion",
+      "mechanics_status": "mechanics",
+      "summary": "Cores determinam a ação.",
+      "steps": [
+        {
+          "title": "Amarelo",
+          "description": "Atacar."
+        },
+        {
+          "title": "Vermelho escuro",
+          "description": "Parar imediatamente: há reflexão."
+        },
+        {
+          "title": "Azul-claro",
+          "description": "Boss imune; sair das linhas cardeais dos feixes e controlar invocações."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-secret-library"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "lloyd": {
+      "name": "Lloyd",
+      "mechanics_status": "mechanics",
+      "summary": "Destruir os quatro prismas.",
+      "steps": [
+        {
+          "title": "Prismas",
+          "description": "Cada queda de Lloyd abre brevemente um prisma, na ordem A, B, C, D. Destruí-lo antes de Lloyd voltar; só depois finalizar o boss."
+        }
+      ],
+      "warnings": [
+        "Manter distância entre jogadores para reduzir o encadeamento de Energy."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/forgotten-knowledge"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "melting frozen horror": {
+      "name": "Melting Frozen Horror",
+      "mechanics_status": "mechanics",
+      "summary": "Fogo no ovo.",
+      "steps": [
+        {
+          "title": "Vulnerabilidade",
+          "description": "Carregar o Dragon Egg com Fire até completar. Manter o boss afastado do ovo, então atacar a forma vulnerável."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/forgotten-knowledge"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the enraged thorn knight": {
+      "name": "The Enraged Thorn Knight",
+      "mechanics_status": "mechanics",
+      "summary": "Montaria e três formas.",
+      "steps": [
+        {
+          "title": "Sequência",
+          "description": "Enfrentar Mounted, Shielded e Enraged Thorn Knight; matar Thorn Steed na etapa protegida."
+        }
+      ],
+      "warnings": [
+        "Não usar Death: cura o boss. Fire funciona nas formas."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/forgotten-knowledge"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "soul of dragonking zyrtarch": {
+      "name": "Soul Of Dragonking Zyrtarch",
+      "mechanics_status": "mechanics",
+      "summary": "Portal entre dois andares.",
+      "steps": [
+        {
+          "title": "Abrir",
+          "description": "Aplicar dano contínuo nos Soulcatchers; matar três Corrupted Souls no mesmo quadrado para criar vórtice vermelho."
+        },
+        {
+          "title": "Descer",
+          "description": "Levar o boss ao vórtice e atacar sua forma mortal embaixo. Após o retorno automático, refazer o portal."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/forgotten-knowledge"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the time guardian": {
+      "name": "The Time Guardian",
+      "mechanics_status": "mechanics",
+      "summary": "Adaptar dano às formas.",
+      "steps": [
+        {
+          "title": "Ciclo",
+          "description": "Physical na forma normal, Fire na Freezing e Ice moderado na Blazing. Guardar corpos de Lost Time e usá-los para remover Time Wasters."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/forgotten-knowledge"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "lady tenebris": {
+      "name": "Lady Tenebris",
+      "mechanics_status": "mechanics",
+      "summary": "Tentáculos e explosão após teleporte.",
+      "steps": [
+        {
+          "title": "Tentáculos",
+          "description": "Eliminar Shadow Tentacles antes de concentrar o dano na boss; controlar Shadow Fiends e a paralisia."
+        },
+        {
+          "title": "Teleporte",
+          "description": "Ao ser levado ao centro, afastar-se imediatamente de Tenebris antes da explosão de Death."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/lady-tenebris"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the last lore keeper": {
+      "name": "The Last Lore Keeper",
+      "mechanics_status": "mechanics",
+      "summary": "Poderes, fonte e glifo.",
+      "steps": [
+        {
+          "title": "Poderes",
+          "description": "Coordenar a eliminação dos quatro Bound Astral Powers nas salas laterais para retardar o glifo."
+        },
+        {
+          "title": "Fonte",
+          "description": "Atacar The Astral Source até virar The Distorted Astral Source e retirar o escudo do glifo."
+        },
+        {
+          "title": "Final",
+          "description": "Dividir o dano entre a fonte distorcida e An Astral Glyph, mantendo a fonte nessa forma. Adaptar-se às fases seguintes até chegar ao Lore Keeper."
+        }
+      ],
+      "warnings": [
+        "Não tratar o final como um único alvo parado: é um combate de várias fases. Consulte o guia completo para organizar o time."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Forgotten_Knowledge_Quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "the unwelcome": {
+      "name": "The Unwelcome",
+      "mechanics_status": "mechanics",
+      "summary": "Brother Worm transfere o dano.",
+      "steps": [
+        {
+          "title": "Separar",
+          "description": "Manter The Unwelcome longe do time, no leste; evitar acertá-lo com área."
+        },
+        {
+          "title": "Alvo correto",
+          "description": "Concentrar dano em Brother Worm sempre que reaparecer no centro."
+        }
+      ],
+      "warnings": [
+        "Death cura Brother Worm. Wormlings explodem ao morrer; evitar mortes simultâneas perto dos jogadores."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the pale worm": {
+      "name": "The Pale Worm",
+      "mechanics_status": "mechanics",
+      "summary": "Descer para atingir A Weak Spot.",
+      "steps": [
+        {
+          "title": "Entrada",
+          "description": "Matar Hunger Worm e entrar rapidamente no buraco com o grupo."
+        },
+        {
+          "title": "Ponto fraco",
+          "description": "Atacar A Weak Spot; o dano é transferido ao boss. Sair pela rampa antes de o dano crescente de Death ficar perigoso e repetir."
+        }
+      ],
+      "warnings": [
+        "Greed Worms explodem ao morrer; não eliminar muitos juntos perto do time."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "ahau": {
+      "name": "Ahau",
+      "mechanics_status": "mechanics",
+      "summary": "Vidas extras e lava.",
+      "steps": [
+        {
+          "title": "Centro",
+          "description": "Manter a luta no centro, evitando a lava lateral que avança após cada recuperação."
+        },
+        {
+          "title": "Alternativa",
+          "description": "Daedal Chisels nas ânforas removem vidas extras; sem eles, derrotar as quatro vidas."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/adventures-of-galthen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "atab": {
+      "name": "Atab",
+      "mechanics_status": "mechanics",
+      "summary": "Energy carrega o ataque.",
+      "steps": [
+        {
+          "title": "Ataque",
+          "description": "Evitar Energy apesar da vulnerabilidade; preparar proteção ao aviso do golpe forte."
+        }
+      ],
+      "warnings": [
+        "Não levar o boss além de sua área: desaparece. Challenger of the Iks pode provocar teleporte e cura completa."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/adventures-of-galthen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mitmah vanguard": {
+      "name": "Mitmah Vanguard",
+      "mechanics_status": "mechanics",
+      "summary": "Avisos precedem explosões.",
+      "steps": [
+        {
+          "title": "Posição",
+          "description": "Controlar as criaturas e ficar longe da frente do boss."
+        },
+        {
+          "title": "Reagir",
+          "description": "Preparar defesa de Energy quando anunciar a maldição ou o tremor; a maldição inclui root, teleporte e cura."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/adventures-of-galthen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "megasylvan yselda": {
+      "name": "Megasylvan Yselda",
+      "mechanics_status": "mechanics",
+      "summary": "Palavras e proteção dos saplings.",
+      "steps": [
+        {
+          "title": "Vulnerável",
+          "description": "Dizer DEMIHBOULDR, SOMMBHA e WITHER."
+        },
+        {
+          "title": "Recompensa",
+          "description": "Manter os quatro Megasylvan Saplings vivos, curando-os; a sobrevivência é relevante à recompensa da quest."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/adventures-of-galthen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the brainstealer": {
+      "name": "The Brainstealer",
+      "mechanics_status": "mechanics",
+      "summary": "Loucura contagiosa e Mental Nexus.",
+      "steps": [
+        {
+          "title": "Espaçamento",
+          "description": "Evitar feixes e não espalhar a Madness pelo time."
+        },
+        {
+          "title": "Nexus",
+          "description": "Quando o boss ficar imune, conduzir Fleeting Thoughts ao Mental Nexus para destruí-lo e retomar o dano."
+        }
+      ],
+      "warnings": [
+        "Não receber o ataque do Nexus: ele se cura."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Brainstealer"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the dread maiden": {
+      "name": "The Dread Maiden",
+      "mechanics_status": "mechanics",
+      "summary": "Fantasmas e vórtices da mesma cor.",
+      "steps": [
+        {
+          "title": "Enfraquecer",
+          "description": "Manter a boss parada e conduzir cada fantasma ao vórtice da cor correspondente."
+        }
+      ],
+      "warnings": [
+        "A cor errada pode curar a boss ou ferir jogadores."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Dread_Maiden"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the nightmare beast": {
+      "name": "The Nightmare Beast",
+      "mechanics_status": "mechanics",
+      "summary": "Revezamento no totem.",
+      "steps": [
+        {
+          "title": "Combinar",
+          "description": "Definir uma ordem entre os jogadores para usar o totem e criar Dream Catchers."
+        },
+        {
+          "title": "Maldição",
+          "description": "Remover a maldição do jogador marcado antes que seja expulso da sala."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Nightmare_Beast"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "alptramun": {
+      "name": "Alptramun",
+      "mechanics_status": "mechanics",
+      "summary": "Invocações curam o boss.",
+      "steps": [
+        {
+          "title": "Posição",
+          "description": "Manter o feixe de Death longe do time e controlar a invisibilidade com campos."
+        },
+        {
+          "title": "Invocações",
+          "description": "Eliminar os summons com área enquanto ataca o boss."
+        }
+      ],
+      "warnings": [
+        "Não usar Death ou Sudden Death Runes: curam Alptramun."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Alptramun"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "malofur mangrinder": {
+      "name": "Malofur Mangrinder",
+      "mechanics_status": "mechanics",
+      "summary": "Afastar-se no ataque anunciado.",
+      "steps": [
+        {
+          "title": "Aviso",
+          "description": "Quando anunciar o esmagamento e ficar muito lento, sair do alcance dos ataques fortes."
+        },
+        {
+          "title": "Retorno",
+          "description": "Após recuperar a velocidade, reposicionar junto à parede e retomar o dano."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Malofur_Mangrinder"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "plagueroot": {
+      "name": "Plagueroot",
+      "mechanics_status": "mechanics",
+      "summary": "Controlar Plant Attendants.",
+      "steps": [
+        {
+          "title": "Invocações",
+          "description": "Eliminar Plant Attendants antes que virem Plant Abominations; evitar ficar à frente do boss."
+        }
+      ],
+      "warnings": [
+        "Não usar Earth: cura Plagueroot."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Plagueroot"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "maxxenius": {
+      "name": "Maxxenius",
+      "mechanics_status": "mechanics",
+      "summary": "Jogador transformado explode.",
+      "steps": [
+        {
+          "title": "Posicionar",
+          "description": "Manter o boss afastado de geradores e campos de Energy."
+        },
+        {
+          "title": "Separar",
+          "description": "O jogador transformado em Energy Elemental deve se afastar do boss e do time antes de explodir."
+        }
+      ],
+      "warnings": [
+        "Energy cura o boss, inclusive a explosão do jogador transformado."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Maxxenius"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "count vlarkorth": {
+      "name": "Count Vlarkorth",
+      "mechanics_status": "mechanics",
+      "summary": "Soulless Minions curam o boss.",
+      "steps": [
+        {
+          "title": "Separar",
+          "description": "Manter os minions longe do boss; designar jogadores para segurá-los enquanto o blocker mantém o alvo principal parado."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Count_Vlarkorth"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "duke krule": {
+      "name": "Duke Krule",
+      "mechanics_status": "mechanics",
+      "summary": "Transformações causam dano entre aliados.",
+      "steps": [
+        {
+          "title": "Espaçar",
+          "description": "Jogadores transformados em elementos diferentes devem manter distância entre si; blocker ao centro, atacantes separados."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Duke_Krule"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the sandking": {
+      "name": "The Sandking",
+      "mechanics_status": "mechanics",
+      "summary": "Cadáveres podem curar o boss.",
+      "steps": [
+        {
+          "title": "Posicionar",
+          "description": "Impedir que The Sandking passe sobre os corpos de Sand Broods enquanto o time concentra dano."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Sandking"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the souldespoiler": {
+      "name": "The Souldespoiler",
+      "mechanics_status": "mechanics",
+      "summary": "Freed Souls ajudam no dano.",
+      "steps": [
+        {
+          "title": "Aproximar",
+          "description": "Manter Freed Souls perto do boss; seus ataques de área contribuem para feri-lo."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Souldespoiler"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the source of corruption": {
+      "name": "The Source Of Corruption",
+      "mechanics_status": "mechanics",
+      "summary": "Reflexão de dano.",
+      "steps": [
+        {
+          "title": "Controlar",
+          "description": "Prender o boss num canto e dosar os ataques conforme a vida dos jogadores."
+        }
+      ],
+      "warnings": [
+        "Parte do dano causado é refletida: não atacar sem acompanhar a própria vida."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Source_Of_Corruption"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the false god": {
+      "name": "The False God",
+      "mechanics_status": "mechanics",
+      "summary": "Evitar Sphere of Wrath.",
+      "steps": [
+        {
+          "title": "Movimento",
+          "description": "Concentrar o dano no boss enquanto evita a Sphere of Wrath que percorre a sala."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_False_God"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the count of the core": {
+      "name": "The Count of the Core",
+      "mechanics_status": "mechanics",
+      "summary": "Posicionamento controla Snail Slimes.",
+      "steps": [
+        {
+          "title": "Distribuir",
+          "description": "Ocupar os quadrados próximos ao boss conforme o guia para limitar as invocações."
+        }
+      ],
+      "warnings": [
+        "Snail Slimes explodem ao morrer; manter distância. Os feixes prejudicam Magic Level."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Count_of_the_Core"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the duke of the depths": {
+      "name": "The Duke of the Depths",
+      "mechanics_status": "mechanics",
+      "summary": "Fiery Hearts abrem a vulnerabilidade.",
+      "steps": [
+        {
+          "title": "Imune",
+          "description": "Quando virar The Fire Empowered Duke, suspender ataques no boss e eliminar Fiery Hearts rapidamente."
+        },
+        {
+          "title": "Dano",
+          "description": "Retomar o dano após a vulnerabilidade voltar; repetir."
+        }
+      ],
+      "warnings": [
+        "Fiery Hearts ignorados viram Fiery Bloods."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Duke_of_the_Depths"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "hellgorak": {
+      "name": "Hellgorak",
+      "mechanics_status": "mechanics",
+      "summary": "Dreadbeasts causam o dano efetivo.",
+      "steps": [
+        {
+          "title": "Convencer",
+          "description": "Usar Dreadbeasts convencidos para cercar e atacar Hellgorak."
+        },
+        {
+          "title": "Sustentar",
+          "description": "Manter blocker e criaturas vivos com cura; os ataques comuns do time quase não funcionam."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Hellgorak"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "death priest shargon": {
+      "name": "Death Priest Shargon",
+      "mechanics_status": "mechanics",
+      "summary": "Eliminar Lesser Death Minions cedo.",
+      "steps": [
+        {
+          "title": "Prioridade",
+          "description": "Matar os minions antes que evoluam; considerar também o dano de Holy ao escolher proteção."
+        }
+      ],
+      "warnings": [
+        "Não cercar com Magic Walls ou Wild Growth: pode fazê-lo desaparecer e invocar muitos Death Reapers."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Death_Priest_Shargon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "sir leopold": {
+      "name": "Sir Leopold",
+      "mechanics_status": "mechanics",
+      "summary": "Familiares aumentam a mitigação.",
+      "steps": [
+        {
+          "title": "Preparar",
+          "description": "Dispensar familiares antes de lutar e concentrar dano no boss."
+        }
+      ],
+      "warnings": [
+        "Não usar familiares neste encontro."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Sir_Leopold"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "razzagorn": {
+      "name": "Razzagorn",
+      "mechanics_status": "mechanics",
+      "summary": "Invocações fortalecem o boss.",
+      "steps": [
+        {
+          "title": "Prioridade",
+          "description": "Eliminar Eruption of Destructions assim que surgirem antes de voltar ao boss."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Razzagorn"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "hirintror": {
+      "name": "Hirintror",
+      "mechanics_status": "mechanics",
+      "summary": "Recuperação completa de vida.",
+      "steps": [
+        {
+          "title": "Reserva",
+          "description": "Preparar recursos para a cura completa que ocorre quando está perto de morrer; continuar o combate depois."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Hirintror"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "xogixath": {
+      "name": "Xogixath",
+      "mechanics_status": "mechanics",
+      "summary": "Reflexão de Fire.",
+      "steps": [
+        {
+          "title": "Elemento",
+          "description": "Escolher outro elemento e evitar dano de Fire, que é refletido ao atacante."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Xogixath"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "black vixen": {
+      "name": "Black Vixen",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como uma Werefox mais forte, com atenção ao dano recebido."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Black_Vixen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "darkfang": {
+      "name": "Darkfang",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Werewolf mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Darkfang"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "shadowpelt": {
+      "name": "Shadowpelt",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Werewolf mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Shadowpelt"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "sharpclaw": {
+      "name": "Sharpclaw",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Werebadger mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Sharpclaw"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "big boss trolliver": {
+      "name": "Big Boss Trolliver",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques no boss, semelhante a um Troll Champion mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Big_Boss_Trolliver"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "chopper": {
+      "name": "Chopper",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar das outras criaturas antes de atacar."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Chopper"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "diseased fred": {
+      "name": "Diseased Fred",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Manter distância e atacar, como no combate contra Bog Raider."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Diseased_Fred"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "dreadmaw": {
+      "name": "Dreadmaw",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um Killer Caiman."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Dreadmaw"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "elvira hammerthrust": {
+      "name": "Elvira Hammerthrust",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de uma Dwarf Guard."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Elvira_Hammerthrust"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "fleshslicer": {
+      "name": "Fleshslicer",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Isolar o alvo e ficar na diagonal para reduzir exposição frontal."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Fleshslicer"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "gelidrazah the frozen": {
+      "name": "Gelidrazah the Frozen",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Frost Dragon mais forte; a referência indica Sudden Death Runes."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Gelidrazah_the_Frozen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "glitterscale": {
+      "name": "Glitterscale",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Dragon mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Glitterscale"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "groam": {
+      "name": "Groam",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Deepling Scout mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Groam"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "heoni": {
+      "name": "Heoni",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de uma Wyvern."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Heoni"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "high templar cobrass": {
+      "name": "High Templar Cobrass",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um Lizard Templar."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/High_Templar_Cobrass"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "man in the cave": {
+      "name": "Man in the Cave",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Priorizar o boss, sem ignorar o perigo maior de suas invocações."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Man_in_the_Cave"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "maw": {
+      "name": "Maw",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Isolar o boss; a referência o compara a um Hive Overseer enfraquecido."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Maw"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mephiles": {
+      "name": "Mephiles",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Manter o boss encurralado e concentrar dano."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Mephiles"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mindmasher": {
+      "name": "Mindmasher",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar o boss das demais criaturas e concentrar ataques."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Mindmasher"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mornenion": {
+      "name": "Mornenion",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um Elf Scout."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Mornenion"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "owin (creature)": {
+      "name": "Owin (Creature)",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Wereboar mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Owin_%28Creature%29"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "robby the reckless": {
+      "name": "Robby the Reckless",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques no boss."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Robby_the_Reckless"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "rotspit": {
+      "name": "Rotspit",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Isolar o alvo antes de concentrar os ataques."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Rotspit"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "rotworm queen": {
+      "name": "Rotworm Queen",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um Carrion Worm."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Rotworm_Queen"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the big bad one": {
+      "name": "The Big Bad One",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um War Wolf."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Big_Bad_One"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the blightfather": {
+      "name": "The Blightfather",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar a abordagem de combate de um Lancer Beetle, observando sua velocidade."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Blightfather"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the frog prince": {
+      "name": "The Frog Prince",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques no boss."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Frog_Prince"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the manhunter": {
+      "name": "The Manhunter",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar o boss das outras criaturas e ficar na diagonal."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Manhunter"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the mean masher": {
+      "name": "The Mean Masher",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como um Hive Overseer um pouco mais forte."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Mean_Masher"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the old whopper": {
+      "name": "The Old Whopper",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques no boss."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Old_Whopper"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "urmahlullu the weakened": {
+      "name": "Urmahlullu The Weakened",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Manter o boss preso e concentrar ataques."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Urmahlullu_The_Weakened"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "white pale": {
+      "name": "White Pale",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques no boss."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/White_Pale"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "zarabustor": {
+      "name": "Zarabustor",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Prender num canto e enfrentar como um Warlock."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Zarabustor"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "zomba": {
+      "name": "Zomba",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Controlar os Lions que acompanham o boss enquanto concentra ataques."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Zomba"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "barbaria": {
+      "name": "Barbaria",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência consultada.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Enfrentar como uma Barbarian Bloodwalker; controlar as criaturas próximas."
+        }
+      ],
+      "warnings": [
+        "A fonte não descreve puzzle ou fase especial neste combate. Isso não indica que seja uma luta fácil."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Barbaria"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "grand commander soeren": {
+      "name": "Grand Commander Soeren",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem fase especial descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar dos Falcons próximos, usar Holy e controlar o dano concentrado."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "grand chaplain gaunder": {
+      "name": "Grand Chaplain Gaunder",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem fase especial descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar dos Falcons próximos, usar Holy e controlar o dano concentrado."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "grand canon dominus": {
+      "name": "Grand Canon Dominus",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem fase especial descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar dos Falcons próximos, usar Holy e controlar o dano concentrado."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "preceptor lazare": {
+      "name": "Preceptor Lazare",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem fase especial descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Separar dos Falcons próximos, usar Holy e controlar o dano concentrado."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "dazed leaf golem": {
+      "name": "Dazed Leaf Golem",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na passagem do subsolo.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Controlar a paralisia e eliminar o mini-boss para avançar."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-falcon"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "gaffir": {
+      "name": "Gaffir",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem puzzle durante a luta descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Ficar na diagonal dos feixes, controlar Black Cobras e evitar Earth."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-cobra"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "custodian": {
+      "name": "Custodian",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem puzzle durante a luta descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Preferir dano elemental à resistência física alta; não usar Earth."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-cobra"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "guard captain quaid": {
+      "name": "Guard Captain Quaid",
+      "mechanics_status": "direct",
+      "summary": "Combate direto; sem puzzle durante a luta descrita.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Prender ou encurralar o alvo à distância para não atrair outras Cobras; Holy é uma opção."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-order-of-the-cobra"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the first dragon": {
+      "name": "The First Dragon",
+      "mechanics_status": "mechanics",
+      "summary": "Provas em grupo antes do dragão final.",
+      "steps": [
+        {
+          "title": "Fallen Challengers",
+          "description": "O time se divide em trios. Vencer o alvo da sala e entrar na Mystic Flame, coordenando a chegada à sala principal."
+        },
+        {
+          "title": "Dragões imunes",
+          "description": "Conduzir Spirit of Fertility à Dry Flower, matar Angry Plant e levar um Unbeatable Dragon à Flower Bowl. Repetir para os cinco."
+        },
+        {
+          "title": "Essências e final",
+          "description": "Eliminar Dragon Essences, que compartilham vida; depois concentrar dano no First Dragon, que se teleporta."
+        }
+      ],
+      "warnings": [
+        "Não entrar sozinho na sala principal nem deixar os dragões prenderem a chegada."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-first-dragon-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "goshnar's malice": {
+      "name": "Goshnar's Malice",
+      "mechanics_status": "mechanics",
+      "summary": "Reflexão e avisos.",
+      "steps": [
+        {
+          "title": "Reagir",
+          "description": "Destruir Soul Cage a tempo; pisar nos white tiles ao aviso. Vigiar a reflexão e a cura do boss."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "goshnar's greed": {
+      "name": "Goshnar's Greed",
+      "mechanics_status": "mechanics",
+      "summary": "Abrir a vulnerabilidade.",
+      "steps": [
+        {
+          "title": "Controle",
+          "description": "Matar cinco Greedbeasts, eliminar Soul Sphere antes de tocar o boss e levar Weak Souls/Soulsnatchers aos vórtices ativos."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "goshnar's spite": {
+      "name": "Goshnar's Spite",
+      "mechanics_status": "mechanics",
+      "summary": "Revezamento nas chamas.",
+      "steps": [
+        {
+          "title": "Rodízio",
+          "description": "Revezar os cinco jogadores nas chamas, respeitando cooldown individual. Evitar Pool of Tears e sua transformação."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "goshnar's cruelty": {
+      "name": "Goshnar's Cruelty",
+      "mechanics_status": "mechanics",
+      "summary": "Papéis simultâneos.",
+      "steps": [
+        {
+          "title": "Essência",
+          "description": "Conduzir Poor Soul ao feixe do Greedy Eye e usar Mortal Essence no Greedy Maw. Separar jogador-bomba e preparar defesa nas explosões."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "goshnar's hatred": {
+      "name": "Goshnar's Hatred",
+      "mechanics_status": "mechanics",
+      "summary": "Fogo e contador.",
+      "steps": [
+        {
+          "title": "Controle",
+          "description": "Usar Sorrow no fogo; revezar Condensed Remorse para zerar Dread's Torment. Manter jogadores separados."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "goshnar's megalomania": {
+      "name": "Goshnar's Megalomania",
+      "mechanics_status": "mechanics",
+      "summary": "Cores e perigos.",
+      "steps": [
+        {
+          "title": "Ciclo",
+          "description": "Matar quatro Aspects na fase imune. Usar Phantasmal Ooze para controlar Splinters e zerar Torment, com rodízio definido. Separar jogadores-bomba e usar white tiles ao aviso. Fugir durante Annihilation sem interromper o dano."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/soul-war"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "murcion": {
+      "name": "Murcion",
+      "mechanics_status": "mechanics",
+      "summary": "Trilhas e cogumelos.",
+      "steps": [
+        {
+          "title": "Movimento",
+          "description": "Manter um circuito sem cruzar o mofo; separar Elder Bloodjaws dos atacantes. Evitar explosões dos Mushrooms e a cura do boss nas trilhas."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/rotten-blood"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "vemiath": {
+      "name": "Vemiath",
+      "mechanics_status": "mechanics",
+      "summary": "Movimento, pilares e carga.",
+      "steps": [
+        {
+          "title": "Circuito",
+          "description": "Mover sem cruzar trilhas: parado, o contador acumula Agony. Ficar longe dos pilares para evitar cargas detonadas pelo feixe."
+        },
+        {
+          "title": "Carga",
+          "description": "Levar Elder Bloodjaw à Rotten Charge; coordenar o knight para receber os golpes posteriores."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/rotten-blood"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "chagorz": {
+      "name": "Chagorz",
+      "mechanics_status": "mechanics",
+      "summary": "Movimento, pilares e carga.",
+      "steps": [
+        {
+          "title": "Circuito",
+          "description": "Mover sem cruzar trilhas: parado, o contador acumula Agony. Ficar longe dos pilares para evitar cargas detonadas pelo feixe."
+        },
+        {
+          "title": "Carga",
+          "description": "Levar Elder Bloodjaw à Rotten Charge; coordenar o knight para receber os golpes posteriores."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/rotten-blood"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "ichgahal": {
+      "name": "Ichgahal",
+      "mechanics_status": "mechanics",
+      "summary": "Esporos que evoluem.",
+      "steps": [
+        {
+          "title": "Circuito",
+          "description": "Evitar esporos e nuvens, separando Bloodjaws do trajeto dos atacantes. Não deixar o boss se curar nos fungos."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/rotten-blood"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "bakragore": {
+      "name": "Bakragore",
+      "mechanics_status": "mechanics",
+      "summary": "Mecânicas combinadas.",
+      "steps": [
+        {
+          "title": "Coordenar",
+          "description": "Evitar mofo, trilhas e pilares. Resolver Rotten Charge com Bloodjaw; knight assume os golpes seguintes, sem depender de aviso verbal."
+        }
+      ],
+      "warnings": [
+        "Falha na carga pode retirar grande parte da vida do grupo."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/rotten-blood"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "earl osam": {
+      "name": "Earl Osam",
+      "mechanics_status": "mechanics",
+      "summary": "Esferas durante a imunidade.",
+      "steps": [
+        {
+          "title": "Trocar alvo",
+          "description": "Quando o boss for ao centro, eliminar rapidamente as Magical Spheres antes que o alcancem e o curem."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Earl_Osam"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "lord azaram": {
+      "name": "Lord Azaram",
+      "mechanics_status": "mechanics",
+      "summary": "Curar a alma e usar fogo roxo.",
+      "steps": [
+        {
+          "title": "Alma",
+          "description": "Quando aparecer Azaram's Soul, curá-la; depois matar Tainted Soul Splinters e conduzir a alma sobre o Purple Fire para o boss voltar."
+        }
+      ],
+      "warnings": [
+        "Manter-se na diagonal para reduzir exposição aos feixes."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Lord_Azaram"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "sir baeloc": {
+      "name": "Sir Baeloc",
+      "mechanics_status": "mechanics",
+      "summary": "Finalizar os irmãos juntos.",
+      "steps": [
+        {
+          "title": "Sincronizar",
+          "description": "Controlar invocações e equilibrar o dano com Sir Nictros para que ambos morram juntos."
+        }
+      ],
+      "warnings": [
+        "Death cura os irmãos."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Sir_Baeloc"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "sir nictros": {
+      "name": "Sir Nictros",
+      "mechanics_status": "mechanics",
+      "summary": "Finalizar os irmãos juntos.",
+      "steps": [
+        {
+          "title": "Sincronizar",
+          "description": "Controlar invocações e equilibrar o dano com Sir Baeloc para que ambos morram juntos."
+        }
+      ],
+      "warnings": [
+        "Death cura os irmãos."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Sir_Nictros"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "king zelos": {
+      "name": "King Zelos",
+      "mechanics_status": "mechanics",
+      "summary": "Velocidade nas etapas anteriores importa.",
+      "steps": [
+        {
+          "title": "Antes",
+          "description": "Concluir rapidamente as etapas anteriores e seus mecanismos para não fortalecer Zelos."
+        },
+        {
+          "title": "Final",
+          "description": "Separar Risen Soldiers, manter a diagonal dos feixes e concentrar dano de Fire."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/King_Zelos"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "mazoran": {
+      "name": "Mazoran",
+      "mechanics_status": "mechanics",
+      "summary": "Mudanças no chão.",
+      "steps": [
+        {
+          "title": "Lava",
+          "description": "Posicionar o time num lado da sala; quando o chão mudar, reduzir deslocamentos e controlar Rages of Mazoran com Ice."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Mazoran"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "plagirath": {
+      "name": "Plagirath",
+      "mechanics_status": "mechanics",
+      "summary": "Transformação que explode.",
+      "steps": [
+        {
+          "title": "Posição",
+          "description": "Evitar atrair muitos Oozes pelo centro e manter os atacantes afastados do blocker."
+        },
+        {
+          "title": "Explosão",
+          "description": "O alvo transformado em Bog Raider causará dano ao redor quando a transformação acabar; preparar cura e distância."
+        }
+      ],
+      "warnings": [
+        "As invocações continuam após a morte do boss; organizar também a saída."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Plagirath"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "zamulosh": {
+      "name": "Zamulosh",
+      "mechanics_status": "mechanics",
+      "summary": "Clones precisam receber dano.",
+      "steps": [
+        {
+          "title": "Área",
+          "description": "Usar ataques de área para atingir o verdadeiro e os clones; ignorar clones pode provocar teleporte ao centro."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Zamulosh"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "ragiaz": {
+      "name": "Ragiaz",
+      "mechanics_status": "mechanics",
+      "summary": "Cápsula de regeneração.",
+      "steps": [
+        {
+          "title": "Trocar alvo",
+          "description": "Destruir Bone Capsule rapidamente quando surgir para impedir a recuperação do boss."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/Ragiaz"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the monster": {
+      "name": "The Monster",
+      "mechanics_status": "mechanics",
+      "summary": "Reduzir o contador.",
+      "steps": [
+        {
+          "title": "Enfraquecer",
+          "description": "Destruir Alchemistical Containers e conduzir o boss sobre os líquidos. O contador máximo o deixa imune; quanto menor, mais vulnerável."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.fandom.com/wiki/The_Monster"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "ratasha": {
+      "name": "Ratasha",
+      "mechanics_status": "mechanics",
+      "summary": "Ondas antes do retorno.",
+      "steps": [
+        {
+          "title": "Ondas",
+          "description": "Eliminar Ratinue Guards e evitar queijos de Agony; depois voltar ao boss."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Ratasha"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "rathilda": {
+      "name": "Rathilda",
+      "mechanics_status": "mechanics",
+      "summary": "Gêiser retira a imunidade.",
+      "steps": [
+        {
+          "title": "Conduzir",
+          "description": "Esperar o gêiser ativo e levar Rathilda até ele; controlar o slime e evitar as linhas de Agony."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Rathilda"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "rathena": {
+      "name": "Rathena",
+      "mechanics_status": "mechanics",
+      "summary": "Queijos e contadores.",
+      "steps": [
+        {
+          "title": "Separar",
+          "description": "Manter Rathena longe dos Tasty Cheeses e evitar os ataques dos queijos de Agony."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Rathena"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the greedking": {
+      "name": "The Greedking",
+      "mechanics_status": "mechanics",
+      "summary": "Hexes e duas fases.",
+      "steps": [
+        {
+          "title": "Preparação",
+          "description": "Escolher Hexes antes do primeiro ataque."
+        },
+        {
+          "title": "Rattila",
+          "description": "Completar a primeira fase recolhendo fragmentos até 100 cargas; então enfrentar The Greedking."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/The_Greedking"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the fear feaster": {
+      "name": "The Fear Feaster",
+      "mechanics_status": "mechanics",
+      "summary": "Invocações e Symbol of Fear.",
+      "steps": [
+        {
+          "title": "Controlar",
+          "description": "Manter Fears com o blocker, eliminar Phobias e impedir que Horrors curem o boss."
+        },
+        {
+          "title": "Totem",
+          "description": "Quando o grupo for teleportado, destruir Symbol of Fear rapidamente, retornar e repetir."
+        }
+      ],
+      "warnings": [
+        "O dano de Death cresce na fase do totem."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "irgix the flimsy": {
+      "name": "Irgix The Flimsy",
+      "mechanics_status": "direct",
+      "summary": "Combate solo.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Priorizar Ice/Fire e vigiar Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "unaz the mean": {
+      "name": "Unaz The Mean",
+      "mechanics_status": "direct",
+      "summary": "Combate solo.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Priorizar Ice/Fire e vigiar Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "vok the freakish": {
+      "name": "Vok The Freakish",
+      "mechanics_status": "direct",
+      "summary": "Combate solo.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Priorizar Ice/Fire e vigiar Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "brain head": {
+      "name": "Brain Head",
+      "mechanics_status": "mechanics",
+      "summary": "Controlar os auxiliares.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Eliminar Cerebellums, afastar Bad Thoughts e atacar com Ice."
+        }
+      ],
+      "warnings": [
+        "Energy cura o boss."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/feaster-of-souls"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "tarbaz": {
+      "name": "Tarbaz",
+      "mechanics_status": "mechanics",
+      "summary": "Corredor durante a luta.",
+      "steps": [
+        {
+          "title": "Corredor",
+          "description": "Após o teleporte, evitar os Guilts, eliminar Despairs e voltar pelo portal. Vigiar o tempo da sala."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/ferumbras-ascension-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "shulgrax": {
+      "name": "Shulgrax",
+      "mechanics_status": "mechanics",
+      "summary": "Banir Sin Devourers.",
+      "steps": [
+        {
+          "title": "Almas",
+          "description": "Matar Damned Souls e usar a Purified Soul deixada em Sin Devourer antes de expirar."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/ferumbras-ascension-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "ferumbras mortal shell": {
+      "name": "Ferumbras Mortal Shell",
+      "mechanics_status": "mechanics",
+      "summary": "Múltiplas etapas antes da forma mortal.",
+      "steps": [
+        {
+          "title": "Cristais",
+          "description": "Matar Rift Invaders junto dos oito cristais para ativá-los; guardar o sudoeste por último e reunir o time antes de destruí-lo."
+        },
+        {
+          "title": "Splinters",
+          "description": "Atrair e eliminar os oito Soul Splinters em grupos controlados."
+        },
+        {
+          "title": "Fragments",
+          "description": "Levar Essences aos vórtices; convencer Rift Fragments e mantê-los curados para ferir Destabilized Ferumbras."
+        },
+        {
+          "title": "Forma mortal",
+          "description": "Preferir Physical, evitar o feixe de Death e usar equipamento de mergulho."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/ferumbras-ascension-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29",
+      "scope": "key_mechanics"
+    },
+    "annihilon": {
+      "name": "Annihilon",
+      "mechanics_status": "direct",
+      "summary": "Controlar Deathspawns.",
+      "steps": [
+        {
+          "title": "Campos",
+          "description": "Fire Bombs podem proteger os atacantes contra Deathspawns; evitar o feixe de Death."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-inquisition"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "madareth": {
+      "name": "Madareth",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na sala.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Prender num canto e concentrar dano; Ice é uma opção para mages."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-inquisition"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "latrivan": {
+      "name": "Latrivan",
+      "mechanics_status": "direct",
+      "summary": "Encontro com dois bosses.",
+      "steps": [
+        {
+          "title": "Posição",
+          "description": "Não ficar entre Latrivan e Golgordan. Usar Fire e eliminar os dois antes de sair."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-inquisition"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "golgordan": {
+      "name": "Golgordan",
+      "mechanics_status": "direct",
+      "summary": "Encontro com dois bosses.",
+      "steps": [
+        {
+          "title": "Posição",
+          "description": "Não ficar entre Latrivan e Golgordan. Usar Fire e eliminar os dois antes de sair."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-inquisition"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "arthei": {
+      "name": "Arthei",
+      "mechanics_status": "direct",
+      "summary": "Combate direto com invocações.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Controlar Vampires e concentrar dano; Holy é uma opção. Não usar Death ou Earth."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/blood-brothers"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "marziel": {
+      "name": "Marziel",
+      "mechanics_status": "direct",
+      "summary": "Combate direto com invocações.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Controlar Vampires e concentrar dano; Holy é uma opção. Não usar Death ou Earth."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/blood-brothers"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "neferi the spy": {
+      "name": "Neferi The Spy",
+      "mechanics_status": "direct",
+      "summary": "Wanted · combate solo direto.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar Ice e preparar cura para o dano corpo a corpo. A investigação anterior pertence ao acesso, não é um puzzle na luta."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/kilmaresh-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "sister hetai": {
+      "name": "Sister Hetai",
+      "mechanics_status": "direct",
+      "summary": "Wanted · combate solo direto.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar Ice e preparar cura para o dano corpo a corpo. A investigação anterior pertence ao acesso, não é um puzzle na luta."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/kilmaresh-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "amenef the burning": {
+      "name": "Amenef The Burning",
+      "mechanics_status": "direct",
+      "summary": "Wanted · combate solo direto.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Usar Ice e preparar cura para o dano corpo a corpo. A investigação anterior pertence ao acesso, não é um puzzle na luta."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/kilmaresh-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "bragrumol": {
+      "name": "Bragrumol",
+      "mechanics_status": "mechanics",
+      "summary": "Reflexão de Death.",
+      "steps": [
+        {
+          "title": "Elemento",
+          "description": "Usar outro elemento e evitar qualquer ataque de Death, que é refletido ao atacante."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/kilmaresh-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "enusat the onyx wing": {
+      "name": "Enusat the Onyx Wing",
+      "mechanics_status": "direct",
+      "summary": "Combate direto na referência.",
+      "steps": [
+        {
+          "title": "Combate",
+          "description": "Concentrar ataques e preparar cura para o dano corpo a corpo; a fonte não descreve fase ou puzzle adicional."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/kilmaresh-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "arbaziloth": {
+      "name": "Arbaziloth",
+      "mechanics_status": "mechanics",
+      "summary": "Campos roxos e Fishing Rod em quatro ciclos.",
+      "steps": [
+        {
+          "title": "Modo",
+          "description": "Definir antes da luta se o time quer easy ou hard: no hard, The Forgemaster precisa sobreviver."
+        },
+        {
+          "title": "Proteção",
+          "description": "Quando Arbaziloth ficar imune, conduzi-lo ao campo roxo dos Imp Minions até o estalo. Todos usam Fishing Rod até remover a esfera e perder o target; selecionar novamente e retomar o dano."
+        },
+        {
+          "title": "Final",
+          "description": "Repetir quatro vezes. No hard ele recupera a vida e exige mais uma etapa de combate, com dano maior."
+        }
+      ],
+      "warnings": [
+        "Overcharged Demons curam o boss ao morrer. Separá-los e evitar área no Forgemaster se a escolha for hard."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/no-rest-for-the-wicked"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    }
+  }
+}

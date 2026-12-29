@@ -21,3 +21,7 @@ O cache público `ReferenceTranslation` foi preservado sem migração de chave o
 Entradas já publicadas são mantidas. `--retry-partial` tenta apenas campos pendentes e preserva os demais. Para atualizar a fonte ou refazer uma entrada, prepare uma cópia do catálogo para revisão com `--output` e `--sources`; não modifique o arquivo de produção automaticamente. Revise o relatório de falhas e os campos pendentes, fontes e números antes de substituir o catálogo versionado. Alterações nas mecânicas exigem nova preparação; o snapshot não promete atualização em tempo real.
 
 Fontes originais: API pública TibiaData / TibiaWiki, com URL e data em cada entrada. O arquivo mantém os originais e a atribuição, sem utilizar dados privados de personagens, progresso ou hunts.
+
+## Estratégias e mecânicas
+
+A revisão de combate utiliza um guia estruturado independente do texto traduzido. Veja [a cobertura e os critérios de revisão](boss-combat-review.md). Texto ausente ou “consulte a quest” nunca é tratado como ausência de mecânica. O original continua disponível separadamente, sem substituir o guia em português.

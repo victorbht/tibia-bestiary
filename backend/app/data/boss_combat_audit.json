@@ -1,0 +1,2896 @@
+{
+  "version": 1,
+  "catalog_count": 320,
+  "coverage": {
+    "reference_only": 119,
+    "missing": 62,
+    "reviewed": 139
+  },
+  "mechanics": {
+    "unverified": 181,
+    "mechanics": 83,
+    "direct": 56
+  },
+  "entries": [
+    {
+      "name": "Abyssador",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Abyssador",
+      "reviewed_at": null
+    },
+    {
+      "name": "Adlerauge",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Adlerauge",
+      "reviewed_at": null
+    },
+    {
+      "name": "Adventurer Group",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Adventurer_Group",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ahau",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ahau",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Alptramun",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Alptramun",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Amenef The Burning",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Amenef_The_Burning",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Ancient Spawn of Morgathla",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ancient_Spawn_of_Morgathla",
+      "reviewed_at": null
+    },
+    {
+      "name": "Anmothra",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Anmothra",
+      "reviewed_at": null
+    },
+    {
+      "name": "Annihilon",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Annihilon",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Anomaly",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Anomaly",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Arachir the Ancient One",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Arachir_the_Ancient_One",
+      "reviewed_at": null
+    },
+    {
+      "name": "Arbaziloth",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Arbaziloth",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Arthei",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Arthei",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Arthom the Hunter",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Arthom_the_Hunter",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ashmunrah",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ashmunrah",
+      "reviewed_at": null
+    },
+    {
+      "name": "Atab",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Atab",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Ayana the Crimson Curse",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ayana_the_Crimson_Curse",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bakragore",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Bakragore",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Bane Lord",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Bane_Lord",
+      "reviewed_at": null
+    },
+    {
+      "name": "Barbaria",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Barbaria",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Battlemaster Zunzu",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Battlemaster_Zunzu",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bibby Bloodbath",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Bibby_Bloodbath",
+      "reviewed_at": null
+    },
+    {
+      "name": "Big Boss Trolliver",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Big_Boss_Trolliver",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Black Knight",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Black_Knight",
+      "reviewed_at": null
+    },
+    {
+      "name": "Black Vixen",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Black_Vixen",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Blight Mariner",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Blight_Mariner",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bloodback",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Bloodback",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bone Overlord",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Bone_Overlord",
+      "reviewed_at": null
+    },
+    {
+      "name": "Boogey",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Boogey",
+      "reviewed_at": null
+    },
+    {
+      "name": "Boreth",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Boreth",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bragrumol",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Bragrumol",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Brain Head",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Brain_Head",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Brokul",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Brokul",
+      "reviewed_at": null
+    },
+    {
+      "name": "Bullwark",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Bullwark",
+      "reviewed_at": null
+    },
+    {
+      "name": "Burster",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Burster",
+      "reviewed_at": null
+    },
+    {
+      "name": "Captain Jones",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Captain_Jones",
+      "reviewed_at": null
+    },
+    {
+      "name": "Chagorz",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Chagorz",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Chikhaton",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Chikhaton",
+      "reviewed_at": null
+    },
+    {
+      "name": "Chizzoron the Distorter",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Chizzoron_the_Distorter",
+      "reviewed_at": null
+    },
+    {
+      "name": "Chopper",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Chopper",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Clavius",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Clavius",
+      "reviewed_at": null
+    },
+    {
+      "name": "Count Vlarkorth",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Count_Vlarkorth",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Countess Sorrow",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Countess_Sorrow",
+      "reviewed_at": null
+    },
+    {
+      "name": "Court Warlock",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Court_Warlock",
+      "reviewed_at": null
+    },
+    {
+      "name": "Cublarc the Plunderer",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Cublarc_the_Plunderer",
+      "reviewed_at": null
+    },
+    {
+      "name": "Custodian",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Custodian",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Darkfang",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Darkfang",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Dazed Leaf Golem",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Dazed_Leaf_Golem",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Death Priest Shargon",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Death_Priest_Shargon",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Deathstrike",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Deathstrike",
+      "reviewed_at": null
+    },
+    {
+      "name": "Deep Terror",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Deep_Terror",
+      "reviewed_at": null
+    },
+    {
+      "name": "Despor",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Despor",
+      "reviewed_at": null
+    },
+    {
+      "name": "Devovorga",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Devovorga",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dharalion",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Dharalion",
+      "reviewed_at": null
+    },
+    {
+      "name": "Diblis the Fair",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Diblis_the_Fair",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dipthrah",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Dipthrah",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dirtbeard",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Dirtbeard",
+      "reviewed_at": null
+    },
+    {
+      "name": "Diseased Bill",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Diseased_Bill",
+      "reviewed_at": null
+    },
+    {
+      "name": "Diseased Dan",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Diseased_Dan",
+      "reviewed_at": null
+    },
+    {
+      "name": "Diseased Fred",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Diseased_Fred",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Doctor Perhaps",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Doctor_Perhaps",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dracola",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Dracola",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dreadful Disruptor",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Dreadful_Disruptor",
+      "reviewed_at": null
+    },
+    {
+      "name": "Dreadmaw",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Dreadmaw",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Drume",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Drume",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Duke Krule",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Duke_Krule",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Earl Osam",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Earl_Osam",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Ekatrix",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ekatrix",
+      "reviewed_at": null
+    },
+    {
+      "name": "Eldritch Dragon Lord",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Eldritch_Dragon_Lord",
+      "reviewed_at": null
+    },
+    {
+      "name": "Elvira Hammerthrust",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Elvira_Hammerthrust",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Enusat the Onyx Wing",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Enusat_the_Onyx_Wing",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Eradicator",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Eradicator",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Essence Of Malice",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Essence_Of_Malice",
+      "reviewed_at": null
+    },
+    {
+      "name": "Evil Mastermind",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Evil_Mastermind",
+      "reviewed_at": null
+    },
+    {
+      "name": "Faceless Bane",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Faceless_Bane",
+      "reviewed_at": null
+    },
+    {
+      "name": "Feroxa",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Feroxa",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ferumbras",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ferumbras",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ferumbras Mortal Shell",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ferumbras_Mortal_Shell",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Flamecaller Zazrak",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Flamecaller_Zazrak",
+      "reviewed_at": null
+    },
+    {
+      "name": "Fleabringer",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Fleabringer",
+      "reviewed_at": null
+    },
+    {
+      "name": "Fleshslicer",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Fleshslicer",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Foreman Kneebiter",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Foreman_Kneebiter",
+      "reviewed_at": null
+    },
+    {
+      "name": "Furyosa",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Furyosa",
+      "reviewed_at": null
+    },
+    {
+      "name": "Gaffir",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Gaffir",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Gaz'haragoth",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Gaz%27haragoth",
+      "reviewed_at": null
+    },
+    {
+      "name": "Gelidrazah the Frozen",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Gelidrazah_the_Frozen",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "General Murius",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/General_Murius",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ghazbaran",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ghazbaran",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ghulosh",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ghulosh",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Glitterscale",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Glitterscale",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Glooth Fairy",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Glooth_Fairy",
+      "reviewed_at": null
+    },
+    {
+      "name": "Gnomevil",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Gnomevil",
+      "reviewed_at": null
+    },
+    {
+      "name": "Golgordan",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Golgordan",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Gorga",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Gorga",
+      "reviewed_at": null
+    },
+    {
+      "name": "Gorzindel",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Gorzindel",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Cruelty",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Cruelty",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Greed",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Greed",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Hatred",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Hatred",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Malice",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Malice",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Megalomania",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Megalomania",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Goshnar's Spite",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Goshnar%27s_Spite",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Gralvalon",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Gralvalon",
+      "reviewed_at": null
+    },
+    {
+      "name": "Grand Canon Dominus",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grand_Canon_Dominus",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Grand Chaplain Gaunder",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grand_Chaplain_Gaunder",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Grand Commander Soeren",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grand_Commander_Soeren",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Grand Master Oberon",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibiawiki.com.br/wiki/Grand_Master_Oberon",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Grand Mother Foulscale",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grand_Mother_Foulscale",
+      "reviewed_at": null
+    },
+    {
+      "name": "Grandfather Tridian",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grandfather_Tridian",
+      "reviewed_at": null
+    },
+    {
+      "name": "Gravelord Oshuran",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Gravelord_Oshuran",
+      "reviewed_at": null
+    },
+    {
+      "name": "Groam",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Groam",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Grorlam",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Grorlam",
+      "reviewed_at": null
+    },
+    {
+      "name": "Guard Captain Quaid",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Guard_Captain_Quaid",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Hairman the Huge",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Hairman_the_Huge",
+      "reviewed_at": null
+    },
+    {
+      "name": "Hatebreeder",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Hatebreeder",
+      "reviewed_at": null
+    },
+    {
+      "name": "Hellgorak",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Hellgorak",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Heoni",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Heoni",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Herald of Fire",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Herald_of_Fire",
+      "reviewed_at": null
+    },
+    {
+      "name": "High Templar Cobrass",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/High_Templar_Cobrass",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Hirintror",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Hirintror",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Horestis",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Horestis",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ice Horror",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ice_Horror",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ichgahal",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Ichgahal",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Inkwing",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Inkwing",
+      "reviewed_at": null
+    },
+    {
+      "name": "Irahsae",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Irahsae",
+      "reviewed_at": null
+    },
+    {
+      "name": "Irgix The Flimsy",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Irgix_The_Flimsy",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Izcandar Champion of Summer",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Izcandar_Champion_of_Summer",
+      "reviewed_at": null
+    },
+    {
+      "name": "Izcandar Champion of Winter",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Izcandar_Champion_of_Winter",
+      "reviewed_at": null
+    },
+    {
+      "name": "Izcandar the Banished",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Izcandar_the_Banished",
+      "reviewed_at": null
+    },
+    {
+      "name": "Jailer",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Jailer",
+      "reviewed_at": null
+    },
+    {
+      "name": "Jaul",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Jaul",
+      "reviewed_at": null
+    },
+    {
+      "name": "Jesse the Wicked",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Jesse_the_Wicked",
+      "reviewed_at": null
+    },
+    {
+      "name": "Kalyassa",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Kalyassa",
+      "reviewed_at": null
+    },
+    {
+      "name": "Katex Blood Tongue",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Katex_Blood_Tongue",
+      "reviewed_at": null
+    },
+    {
+      "name": "King Chuck",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/King_Chuck",
+      "reviewed_at": null
+    },
+    {
+      "name": "King Zelos",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/King_Zelos",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Kroazur",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Kroazur",
+      "reviewed_at": null
+    },
+    {
+      "name": "Kusuma",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Kusuma",
+      "reviewed_at": null
+    },
+    {
+      "name": "Lady Tenebris",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Lady_Tenebris",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Latrivan",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Latrivan",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Lersatio",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lersatio",
+      "reviewed_at": null
+    },
+    {
+      "name": "Lisa",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lisa",
+      "reviewed_at": null
+    },
+    {
+      "name": "Lizard Gate Guardian",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lizard_Gate_Guardian",
+      "reviewed_at": null
+    },
+    {
+      "name": "Lloyd",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lloyd",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Lokathmor",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Lokathmor",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Lord Azaram",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lord_Azaram",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Lord of the Elements",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Lord_of_the_Elements",
+      "reviewed_at": null
+    },
+    {
+      "name": "Lord Retro",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Lord_Retro",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mad Mage",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mad_Mage",
+      "reviewed_at": null
+    },
+    {
+      "name": "Madareth",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Madareth",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Magma Bubble",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Magma_Bubble",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mahatheb",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mahatheb",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mahrdis",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mahrdis",
+      "reviewed_at": null
+    },
+    {
+      "name": "Maior Domus",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Maior_Domus",
+      "reviewed_at": null
+    },
+    {
+      "name": "Malofur Mangrinder",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Malofur_Mangrinder",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Malvaroth",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Malvaroth",
+      "reviewed_at": null
+    },
+    {
+      "name": "Man in the Cave",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Man_in_the_Cave",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Marziel",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Marziel",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Massacre",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Massacre",
+      "reviewed_at": null
+    },
+    {
+      "name": "Maw",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Maw",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mawhawk",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Mawhawk",
+      "reviewed_at": null
+    },
+    {
+      "name": "Maxxenius",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Maxxenius",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mazoran",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mazoran",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mazzinor",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Mazzinor",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Megasylvan Yselda",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Megasylvan_Yselda",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Melting Frozen Horror",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Melting_Frozen_Horror",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mephiles",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mephiles",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Michael the Stalwart",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Michael_the_Stalwart",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mimar Haffar",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Mimar_Haffar",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mindmasher",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mindmasher",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Mitmah Vanguard",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mitmah_Vanguard",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Monstor",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Monstor",
+      "reviewed_at": null
+    },
+    {
+      "name": "Morgaroth",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Morgaroth",
+      "reviewed_at": null
+    },
+    {
+      "name": "Morguthis",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Morguthis",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mornenion",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mornenion",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Morshabaal",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Morshabaal",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mozradek",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mozradek",
+      "reviewed_at": null
+    },
+    {
+      "name": "Mr. Punish",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Mr._Punish",
+      "reviewed_at": null
+    },
+    {
+      "name": "Murcion",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Murcion",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Neferi The Spy",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Neferi_The_Spy",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Obujos",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Obujos",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ocyakao",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ocyakao",
+      "reviewed_at": null
+    },
+    {
+      "name": "Omrafir",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Omrafir",
+      "reviewed_at": null
+    },
+    {
+      "name": "Omruc",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Omruc",
+      "reviewed_at": null
+    },
+    {
+      "name": "Oodok Witchmaster",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Oodok_Witchmaster",
+      "reviewed_at": null
+    },
+    {
+      "name": "Orshabaal",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Orshabaal",
+      "reviewed_at": null
+    },
+    {
+      "name": "Outburst",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Outburst",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Overseer Osverger",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Overseer_Osverger",
+      "reviewed_at": null
+    },
+    {
+      "name": "Owin (Creature)",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Owin_%28Creature%29",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Phosphorus (Final)",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Phosphorus_%28Final%29",
+      "reviewed_at": null
+    },
+    {
+      "name": "Phrodomo",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Phrodomo",
+      "reviewed_at": null
+    },
+    {
+      "name": "Plagirath",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Plagirath",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Plagueroot",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Plagueroot",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Preceptor Lazare",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Preceptor_Lazare",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Professor Maxxen",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Professor_Maxxen",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ragiaz",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ragiaz",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Raging Mage",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Raging_Mage",
+      "reviewed_at": null
+    },
+    {
+      "name": "Rahemos",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Rahemos",
+      "reviewed_at": null
+    },
+    {
+      "name": "Rakesh Moonfang",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Rakesh_Moonfang",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ratasha",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Ratasha",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Rathena",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathena",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Rathilda",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://www.tibiawiki.com.br/wiki/Rathilda",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Ratmiral Blackwhiskers",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ratmiral_Blackwhiskers",
+      "reviewed_at": null
+    },
+    {
+      "name": "Ravenous Hunger",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ravenous_Hunger",
+      "reviewed_at": null
+    },
+    {
+      "name": "Raxias",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Raxias",
+      "reviewed_at": null
+    },
+    {
+      "name": "Razzagorn",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Razzagorn",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Realityquake",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Realityquake",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Robby the Reckless",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Robby_the_Reckless",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Rotrender",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Rotrender",
+      "reviewed_at": null
+    },
+    {
+      "name": "Rotspit",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Rotspit",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Rotworm Queen",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Rotworm_Queen",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Rukor Zad",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Rukor_Zad",
+      "reviewed_at": null
+    },
+    {
+      "name": "Rupture",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Rupture",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Scarlett Etzel",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Scarlett_Etzel",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Shadowpelt",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Shadowpelt",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Shadowstalker",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Shadowstalker",
+      "reviewed_at": null
+    },
+    {
+      "name": "Sharpclaw",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sharpclaw",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Shlorg",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Shlorg",
+      "reviewed_at": null
+    },
+    {
+      "name": "Shulgrax",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Shulgrax",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Sir Baeloc",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sir_Baeloc",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Sir Leonard",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Sir_Leonard",
+      "reviewed_at": null
+    },
+    {
+      "name": "Sir Leopold",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sir_Leopold",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Sir Nictros",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sir_Nictros",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Sir Valorcrest",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sir_Valorcrest",
+      "reviewed_at": null
+    },
+    {
+      "name": "Sister Hetai",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Sister_Hetai",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Smuggler Baron Silvertoe",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Smuggler_Baron_Silvertoe",
+      "reviewed_at": null
+    },
+    {
+      "name": "Soul Of Dragonking Zyrtarch",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Soul_Of_Dragonking_Zyrtarch",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Srezz Yellow Eyes",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Srezz_Yellow_Eyes",
+      "reviewed_at": null
+    },
+    {
+      "name": "Sugar Daddy",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Sugar_Daddy",
+      "reviewed_at": null
+    },
+    {
+      "name": "Sugar Mommy",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Sugar_Mommy",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tamru the Black",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Tamru_the_Black",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tanjis",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Tanjis",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tarbaz",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Tarbaz",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Tazhadur",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Tazhadur",
+      "reviewed_at": null
+    },
+    {
+      "name": "Teneshpar",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Teneshpar",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tentugly's Head",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Tentugly%27s_Head",
+      "reviewed_at": null
+    },
+    {
+      "name": "Thaian",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Thaian",
+      "reviewed_at": null
+    },
+    {
+      "name": "Thalas",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Thalas",
+      "reviewed_at": null
+    },
+    {
+      "name": "Thawing Dragon Lord",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Thawing_Dragon_Lord",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Abomination",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Abomination",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Baron from Below",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Baron_from_Below",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Big Bad One",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Big_Bad_One",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Blazing Rose",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Blazing_Rose",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Blightfather",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Blightfather",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Brainstealer",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Brainstealer",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Count of the Core",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Count_of_the_Core",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Diamond Blossom",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Diamond_Blossom",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Dread Maiden",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Dread_Maiden",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Duke of the Depths",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Duke_of_the_Depths",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Enraged Thorn Knight",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Enraged_Thorn_Knight",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Evil Eye",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Evil_Eye",
+      "reviewed_at": null
+    },
+    {
+      "name": "The False God",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_False_God",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Fear Feaster",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Fear_Feaster",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The First Dragon",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_First_Dragon",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Flaming Orchid",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Flaming_Orchid",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Frog Prince",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Frog_Prince",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Gravedigger",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Gravedigger",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Greedking",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://www.tibiawiki.com.br/wiki/The_Greedking",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Handmaiden",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Handmaiden",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Hungerer",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Hungerer",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Imperor",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Imperor",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Last Lore Keeper",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Last_Lore_Keeper",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Lily Of Night",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Lily_Of_Night",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Lord of the Lice",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Lord_of_the_Lice",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Manhunter",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Manhunter",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Mean Masher",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Mean_Masher",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Mega Magmaoid",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Mega_Magmaoid",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Monster",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Monster",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Moonlight Aster",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Moonlight_Aster",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Moonsnow Magnolia",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Moonsnow_Magnolia",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Mutated Pumpkin",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Mutated_Pumpkin",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Nightmare Beast",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Nightmare_Beast",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Old Whopper",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Old_Whopper",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Pale Count",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Pale_Count",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Pale Worm",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Pale_Worm",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Percht Queen",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Percht_Queen",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Plasmother",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Plasmother",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Ravager",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Ravager",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Rootkraken",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Rootkraken",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Sandking",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Sandking",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Scourge Of Oblivion",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Scourge_Of_Oblivion",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Shatterer",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Shatterer",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Souldespoiler",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Souldespoiler",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Source Of Corruption",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Source_Of_Corruption",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Time Guardian",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Time_Guardian",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Unarmored Voidborn",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Unarmored_Voidborn",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Unwelcome",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Unwelcome",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "The Voice of Ruin",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Voice_of_Ruin",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Welter",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/The_Welter",
+      "reviewed_at": null
+    },
+    {
+      "name": "The Winter Bloom",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/The_Winter_Bloom",
+      "reviewed_at": null
+    },
+    {
+      "name": "Timira The Many-Headed",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Timira_The_Many-Headed",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Tropical Desolator",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Tropical_Desolator",
+      "reviewed_at": null
+    },
+    {
+      "name": "Twisterror",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Twisterror",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tyrn",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Tyrn",
+      "reviewed_at": null
+    },
+    {
+      "name": "Tzumrah the Dazzler",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Tzumrah_the_Dazzler",
+      "reviewed_at": null
+    },
+    {
+      "name": "Unaz The Mean",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Unaz_The_Mean",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Urmahlullu The Weakened",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Urmahlullu_The_Weakened",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Ushuriel",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Ushuriel",
+      "reviewed_at": null
+    },
+    {
+      "name": "Utua Stone Sting",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Utua_Stone_Sting",
+      "reviewed_at": null
+    },
+    {
+      "name": "Vashresamun",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Vashresamun",
+      "reviewed_at": null
+    },
+    {
+      "name": "Vemiath",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Vemiath",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Vladrukh",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Vladrukh",
+      "reviewed_at": null
+    },
+    {
+      "name": "Vok The Freakish",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Vok_The_Freakish",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Warlord Ruzad",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Warlord_Ruzad",
+      "reviewed_at": null
+    },
+    {
+      "name": "White Pale",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/White_Pale",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Willi Wasp",
+      "coverage": "missing",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": true,
+      "source_url": "https://tibia.fandom.com/wiki/Willi_Wasp",
+      "reviewed_at": null
+    },
+    {
+      "name": "World Devourer",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": "key_mechanics",
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/World_Devourer",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Wrathful Archivist",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Wrathful_Archivist",
+      "reviewed_at": null
+    },
+    {
+      "name": "Xenia",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Xenia",
+      "reviewed_at": null
+    },
+    {
+      "name": "Xogixath",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Xogixath",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Yaga the Crone",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Yaga_the_Crone",
+      "reviewed_at": null
+    },
+    {
+      "name": "Yakchal",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Yakchal",
+      "reviewed_at": null
+    },
+    {
+      "name": "Yirkas Blue Scales",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Yirkas_Blue_Scales",
+      "reviewed_at": null
+    },
+    {
+      "name": "Zamulosh",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zamulosh",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Zarabustor",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zarabustor",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Zevelon Duskbringer",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zevelon_Duskbringer",
+      "reviewed_at": null
+    },
+    {
+      "name": "Zomba",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zomba",
+      "reviewed_at": "2026-12-29"
+    },
+    {
+      "name": "Zorvorax",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zorvorax",
+      "reviewed_at": null
+    },
+    {
+      "name": "Zugurosh",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zugurosh",
+      "reviewed_at": null
+    },
+    {
+      "name": "Zulazza the Corruptor",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zulazza_the_Corruptor",
+      "reviewed_at": null
+    },
+    {
+      "name": "Zushuka",
+      "coverage": "reference_only",
+      "mechanics_status": "unverified",
+      "scope": null,
+      "legacy_strategy_missing_or_placeholder": false,
+      "source_url": "https://tibia.fandom.com/wiki/Zushuka",
+      "reviewed_at": null
+    }
+  ]
+}
