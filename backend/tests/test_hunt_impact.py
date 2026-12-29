@@ -18,7 +18,10 @@ def test_preview_is_read_only_and_confirmation_matches_projection(online):
     online.patch("/online/characters/1/visibility", headers=headers(), json={"public":True})
     race = online.post("/online/challenges", headers=headers(), json={"title":"Dragon goal", "metric":"valid_kills", "duration_hours":24, "creature_ids":[1], "target_kills":10}).json()["id"]
     online.post(f"/online/challenges/{race}/join", headers=headers(), json={"character_id":1})
-    predicted = impact(online)
+    preview = online.post("/characters/1/hunt-analyser/preview", headers=headers(), json={"text": TEXT})
+    assert preview.status_code == 200, preview.text
+    predicted = preview.json()["impact"]
+    assert predicted == impact(online)
     assert (predicted["valid_kills"],predicted["charm_points"],predicted["boss_points"],predicted["completed"]) == (10,25,100,1)
     assert {b["id"] for b in predicted["badges"]} == {"valid_kills_1000","completed_1","bosses_1","boss_points_100","hunts_1"}
     assert predicted["challenges"][0]["added"] == 10

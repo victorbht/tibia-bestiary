@@ -152,7 +152,8 @@ import type { HuntImpactData } from "./HuntImpact";
 import {MapSpotButton, openWorldMap, type MapFocus} from './MapLink';
 const WorldMap = React.lazy(() => import('./WorldMap'));
 const ImbuementCalculator = React.lazy(() => import("./ImbuementCalculator"));
-const HuntImpactPanel = React.lazy(() => import("./HuntImpact"));
+const loadHuntImpact = () => import("./HuntImpact");
+const HuntImpactPanel = React.lazy(loadHuntImpact);
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? "http://127.0.0.1:8000";
 
@@ -600,7 +601,8 @@ async function api<T>(path: string, options?: RequestInit): Promise<T> {
 
   const completionPayload=(data as {completion_rewards?:unknown}|null)?.completion_rewards;
   if(Array.isArray(completionPayload)&&completionPayload.length&&token===await accessToken()) publishCompletionRewards(path, options?.method, data);
-  if (token && options?.method && options.method.toUpperCase() !== "GET") window.dispatchEvent(new Event("tracker:progress-saved"));
+  const readOnlyHunt = /^\/characters\/\d+\/hunt-analyser\/(?:preview|impact|imports\/\d+\/transfer\/preview)(?:\?|$)/.test(path);
+  if (token && options?.method && !["GET", "HEAD"].includes(options.method.toUpperCase()) && !readOnlyHunt) window.dispatchEvent(new Event("tracker:progress-saved"));
   return data;
 }
 
@@ -3612,11 +3614,14 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
   const [impactRevision, setImpactRevision] = useState(0);
   const [applied, setApplied] = useState<HuntImpactData | null>(null);
   const [refreshNotice, setRefreshNotice] = useState("");
+  const importInFlight = useRef(false);
   const pendingAdjustments = preview ? buildPreviewAdjustments(preview.items, previewEditValues) : null;
   const impactKey = preview && pendingAdjustments !== null ? JSON.stringify({ text, adjustments: pendingAdjustments }) : "";
   const impactReady = !!impact && impact.key === impactKey && !impact.data.duplicate;
   useEffect(() => {
     let stopped = false;
+    // The initial projection arrives with the preview. Only edits need recalculation.
+    if (impact?.key === impactKey) return;
     setImpact(null); setImpactError("");
     if (!impactKey || applied) return;
     const timer = window.setTimeout(() => {
@@ -3636,10 +3641,12 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
   const editedKillsPerHour = preview ? killsPerHour(editedTotalKills, preview.summary.duration_seconds) : null;
 
   async function buildPreview() {
+    void loadHuntImpact().catch(() => {});
     setBusy(true);
     setError("");
     try {
       const payload = await api<{
+        impact?: HuntImpactData;
         spot_suggestions?: SpotSuggestion[];
     duplicated: boolean;
         summary: HuntSummary;
@@ -3657,6 +3664,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
       setPreviewTab('creatures');
       setPreview(payload);
       setPreviewEditValues(editValuesFromHuntItems(payload.items));
+      setImpact(payload.impact ? { key: JSON.stringify({ text, adjustments: [] }), data: payload.impact } : null);
       setPawFurConfirm(
         Object.fromEntries(payload.paw_fur_matches.map((match) => [match.task_slug, match.applied_kills > 0])),
       );
@@ -3668,7 +3676,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
   }
 
   async function importHunt() {
-    if (!preview || !impactReady) return;
+    if (!preview || !impactReady || importInFlight.current || applied) return;
     const adjustments = buildPreviewAdjustments(preview.items, previewEditValues);
     if (adjustments === null) {
       setError("Informe apenas números inteiros positivos na prévia");
@@ -3681,6 +3689,7 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
         .filter((match) => pawFurConfirm[match.task_slug] && match.applied_kills > 0)
         .map((match) => ({ task_slug: match.task_slug, kills: match.applied_kills }));
 
+    importInFlight.current = true;
     setBusy(true);
     setError("");
     try {
@@ -3689,11 +3698,12 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
         body: JSON.stringify({ text, adjustments, paw_fur_updates, loot_adjustments, spot_slug: spotSlug }),
       });
       setApplied(result.impact);
-      try { await onImported(); }
-      catch { setRefreshNotice("A hunt foi registrada. Atualize o dashboard ao fechar para consultar o resumo mais recente."); }
+      // The write is complete. Refresh the background without blocking the receipt.
+      void onImported().catch(() => setRefreshNotice("A hunt foi registrada. Atualize o dashboard ao fechar para consultar o resumo mais recente."));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Falha ao importar");
     } finally {
+      importInFlight.current = false;
       setBusy(false);
     }
   }

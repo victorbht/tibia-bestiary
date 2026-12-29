@@ -93,7 +93,9 @@ def daily_kills(character_id: int, day: date, tz: str = "America/Sao_Paulo", ses
 def preview(character_id: int, payload: HuntAnalyserInput, session: Session = Depends(get_session)):
     if not session.get(Character, character_id):
         raise HTTPException(status_code=404, detail="Character not found")
-    return build_hunt_preview(session, character_id, payload.text)
+    result = build_hunt_preview(session, character_id, payload.text)
+    result["impact"] = hunt_impact(session, character_id, payload.text, [])
+    return result
 
 
 @router.post("/import")
