@@ -107,6 +107,7 @@ import {
 import "./styles.css";
 import "./platformUx.css";
 import "./dashboardFinish.css";
+import "./catalogFinish.css";
 import "./interactionUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
@@ -2606,13 +2607,13 @@ function CreatureTable({
   }
 
   return (
-    <section className={`table-wrap bestiary-catalog layout-${layout}`}>
+    <section aria-label="Catálogo do Bestiary" className={`table-wrap bestiary-catalog layout-${layout}`}>
       <div className="table-meta">
         <div className="bestiary-display-controls"><span>{formatNumber(totalRows)} criaturas encontradas</span><div className="bestiary-layout-toggle" role="group" aria-label="Visualização do Bestiary"><button type="button" aria-pressed={layout === "icons"} onClick={() => chooseLayout("icons")}><LayoutGrid size={15} /> Ícones</button><button type="button" aria-pressed={layout === "list"} onClick={() => chooseLayout("list")}><List size={16} /> Lista</button></div></div>
         <div className="pager-controls">
           <label>
             Exibir
-            <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+            <select aria-label="Criaturas por página" value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
@@ -2635,7 +2636,7 @@ function CreatureTable({
           </button>
         </div>
       </div>
-      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Echo roxo e cristal Animus azul: conquistados. Ícones discretos: pendentes. Clique na criatura para ver hunts; use Editar para atualizar todo o progresso.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table>
+      {layout === "icons" ? <><p className="bestiary-grid-help"><Ghost size={13} /> Clique na criatura para ver hunts. O lápis edita o progresso; Echo e Animus preenchidos indicam conquistas.</p><BestiaryGrid rows={rows} avatar={item => <CreatureAvatar item={item} />} progress={item => <ProgressBar value={item.progress_percent} stages={stagesFor(item)} />} onPlan={onPlan} onEdit={onManualUpdate} onFavorite={onFavorite} favoriteIds={favoriteIds} favoriteBusy={favoriteBusy} canFavorite={canFavorite} echoPoints={echoWardenPoints} /></> : <table className="bestiary-progress-table" aria-label="Progresso das criaturas">
         <thead>
           <tr>
             <SortableTh label="Criatura" sortKey="name" sortState={sortState} onSort={toggleSort} />
@@ -2648,7 +2649,7 @@ function CreatureTable({
         </thead>
         <tbody>
           {rows.map((item) => (
-            <tr key={item.creature_id}>
+            <tr key={item.creature_id} className={item.completed?"catalog-row-complete":item.kills>0?"catalog-row-progress":"catalog-row-pending"}>
               <td>
                 <div className="creature-name">
                   <button type="button" className={`objective-star ${favoriteIds.has(item.creature_id) ? "saved" : ""}`} disabled={!canFavorite || favoriteBusy !== null}
@@ -2675,10 +2676,10 @@ function CreatureTable({
                   <StageSummary item={item} />
                 </div>
               </td>
-              <td>{formatNumber(item.remaining_kills)}</td>
-              <td>
+              <td className="catalog-number-cell" data-label="Restante">{formatNumber(item.remaining_kills)}</td>
+              <td className="catalog-number-cell" data-label="Charm">
                 <div className="charm-cell">
-                  <strong>{item.charm_points}</strong>
+                  <strong>{formatNumber(item.charm_points)}</strong>
                   {item.echo_warden_completed && <span>+{item.echo_warden_charm_points ?? echoWardenPoints(item)}</span>}
                 </div>
               </td>
@@ -2687,6 +2688,7 @@ function CreatureTable({
           ))}
         </tbody>
       </table>}
+      {layout==="list"&&!rows.length&&<div className="bestiary-grid-empty" role="status"><Ghost size={28}/><h3>Nenhuma criatura encontrada</h3><p>Experimente ajustar a busca ou os filtros.</p></div>}
     </section>
   );
 }
@@ -2745,17 +2747,17 @@ function BossTable({
   }
 
   return (
-    <section className="table-wrap bestiary-catalog boss-catalog">
+    <section aria-label="Catálogo do Bosstiary" className="table-wrap bestiary-catalog boss-catalog">
       <BossPersonalFilters name={character?.name??"seu personagem"} selected={personalFilter} counts={counts} disabled={!character} onChange={value=>{setPersonalFilter(value);onPageChange(1);if(value!=='all')onSortChange({key:'next_reward',direction:'asc'})}} onNextReward={()=>{onSortChange({key:'next_reward',direction:'asc'});onPageChange(1)}}/>
       {questAccess.loading&&<CreatureLoading compact label="Conferindo acessos do personagem…"/>}
       {questAccess.error&&<p className="form-error">Checklist indisponível. Acessos permanecem não confirmados. <button type="button" className="small-button" onClick={questAccess.refresh}>Tentar novamente</button></p>}
       <div className="table-meta">
-        <span>{formatNumber(totalRows)} bosses encontrados</span>
-        <div className="bestiary-layout-toggle" role="group" aria-label="Visualização do Bosstiary"><button type="button" className={layout === "icons" ? "active" : ""} aria-pressed={layout === "icons"} onClick={() => changeLayout("icons")}><LayoutGrid size={16}/> Ícones</button><button type="button" className={layout === "list" ? "active" : ""} aria-pressed={layout === "list"} onClick={() => changeLayout("list")}><List size={16}/> Lista</button></div>
+        <div className="bestiary-display-controls"><span>{formatNumber(totalRows)} bosses encontrados</span>
+        <div className="bestiary-layout-toggle" role="group" aria-label="Visualização do Bosstiary"><button type="button" className={layout === "icons" ? "active" : ""} aria-pressed={layout === "icons"} onClick={() => changeLayout("icons")}><LayoutGrid size={16}/> Ícones</button><button type="button" className={layout === "list" ? "active" : ""} aria-pressed={layout === "list"} onClick={() => changeLayout("list")}><List size={16}/> Lista</button></div></div>
         <div className="pager-controls">
           <label>
             Exibir
-            <select value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
+            <select aria-label="Bosses por página" value={pageSize} onChange={(event) => onPageSizeChange(Number(event.target.value))}>
               <option value={10}>10</option>
               <option value={25}>25</option>
               <option value={50}>50</option>
@@ -2780,7 +2782,7 @@ function BossTable({
       </div>
       {layout === "icons" ? <div className="bestiary-icon-grid" role="list" aria-label="Bosses em ícones">{pageRows.map(item => <article role="listitem" key={item.boss_id} className={`bestiary-icon-card ${item.completed ? "complete" : item.kills > 0 ? "in-progress" : "not-started"}`}>
         <div className="bestiary-icon-tools"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button></div><button type="button" className="bestiary-icon-main" onClick={() => onDetails(item)} aria-label={`Ver informações de ${item.name}`}><span className="bestiary-icon-sprite"><BossAvatar item={item}/></span><strong className="bestiary-icon-name">{item.name}</strong><span className={`class-badge ${bossCategoryTone(item.category)}`}>{item.category}</span>{(item.required_level!=null||item.recommended_level!=null)&&<small className="boss-level-inline" title={item.level_note??'Consulte os requisitos no detalhe do boss.'}>{item.required_level!=null&&<span>Mín. {item.required_level}</span>}{item.recommended_level!=null&&<span>Rec. {item.recommended_level}+</span>}</small>}<span className="bestiary-icon-progress"><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/></span><span className="bestiary-icon-kills">{formatNumber(item.kills)} / {formatNumber(item.kills_required)}</span><BossReadinessBadge assessment={assessment(item)}/><span className="bestiary-icon-stage">{item.completed ? "Completo" : `Próxima recompensa: ${formatNumber(nextBossStage(item)?.remaining??0)} kills · +${nextBossStage(item)?.points??0} BP`}</span></button>
-        <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`}>Editar</button></div>
+        <div className="bestiary-icon-footer"><span><Trophy size={13}/> {item.boss_points_earned}/{item.boss_points_total} BP</span><button type="button" onClick={() => onManualUpdate(item)} aria-label={`Atualizar ${item.name}`} title="Editar progresso"><Pencil size={16}/><span>Editar</span></button></div>
       </article>)}</div> : <><div className="boss-compact-list" role="list" aria-label="Lista compacta de bosses">{pageRows.map(item=><article role="listitem" key={item.boss_id} className="boss-compact-card"><button type="button" id={`boss-list-${item.boss_id}`} className="boss-name-button boss-compact-open" aria-label={`Ver informações de ${item.name}`} onClick={()=>onDetails(item)}><BossAvatar item={item}/><span className="boss-compact-copy"><strong>{item.name}</strong><span className="boss-compact-level">{item.required_level==null?'Mín. a conferir':item.required_level===0?'Sem mínimo':`Mín. ${item.required_level}`}{item.recommended_level!=null&&` · Rec. ${item.recommended_level}+`}</span><ProgressBar value={item.progress_percent} stages={bossStagesFor(item)}/><span className="boss-compact-progress">{formatNumber(item.kills)} / {formatNumber(item.kills_required)} · {item.completed?'Completo':`+${nextBossStage(item)?.points??0} BP em ${formatNumber(nextBossStage(item)?.remaining??0)} kills`}</span><BossReadinessBadge assessment={assessment(item)}/></span><ChevronRight size={16}/></button></article>)}</div><table className="boss-desktop-table">
         <thead>
           <tr>
@@ -2794,7 +2796,7 @@ function BossTable({
         </thead>
         <tbody>
           {pageRows.map((item) => (
-            <tr key={item.boss_id}>
+            <tr key={item.boss_id} className={item.completed?"catalog-row-complete":item.kills>0?"catalog-row-progress":"catalog-row-pending"}>
               <td>
                 <div className="creature-name"><button type="button" className={`objective-star ${favoriteIds.has(item.boss_id) ? "saved" : ""}`} disabled={favoriteDisabled} aria-pressed={favoriteIds.has(item.boss_id)} aria-label={`${favoriteIds.has(item.boss_id) ? "Remover" : "Adicionar"} ${item.name} ${favoriteIds.has(item.boss_id) ? "dos" : "aos"} objetivos de bosses`} onClick={() => onFavorite(item)}><Star size={17} fill={favoriteIds.has(item.boss_id) ? "currentColor" : "none"}/></button>
                   <BossAvatar item={item} />
@@ -2816,23 +2818,19 @@ function BossTable({
                     {formatNumber(item.kills)} / {formatNumber(item.kills_required)}
                   </span>
                   <span className="stage-summary">
-                    Estágio {item.current_stage}/3 · {item.stage_1_kills}/{item.stage_2_kills}/{item.stage_3_kills}
+                    Estágio {item.current_stage}/3{item.completed?" · completo":""}
                   </span>{nextBossStage(item)&&<small>Próxima recompensa: {formatNumber(nextBossStage(item)!.remaining)} kills · +{nextBossStage(item)!.points} BP</small>}
                 </div>
               </td>
-              <td>{formatNumber(item.remaining_kills)}</td>
-              <td>
+              <td className="catalog-number-cell">{formatNumber(item.remaining_kills)}</td>
+              <td className="catalog-number-cell">
                 <div className="charm-cell">
                   <strong>{formatNumber(item.boss_points_earned)}</strong>
                   <span>/{formatNumber(item.boss_points_total)}</span>
                 </div>
               </td>
               <td>
-                <div className="row-actions"><button type="button" className="small-button" onClick={() => onDetails(item)}>Detalhes</button>
-                  <button type="button" className="small-button" onClick={() => onManualUpdate(item)}>
-                    Atualizar
-                  </button>
-                </div>
+                <button type="button" className="bestiary-edit-button secondary" aria-label={`Atualizar ${item.name}`} title="Editar progresso" onClick={() => onManualUpdate(item)}><Pencil size={17}/></button>
               </td>
             </tr>
           ))}

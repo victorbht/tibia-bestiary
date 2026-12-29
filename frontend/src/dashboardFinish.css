@@ -1,5 +1,5 @@
 /* Dashboard finish: compact controls, quiet parchment palette, explicit statuses. */
-:root:not([data-theme="dark"]) .workspace:has(.dashboard-refined){
+:root:not([data-theme="dark"]) .workspace:is(:has(.dashboard-refined),:has(.bestiary-catalog)){
  --theme-bg-neutral-page:#f3edde;--theme-bg-neutral-surface:#fbf7ee;
  --theme-bg-neutral-tint:#eee5d4;--theme-border-neutral-border:#cbb895;
  --theme-fg-neutral-strong:#292c24;--theme-fg-neutral-muted:#635f52;

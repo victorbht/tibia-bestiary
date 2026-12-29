@@ -1,0 +1,87 @@
+/* Shared finish for the existing Bestiary/Bosstiary views. */
+.bestiary-catalog{border-radius:12px;border-color:var(--theme-border-neutral-border,#cbb895);background:var(--theme-bg-neutral-surface,#fff)}
+.bestiary-catalog .table-meta{padding:14px 16px;gap:12px;border-bottom:1px solid var(--theme-border-neutral-border,#cbb895);background:transparent}
+.bestiary-catalog .bestiary-display-controls{gap:12px;min-width:0}
+.bestiary-catalog .pager-controls{gap:8px;font-size:12px;font-variant-numeric:tabular-nums}
+.bestiary-catalog .pager-controls button,.bestiary-catalog .pager-controls select,.bestiary-catalog .bestiary-layout-toggle button{min-height:44px}
+.bestiary-catalog .pager-controls label{gap:6px}
+.bestiary-catalog .bestiary-layout-toggle button{padding:0 12px}
+.bestiary-catalog table{border-collapse:collapse;table-layout:auto}
+.bestiary-catalog th{padding:10px 14px;background:var(--theme-bg-neutral-tint,#eee5d4);font-size:11px}
+.bestiary-catalog td{padding:14px;vertical-align:middle;border-color:var(--theme-border-neutral-border,#d6d8d0)}
+.bestiary-catalog .catalog-number-cell{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-size:13px}
+.bestiary-catalog .charm-cell{justify-content:flex-end;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
+.bestiary-catalog .charm-cell>span{font-size:11px}
+.bestiary-catalog .creature-name{gap:10px;min-width:0}
+.bestiary-catalog .creature-name>div:last-child{min-width:0}
+.bestiary-catalog .creature-link,.bestiary-catalog .boss-name-button{font-size:13px;line-height:1.4;font-weight:700;overflow-wrap:anywhere}
+.bestiary-catalog .creature-avatar{width:48px;height:48px;flex:0 0 48px;padding:3px;border-radius:10px}
+.bestiary-catalog .creature-avatar img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}
+.bestiary-catalog .objective-star,.bestiary-catalog .bestiary-edit-button{width:44px;height:44px;min-width:44px;min-height:44px;display:inline-grid;place-items:center;padding:0;border-radius:8px}
+.bestiary-catalog .creature-avatar-trigger{padding:0;background:transparent;flex:none;border-radius:10px}
+.bestiary-catalog .progress-cell{min-width:180px;display:grid;gap:6px}
+.bestiary-catalog .progress-cell>span:first-of-type{font-size:12px;line-height:1.4;font-variant-numeric:tabular-nums;color:var(--theme-fg-neutral-strong,#17201b)}
+.bestiary-catalog .stage-summary,.bestiary-catalog .progress-cell>small{font-size:11px;line-height:1.5;color:var(--theme-fg-neutral-muted,#526158)}
+.bestiary-catalog .progress-bar{height:8px;margin:0;border-radius:5px}
+.bestiary-catalog .catalog-row-complete .progress-bar>span{background:var(--theme-fg-green-strong,#267557)}
+.bestiary-catalog button:focus-visible{outline:2px solid var(--theme-fg-green-strong,#267557);outline-offset:2px}
+.bestiary-catalog .bestiary-icon-grid{padding:14px;gap:12px;align-items:stretch}
+.bestiary-catalog .bestiary-icon-card{border-radius:12px;box-shadow:none}
+.bestiary-catalog .bestiary-icon-card:hover{transform:none;box-shadow:none;border-color:var(--theme-fg-green-muted,#39775b)}
+.bestiary-catalog .bestiary-icon-tools{min-height:48px;padding:4px 6px 0}
+.bestiary-catalog .bestiary-icon-tools button{width:44px;min-width:44px;height:44px;min-height:44px;display:grid;place-items:center}
+.bestiary-catalog .bestiary-icon-sprite{height:76px}
+.bestiary-catalog .bestiary-icon-sprite .creature-avatar{width:64px;height:64px;flex-basis:64px;background:transparent;border:0}
+.bestiary-catalog .bestiary-icon-sprite img{width:60px;height:60px;max-width:60px;max-height:60px}
+.bestiary-catalog .bestiary-icon-name{font-size:13px;line-height:18px;min-height:36px}
+.bestiary-catalog .bestiary-icon-stage{font-size:11px;line-height:1.45}
+.bestiary-catalog .bestiary-icon-kills{font-variant-numeric:tabular-nums}
+.bestiary-catalog .bestiary-icon-footer{margin-top:auto;min-height:52px;padding:4px 8px;flex-wrap:nowrap;gap:6px}
+.bestiary-catalog .bestiary-icon-footer>button{min-height:44px;height:44px;min-width:44px;padding:0 7px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;flex-shrink:0}
+.bestiary-catalog .bestiary-icon-footer>span{font-size:11px;min-width:0;flex-wrap:wrap}
+.bestiary-catalog .bestiary-grid-help{font-size:11px;line-height:1.5;padding:0 16px}
+@media(max-width:650px){
+ .workspace:has(.bestiary-catalog) .catalog-stats{gap:8px}
+ .workspace:has(.bestiary-catalog) .catalog-stats .stat{padding:12px;min-width:0;text-align:left}
+ .workspace:has(.bestiary-catalog) .catalog-stats .stat strong{font-size:22px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ .workspace:has(.bestiary-catalog) .catalog-toolbar{gap:8px}
+ .bestiary-catalog .table-meta{padding:12px;gap:10px}
+ .bestiary-catalog .bestiary-display-controls{width:100%;justify-content:space-between;gap:8px}
+ .bestiary-catalog .bestiary-display-controls>span{font-size:11px}
+ .bestiary-catalog .bestiary-layout-toggle button{font-size:11px;padding:0 8px;gap:4px}
+ .bestiary-catalog .pager-controls{width:100%;justify-content:space-between;gap:4px;font-size:11px}
+ .bestiary-catalog .pager-controls label{gap:4px;font-size:11px}
+ .bestiary-catalog .pager-controls>span{font-size:11px;white-space:nowrap}
+ .bestiary-catalog .pager-controls select{width:58px;padding:6px}
+ .bestiary-catalog .pager-controls button{padding:7px 6px;font-size:11px;min-width:44px}
+ .bestiary-catalog.layout-list .bestiary-progress-table{display:block;width:100%;min-width:0}
+ .bestiary-progress-table thead{display:none}
+ .bestiary-progress-table tbody{display:grid;gap:10px;padding:12px}
+ .bestiary-progress-table tr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px;gap:10px;padding:12px;border:1px solid var(--theme-border-neutral-border,#cbb895);border-radius:10px;min-width:0;background:var(--theme-bg-neutral-surface,#fff)}
+ .bestiary-progress-table td{padding:0;border:0;min-width:0;width:auto!important}
+ .bestiary-progress-table td:first-child,.bestiary-progress-table td:nth-child(2){grid-column:1/-1}
+ .bestiary-progress-table .creature-name{align-items:center;gap:8px}
+ .bestiary-progress-table .creature-name>div:last-child{flex:1}
+ .bestiary-progress-table .bestiary-creature-heading{gap:5px}
+ .bestiary-progress-table .creature-link{font-size:14px;white-space:normal;text-align:left}
+ .bestiary-catalog.layout-list .bestiary-progress-table .progress-cell{min-width:0;gap:5px}
+ .bestiary-progress-table .catalog-number-cell{text-align:left;align-self:center}
+ .bestiary-progress-table .catalog-number-cell:before{content:attr(data-label);display:block;font-size:10px;font-weight:500;color:var(--theme-fg-neutral-muted,#526158);margin-bottom:4px}
+ .bestiary-progress-table .charm-cell{justify-content:flex-start}
+ .bestiary-progress-table td:last-child{align-self:center;justify-self:end}
+ .boss-catalog .boss-compact-list{gap:10px;padding:12px}
+ .boss-catalog .boss-compact-card{border-radius:10px}
+ .boss-catalog .boss-compact-open{padding:12px;align-items:flex-start;gap:10px}
+ .boss-catalog .boss-compact-open>.creature-avatar{margin-top:2px}
+ .boss-catalog .boss-compact-copy{gap:7px}
+ .boss-catalog .boss-compact-copy>strong{font-size:14px}
+ .boss-catalog .boss-compact-open>svg{margin-top:16px}
+ .boss-catalog .boss-personal-filters header>div{flex-wrap:nowrap;min-width:0}
+ .boss-catalog .boss-personal-filters header>div>svg{flex:none}
+ .boss-catalog .boss-personal-filters header strong{min-width:0;overflow-wrap:anywhere}
+ .boss-catalog .boss-personal-filters header>button{min-height:44px;font-size:11px;white-space:normal}
+ .boss-catalog .boss-personal-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .boss-catalog .boss-personal-options button{min-height:52px;padding:8px;gap:6px;font-size:11px;line-height:1.4;white-space:normal;justify-content:space-between;min-width:0}
+ .bestiary-catalog .bestiary-icon-grid{padding:10px;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:380px){.bestiary-icon-footer>button>span{display:none}.boss-catalog .bestiary-icon-footer>span{flex-wrap:nowrap;white-space:nowrap}.boss-catalog .bestiary-icon-footer>span>svg{display:none}.bestiary-catalog .bestiary-icon-main{padding:0 9px 10px}.bestiary-catalog .bestiary-icon-stage{font-size:10px}.bestiary-progress-table .creature-name{gap:6px}.bestiary-catalog .bestiary-indicator{width:23px;height:23px}}
