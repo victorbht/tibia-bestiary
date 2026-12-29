@@ -2978,6 +2978,266 @@
         }
       ],
       "reviewed_at": "2026-12-29"
+    },
+    "the percht queen": {
+      "name": "The Percht Queen",
+      "mechanics_status": "mechanics",
+      "summary": "Descongelar a rainha antes de atacar.",
+      "steps": [
+        {
+          "title": "Preparar o fogo",
+          "description": "Pegar Percht-Warding Torch na Warm Bonfire e usar Vortex of Nature para virar Leaf Golem. Colher Branches na Rush Wood a leste; voltar à fogueira superior para se aquecer."
+        },
+        {
+          "title": "Escoltar Warm Fires",
+          "description": "Acender a fogueira sul e alimentá-la com 20 Branches. Reacender e usar a fogueira para assumir Burning Man antes de conduzir o Warm Fire ao norte. Proteger o fogo dos Percht Minions e dos beams de Ice. Repetir até quatro Warm Fires atingirem a rainha."
+        },
+        {
+          "title": "Finalizar",
+          "description": "Depois do degelo, causar dano elemental para participar da kill. Fire é uma opção; Physical tem forte redução."
+        }
+      ],
+      "warnings": [
+        "Entrar no norte sem Burning Man congela e expulsa da luta. Ice cura a rainha. O encontro é sazonal e tem limite de 25 minutos."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/winterlight-solstice"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the mega magmaoid": {
+      "name": "The Mega Magmaoid",
+      "mechanics_status": "mechanics",
+      "summary": "Controlar os vórtices e sobreviver à explosão final.",
+      "steps": [
+        {
+          "title": "Ondas iniciais",
+          "description": "Eliminar quatro Magmaoids e depois dois Massive Magmaoids. Os corpos viram vórtices que curam integralmente criaturas que passam sobre eles; deslocar a luta para outra parte da sala."
+        },
+        {
+          "title": "Dano compartilhado",
+          "description": "Com o Mega Magmaoid presente, coordenar o grupo para dividir o ataque periódico de Fire: a fonte relata até 5.000 de dano total compartilhado entre jogadores próximos."
+        },
+        {
+          "title": "Último golpe",
+          "description": "Preparar vida e cura antes de finalizar: sua morte provoca uma explosão de Death, que pode coincidir com ataques dos summons."
+        }
+      ],
+      "warnings": [
+        "Não usar Fire para atacar. Levar proteção contra Physical e Fire, lidar com a paralisia e não esquecer o dano de Death ao morrer. A task exige Crystal Shield nível 5, 20 protective layers e termina em 10 minutos."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://www.tibiawiki.com.br/wiki/Too_Hot_To_Handle_Quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "raging mage": {
+      "name": "Raging Mage",
+      "mechanics_status": "mechanics",
+      "summary": "A world change precisa enfraquecer a forma Energized antes do combate final.",
+      "steps": [
+        {
+          "title": "Liberar o encontro",
+          "description": "A fonte atual indica 2.000 Yielothaxes abatidos pelo mundo e 250 pessoais. Antes da meta global, matar Energized Raging Mage apenas faz com que ele reapareça."
+        },
+        {
+          "title": "Trocar de forma",
+          "description": "Depois da meta global, derrotar Energized Raging Mage para fazê-lo retornar como Raging Mage; eliminar essa segunda forma."
+        },
+        {
+          "title": "Combater",
+          "description": "Preferir Physical ou outro elemento eficaz; Fire e Energy não funcionam. Usar proteção de Energy, manter mana disponível e controlar o Golden Servant. Impedir sua fuga quando estiver com pouca vida."
+        }
+      ],
+      "warnings": [
+        "Acertar Raging Mage zera o contador pessoal. O portal dimensional fecha cinco minutos após sua morte; sair antes disso."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-mages-tower-world-change"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "vladrukh": {
+      "name": "Vladrukh",
+      "mechanics_status": "mechanics",
+      "summary": "Alternar dano no boss, eliminação de essências e defesa na forma imortal.",
+      "steps": [
+        {
+          "title": "Posicionar",
+          "description": "Manter Vladrukh virado para a parede e afastar os Blood Pools de sua wave, que pode curá-lo ao acertá-los."
+        },
+        {
+          "title": "Priorizar essências",
+          "description": "Quando ele desaparecer, eliminar rapidamente as quatro Vampiric Essences para interromper sua regeneração. Não atingir os Vampire Bats: são imortais e refletem dano; evitar áreas perto deles."
+        },
+        {
+          "title": "Sobreviver ao gás",
+          "description": "Na forma Poison Gas, suspender o foco ofensivo e sobreviver até ele voltar à forma mortal. Então retomar o dano e finalizar dentro dos 15 minutos."
+        }
+      ],
+      "warnings": [
+        "Não há limiar de vida confirmado para a transformação; não contar com uma porcentagem exata. Planejar posições antes da entrada."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibiawiki.com.br/wiki/Bloody_Tusks_Quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the moonlight aster": {
+      "name": "The Moonlight Aster",
+      "mechanics_status": "direct",
+      "summary": "Combate direto após liberar a porta.",
+      "steps": [
+        {
+          "title": "Entrada",
+          "description": "Cada participante precisa dos próprios abates: dois Vicious Liches e dois Vile Destroyers. A fonte exige maior dano na criatura; repetir após o cooldown de 20 horas."
+        },
+        {
+          "title": "Combate",
+          "description": "Atacar com Earth ou Energy; não usar Death. Vigiar vida e mana: há paralisia, invisibilidade breve e Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/asura-palace-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the flaming orchid": {
+      "name": "The Flaming Orchid",
+      "mechanics_status": "direct",
+      "summary": "Combate direto após liberar a porta.",
+      "steps": [
+        {
+          "title": "Entrada",
+          "description": "Cada participante precisa dos próprios abates: três Cave Hydras e dois Greater Fire Elementals. A fonte exige maior dano na criatura; repetir após o cooldown de 20 horas."
+        },
+        {
+          "title": "Combate",
+          "description": "Atacar com Ice; não usar Fire. Vigiar vida e mana: há paralisia, invisibilidade breve e Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/asura-palace-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the winter bloom": {
+      "name": "The Winter Bloom",
+      "mechanics_status": "direct",
+      "summary": "Combate direto após liberar a porta.",
+      "steps": [
+        {
+          "title": "Entrada",
+          "description": "Cada participante precisa dos próprios abates: um Solitary Frost Dragon e dois Greater Energy Elementals. A fonte exige maior dano na criatura; repetir após o cooldown de 20 horas."
+        },
+        {
+          "title": "Combate",
+          "description": "Atacar com Fire; não usar Ice. Vigiar vida e mana: há paralisia, invisibilidade breve e Mana Drain."
+        }
+      ],
+      "warnings": [],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/asura-palace-quest"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the diamond blossom": {
+      "name": "The Diamond Blossom",
+      "mechanics_status": "mechanics",
+      "summary": "Remover a invulnerabilidade com o requisito correto.",
+      "steps": [
+        {
+          "title": "Preparação",
+          "description": "Equipar armadura vermelha não metálica, como Doublet, antes do portal."
+        },
+        {
+          "title": "Combate",
+          "description": "Evitar Death, que sofre redução de 50%. Manter reserva de mana para o Mana Drain das criaturas do trajeto."
+        }
+      ],
+      "warnings": [
+        "Sem o item ou efeito exigido, a boss permanece invulnerável."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-lament"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the blazing rose": {
+      "name": "The Blazing Rose",
+      "mechanics_status": "mechanics",
+      "summary": "Remover a invulnerabilidade com o requisito correto.",
+      "steps": [
+        {
+          "title": "Preparação",
+          "description": "Equipar Silver Chimes na mão de escudo antes do portal."
+        },
+        {
+          "title": "Combate",
+          "description": "Usar Ice, Holy ou Death; Fire não causa dano. Manter reserva de mana para o Mana Drain das criaturas do trajeto."
+        }
+      ],
+      "warnings": [
+        "Sem o item ou efeito exigido, a boss permanece invulnerável."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-lament"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
+    },
+    "the lily of night": {
+      "name": "The Lily Of Night",
+      "mechanics_status": "mechanics",
+      "summary": "Remover a invulnerabilidade com o requisito correto.",
+      "steps": [
+        {
+          "title": "Preparação",
+          "description": "Usar Perfume Flacon antes de entrar no portal."
+        },
+        {
+          "title": "Combate",
+          "description": "Não usar Death; optar por Fire, Holy, Energy ou Ice. Manter reserva de mana para o Mana Drain das criaturas do trajeto."
+        }
+      ],
+      "warnings": [
+        "Sem o item ou efeito exigido, a boss permanece invulnerável."
+      ],
+      "sources": [
+        {
+          "label": "Referência de combate",
+          "url": "https://tibia.gg/en/wiki/the-lament"
+        }
+      ],
+      "reviewed_at": "2026-12-29"
     }
   }
 }

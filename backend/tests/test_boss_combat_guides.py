@@ -17,7 +17,7 @@ def test_placeholders_never_imply_no_mechanic(value):
 
 def test_all_published_entries_have_explicit_coverage_and_reviewed_guides_have_provenance():
     assert len(catalog())>=320
-    assert len(guides())>=139
+    assert len(guides())>=149
     assert set(guides())<=set(catalog())
     for key,entry in catalog().items():
         guide=combat_guide(key,localize_stored(entry))
@@ -86,3 +86,33 @@ def test_a_caller_cannot_mutate_other_players_combat_guides():
     value=combat_guide('Drume',{})
     value['steps'][0]['description']='changed'
     assert guides()['drume']==before
+
+
+def test_new_event_and_phase_guides_preserve_critical_failure_conditions():
+    expected={
+        'The Percht Queen':['20 Branches','quatro Warm Fires','Burning Man','Ice cura','25 minutos'],
+        'The Mega Magmaoid':['quatro Magmaoids','dois Massive Magmaoids','5.000','Death','10 minutos'],
+        'Raging Mage':['2.000','250','Energized','zera','cinco minutos'],
+        'Vladrukh':['Blood Pools','quatro Vampiric Essences','Vampire Bats','refletem','Poison Gas','15 minutos'],
+    }
+    for name,terms in expected.items():
+        guide=get_boss_details(name)['combat_guide']
+        assert guide['coverage']=='reviewed' and guide['mechanics_status']=='mechanics'
+        assert all(term in str(guide)for term in terms),name
+
+
+def test_asura_palace_and_true_asuri_do_not_share_the_wrong_requirements():
+    required={
+        'The Diamond Blossom':'Doublet',
+        'The Blazing Rose':'Silver Chimes',
+        'The Lily Of Night':'Perfume Flacon',
+    }
+    for name,item in required.items():
+        guide=get_boss_details(name)['combat_guide']
+        assert guide['mechanics_status']=='mechanics'
+        assert item in str(guide) and 'invulnerável' in str(guide)
+    for name in ('The Moonlight Aster','The Flaming Orchid','The Winter Bloom'):
+        guide=get_boss_details(name)['combat_guide']
+        assert guide['mechanics_status']=='direct'
+        assert '20 horas' in str(guide)
+        assert not any(item in str(guide) for item in required.values())

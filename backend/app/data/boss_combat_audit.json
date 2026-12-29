@@ -3,13 +3,13 @@
   "catalog_count": 320,
   "coverage": {
     "reference_only": 119,
-    "missing": 62,
-    "reviewed": 139
+    "missing": 52,
+    "reviewed": 149
   },
   "mechanics": {
-    "unverified": 181,
-    "mechanics": 83,
-    "direct": 56
+    "unverified": 171,
+    "mechanics": 90,
+    "direct": 59
   },
   "entries": [
     {
@@ -1769,12 +1769,12 @@
     },
     {
       "name": "Raging Mage",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/Raging_Mage",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "Rahemos",
@@ -2183,12 +2183,12 @@
     },
     {
       "name": "The Blazing Rose",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Blazing_Rose",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Blightfather",
@@ -2219,12 +2219,12 @@
     },
     {
       "name": "The Diamond Blossom",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Diamond_Blossom",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Dread Maiden",
@@ -2291,12 +2291,12 @@
     },
     {
       "name": "The Flaming Orchid",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Flaming_Orchid",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Frog Prince",
@@ -2363,12 +2363,12 @@
     },
     {
       "name": "The Lily Of Night",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Lily_Of_Night",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Lord of the Lice",
@@ -2399,12 +2399,12 @@
     },
     {
       "name": "The Mega Magmaoid",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Mega_Magmaoid",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Monster",
@@ -2417,12 +2417,12 @@
     },
     {
       "name": "The Moonlight Aster",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Moonlight_Aster",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Moonsnow Magnolia",
@@ -2480,12 +2480,12 @@
     },
     {
       "name": "The Percht Queen",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Percht_Queen",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "The Plasmother",
@@ -2606,12 +2606,12 @@
     },
     {
       "name": "The Winter Bloom",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "direct",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/The_Winter_Bloom",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "Timira The Many-Headed",
@@ -2714,12 +2714,12 @@
     },
     {
       "name": "Vladrukh",
-      "coverage": "missing",
-      "mechanics_status": "unverified",
+      "coverage": "reviewed",
+      "mechanics_status": "mechanics",
       "scope": null,
       "legacy_strategy_missing_or_placeholder": true,
       "source_url": "https://tibia.fandom.com/wiki/Vladrukh",
-      "reviewed_at": null
+      "reviewed_at": "2026-12-29"
     },
     {
       "name": "Vok The Freakish",
