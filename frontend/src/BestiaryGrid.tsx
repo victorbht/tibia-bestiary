@@ -21,7 +21,7 @@ export default function BestiaryGrid({rows,avatar,progress,onPlan,onEdit,onFavor
     const echo=!!item.echo_warden_completed;
     const points=item.echo_warden_charm_points??echoPoints(item);
     return <article role="listitem" key={item.creature_id} className={`bestiary-icon-card ${state}`}>
-      <div className="bestiary-icon-tools"><button type="button" className={`bestiary-icon-star ${saved?'saved':''}`} disabled={!canFavorite||favoriteBusy!==null} aria-pressed={saved} aria-label={`${saved?'Remover':'Adicionar'} ${item.name} ${saved?'dos':'aos'} objetivos`} title={canFavorite?(saved?'Remover dos objetivos':'Adicionar aos objetivos'):'Selecione um personagem para salvar objetivos'} onClick={()=>onFavorite(item)}><Star size={15} fill={saved?'currentColor':'none'}/></button>
+      <div className="bestiary-icon-tools"><div className="bestiary-row-tools"><button type="button" className={`bestiary-icon-star ${saved?'saved':''}`} disabled={!canFavorite||favoriteBusy!==null} aria-pressed={saved} aria-label={`${saved?'Remover':'Adicionar'} ${item.name} ${saved?'dos':'aos'} objetivos`} title={canFavorite?(saved?'Remover dos objetivos':'Adicionar aos objetivos'):'Selecione um personagem para salvar objetivos'} onClick={()=>onFavorite(item)}><Star size={15} fill={saved?'currentColor':'none'}/></button><button className="bestiary-edit-button secondary" type="button" onClick={()=>onEdit(item)} aria-label={`Atualizar kills, Echo Warden e Animus Mastery de ${item.name}`} title="Atualizar kills, Echo Warden e Animus Mastery"><Pencil size={16}/></button></div>
         <BestiaryIndicators item={item}/>
       </div>
       <button type="button" className="bestiary-icon-main" onClick={()=>onPlan(item)} aria-label={`Ver hunts sugeridas de ${item.name}. ${number(item.kills)} de ${number(item.kills_required)} kills. ${item.completed?'Bestiary completo':`Faltam ${number(item.remaining_kills)} kills`}.`} title={`${item.name} · ${item.bestiary_class||'Classe não informada'} · ${item.difficulty||'Dificuldade não informada'}`}>
@@ -30,7 +30,7 @@ export default function BestiaryGrid({rows,avatar,progress,onPlan,onEdit,onFavor
         <span className="bestiary-icon-progress">{progress(item)}</span><span className="bestiary-icon-kills">{number(item.kills)} <span>/ {number(item.kills_required)}</span></span>
         <span className="bestiary-icon-stage">{item.completed?'3/3 estágios':`Estágio ${stage}/3 · faltam ${number(item.remaining_kills)}`}</span>
       </button>
-      <div className="bestiary-icon-footer"><span title={`Recompensa do Bestiary: ${item.charm_points} CP${echo?` · Echo Warden: +${points} CP`:''}`}><Sparkles size={12}/>{item.charm_points} CP{echo&&<small> +{points}</small>}</span><button type="button" onClick={()=>onEdit(item)} aria-label={`Atualizar kills, Echo Warden e Animus Mastery de ${item.name}`} title="Atualizar kills, Echo Warden e Animus Mastery"><Pencil size={12}/><span>Editar</span></button></div>
+      <div className="bestiary-icon-footer"><span title={`Recompensa do Bestiary: ${item.charm_points} CP${echo?` · Echo Warden: +${points} CP`:''}`}><Sparkles size={12}/>{item.charm_points} CP{echo&&<small> +{points}</small>}</span></div>
     </article>;
   })}</div>;
 }
