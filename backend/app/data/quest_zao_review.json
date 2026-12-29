@@ -1,0 +1,222 @@
+{
+  "reviewed_at": "2026-12-29",
+  "updates": {
+    "children-revolution": {
+      "milestones": [
+        {
+          "slug": "tactical-map",
+          "title": "Preparação · Prove Your Worzz!",
+          "requirement": "Buscar Tactical Map na estante do posto lizard em Muggy Plains e entregar a Zalamon em até uma hora.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "corruption",
+          "title": "Missão 1 · Corruption",
+          "requirement": "Investigar o subsolo do Temple of Equilibrium até aparecer a mensagem de confirmação; sair e reportar a Zalamon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "weapons",
+          "title": "Missão 2 · Imperial Zzecret Weaponzz",
+          "requirement": "Em Chaochai, visitar depósito de comida, arsenal subterrâneo e quartel. Quebrar as barras com arma melee; conferir as mensagens e reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "poison",
+          "title": "Missão 3 · Zee Killing Fieldzz",
+          "requirement": "Pegar Flask of Poison no depósito de Zalamon, usar na água do terraço superior dos arrozais e retornar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "symbols",
+          "title": "Missão 4 · Zze Way of Zztonezz",
+          "requirement": "Anotar os símbolos no templo da montanha. Consultar Zalamon, buscar Extra Greasy Oil, lubrificar as alavancas e reproduzir o padrão; reportar.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "phantom-army",
+          "title": "Missão 5 · Phantom Army",
+          "requirement": "Entrar pelo portal azul com quatro jogadores. Ocupar os quatro pisos sem estátua; subir juntos quando a escada abrir. Sobreviver dez minutos e reportar.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Premium; The New Frontier até a missão 8. Phantom Army exige quatro participantes. Tasks repetíveis ficam com Zalamon e passam a Chartan após Wrath of the Emperor; não são concluídas automaticamente.",
+      "completion_uses_saved_milestones": true,
+      "reviewed_at": "2026-12-29",
+      "sources": [
+        "https://www.tibiawiki.com.br/Children_of_the_Revolution_Quest"
+      ]
+    },
+    "wrath-emperor": {
+      "milestones": [
+        {
+          "slug": "catering",
+          "title": "Missão 1 · Catering the Lion's Den",
+          "requirement": "Entregar 3 Nails e Wood a Zalamon. Usar Marked Crate para atravessar os túneis sem ser visto e alcançar Chartan. Apresentar-se ao líder rebelde.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "first-contact",
+          "title": "Missão 2 · First Contact",
+          "requirement": "No templo em ruínas de Chartan: obter Sacred Earth e Lump of Clay com Shovel/Rake e juntá-los. Usar Pick e Obsidian Knife para fazer Sacred Bowl; combinar com a argila, encher na Muddy Water e usar no braseiro para criar Sacred Coal. Aplicar junto ao Jade Basin e reportar a Chartan.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "keeper",
+          "title": "Missão 3 · The Keeper",
+          "requirement": "Descer pelo jardim do Rebel Camp. Usar Plant Poison nas Giant Dreadcoils, derrotar The Keeper e levar The Tail of the Keeper a Zalamon.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "deep-banuta",
+          "title": "Acesso · pisos profundos de Banuta",
+          "requirement": "Confirmar a passagem da missão 4, com The Ape City. Este acesso não confirma a montagem do Snake Sceptre.",
+          "spots": [
+            "deeper-banuta",
+            "banuta-floor-6-guardians",
+            "banuta-floor-8-souleaters"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "sceptre",
+          "title": "Missão 4 · Sacrament of the Snake",
+          "requirement": "Em Deeper Banuta, comprar três Sceptre Parts por 5.000 gp cada. Cada jogador forja seu Snake Sceptre na alavanca final e reporta.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "zzupplies",
+          "title": "Pré-requisito da missão 5 · Zzuppliezz",
+          "requirement": "Concluir e entregar a task diária de suprimentos. Uma strike task semanal aberta pode impedir o avanço da missão 5.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "new-town",
+          "title": "Missão 5 · New in Town",
+          "requirement": "Após Zzuppliezz, apresentar os documentos ao Gate Guardian de Razachai e procurar Zlak no ministério.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "razachai",
+          "title": "Acesso · Razachai",
+          "requirement": "Confirmar o percurso em Razachai já liberado no personagem. As missões de infiltração, palácio e batalha são acompanhadas separadamente.",
+          "spots": [
+            "zao-lizard-city",
+            "razachai-inner-sanctum-drakens"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "office",
+          "title": "Missão 6 · The Office Job",
+          "requirement": "Com missão ativa, matar quatro Lizard Magistratus nos andares superiores do ministério e reportar a Zlak.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "nobles",
+          "title": "Missão 7 · A Noble Cause",
+          "requirement": "Matar seis Lizard Nobles nas casas próximas ao ministério e reportar a Zlak.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "palace",
+          "title": "Missão 8 · Uninvited Guests",
+          "requirement": "Aceitar a missão com Zlak, atravessar o túnel de fuga e subir de elevador. Descer pelo palácio até Zizzle; abastecer-se antes.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "sleeping-dragon",
+          "title": "Missão 9 · The Sleeping Dragon",
+          "requirement": "Receber a poção e o papel de Zizzle, resolver o sonho de A Sleeping Dragon e solicitar a chave e Spiritual Charm.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "freedom",
+          "title": "Missão 10 · A Message of Freedom",
+          "requirement": "No santuário, seguir noroeste → nordeste → sudeste → sudoeste e vencer as quatro encarnações. Cada jogador usa Replica of the Sceptre nos restos de todas e confere 4/4.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "payback",
+          "title": "Missão 11 · Payback Time",
+          "requirement": "Pedir entrada a Awareness of the Emperor, derrotar as quatro formas de Zalamon e usar o cetro no cadáver final.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "rewards",
+          "title": "Missão 12 · Just Rewards",
+          "requirement": "Reportar a Awareness of the Emperor e a Izsh; retornar à sala de recompensas e escolher o prêmio.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor",
+      "sources": [
+        "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+      ],
+      "notes": "A porta de level 80 aparece na missão 8. Zzuppliezz antecede a missão 5; os acessos antigos de Banuta e Razachai permanecem separados das novas missões.",
+      "completion_uses_saved_milestones": true,
+      "reviewed_at": "2026-12-29"
+    },
+    "rathleton": {
+      "milestones": [
+        {
+          "slug": "commoner",
+          "title": "Commoner · 50 votos",
+          "requirement": "Aplicar 50 votos válidos com Marvin e pedir promoção; pontos apenas acumulados não bastam.",
+          "spots": [
+            "rathleton-catacombs-wrath",
+            "rathleton-catacombs-golems",
+            "rathleton-catacombs-minotaurs"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "inhabitant",
+          "title": "Inhabitant · 150 votos",
+          "requirement": "Aplicar 150 votos no total e pedir promoção a Marvin; libera o comércio de equipamentos com Flint.",
+          "spots": [],
+          "bosses": []
+        },
+        {
+          "slug": "citizen",
+          "title": "Citizen · 300 votos",
+          "requirement": "Aplicar 300 votos no total e confirmar a promoção com Marvin; libera Underground Glooth Factory.",
+          "spots": [
+            "oramond-glooth-bandits",
+            "lower-glooth-factory-south-war-golems"
+          ],
+          "bosses": []
+        },
+        {
+          "slug": "squire",
+          "title": "Squire · 500 votos",
+          "requirement": "Aplicar 500 votos no total e pedir a última promoção a Marvin. Permite iniciar Hero of Rathleton; não confirma o acesso ao Professor Maxxen.",
+          "spots": [],
+          "bosses": []
+        }
+      ],
+      "notes": "Ranks por votos aplicados: 50, 150, 300 e 500. Confirmar cada promoção com Marvin. A votação do mundo continua determinando a rotação das Catacombs; Squire apenas inicia Hero of Rathleton.",
+      "completion_uses_saved_milestones": true,
+      "reviewed_at": "2026-12-29"
+    }
+  }
+}

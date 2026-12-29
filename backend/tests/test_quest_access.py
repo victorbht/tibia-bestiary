@@ -249,7 +249,7 @@ def test_zao_stages_keep_muggy_plains_and_revolution_distinct(online):
     assert 'muggy-plains' in item(data,'new-frontier')['unlocked']
     assert item(data,'children-revolution')['status']=='unknown'
     data=put(online,'children-revolution','completed').json()
-    assert item(data,'children-revolution')['unlocked']==['phantom-army']
+    assert set(item(data,'children-revolution')['unlocked'])=={'tactical-map','corruption','weapons','poison','symbols','phantom-army'}
     assert item(data,'wrath-emperor')['status']=='unknown'
     data=put(online,'wrath-emperor',unlocked=['zzupplies']).json()
     assert data['spot_access']['deeper-banuta']['status']=='pending'

@@ -7,6 +7,7 @@ DATA=json.loads((Path(__file__).resolve().parents[1]/'data/quest_requested_expan
 COSMETICS=json.loads((Path(__file__).resolve().parents[1]/'data/quest_cosmetics.json').read_text())
 REGIONAL=json.loads((Path(__file__).resolve().parents[1]/'data/quest_regional_expansion.json').read_text())
 ROUTES=json.loads((Path(__file__).resolve().parents[1]/'data/quest_boss_routes.json').read_text())
+ZAO=json.loads((Path(__file__).resolve().parents[1]/'data/quest_zao_review.json').read_text())
 
 
 def expand_quests(existing):
@@ -51,4 +52,6 @@ def expand_quests(existing):
         slug,stage=key.split(':')
         entry=next(m for m in by_slug[slug]['milestones'] if m['slug']==stage)
         entry.update(deepcopy(metadata))
+    for slug,metadata in ZAO['updates'].items():
+        by_slug[slug].update(deepcopy(metadata))
     return tuple(entries)

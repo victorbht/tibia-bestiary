@@ -1093,6 +1093,194 @@
           "hint": "Confira esta prova no Quest Log e as condições do evento."
         }
       }
+    },
+    "children-revolution": {
+      "name": "Children of the Revolution",
+      "source_url": "https://tibia.gg/en/wiki/children-of-the-revolution",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "tactical-map": {
+          "missions": [
+            "Prove Your Worzz!"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon."
+        },
+        "corruption": {
+          "missions": [
+            "Mission 1: Corruption"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon.",
+          "source_url": "https://www.tibiawiki.com.br/Children_of_the_Revolution_Quest"
+        },
+        "weapons": {
+          "missions": [
+            "Mission 2: Imperial Zzecret Weaponzz"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon.",
+          "source_url": "https://www.tibiawiki.com.br/Children_of_the_Revolution_Quest"
+        },
+        "poison": {
+          "missions": [
+            "Mission 3: Zee Killing Fieldzz"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon.",
+          "source_url": "https://www.tibiawiki.com.br/Children_of_the_Revolution_Quest"
+        },
+        "symbols": {
+          "missions": [
+            "Mission 4: Zze Way of Zztonezz"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon.",
+          "source_url": "https://www.tibiawiki.com.br/Children_of_the_Revolution_Quest"
+        },
+        "phantom-army": {
+          "missions": [
+            "Mission 5: Phantom Army"
+          ],
+          "hint": "Conferir o avanço e o relato a Zalamon."
+        }
+      }
+    },
+    "wrath-emperor": {
+      "name": "Wrath of the Emperor",
+      "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "catering": {
+          "missions": [
+            "Mission 1: Catering the Lion's Den"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "first-contact": {
+          "missions": [
+            "Mission 2: First Contact"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "keeper": {
+          "missions": [
+            "Mission 3: The Keeper"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "sceptre": {
+          "missions": [
+            "Mission 4: Sacrament of the Snake"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "new-town": {
+          "missions": [
+            "Mission 5: New in Town"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "office": {
+          "missions": [
+            "Mission 6: The Office Job"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/"
+        },
+        "nobles": {
+          "missions": [
+            "Mission 7: A Noble Cause"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "palace": {
+          "missions": [
+            "Mission 8: Uninvited Guests"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "sleeping-dragon": {
+          "missions": [
+            "Mission 9: The Sleeping Dragon"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "freedom": {
+          "missions": [
+            "Mission 10: A Message of Freedom"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "payback": {
+          "missions": [
+            "Mission 11: Payback Time"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "rewards": {
+          "missions": [
+            "Mission 12: Just Rewards"
+          ],
+          "hint": "Conferir objetivo e relato.",
+          "source_url": "https://tibia.gg/en/wiki/wrath-of-the-emperor"
+        },
+        "zzupplies": {
+          "missions": [
+            "Mission 5: New in Town"
+          ],
+          "hint": "Conferir a primeira entrega da task diária Zzuppliezz; ela é pré-requisito."
+        },
+        "deep-banuta": {
+          "missions": [
+            "Mission 4: Sacrament of the Snake"
+          ],
+          "hint": "A passagem registrada não confirma o cetro forjado."
+        },
+        "razachai": {
+          "missions": [
+            "Mission 5: New in Town",
+            "Mission 8: Uninvited Guests"
+          ],
+          "hint": "A entrada na cidade não confirma as missões seguintes."
+        }
+      }
+    },
+    "rathleton": {
+      "name": "Rathleton",
+      "source_url": "https://tibia.gg/en/wiki/rathleton-quest",
+      "reviewed_at": "2026-12-29",
+      "milestones": {
+        "commoner": {
+          "missions": [
+            "Rathleton"
+          ],
+          "hint": "Consultar o rank confirmado com Marvin."
+        },
+        "inhabitant": {
+          "missions": [
+            "Rathleton"
+          ],
+          "hint": "Consultar o rank confirmado com Marvin."
+        },
+        "citizen": {
+          "missions": [
+            "Rathleton"
+          ],
+          "hint": "Consultar o rank confirmado com Marvin."
+        },
+        "squire": {
+          "missions": [
+            "Rathleton"
+          ],
+          "hint": "Consultar o rank confirmado com Marvin."
+        }
+      }
     }
   }
 }

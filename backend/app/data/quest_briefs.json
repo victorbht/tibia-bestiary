@@ -378,6 +378,80 @@
           "label": "Rota de Zao"
         }
       ]
+    },
+    "children-revolution": {
+      "purpose": "Concluir as cinco missões e liberar a continuação de Zao.",
+      "start": {
+        "npc": "Zalamon",
+        "place": "Leste de Zao Steppe · subsolo"
+      },
+      "prepare": [
+        "Arma melee, Shovel e Rope; quatro jogadores para Phantom Army."
+      ],
+      "caution": "Confirmar os relatos no Quest Log; possuir um Tome não substitui completar uma missão.",
+      "source_url": "https://tibia.gg/en/wiki/children-of-the-revolution",
+      "reviewed_at": "2026-12-29",
+      "related_quests": [
+        {
+          "slug": "new-frontier",
+          "label": "Acesso a Zalamon"
+        },
+        {
+          "slug": "wrath-emperor",
+          "label": "Continuação: Wrath"
+        }
+      ],
+      "milestone_levels": {}
+    },
+    "wrath-emperor": {
+      "purpose": "Avançar da infiltração às recompensas do Imperador.",
+      "start": {
+        "npc": "Zalamon → Chartan → Zlak → Zizzle",
+        "place": "Zao · Rebel Camp e Razachai"
+      },
+      "prepare": [
+        "3 Nails, Wood, 80 oz livres, Rake, Obsidian Knife, Pick, Rope, Shovel e 15.000 gp."
+      ],
+      "caution": "Antes do elevador, levar suprimentos até a missão 9. Após Mutated Zalamon, as tasks passam a Chartan.",
+      "source_url": "https://tibiastats.pl/en/quests/Wrath_of_the_Emperor_Quest/",
+      "reviewed_at": "2026-12-29",
+      "related_quests": [
+        {
+          "slug": "children-revolution",
+          "label": "Pré-requisito: Children"
+        },
+        {
+          "slug": "new-frontier",
+          "label": "Documentos de The New Frontier"
+        },
+        {
+          "slug": "ape-city",
+          "label": "Passagem de Banuta"
+        }
+      ],
+      "milestone_levels": {
+        "palace": 80
+      }
+    },
+    "rathleton": {
+      "purpose": "Acompanhar as quatro promoções de Rathleton.",
+      "start": {
+        "npc": "Marvin",
+        "place": "Rathleton Magistrate · nordeste da cidade alta"
+      },
+      "prepare": [
+        "Ganhar direitos de voto nas tarefas de Oramond e aplicá-los nos temas oferecidos."
+      ],
+      "caution": "Os totais são cumulativos, não custos adicionais. Confirmar a promoção no jogo.",
+      "source_url": "https://tibia.gg/en/wiki/rathleton-quest",
+      "reviewed_at": "2026-12-29",
+      "related_quests": [
+        {
+          "slug": "oramond",
+          "label": "Tarefas para obter votos"
+        }
+      ],
+      "milestone_levels": {}
     }
   }
 }
