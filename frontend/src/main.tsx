@@ -2,6 +2,7 @@ import {editableTarget,isHuntReport} from './commandSearch.mjs';
 import type {Command} from './commandSearch.mjs';
 import HuntPreviewProgress from './HuntPreviewProgress';
 import HuntSessionSummary, {HuntSessionPeriod,HuntSessionTabs} from './HuntSessionSummary';
+import HuntHistoryCard, {type HuntHistoryCreature} from './HuntHistoryCard';
 import lazyPage from './lazyPage';
 import useWorkspaceHistory from './useWorkspaceHistory';
 import {setWorkspaceRoute,workspacePages} from './workspaceRoutes.mjs';
@@ -64,6 +65,7 @@ import {
   Bug,
   Check,
   ChevronDown,
+  ChevronLeft,
   ChevronRight,
   CircleHelp,
   Clock,
@@ -112,6 +114,7 @@ import "./dashboardFinish.css";
 import "./catalogFinish.css";
 import "./bestiaryCompact.css";
 import "./huntReview.css";
+import "./huntHistoryCards.css";
 import "./interactionUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
@@ -429,6 +432,8 @@ type HuntDifferential = {
 };
 
 type HuntImport = {
+  top_creatures?: HuntHistoryCreature[];
+  additional_creatures?: number;
   spot_slug?: string | null;
   spot?: SpotOption | null;
   id: number;
@@ -4073,14 +4078,12 @@ function HuntHistoryPage({
   useEffect(() => () => { detailRequest.current++; }, []);
   useEffect(() => { if (selectedImportId !== null) requestAnimationFrame(() => document.querySelector<HTMLButtonElement>('[aria-label="Detalhes da Hunt"] button')?.focus()); }, [selectedImportId]);
 
-  const pagination = (<div className="history-pagination"><span>{total} hunts registradas · Página {page} de {pages}</span><label>Exibir <select aria-label="Hunts por página" value={pageSize} disabled={listLoading || busy} onChange={e => {setPageSize(Number(e.target.value));setPage(1);}}>{[10,25,50].map(size => <option key={size} value={size}>{size}</option>)}</select></label><button type="button" className="small-button" disabled={listLoading || busy || page<=1} onClick={() => setPage(p => p-1)}>Anterior</button><button type="button" className="small-button" disabled={listLoading || busy || page>=pages} onClick={() => setPage(p => p+1)}>Próxima</button></div>);
+  const pagination = (<div className="history-pagination"><span>{total} hunts registradas · Página {page} de {pages}</span><label>Exibir <select aria-label="Hunts por página" value={pageSize} disabled={listLoading || busy} onChange={e => {setPageSize(Number(e.target.value));setPage(1);}}>{[10,25,50].map(size => <option key={size} value={size}>{size}</option>)}</select></label><button type="button" className="small-button" aria-label="Anterior" disabled={listLoading || busy || page<=1} onClick={() => setPage(p => p-1)}><ChevronLeft size={16} aria-hidden="true"/><span>Anterior</span></button><button type="button" className="small-button" aria-label="Próxima" disabled={listLoading || busy || page>=pages} onClick={() => setPage(p => p+1)}><span>Próxima</span><ChevronRight size={16} aria-hidden="true"/></button></div>);
 
   return (
     <section className="hunt-history-page" aria-label="Histórico de hunts">
-      <div className="home-card-heading"><div><h3><History size={21} /> Suas sessões</h3><p className="home-support">Compare os resumos e abra uma sessão para consultar criaturas e itens.</p></div><button type="button" className="small-button" disabled={listLoading || busy} onClick={() => void loadImports()}><RefreshCw size={15}/> Atualizar</button></div>
       {(periodFilter||initialFocus?.returnTo==='dashboard')&&<section className="history-period-focus" aria-label="Período filtrado"><div><strong>{periodFilter?.label??'Todas as hunts'}</strong><small>{periodFilter?'Filtro pela data de importação. Resumo, comparação e paginação usam somente este período.':'Todos os períodos. Use os filtros ou volte ao Dashboard.'}</small></div>{periodFilter&&<button type="button" className="secondary" disabled={busy||listLoading} onClick={()=>{setPeriodFilter(null);setSpotFilter('');setPage(1)}}>Limpar filtros</button>}{onBack&&<button type="button" className="secondary" disabled={busy} onClick={onBack}>{initialFocus?.returnTo==='dashboard'?'Voltar ao Dashboard':'Voltar ao comparativo'}</button>}</section>}
-      <label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name}{periodFilter?"":` (${spot.hunt_count})`}</option>)}</select></label>
-      <p className="home-support">Selecione um local associado para comparar suas sessões. Para associar uma hunt antiga ou corrigir o local, abra os detalhes dela.</p>
+      <div className="history-list-toolbar"><label className="history-spot-filter">Filtrar e comparar por local<select aria-label="Filtrar histórico por spot" value={spotFilter} disabled={listLoading || busy} onChange={e => {setSpotFilter(e.target.value);setPage(1);}}><option value="">Todos os locais</option><option value="none">Sem associação</option>{spotOptions.filter(spot => spot.hunt_count || spot.slug === spotFilter).map(spot => <option key={spot.slug} value={spot.slug}>{spot.name}{periodFilter?"":` (${spot.hunt_count})`}</option>)}</select></label><button type="button" className="small-button history-refresh" title="Atualizar histórico" aria-label="Atualizar" disabled={listLoading||busy} onClick={()=>void loadImports()}><RefreshCw size={16} aria-hidden="true"/><span>Atualizar</span></button></div>
       {spotOptionsError && <p className="form-error" role="alert">{spotOptionsError}<button className="small-button" onClick={() => setSpotOptionsRevision(v => v+1)}>Recarregar locais</button></p>}
       {!listLoading && comparison && <HuntSpotComparison data={comparison} />}
       <div className="dialog-stack">
@@ -4100,6 +4103,10 @@ function HuntHistoryPage({
             <HuntSessionTabs prefix="hunt-history" panel="hunt-history-panel" label="Dados da hunt" value={detailTab} disabled={busy} onChange={value=>setDetailTab(value as typeof detailTab)} tabs={[{id:'creatures',label:'Criaturas',Icon:Swords,count:detail.items.length},{id:'items',label:'Itens',Icon:Archive,count:detail.loot_items.length},{id:'summary',label:'Resumo',Icon:BarChart3}]}/>
             <section id="hunt-history-panel" role="tabpanel" aria-labelledby={`hunt-history-tab-${detailTab}`}>
             {detailTab === "summary" && <div className="hunt-history-summary">            <div className="hunt-summary-grid detail-grid">
+              <span>{formatNumber(detail.summary.total_kills)} kills totais</span>
+              <span>{detail.summary.matched_creatures} criaturas reconhecidas</span>
+              <span>{detail.summary.unmatched_creatures} fora do catálogo</span>
+              <span>Kills válidas/h {detail.summary.significant_kills_known!==false&&detail.summary.duration_seconds>0?formatNumber(Math.round(detail.summary.significant_kills*3600/detail.summary.duration_seconds)):"Indisponível"}</span>
               <span>Sessão {detail.summary.session || "-"}</span>
               <span>{formatDuration(detail.summary.duration_seconds)}</span>
               <span>{detail.summary.kills_per_hour == null ? "-" : `${formatNumber(detail.summary.kills_per_hour)} kills/h`}</span>
@@ -4127,6 +4134,7 @@ function HuntHistoryPage({
               } catch (err) {setError(err instanceof Error ? err.message : "Não foi possível associar o local.");}
               finally {setBusy(false);}
             }}>Salvar local</button>
+            <button type="button" className="danger-button" disabled={busy} onClick={()=>void rollbackImport(detail.id)}><RotateCcw size={15} aria-hidden="true"/> Remover do progresso</button>
 </div></details></div>}
             {detailTab === "creatures" && <div className="preview-list">
               {detail.items.map((item) => {
@@ -4178,39 +4186,7 @@ function HuntHistoryPage({
         {!listLoading && comparison && imports.length > 0 && <div className="table-card history-comparison-table"><table><thead><tr><th>Sessão</th><th>Duração</th><th>Raw XP/h</th><th>XP total</th><th>Profit</th><th>Kills válidas/h</th><th>Detalhes</th></tr></thead><tbody>{imports.map(item => <tr key={item.id}><td>{item.summary.session_data ?? formatDateTime(item.created_at)}</td><td>{formatDuration(item.summary.duration_seconds)}</td><td>{item.summary.raw_xp_per_hour == null ? "—" : formatNumber(item.summary.raw_xp_per_hour)}</td><td>{item.summary.xp_gain == null ? "—" : formatNumber(item.summary.xp_gain)}</td><td>{item.summary.balance == null ? "—" : `${formatNumber(item.summary.balance)} gps`}</td><td>{item.summary.significant_kills_known!==false && item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600/item.summary.duration_seconds)) : "—"}</td><td><button className="small-button" disabled={busy} data-hunt-detail={item.id} onClick={() => void loadDetail(item.id)}>Abrir</button></td></tr>)}</tbody></table></div>}
         {!listLoading && !comparison && imports.length > 0 && (
           <div className="hunt-history-list">
-            {imports.map((item) => (
-              <article className={`hunt-history-item ${selectedImportId === item.id ? "selected" : ""}`} key={item.id}>
-                <div>
-                  <strong>{item.spot?.name ?? "Sem local definido"} · {formatDateTime(item.created_at)}</strong>
-                  <span>{item.summary.session_data || item.summary.session || "Sessão sem horário informado"}</span>
-                </div>
-                <div className="hunt-summary-grid">
-                  <span>{formatNumber(item.summary.total_kills)} kills</span>
-                  <span>{item.summary.significant_kills_known===false?"Kills significativas indisponíveis":`${formatNumber(item.summary.significant_kills)} kills significativas`}</span>
-                  <span>{formatDuration(item.summary.duration_seconds)}</span>
-                  <span>{item.summary.kills_per_hour == null ? "-" : `${formatNumber(item.summary.kills_per_hour)} kills/h`}</span>
-                  <span>{item.summary.matched_creatures} criaturas</span>
-                  <span className={item.summary.unmatched_creatures ? "warn-text" : ""}>
-                    {item.summary.unmatched_creatures} sem match
-                  </span>
-                  <span>{formatNumber(item.summary.looted_item_quantity)} itens</span>
-                  <span>Moedas coletadas: {formatNumber(item.summary.collected_gold)} gps</span>
-                  <span>Raw XP/h {item.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(item.summary.raw_xp_per_hour)}</span>
-                  <span>XP total {item.summary.xp_gain == null ? "Indisponível" : formatNumber(item.summary.xp_gain)}</span>
-                  <span>Kills válidas/h {item.summary.significant_kills_known!==false && item.summary.duration_seconds > 0 ? formatNumber(Math.round(item.summary.significant_kills * 3600 / item.summary.duration_seconds)) : "Indisponível"}</span>
-                  <span>Profit {item.summary.balance == null ? "-" : formatNumber(item.summary.balance)}</span>
-                </div>
-                <div className="dialog-actions">
-                  <button type="button" className="small-button" data-hunt-detail={item.id} disabled={busy} onClick={() => void loadDetail(item.id)}>
-                    {selectedImportId === item.id ? "Atualizar detalhes" : "Ver detalhes"}
-                  </button>
-                  <button type="button" className="danger-button" disabled={busy} onClick={() => void rollbackImport(item.id)}>
-                    <RotateCcw size={15} />
-                    Remover do progresso
-                  </button>
-                </div>
-              </article>
-            ))}
+            {imports.map(item=><HuntHistoryCard key={item.id} item={item} duration={formatDuration(item.summary.duration_seconds)} createdLabel={formatDateTime(item.created_at)} selected={selectedImportId===item.id} busy={busy} onOpen={()=>void loadDetail(item.id)}/>)}
           </div>
         )}
         {(!listLoading || total > 0) && pagination}

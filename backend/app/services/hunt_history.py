@@ -28,7 +28,7 @@ def history_page(session: Session, character_id: int, page: int, page_size: int,
     if not hunts:
         return {'items': [], 'total': total, 'page': page, 'page_size': page_size, 'comparison': comparison}
     creatures = {normalize_name(row.name): row for row in session.exec(select(Creature)).all()}
-    bosses = {normalize_name(name) for name in session.exec(select(Boss.name)).all()}
+    bosses = {normalize_name(row.name): row for row in session.exec(select(Boss)).all()}
     parsed = {hunt.id: parse_hunt_analyser(hunt.raw_text) for hunt in hunts}
     relevant_ids = {creatures[normalize_name(row.name)].id for rows in parsed.values() for row in rows
                     if normalize_name(row.name) in creatures}
@@ -66,10 +66,35 @@ def history_page(session: Session, character_id: int, page: int, page_size: int,
                     valid_known = False
         kills = sum(row.kills for row in rows)
         items.append({'id': hunt.id, 'character_id': character_id, 'created_at': hunt.created_at,
-            'content_hash': hunt.content_hash, 'spot_slug':hunt.spot_slug,'spot':spot_info(hunt.spot_slug), 'loot_items': [], 'summary': {
+            'content_hash': hunt.content_hash, 'spot_slug':hunt.spot_slug,'spot':spot_info(hunt.spot_slug), 'loot_items': [],
+            **_creature_highlights(rows, creatures, bosses), 'summary': {
                 **session_metrics(hunt.raw_text,duration), 'total_kills': kills, 'significant_kills': valid, 'significant_kills_known': valid_known,
                 'duration_seconds': duration, 'kills_per_hour': _per_hour(kills, duration),
                 'matched_creatures': matched, 'unmatched_creatures': len(rows)-matched,
                 'looted_item_types': len(loot), 'looted_item_quantity': sum(item['amount'] for item in loot),
                 'collected_gold': _collected_gold(loot)}})
     return {'items': items, 'total': total, 'page': page, 'page_size': page_size, 'comparison': comparison}
+
+
+def _creature_highlights(rows, creatures, bosses):
+    """Three species by actual hunt kills; reuse this page's parsed rows/catalogs."""
+    counts, names = {}, {}
+    for row in rows:
+        if row.kills <= 0:
+            continue
+        key = normalize_name(row.name)
+        counts[key] = counts.get(key, 0) + row.kills
+        names.setdefault(key, row.name)
+    ordered = sorted(counts, key=lambda key: (-counts[key], key))
+    highlights = []
+    for key in ordered[:3]:
+        creature = creatures.get(key)
+        boss = bosses.get(key) if creature is None else None
+        target = creature or boss
+        highlights.append({
+            'name': target.name if target else names[key],
+            'kills': counts[key],
+            'image_url': target.image_url if target else None,
+            'catalog': 'bestiary' if creature else 'bosstiary' if boss else None,
+        })
+    return {'top_creatures': highlights, 'additional_creatures': max(0, len(ordered)-3)}
