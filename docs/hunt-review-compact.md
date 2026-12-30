@@ -18,3 +18,9 @@ No histórico, o mesmo resumo e as mesmas abas tornam a abertura semelhante à c
 - A suíte continua verificando seleção de destinatário, edição das kills, uma única confirmação, ausência do segundo cálculo inicial e resultado utilizável antes da atualização do Dashboard.
 
 A alteração é de apresentação. As regras de importação, sobreposição, contagem, transferência e privacidade permanecem no servidor.
+
+## Totais acumulados na prévia
+
+A barra visual permanece limitada à meta de conclusão, mas a legenda mostra os valores reais: `anteriores + adicionadas = total acumulado`, inclusive acima da meta. A equação permanece visível durante o recálculo do impacto de uma edição. O campo da prévia é identificado como Da hunt para distinguir a quantidade adicionada do acumulado; ajustes manuais de progresso fora da importação continuam usando o total absoluto.
+
+O teste de navegação verifica `105 + 1.000 = 1.105` para uma criatura cuja meta é 1.000, com a barra parada em 100%, e restaura a edição antes da confirmação.

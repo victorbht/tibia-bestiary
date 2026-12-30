@@ -3787,10 +3787,10 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                     <div className="hunt-creature-copy">
                       <strong>{item.name}</strong>
                       <span className="hunt-creature-status">{!item.matched?'Fora do catálogo':!validValue?'Confira a quantidade':displayedSignificantKills>0?`+${formatNumber(displayedSignificantKills)} ${item.boss_id?'no Bosstiary':'válidas'}`:item.previous_kills>=item.kills_required?'Completo':'Sem avanço'}</span>
-                      {projected&&<HuntPreviewProgress compact change={projected}/>}
+                      {item.matched&&validValue&&<HuntPreviewProgress compact change={projected??{name:item.name,before:item.previous_kills,after:item.previous_kills+parsedValue,added:parsedValue,required:item.kills_required}}/>}
                     </div>
                     <label className="hunt-kill-input">
-                      <span>Kills</span>
+                      <span>Da hunt</span>
                       <input
                         type="number"
                         aria-label={`Kills a aplicar de ${item.name}`}
