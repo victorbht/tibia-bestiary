@@ -72,3 +72,26 @@ def test_editing_accumulated_hunt_adjusts_only_new_segment(online):
     assert result.status_code == 200
     assert result.json()["impact"] == predicted
     assert result.json()["imported"][0]["new_kills"] == 17
+
+
+def test_preview_and_history_reuse_catalog_sprites(online):
+    from app.models import Creature, Boss
+    for session in app.dependency_overrides[get_session]():
+        dragon = session.get(Creature, 1)
+        dragon.image_url = "https://example.invalid/dragon.png"
+        dragon.bestiary_class = "Dragon"
+        boss = session.get(Boss, 1)
+        boss.image_url = "https://example.invalid/scarlett.png"
+        session.add(dragon)
+        session.add(boss)
+        session.commit()
+    preview = online.post("/characters/1/hunt-analyser/preview", headers=headers(), json={"text": TEXT}).json()
+    items = {row["name"]: row for row in preview["items"]}
+    assert items["Dragon"]["image_url"] == "https://example.invalid/dragon.png"
+    assert items["Dragon"]["bestiary_class"] == "Dragon"
+    assert items["Scarlett Etzel"]["image_url"] == "https://example.invalid/scarlett.png"
+    saved = online.post("/characters/1/hunt-analyser/import", headers=headers(), json={"text": TEXT})
+    assert saved.status_code == 200, saved.text
+    history = online.get("/characters/1/hunt-analyser/imports", headers=headers()).json()
+    detail = online.get(f"/characters/1/hunt-analyser/imports/{history[0]['id']}", headers=headers()).json()
+    assert {row["name"]: row.get("image_url") for row in detail["items"]} == {row["name"]: row.get("image_url") for row in preview["items"]}

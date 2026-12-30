@@ -136,6 +136,7 @@ def build_hunt_preview(session: Session, character_id: int, text: str, *, check_
             metrics = progress_metrics(previous + row.kills, boss.stage_3_kills)
             items.append({
                 "name": boss.name, "boss_id": boss.id, "matched": True,
+                "image_url": boss.image_url, "category": boss.category,
                 "catalog": "bosstiary", "previous_kills": previous,
                 "added_kills": row.kills, "significant_kills": 0,
                 "new_kills": previous + row.kills, "kills_required": boss.stage_3_kills,
@@ -160,6 +161,7 @@ def build_hunt_preview(session: Session, character_id: int, text: str, *, check_
         items.append(
             {
                 "name": creature.name,
+                "image_url": creature.image_url, "bestiary_class": creature.bestiary_class,
                 "creature_id": creature.id,
                 "matched": True,
                 "previous_kills": previous,

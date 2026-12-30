@@ -1,0 +1,52 @@
+/* Compact review and history share the existing typography and theme tokens. */
+.hunt-import-dialog .dialog-stack.wide,.hunt-history-detail-dialog .hunt-detail{gap:10px}
+.hunt-import-dialog .hunt-recipient{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 12px;padding:10px 12px;align-items:center}
+.hunt-import-dialog .hunt-recipient>span{font-size:12px;gap:6px}
+.hunt-import-dialog .hunt-recipient select{min-width:0;width:100%;min-height:44px}
+.hunt-import-dialog .hunt-recipient small{grid-column:1/-1;font-size:11px}
+.hunt-session-period{display:flex;align-items:center;gap:7px;font-size:12px;line-height:1.5;color:var(--theme-fg-neutral-muted,#536158);min-width:0}
+.hunt-session-period>svg{flex-shrink:0}.hunt-session-period>span{overflow-wrap:anywhere}.hunt-session-period>small{margin-left:auto;white-space:nowrap;font-size:11px;font-variant-numeric:tabular-nums}
+.hunt-session-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0;border:1px solid var(--theme-border-neutral-border,#ded8ca);border-radius:10px;overflow:hidden;background:var(--theme-bg-neutral-tint,#f5f2ea)}
+.hunt-session-metrics>div{padding:11px 14px;min-width:0}.hunt-session-metrics>div+div{border-left:1px solid var(--theme-border-neutral-border,#ded8ca)}
+.hunt-session-metrics dt{display:flex;gap:6px;align-items:center;font-size:11px;color:var(--theme-fg-neutral-muted,#536158);white-space:nowrap}.hunt-session-metrics dt svg{flex-shrink:0}
+.hunt-session-metrics dd{margin:4px 0 0;font-size:23px;line-height:1.2;font-weight:750;font-variant-numeric:tabular-nums;color:var(--theme-fg-neutral-strong,#17201b);white-space:nowrap}.hunt-session-metrics .negative dd{color:var(--theme-fg-red-strong,#a63832)}
+.hunt-import-dialog .hunt-preview-tabs,.hunt-history-detail-dialog .hunt-preview-tabs{margin:0;padding-bottom:5px;gap:5px}.hunt-import-dialog .hunt-preview-tabs button,.hunt-history-detail-dialog .hunt-preview-tabs button{justify-content:center}
+.hunt-import-dialog #hunt-preview-panel>.home-support{margin:0 0 8px;font-size:11px}
+.hunt-import-dialog .hunt-creature-row,.hunt-history-detail-dialog .hunt-creature-row{display:grid;grid-template-columns:40px minmax(0,1fr) 90px;gap:10px;align-items:center;padding:10px 12px;min-height:76px}
+.hunt-creature-row>.creature-avatar{width:40px;height:40px;min-width:0;border-radius:9px;display:grid;place-items:center}.hunt-creature-row>.creature-avatar img{max-width:36px;max-height:36px;object-fit:contain;image-rendering:pixelated}
+.hunt-creature-row>.hunt-creature-copy{display:grid;gap:3px;min-width:0}.hunt-creature-row .hunt-creature-copy>strong{white-space:normal;overflow-wrap:anywhere;font-size:14px;line-height:1.3}
+.hunt-creature-row .hunt-creature-copy>span{font-size:11px;line-height:1.35}.hunt-creature-row.significant-kills .hunt-creature-status{font-weight:650;color:var(--theme-fg-green-strong,#246447)}
+.hunt-import-dialog .hunt-creature-row .hunt-kill-input,.hunt-history-detail-dialog .hunt-creature-row .hunt-kill-input{display:grid;gap:3px;min-width:0;justify-content:stretch;flex:initial;margin:0}
+.hunt-creature-row .hunt-kill-input>span{font-size:10px;font-weight:600;text-align:right}.hunt-import-dialog .hunt-creature-row .hunt-kill-input input,.hunt-history-detail-dialog .hunt-creature-row .hunt-kill-input input{width:100%;min-width:0;min-height:44px;text-align:right;font-size:16px;padding:7px}
+.hunt-creature-row .hunt-preview-progress.compact{gap:4px;margin-top:1px}.hunt-preview-progress.compact .hunt-preview-track{height:5px}.hunt-preview-progress.compact>small{font-size:10px;color:var(--theme-fg-neutral-muted,#536158);font-variant-numeric:tabular-nums;line-height:1.3}
+.hunt-import-dialog .hunt-spot-summary{padding:8px 10px;gap:8px}.hunt-import-dialog .hunt-spot-summary strong{font-size:12px}.hunt-import-dialog .hunt-spot-summary button{min-height:44px}
+.hunt-history-detail-dialog .hunt-detail-recipient{display:flex;align-items:center;gap:8px;font-size:14px}.hunt-history-detail-dialog .preview-list{max-height:none}
+.hunt-history-detail-dialog .hunt-history-creature{grid-template-columns:40px minmax(0,1fr) 90px 64px}.hunt-history-detail-dialog .hunt-history-creature>button{min-height:44px;padding:7px}
+.hunt-history-summary{display:grid;gap:14px}.hunt-session-management{border:1px solid var(--theme-border-neutral-border,#ded8ca);border-radius:10px;padding:10px 12px}.hunt-session-management>summary{cursor:pointer;min-height:28px;font-weight:650;font-size:13px}.hunt-session-management[open]>summary{margin-bottom:12px}
+:root:not([data-theme="dark"]) :is(.hunt-import-dialog,.hunt-history-detail-dialog){background:#fcfaf5}
+:root:not([data-theme="dark"]) :is(.hunt-import-dialog,.hunt-history-detail-dialog) :is(.dialog-header,.dialog-footer){background:#f7f2e8;border-color:#ded5c3}
+:root:not([data-theme="dark"]) :is(.hunt-import-dialog,.hunt-history-detail-dialog) .hunt-session-metrics{background:#f5f0e5;border-color:#ded5c3}
+:root:not([data-theme="dark"]) :is(.hunt-import-dialog,.hunt-history-detail-dialog) .hunt-preview-tabs [aria-selected="true"]{background:#eee3ce;color:#694c21}
+@media(max-width:650px){
+ .hunt-import-dialog .hunt-recipient{padding:8px 10px;gap:4px 8px}.hunt-import-dialog .hunt-recipient>span{font-size:11px}.hunt-import-dialog .hunt-recipient>span svg{display:none}.hunt-import-dialog .hunt-recipient small{font-size:10px}
+ .hunt-session-period{font-size:11px;gap:5px}.hunt-session-period>small{font-size:10px}
+ .hunt-session-metrics>div{padding:9px 8px}.hunt-session-metrics dt{font-size:10px;gap:4px}.hunt-session-metrics dt svg{width:13px;height:13px}.hunt-session-metrics dd{font-size:18px}
+ .hunt-import-dialog .hunt-creature-row,.hunt-history-detail-dialog .hunt-creature-row{grid-template-columns:32px minmax(0,1fr) 70px;gap:8px;padding:9px 8px}
+ .hunt-creature-row>.creature-avatar{width:32px;height:36px}.hunt-creature-row>.creature-avatar img{max-width:30px;max-height:34px}.hunt-creature-row .hunt-creature-copy>strong{font-size:12px}.hunt-creature-row .hunt-creature-copy>span{font-size:10px}
+ .hunt-history-detail-dialog .hunt-history-creature>button{grid-column:3;justify-self:stretch}.hunt-history-detail-dialog .hunt-history-creature .hunt-kill-input{grid-column:3;grid-row:1}.hunt-history-detail-dialog .hunt-history-creature .hunt-creature-copy{grid-column:2;grid-row:1/3}.hunt-history-detail-dialog .hunt-history-creature .creature-avatar{grid-row:1/3}
+ .hunt-import-dialog .hunt-spot-summary{padding:4px 8px}.hunt-import-dialog .hunt-spot-summary>span{gap:5px}.hunt-import-dialog .hunt-spot-summary strong{font-size:11px}.hunt-import-dialog .hunt-spot-summary button{font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.hunt-creature-row *{scroll-behavior:auto}}
+
+.hunt-creature-row>button[hidden]{display:none}
+.hunt-session-management>summary{min-height:44px;align-content:center}
+@media(max-width:650px){
+ .hunt-import-dialog .hunt-spot-summary{flex-wrap:nowrap;align-items:center}.hunt-import-dialog .hunt-spot-summary>span{flex:1;min-width:0}.hunt-import-dialog .hunt-spot-summary button{flex-shrink:0;padding:7px 8px}
+ .hunt-history-detail-dialog .hunt-history-creature .creature-avatar,.hunt-history-detail-dialog .hunt-history-creature .hunt-creature-copy{grid-row:1}
+ .hunt-history-detail-dialog .hunt-history-creature:has(>button:not([hidden])) .creature-avatar,.hunt-history-detail-dialog .hunt-history-creature:has(>button:not([hidden])) .hunt-creature-copy{grid-row:1/3}
+}
+@media(max-width:360px){
+ .hunt-import-dialog .hunt-preview-tabs button,.hunt-history-detail-dialog .hunt-preview-tabs button{min-width:0;padding:8px 4px;gap:4px;font-size:11px}
+ .hunt-import-dialog .hunt-preview-tabs button>svg,.hunt-history-detail-dialog .hunt-preview-tabs button>svg{width:13px;height:13px;flex-shrink:0}
+ .hunt-import-dialog .hunt-preview-tabs small,.hunt-history-detail-dialog .hunt-preview-tabs small{display:none}
+}

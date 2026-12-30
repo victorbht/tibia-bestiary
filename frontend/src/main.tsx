@@ -1,6 +1,7 @@
 import {editableTarget,isHuntReport} from './commandSearch.mjs';
 import type {Command} from './commandSearch.mjs';
 import HuntPreviewProgress from './HuntPreviewProgress';
+import HuntSessionSummary, {HuntSessionPeriod,HuntSessionTabs} from './HuntSessionSummary';
 import lazyPage from './lazyPage';
 import useWorkspaceHistory from './useWorkspaceHistory';
 import {setWorkspaceRoute,workspacePages} from './workspaceRoutes.mjs';
@@ -110,6 +111,7 @@ import "./platformUx.css";
 import "./dashboardFinish.css";
 import "./catalogFinish.css";
 import "./bestiaryCompact.css";
+import "./huntReview.css";
 import "./interactionUx.css";
 import { ThemeProvider } from "./Theme";
 import { accessToken, OnlineGate, useOnline, useAdmin } from "./online";
@@ -295,7 +297,7 @@ type BosstiaryDashboard = {
   priority: BosstiaryItem[];
 };
 
-type HuntPreviewItem =
+type HuntPreviewItem = {image_url?:string|null;bestiary_class?:string|null;category?:string} & (
   | {
       matched: true;
       name: string;
@@ -317,7 +319,7 @@ type HuntPreviewItem =
       name: string;
       kills: number;
       kills_per_hour?: number | null;
-    };
+    });
 
 type HuntSummary = {
   session_data?: string | null;
@@ -1478,7 +1480,7 @@ function App() {
         <RecoveryBoundary resetKey={`${activeNavigation}-${selectedCharacterId}`}><PageTransition route={activeNavigation}>
         {loading && !homeOpen && !historyOpen && <CreatureLoading label="Atualizando o catálogo…" />}
         {communityOpen&&online ? <div className="community-page"><React.Suspense fallback={<CreatureLoading label="Carregando perfis…"/>}><CommunityDirectory key={communityRevision} api={api} preferredId={selectedCharacterId??undefined} initialProfileId={communityProfileId} initialCosmeticId={communityCosmetic} onProfileRoute={id=>{const hash=id?`#community/character/${id}`:'#community';window.history.replaceState(null,'',hash)}}/></React.Suspense></div> : journeyOpen&&selectedCharacterId?<React.Suspense fallback={<CreatureLoading label="Carregando jornada…"/>}><MyJourney key={selectedCharacterId} characterId={selectedCharacterId} request={api} onOpen={openJourneyItem} onNavigate={navigateMenu}/></React.Suspense> : collectorMonitorOpen && isAdmin ? <CollectorMonitor request={api}/> : marketOpen && selectedCharacterId ? <MarketConsole admin={isAdmin} communityEnabled={!!online} characterName={selectedCharacter?.name} key={`${selectedCharacterId}-${marketAsset}`} characterId={selectedCharacterId} initialName={marketAsset} request={api} base={API_BASE} renderDialog={(title,content,close)=><Dialog title={title} onClose={close}>{content}</Dialog>}/> : itemCatalogOpen ? <ItemCatalog key={catalogueItem??"search"} initialName={catalogueItem} request={api} base={API_BASE} onClose={()=>setItemCatalogOpen(false)}/> : worldMapOpen ? <WorldMap request={api} targetVersion={favoriteVersion} progress={allBestiaryRows} characterId={selectedCharacterId} focus={mapFocus} onCreature={row=>{const item=allBestiaryRows.find(item=>item.creature_id===row.creature_id);if(item)openCreatureDetails(item)}}/> : questsOpen ? <QuestChecklist key={selectedCharacterId} focusQuest={questFocus} initialCategory={questCategory}/> : faqOpen ? <Faq online={!!online} hasCharacter={!!selectedCharacterId} onNavigate={navigateMenu}/> : preferencesOpen ? <Preferences online={!!online} request={api}/> : historyOpen && selectedCharacterId ? (
-          <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+':'+historyFocus.until+':'+(historyFocus.spotSlug??''):'all'}`} characterId={selectedCharacterId} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>{if(historyFocus?.returnTo==='dashboard'&&window.history.length>1)window.history.back();else navigateMenu(historyFocus?.returnTo==='dashboard'?'dashboard':'evolution')}}/>
+          <HuntHistoryPage key={`${selectedCharacterId}-${historyFocus?.characterId===selectedCharacterId?historyFocus.since+':'+historyFocus.until+':'+(historyFocus.spotSlug??''):'all'}`} characterId={selectedCharacterId} characterName={selectedCharacter?.name??""} revision={historyRevision} onChanged={afterProgressChange} initialFocus={historyFocus?.characterId===selectedCharacterId?historyFocus:null} onBack={()=>{if(historyFocus?.returnTo==='dashboard'&&window.history.length>1)window.history.back();else navigateMenu(historyFocus?.returnTo==='dashboard'?'dashboard':'evolution')}}/>
         ) : homeOpen ? (
           <HomeDashboard firstStepsPreview={firstStepsPreview} onCloseFirstSteps={()=>setFirstStepsPreview(false)} onWorldBoardHelp={()=>navigateMenu("faq")} section={dashboardSection} onSection={section => {setDashboardSection(section);setHomeOpen(true);}} character={selectedCharacter} loading={loading || (!!selectedCharacterId && !dashboard)} overall={overallProgress}
             dashboard={dashboard} bossDashboard={bossDashboard} rows={allBestiaryRows}
@@ -3580,6 +3582,12 @@ function HuntDialog({
     onClose={onClose} onViewHistory={()=>onViewHistory(recipient)} onImported={() => onImported(recipient)} />;
 }
 
+function HuntCreatureAvatar({item}:{item:HuntPreviewItem}){
+  return item.matched&&item.boss_id
+    ? <BossAvatar item={{name:item.name,image_url:item.image_url??null,category:item.category??"Archfoe"}} size="sm"/>
+    : <CreatureAvatar item={{name:item.name,image_url:item.image_url??null,bestiary_class:item.bestiary_class??null}} size="sm"/>;
+}
+
 function HuntImportForm({ characterId, characterName, characters, onRecipientChange, text, setText, onClose, onImported,onViewHistory }: {
   characterId: number;
   characterName: string;
@@ -3732,14 +3740,15 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
   return (
     <Dialog initialFocus="#hunt-report" busy={busy} title={preview?'Conferir hunt':'Registrar hunt'} className="hunt-import-dialog" onClose={() => { if (!busy) onClose(); }} footer={<div className="dialog-actions">{preview?<><button type="button" className="secondary" disabled={busy} onClick={()=>{setPreview(null);setError('')}}>Voltar aos dados</button><button type="button" className="primary-action" onClick={importHunt} disabled={busy || !impactReady || !lootEdits(preview.loot_items, lootValues) || (preview.differential?.fully_imported || (preview.duplicated && !hasPreviewAdjustments(preview.items, previewEditValues)))}>{busy?'Registrando…':`Confirmar em ${characterName}`}</button></>:<><button type="button" className="secondary" disabled={busy} onClick={onClose}>Cancelar</button><button type="button" onClick={buildPreview} disabled={busy || !text.trim()}>{busy?'Preparando…':'Gerar prévia'}<ChevronRight size={16}/></button></>}</div>}>
       <div className="dialog-stack wide">
-        <ol className="hunt-import-steps" aria-label="Etapas do registro"><li aria-current={!preview?'step':undefined}><span>{preview?<Check size={14}/>:1}</span>Dados da hunt</li><li aria-current={preview?'step':undefined}><span>2</span>Conferir e registrar</li></ol>
+        {!preview&&<ol className="hunt-import-steps" aria-label="Etapas do registro"><li aria-current={!preview?'step':undefined}><span>{preview?<Check size={14}/>:1}</span>Dados da hunt</li><li aria-current={preview?'step':undefined}><span>2</span>Conferir e registrar</li></ol>}
         <label className="hunt-recipient" htmlFor="hunt-recipient">
-          <span><User size={18} aria-hidden="true" /> Atribuir hunt a</span>
-          <select id="hunt-recipient" value={characterId} disabled={busy} onChange={event => onRecipientChange(Number(event.target.value))}>
+          <span><User size={18} aria-hidden="true" /> {preview?"Para":"Atribuir hunt a"}</span>
+          <select id="hunt-recipient" aria-label="Atribuir hunt a" value={characterId} disabled={busy} onChange={event => onRecipientChange(Number(event.target.value))}>
             {characters.map(character => <option key={character.id} value={character.id}>{character.name}{character.world ? ` · ${character.world}` : ""}</option>)}
           </select>
-          <small>{preview?"Trocar o personagem exige uma nova prévia.":"As kills e o loot serão atribuídos a este personagem."}</small>
+          <small>{preview?"Troca exige nova prévia.":"As kills e o loot serão atribuídos a este personagem."}</small>
         </label>
+        {preview&&<HuntSessionPeriod period={preview.summary.session_data} duration={formatDuration(preview.summary.duration_seconds)}/>}
         {!preview&&<><label className="hunt-report-label" htmlFor="hunt-report">Cole o relatório do Hunt Analyser</label><textarea autoFocus id="hunt-report" value={text} disabled={busy} onChange={event=>{setText(event.target.value);setPreview(null);setPreviewEditValues({});setPawFurConfirm({})}} placeholder={"Session data: ...\nKilled Monsters:\n  10x dragon"}/><label className="file-picker hunt-file-alternative"><FolderOpen size={17}/> Ou escolher um arquivo JSON<input aria-label="Importar arquivo JSON do Hunt Analyser" type="file" accept=".json,application/json,text/plain" disabled={busy} onChange={loadFile}/></label></>}
         {preview && <HuntSpotSelector key={spotPromptVersion} autoOpen={false} characterId={characterId} request={api} value={spotSlug} onChange={setSpotSlug} suggestions={preview.spot_suggestions} disabled={busy} />}
         {busy && <CreatureLoading compact label="Processando a hunt…" />}
@@ -3756,10 +3765,11 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                 {!preview.differential.fully_imported && (preview.differential.uncovered_periods ?? [preview.differential.applied_session_data]).join("; ")}.
               </p>
             )}
-            <div className="hunt-review-summary"><span><Swords size={19}/><strong>{formatNumber(significantKills)}</strong><small>kills válidas</small></span><span><Clock size={19}/><strong>{formatDuration(preview.summary.duration_seconds)}</strong><small>duração</small></span><span><Coins size={19}/><strong>{preview.summary.balance==null?'—':formatNumber(preview.summary.balance)}</strong><small>profit · gp</small></span></div>
-            <div className="hunt-preview-tabs" role="tablist" aria-label="Conferir dados da hunt">{([['creatures','Criaturas',Swords],['loot','Itens',Archive],['details','Resumo',BarChart3]] as const).map(([key,label,Icon])=><button key={String(key)} id={`hunt-tab-${key}`} type="button" role="tab" disabled={busy} tabIndex={previewTab===key?0:-1} onKeyDown={event=>{const tabs=['creatures','loot','details'] as const;const position=tabs.indexOf(key);const next=event.key==='ArrowRight'?tabs[(position+1)%3]:event.key==='ArrowLeft'?tabs[(position+2)%3]:event.key==='Home'?tabs[0]:event.key==='End'?tabs[2]:null;if(next){event.preventDefault();setPreviewTab(next);document.getElementById(`hunt-tab-${next}`)?.focus()}}} aria-selected={previewTab===key} aria-controls="hunt-preview-panel" onClick={()=>setPreviewTab(key as typeof previewTab)}><Icon size={16}/>{String(label)}{key==='creatures'?<small>{preview.items.length}</small>:key==='loot'?<small>{preview.loot_items.length}</small>:null}</button>)}</div>
+            <HuntSessionSummary validKills={significantKills} xp={preview.summary.xp_gain} profit={preview.summary.balance}/>
+            <HuntSessionTabs prefix="hunt" panel="hunt-preview-panel" label="Conferir dados da hunt" value={previewTab} disabled={busy} onChange={value=>setPreviewTab(value as typeof previewTab)} tabs={[{id:'creatures',label:'Criaturas',Icon:Swords,count:preview.items.length},{id:'loot',label:'Itens',Icon:Archive,count:preview.loot_items.length},{id:'details',label:'Resumo',Icon:BarChart3}]}/>
+
             <section id="hunt-preview-panel" role="tabpanel" aria-labelledby={`hunt-tab-${previewTab}`}>
-            {previewTab==='creatures'&&<><p className="home-support">Ajuste as kills se houve bônus de Bestiary. As linhas destacadas avançam seu progresso.</p>
+            {previewTab==='creatures'&&<><p className="home-support">Ajuste as kills em caso de bônus. Destaque = avanço.</p>
             <div className="preview-list">
               {preview.items.map((item) => {
                 const key = huntItemKey(item);
@@ -3768,39 +3778,23 @@ function HuntImportForm({ characterId, characterName, characters, onRecipientCha
                 const value = previewEditValues[key] ?? String(originalKills);
                 const parsedValue = Number(value);
               const validValue = Number.isInteger(parsedValue) && parsedValue >= 0;
-              const projectedNewKills = item.matched && validValue ? item.previous_kills + parsedValue : null;
-              const displayedSignificantKills = item.matched && !item.boss_id && validValue
+              const displayedSignificantKills = item.matched && validValue
                 ? Math.min(parsedValue, Math.max(item.kills_required - item.previous_kills, 0))
-                : null;
-              const displayedKillsPerHour = validValue
-                ? killsPerHour(parsedValue, preview.summary.duration_seconds)
-                : item.kills_per_hour;
-
+                : 0;
                 return (
-                  <div className={`preview-row hunt-edit-row ${item.matched ? "" : "unmatched"} ${(displayedSignificantKills ?? 0) > 0 ? "significant-kills" : ""}`} key={key}>
-                    <div>
+                  <div className={`preview-row hunt-edit-row hunt-creature-row ${item.matched ? "" : "unmatched"} ${displayedSignificantKills > 0 ? "significant-kills" : ""}`} key={key}>
+                    <HuntCreatureAvatar item={item}/>
+                    <div className="hunt-creature-copy">
                       <strong>{item.name}</strong>
-                      <span>
-                        {item.matched
-                          ? `${formatNumber(item.previous_kills)} + ${validValue ? formatNumber(parsedValue) : "-"} = ${
-                            projectedNewKills == null ? "-" : formatNumber(projectedNewKills)
-                          } / ${formatNumber(item.kills_required)} · ${item.boss_id ? "Bosstiary" : "Bestiary"} · ${
-                              displayedSignificantKills == null
-                                ? "-"
-                                : `${formatNumber(displayedSignificantKills)} significativas`
-                            } · ${
-                              displayedKillsPerHour == null ? "-" : `${formatNumber(displayedKillsPerHour)} kills/h`
-                            }`
-                          : `${validValue ? formatNumber(parsedValue) : "-"} kills · ${
-                              displayedKillsPerHour == null ? "-" : `${formatNumber(displayedKillsPerHour)} kills/h`
-                            } · sem correspondência no catálogo`}
-                      </span>
-                      {projected&&<HuntPreviewProgress change={projected}/>}
+                      <span className="hunt-creature-status">{!item.matched?'Fora do catálogo':!validValue?'Confira a quantidade':displayedSignificantKills>0?`+${formatNumber(displayedSignificantKills)} ${item.boss_id?'no Bosstiary':'válidas'}`:item.previous_kills>=item.kills_required?'Completo':'Sem avanço'}</span>
+                      {projected&&<HuntPreviewProgress compact change={projected}/>}
                     </div>
                     <label className="hunt-kill-input">
-                      <span>Kills a aplicar</span>
+                      <span>Kills</span>
                       <input
                         type="number"
+                        aria-label={`Kills a aplicar de ${item.name}`}
+                        aria-invalid={!validValue}
                         disabled={busy}
                         min="0"
                         step="1"
@@ -3935,12 +3929,14 @@ function ProgressHistoryDialog({ characterId, characterName, onClose, onChanged 
 
 function HuntHistoryPage({
   characterId,
+  characterName,
   revision,
   onChanged,
   initialFocus,
   onBack,
 }: {
   characterId: number;
+  characterName: string;
   revision: number;
   onChanged: () => Promise<void>;
   initialFocus?:HuntHistoryFocus|null;
@@ -3952,7 +3948,7 @@ function HuntHistoryPage({
   const [notice, setNotice] = useState("");
   const [editValues, setEditValues] = useState<Record<string, string>>({});
   const [selectedImportId, setSelectedImportId] = useState<number | null>(null);
-  const [detailTab, setDetailTab] = useState<"creatures" | "items">("creatures");
+  const [detailTab, setDetailTab] = useState<"creatures" | "items" | "summary">("creatures");
   const [busy, setBusy] = useState(false);
   const [listLoading, setListLoading] = useState(true);
   const historyStateKey='history:'+(initialFocus?initialFocus.since+':'+initialFocus.until+':'+(initialFocus.spotSlug??''):'all');
@@ -4093,12 +4089,30 @@ function HuntHistoryPage({
         {listLoading && <CreatureLoading label="Buscando suas hunts…" />}
         {!listLoading && !error && imports.length === 0 && <p className="empty dark">{periodFilter?'Nenhuma hunt encontrada neste período e local.':'Nenhuma Hunt importada para este personagem.'}</p>}
         {selectedImportId !== null && (
-          <Dialog title="Detalhes da Hunt" onClose={closeDetail}>
+          <Dialog title="Detalhes da Hunt" className="hunt-history-detail-dialog" busy={busy} onClose={closeDetail}>
           {error && <p className="form-error" role="alert">{error}<button className="small-button" disabled={busy} onClick={() => void loadDetail(selectedImportId)}>Tentar novamente</button></p>}
           {!detail && busy && <CreatureLoading label="Abrindo a sessão…" />}
           {detail && <>
           <section className="hunt-detail dialog-stack wide">
-            <HuntTransferPanel characterId={characterId} huntId={detail.id} request={api} onBusyChange={setBusy} onTransferred={async () => {
+            <div className="hunt-detail-recipient"><User size={16} aria-hidden="true"/><strong>{characterName}</strong></div>
+            <HuntSessionPeriod period={detail.summary.session_data} duration={formatDuration(detail.summary.duration_seconds)}/>
+            <HuntSessionSummary validKills={detail.summary.significant_kills_known===false?null:detail.summary.significant_kills} xp={detail.summary.xp_gain} profit={detail.summary.balance}/>
+            <HuntSessionTabs prefix="hunt-history" panel="hunt-history-panel" label="Dados da hunt" value={detailTab} disabled={busy} onChange={value=>setDetailTab(value as typeof detailTab)} tabs={[{id:'creatures',label:'Criaturas',Icon:Swords,count:detail.items.length},{id:'items',label:'Itens',Icon:Archive,count:detail.loot_items.length},{id:'summary',label:'Resumo',Icon:BarChart3}]}/>
+            <section id="hunt-history-panel" role="tabpanel" aria-labelledby={`hunt-history-tab-${detailTab}`}>
+            {detailTab === "summary" && <div className="hunt-history-summary">            <div className="hunt-summary-grid detail-grid">
+              <span>Sessão {detail.summary.session || "-"}</span>
+              <span>{formatDuration(detail.summary.duration_seconds)}</span>
+              <span>{detail.summary.kills_per_hour == null ? "-" : `${formatNumber(detail.summary.kills_per_hour)} kills/h`}</span>
+              <span>Raw XP/h {detail.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(detail.summary.raw_xp_per_hour)}</span>
+              <span>Profit {detail.summary.balance == null ? "Indisponível" : formatNumber(detail.summary.balance)}</span>
+              <span>XP {detail.summary.xp_gain == null ? "-" : formatNumber(detail.summary.xp_gain)}</span>
+              <span>Loot {detail.summary.loot == null ? "-" : formatNumber(detail.summary.loot)}</span>
+              <span>Supplies {detail.summary.supplies == null ? "-" : formatNumber(detail.summary.supplies)}</span>
+              <span>{formatNumber(detail.summary.looted_item_quantity)} itens</span>
+              <span>{formatNumber(detail.summary.significant_kills)} kills significativas</span>
+              <span>Moedas coletadas: {formatNumber(detail.summary.collected_gold)} gps</span>
+            </div>
+<details className="hunt-session-management"><summary>Gerenciar hunt</summary><div className="dialog-stack">            <HuntTransferPanel characterId={characterId} huntId={detail.id} request={api} onBusyChange={setBusy} onTransferred={async () => {
               detailRequest.current++; setDetail(null); setSelectedImportId(null);
               await loadImports(); await onChanged(); setNotice("Origem corrigida. A transferência respeitou as contagens já registradas no destino.");
             }}/>
@@ -4113,27 +4127,7 @@ function HuntHistoryPage({
               } catch (err) {setError(err instanceof Error ? err.message : "Não foi possível associar o local.");}
               finally {setBusy(false);}
             }}>Salvar local</button>
-            <div className="section-heading">
-              <FileText size={18} />
-              <h3>Detalhe da Hunt</h3>
-            </div>
-            <div className="hunt-summary-grid detail-grid">
-              <span>Sessão {detail.summary.session || "-"}</span>
-              <span>{formatDuration(detail.summary.duration_seconds)}</span>
-              <span>{detail.summary.kills_per_hour == null ? "-" : `${formatNumber(detail.summary.kills_per_hour)} kills/h`}</span>
-              <span>Raw XP/h {detail.summary.raw_xp_per_hour == null ? "Indisponível" : formatNumber(detail.summary.raw_xp_per_hour)}</span>
-              <span>Profit {detail.summary.balance == null ? "Indisponível" : formatNumber(detail.summary.balance)}</span>
-              <span>XP {detail.summary.xp_gain == null ? "-" : formatNumber(detail.summary.xp_gain)}</span>
-              <span>Loot {detail.summary.loot == null ? "-" : formatNumber(detail.summary.loot)}</span>
-              <span>Supplies {detail.summary.supplies == null ? "-" : formatNumber(detail.summary.supplies)}</span>
-              <span>{formatNumber(detail.summary.looted_item_quantity)} itens</span>
-              <span>{formatNumber(detail.summary.significant_kills)} kills significativas</span>
-              <span>Moedas coletadas: {formatNumber(detail.summary.collected_gold)} gps</span>
-            </div>
-            <div className="dialog-actions" role="tablist" aria-label="Dados da hunt">
-              <button type="button" role="tab" aria-selected={detailTab === "creatures"} onClick={() => setDetailTab("creatures")}><Swords size={16} /> Criaturas</button>
-              <button type="button" role="tab" aria-selected={detailTab === "items"} onClick={() => setDetailTab("items")}><Archive size={16} /> Itens</button>
-            </div>
+</div></details></div>}
             {detailTab === "creatures" && <div className="preview-list">
               {detail.items.map((item) => {
                 const key = huntItemKey(item);
@@ -4143,28 +4137,26 @@ function HuntHistoryPage({
                 const changed = Number.isInteger(parsedValue) && parsedValue >= 0 && parsedValue !== originalKills;
 
                 return (
-                  <div className={`preview-row hunt-edit-row ${item.matched ? "" : "unmatched"}`} key={key}>
-                    <div>
+                  <div className={`preview-row hunt-edit-row hunt-creature-row hunt-history-creature ${item.matched ? "" : "unmatched"} `} key={key}>
+                    <HuntCreatureAvatar item={item}/>
+                    <div className="hunt-creature-copy">
                       <strong>{item.name}</strong>
-                      <span>
-                        {item.matched
-                          ? `${formatNumber(item.previous_kills)} para ${formatNumber(item.new_kills)} no total atual · ${
-                              item.kills_per_hour == null ? "-" : `${formatNumber(item.kills_per_hour)} kills/h`
-                            }`
-                          : "sem correspondência no catálogo"}
-                      </span>
+                      <span>{item.matched?`${item.boss_id?'Bosstiary':'Bestiary'} · ${item.kills_per_hour==null?'—':formatNumber(item.kills_per_hour)} kills/h`:'Fora do catálogo'}</span>
                     </div>
                     <label className="hunt-kill-input">
                       <span>Kills na hunt</span>
                       <input
                         type="number"
+                        aria-label={`Kills na hunt de ${item.name}`}
+                        disabled={busy}
+                        aria-invalid={!Number.isInteger(parsedValue)||parsedValue<0}
                         min="0"
                         step="1"
                         value={value}
                         onChange={(event) => setEditValues((current) => ({ ...current, [key]: event.target.value }))}
                       />
                     </label>
-                    <button type="button" className="small-button" disabled={busy || !changed} onClick={() => void updateImportItem(item)}>
+                    <button type="button" className="small-button" hidden={!changed} disabled={busy || !changed} onClick={() => void updateImportItem(item)}>
                       Salvar
                     </button>
                   </div>
@@ -4177,6 +4169,7 @@ function HuntHistoryPage({
               await loadImports();
               await onChanged();
             }} />}
+            </section>
           </section>
           </>}
           </Dialog>
